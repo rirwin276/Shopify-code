@@ -433,7 +433,7 @@
     <script>
       (function () {
         var isLoggedIn = {% if customer %}true{% else %}false{% endif %};
-        var loginBase = {{ routes.account_login_url | json }};
+        var loginBase = '/customer_authentication/login';
         var fallbackForm = '/pages/private-storefronts';
 
         function getPending() {
@@ -478,7 +478,7 @@
 
             event.preventDefault();
             event.stopImmediatePropagation();
-            window.location.href = loginBase + '?return_url=' + encodeURIComponent(window.location.pathname || fallbackForm);
+            window.location.href = loginBase + '?return_to=' + encodeURIComponent(window.location.pathname || fallbackForm);
             return false;
           }, true);
         } else {

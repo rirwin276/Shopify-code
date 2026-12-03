@@ -1,0 +1,27 @@
+name: Login return tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/ss-request-form-v2.js'
+      - 'layout/**'
+      - 'sections/**'
+      - 'snippets/**'
+      - 'templates/**'
+      - 'tests/storefront-auth-return.test.cjs'
+      - '.github/workflows/login-return-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  login-returns:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save liquidjs@10.29.0
+      - run: node --test tests/storefront-auth-return.test.cjs
