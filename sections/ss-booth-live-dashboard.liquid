@@ -8,7 +8,11 @@
 <section class="ss-booth-real ss-portal" data-booth-real aria-label="Stella and Sage booth workspace">
   <header class="sbr-topline">
     <div class="sbr-brand"><strong>Stella &amp; Sage</strong><small>PRIVATE TEAM STORES</small></div>
-    <div class="sbr-booth-tag"><span class="sbr-status-dot"></span>EVENT DEMO <span>· VFW CORONADO</span></div>
+    <div class="sbr-header-actions">
+      <span class="sbr-booth-tag"><span class="sbr-status-dot"></span>EVENT DEMO <span>· VFW CORONADO</span></span>
+      <button type="button" class="sbr-cover-button" data-sbr-tour-replay>Show tips</button>
+      <button type="button" class="sbr-cover-button" data-sbr-cover>↩ Back to cover</button>
+    </div>
   </header>
   <div class="sbr-hero">
     <div><p class="sbr-eyebrow">YOUR DASHBOARD · LIVE SITE DEMONSTRATION</p><h1>One dashboard. Every store.</h1>
@@ -22,6 +26,12 @@
   </div>
   <div class="sbr-section-heading"><div><h2>Active Productions</h2><p>Shop Store opens the real storefront. Admin opens the real VFW Admin Powers.</p></div>
   <label class="sbr-search"><span class="visually-hidden">Search stores</span><input type="search" autocomplete="off" placeholder="Search your stores" data-sbr-filter></label></div>
+  <div class="sbr-self-guide" aria-label="Explore at your own pace">
+    <span><strong>1.</strong> Choose a store</span>
+    <span><strong>2.</strong> Open any product page</span>
+    <span><strong>3.</strong> Try VFW Admin Powers</span>
+    <span class="sbr-self-guide-note">No checkout · No deletion · Explore freely</span>
+  </div>
   <div class="sbr-stores ss-store-grid" data-sbr-list>
     {% for handle in booth_handles %}
       {% assign entry = shop.metaobjects.custom_shop[handle] %}
@@ -68,4 +78,5 @@
 {% schema %}
 {"name":"Booth live dashboard","settings":[],"presets":[{"name":"Booth live dashboard"}]}
 {% endschema %}
+
 

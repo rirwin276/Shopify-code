@@ -6,7 +6,12 @@
 {{ content_for_header }}
 {{ 'ss-dashboard-home-theme.css' | asset_url | stylesheet_tag }}
 {{ 'ss-booth-real.css' | asset_url | stylesheet_tag }}
-<script>try{if(sessionStorage.getItem('ss-vfw-booth-unlocked-2026')==='1')document.documentElement.classList.add('sbr-unlocked')}catch(e){}</script>
+<script>
+try {
+  if(sessionStorage.getItem('ss-vfw-booth-unlocked-2026')==='1')document.documentElement.classList.add('sbr-unlocked');
+  if(sessionStorage.getItem('ss-vfw-booth-demo-started-2026')==='1')document.documentElement.classList.add('sbr-started');
+} catch(e) {}
+</script>
 </head>
 <body class="ss-booth-page">
 {% if settings.ss_vfw_booth_enabled %}
@@ -19,11 +24,42 @@
     <input id="sbr-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required autocomplete="off">
     <p class="sbr-pin-error" id="sbr-pin-error" role="alert" hidden>That code doesn't match. Try again.</p>
     <button type="submit">Open booth dashboard</button>
-    <p>Admin actions use your normal Shopify sign-in. This code only opens the booth screen.</p>
+    <p>One-time booth setup. Visitors tap Start Demo without entering a code.</p>
   </form>
 </div>
+<div class="sbr-attract" id="sbr-attract" aria-label="Stella and Sage booth welcome" hidden>
+  <div class="sbr-attract-art">
+    <span class="sbr-attract-overline">CORONADO VFW CHRISTMAS VENDOR MARKET · INTERACTIVE DEMO</span>
+    <div class="sbr-attract-logo">
+      <img src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/Stella_and_Sage_logo_png.png?v=1764571478"
+        alt="Stella and Sage logo" width="300" height="300">
+    </div>
+    <div class="sbr-attract-chip"><span class="sbr-status-dot"></span> BUILT AUTOMATICALLY · ORDERED INDIVIDUALLY</div>
+  </div>
+  <div class="sbr-attract-content">
+    <span class="sbr-attract-eyebrow">YOUR LOGO. YOUR GROUP. YOUR STORE.</span>
+    <h1>Team merch without the team merch manager.</h1>
+    <p>Turn one logo into a complete private shop with shirts, hoodies, and more. Everyone chooses their own size, pays online, and receives their own order.</p>
+    <div class="sbr-attract-points">
+      <div><strong>01</strong><span>Explore real group stores</span></div>
+      <div><strong>02</strong><span>See how Admin Powers works</span></div>
+      <div><strong>03</strong><span>Try personalizing your gear</span></div>
+    </div>
+    <button type="button" class="sbr-attract-start" data-sbr-start>Start the 60-second demo <span aria-hidden="true">→</span></button>
+    <p class="sbr-attract-note">Hands-on and self-guided. No signup, purchase, or pressure. Ask us about a free store for your team, business, unit, or event.</p>
+  </div>
+</div>
 <main id="MainContent">{{ content_for_layout }}</main>
+<div class="sbr-tour" id="sbr-tour" aria-label="How to use this demonstration" tabindex="-1" hidden>
+  <div class="sbr-tour-top"><strong>YOUR TOUR</strong><span data-sbr-tour-count>STEP 1 OF 3</span></div>
+  <p data-sbr-tour-text></p>
+  <div class="sbr-tour-actions">
+    <button type="button" class="sbr-tour-skip" data-sbr-tour-skip>Explore on my own</button>
+    <button type="button" class="sbr-tour-next" data-sbr-tour-next>Next tip →</button>
+  </div>
+</div>
 {{ 'ss-booth-pin.js' | asset_url | script_tag }}
+{{ 'ss-booth-attract.js' | asset_url | script_tag }}
 {% else %}
 <div class="sbr-offline" role="status">
   <div class="sbr-offline-card">
@@ -36,4 +72,5 @@
 {% endif %}
 </body>
 </html>
+
 

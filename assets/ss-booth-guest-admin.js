@@ -7,10 +7,7 @@ var cfg=window.SSAP||{};
 if(!cfg.isBoothDemo||cfg.shopHandle!=='vfw-christmas-vendor-market-3978')return;
 var sessionKey='ss-vfw-booth-pin-2026',pin='';
 try{pin=sessionStorage.getItem(sessionKey)||'';}catch(_){}
-if(!/^[0-9]{4}$/.test(pin)){
-  window.location.replace('/pages/request-storefront-form?view=booth&kiosk=1');
-  return;
-}
+if(!/^[0-9]{4}$/.test(pin))pin='';
 document.documentElement.classList.add('ss-vfw-booth-admin-guest');
 var panel=document.querySelector('.ap-wrap--vfw-booth');
 var state=window.SSProspectDemo={
@@ -85,7 +82,43 @@ style.textContent='.ss-vfw-booth-admin-guest .ap-booth-safety-label{display:inli
  '.ss-vfw-booth-admin-guest .ap-prospect-demo-notice{background:#e9f1f2;border:1px solid #a9bfc1;color:#244151;padding:15px;border-radius:12px;margin:10px 0 18px}'+
  '.ss-vfw-booth-admin-guest .ap-product-row a.ap-edit-placement-btn{background:#f1ede1;color:#13283c;border:1px solid #b7a36a;border-radius:8px;padding:10px}';
 document.head.appendChild(style);
-hideProtected();renderProducts();bootstrap();
+function askForBoothCode(){
+  if(document.getElementById('ssVfwBoothCodeGate'))return;
+  var gate=document.createElement('section');
+  gate.id='ssVfwBoothCodeGate';
+  gate.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#faf9f5;display:grid;place-items:center;padding:18px';
+  var form=document.createElement('form');
+  form.style.cssText='width:min(410px,100%);background:white;border:1px solid #dad9d1;border-radius:17px;padding:28px;display:grid;gap:12px;box-shadow:0 15px 50px #14223820';
+  var title=document.createElement('h2');title.textContent='VFW Booth Admin';title.style.margin='0';
+  var help=document.createElement('p');help.textContent='Enter your booth code to access the VFW demonstration. No Shopify sign-in is needed.';
+  var codeInput=document.createElement('input');codeInput.type='password';codeInput.inputMode='numeric';
+  codeInput.maxLength=4;codeInput.pattern='[0-9]{4}';codeInput.required=true;codeInput.autocomplete='off';
+  codeInput.setAttribute('aria-label','Booth access code');codeInput.placeholder='4-digit code';
+  codeInput.style.cssText='min-height:51px;border:1px solid #9cabb0;border-radius:8px;padding:12px;font-size:20px;letter-spacing:.2em;text-align:center';
+  var feedback=document.createElement('p');feedback.setAttribute('role','status');
+  feedback.style.cssText='color:#94382b;margin:0;font-size:12px';feedback.hidden=true;
+  var button=document.createElement('button');button.type='submit';button.textContent='Open Admin Powers';
+  button.style.cssText='min-height:49px;background:#142238;color:#fff;border:0;border-radius:8px;font-weight:750';
+  form.append(title,help,codeInput,feedback,button);gate.appendChild(form);document.body.appendChild(gate);
+  form.addEventListener('submit',function(event){
+    event.preventDefault();
+    pin=codeInput.value.trim();button.disabled=true;button.textContent='Verifying code…';
+    bootstrap().then(function(verified){
+      button.disabled=false;button.textContent='Open Admin Powers';
+      if(!verified){
+        pin='';codeInput.value='';feedback.hidden=false;
+        feedback.textContent=state.lastError||'Booth authorization unavailable. Please retry.';
+        codeInput.focus();return;
+      }
+      try{sessionStorage.setItem(sessionKey,pin);}catch(_){}
+      gate.remove();
+    });
+  });
+  codeInput.focus();
+}
+hideProtected();renderProducts();
+if(pin){bootstrap().then(function(verified){if(!verified)askForBoothCode();});}
+else askForBoothCode();
 // Keep the event session fresh if the booth display has been left open.
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&state.token)bootstrap();});
 })();

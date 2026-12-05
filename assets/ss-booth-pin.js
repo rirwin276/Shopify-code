@@ -4,7 +4,7 @@
   var form=document.getElementById('sbr-pin-form');
   var input=document.getElementById('sbr-pin');
   var error=document.getElementById('sbr-pin-error');
-  function unlock(){document.documentElement.classList.add('sbr-unlocked');}
+  function unlock(){document.documentElement.classList.add('sbr-unlocked');document.dispatchEvent(new Event('sbr:unlocked'));}
   try{if(sessionStorage.getItem(key)==='1')unlock();}catch(_){}
   if(!form||!input)return;
   form.addEventListener('submit',function(e){
