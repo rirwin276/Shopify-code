@@ -1,51 +1,45 @@
-<div class="sbr-attract" id="sbr-attract" aria-label="Stella and Sage interactive booth welcome" hidden>
-  <div class="sbr-cover-2026">
-    <section class="sbr-cover-message">
-      <div class="sbr-cover-brand">
-        <img class="sbr-cover-logo" src="{{ settings.logo | image_url: width: 800 }}"
-          alt="Stella and Sage Company, gold trident and S logo" width="240" height="240">
-        <span class="sbr-cover-event">CORONADO VFW · INTERACTIVE SHOWROOM · BUILD 12.05.5</span>
+<div class="sbr-attract" id="sbr-attract" aria-label="Try Stella and Sage at the Coronado VFW booth" hidden>
+  <div class="sbr2-cover">
+    <header class="sbr2-cover-top">
+      <div class="sbr2-cover-brand">
+        {% if settings.logo != blank %}
+          <img src="{{ settings.logo | image_url: width: 420 }}" alt="Stella and Sage Company" width="94" height="94" loading="eager">
+        {% endif %}
+        <div><strong>STELLA &amp; SAGE</strong><small>THE EASY WAY TO DO GROUP MERCH</small></div>
       </div>
-      <div class="sbr-cover-copy">
-        <p class="sbr-cover-eyebrow">ONE LOGO. A WHOLE TEAM STORE.</p>
-        <h1>Team merch.<span>Without the work.</span></h1>
-        <p class="sbr-cover-subtitle">We build the online shop. Your group chooses what they want, orders individually, and gets everything shipped to their door.</p>
-        <button type="button" class="sbr-cover-cta" data-sbr-start>
-          <span><strong>TRY IT YOURSELF</strong><small>Tap to explore the live demo</small></span>
-          <span class="sbr-cover-arrow" aria-hidden="true">→</span>
-        </button>
-        <p class="sbr-cover-assurance"><span aria-hidden="true">✓</span> 60-second walkthrough <span aria-hidden="true">·</span> No login <span aria-hidden="true">·</span> No purchase</p>
-      </div>
-    </section>
-    <section class="sbr-cover-gallery" aria-label="Real merchandise created using Stella and Sage">
-      <div class="sbr-cover-gallery-head">
-        <div><span class="sbr-cover-live-dot"></span> REAL STORES. REAL GEAR.</div>
-        <div class="sbr-cover-gallery-logo-plaque" aria-label="Stella and Sage company branding">
-          <img class="sbr-cover-gallery-brand" src="{{ settings.logo | image_url: width: 800 }}" alt="Stella and Sage gold trident logo" width="92" height="92">
+      <div class="sbr2-event-note"><span class="sbr2-pulse" aria-hidden="true"></span> CORONADO VFW · HANDS-ON DEMO · 12.05.6</div>
+    </header>
+
+    <main class="sbr2-cover-main">
+      <div class="sbr2-cover-pitch">
+        <p class="sbr2-kicker">THE EASIEST TEAM STORE. FOR MORE THAN JUST TEAMS.</p>
+        <h1>YOUR GROUP.<br><em>YOUR STORE.</em><br>THAT EASY.</h1>
+        <p class="sbr2-cover-desc">We build the online merch store. Your people pick their gear, pay for themselves, and get it shipped right to their door. <strong>You never have to manage a shirt order again.</strong></p>
+
+        <div class="sbr2-cover-actions">
+          <button class="sbr2-cover-start" type="button" data-sbr-start><span><b>TRY THE LIVE DEMO</b><small>Make a product. Browse real stores. No login.</small></span><span class="sbr2-cover-go" aria-hidden="true">↗</span></button>
+          <button class="sbr2-cover-handoff" type="button" data-sbr-qr-open><span aria-hidden="true">▦</span> Take it home — scan to create yours</button>
         </div>
-        <strong>See what your logo can become.</strong>
+
+        <div class="sbr2-uses" aria-label="Popular ways to use Stella and Sage"><span>SPORTS TEAMS</span><i></i><span>CLUBS</span><i></i><span>SMALL BUSINESSES</span><i></i><span>EVENTS &amp; TRIPS</span></div>
       </div>
-      <div class="sbr-cover-products">
-        <div class="sbr-cover-product sbr-cover-product-large">
-          <img src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/mockup_vfw-christmas-vendor-market-3978_2db49c13_front_athletic-heather_dfe50cec-5e19-4b7c-b398-4e411c5a254f.jpg?v=1796456164"
-            alt="Actual VFW Christmas market Stella and Sage pullover hoodie" width="480" height="480" fetchpriority="high">
-          <span>HOODIES</span>
+
+      <div class="sbr2-stage" aria-label="Actual merchandise created with Stella and Sage">
+        <div class="sbr2-stage-orbit" aria-hidden="true"></div>
+        <div class="sbr2-stage-top"><span>THE POSSIBILITIES</span><strong>SHIRTS · HOODIES · HATS · MORE</strong></div>
+        <div class="sbr2-stage-merch" aria-hidden="true">
+          <img class="sbr2-merch-hoodie" src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/mockup_vfw-christmas-vendor-market-3978_2db49c13_front_athletic-heather_dfe50cec-5e19-4b7c-b398-4e411c5a254f.jpg?v=1796456164" alt="" width="550" height="550" loading="eager">
+          <img class="sbr2-merch-tee" src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__BC3001_front__athletic-heather__front_mockup_db1be7e2-ca22-453a-b531-58459eb4c69a.jpg?v=1796456028" alt="" width="370" height="370" loading="eager">
+          <img class="sbr2-merch-cap" src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__39165_front_dtflex__navy-white-navy__front_mockup_f37c2581-a989-4411-b25a-522925d7502a.jpg?v=1796455933" alt="" width="320" height="320" loading="eager">
         </div>
-        <div class="sbr-cover-product">
-          <img src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__BC3001_front__athletic-heather__front_mockup_db1be7e2-ca22-453a-b531-58459eb4c69a.jpg?v=1796456028"
-            alt="Actual VFW Christmas market Stella and Sage T-shirt" width="300" height="300">
-          <span>TEAM TEES</span>
-        </div>
-        <div class="sbr-cover-product">
-          <img src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__39165_front_dtflex__navy-white-navy__front_mockup_f37c2581-a989-4411-b25a-522925d7502a.jpg?v=1796455933"
-            alt="Actual VFW Christmas market Stella and Sage trucker cap" width="300" height="300">
-          <span>HATS + MORE</span>
-        </div>
+        <div class="sbr2-stage-bottom"><span>ACTUAL GEAR FROM AN ACTIVE STORE</span><strong>YOUR LOGO COULD BE NEXT.</strong></div>
       </div>
-      <div class="sbr-cover-gallery-bottom">
-        <strong>NO MINIMUMS.</strong><span>NO SIZE FORMS.</span><span>NO UPFRONT INVENTORY.</span>
-      </div>
-    </section>
+    </main>
+
+    <footer class="sbr2-cover-proof">
+      <div><span>01</span><strong>FREE TO CREATE</strong><small>No setup fees</small></div>
+      <div><span>02</span><strong>NO MINIMUM ORDERS</strong><small>One shirt or a hundred</small></div>
+      <div><span>03</span><strong>INDIVIDUAL SHIPPING</strong><small>No handoffs · Free U.S. shipping</small></div>
+    </footer>
   </div>
 </div>
-

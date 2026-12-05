@@ -17,9 +17,9 @@ var tourCount=document.querySelector('[data-sbr-tour-count]');
 var replay=document.querySelector('[data-sbr-tour-replay]');
 var idleTimer=null,hiddenAt=0,step=0;
 var steps=[
- {target:'.sbr-new-store',text:'Make a free team store in minutes: upload one logo, and Stella & Sage handles the setup. No inventory, no minimum order, no chasing people for sizes.'},
- {target:'.sbr-stores',text:'Tap Shop Store to explore actual shirts and hoodies. Each family picks their size, pays separately, and gets their order shipped to them.'},
- {target:'.sbr-vfw .sbr-admin',text:'Want more control? Try VFW Admin Powers to add products, edit your look, or personalize gear. Tap Skip tips to explore freely.'}
+ {target:'.sbr2-path-feature',text:'Try making a real product for the VFW demo store. Pick an item, explore colors and Name & Number, and see how easy it is.'},
+ {target:'.sbr2-store-grid',text:'These are actual shops used by sports teams, clubs and other groups. Everyone can order and receive their own gear.'},
+ {target:'.sbr2-path-qr',text:'Want one for a team, business, event, club or family trip? Scan the QR code and create a free shop on your phone.'}
 ];
 function isUnlocked(){return document.documentElement.classList.contains('sbr-unlocked');}
 function hasStarted(){try{return sessionStorage.getItem(KEY)==='1';}catch(_){return false;}}
@@ -119,5 +119,6 @@ if(isUnlocked()&&hasStarted())document.documentElement.classList.add('sbr-starte
 if(cover)cover.hidden=false;
 resetIdle();
 })();
+
 
 

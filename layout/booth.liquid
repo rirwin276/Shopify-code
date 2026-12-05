@@ -6,6 +6,7 @@
 {{ content_for_header }}
 {{ 'ss-dashboard-home-theme.css' | asset_url | stylesheet_tag }}
 {{ 'ss-booth-real.css' | asset_url | stylesheet_tag }}
+{{ 'ss-booth-experience-12056.css' | asset_url | stylesheet_tag }}
 <script>
 try {
   if(sessionStorage.getItem('ss-vfw-booth-unlocked-2026')==='1')document.documentElement.classList.add('sbr-unlocked');
@@ -24,7 +25,7 @@ try {
     <input id="sbr-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required autocomplete="off">
     <p class="sbr-pin-error" id="sbr-pin-error" role="alert" hidden>That code doesn't match. Try again.</p>
     <button type="submit">Unlock booth demo</button>
-    <p>Owner-only setup · Unlock lasts until this Safari tab session ends.</p>
+    <p>Owner-only setup · Unlock lasts until this browser tab session ends.</p>
   </form>
 </div>
 {% render 'ss-booth-cover' %}
