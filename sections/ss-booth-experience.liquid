@@ -22,16 +22,16 @@
       <p>Stella &amp; Sage creates private team stores automatically. Your group gets shirts, hoodies and more, and everyone places their own order. No inventory, no minimums, no collecting money.</p>
     </div>
     <div class="b4-proofline"><div><strong>2 minutes</strong><span>Tell us about your group</span></div><div><strong>About 15 minutes</strong><span>Automated store build</span></div><div><strong>Always free</strong><span>No store setup charge</span></div></div>
-    <div class="b4-section-heading"><div><h2>See real group stores</h2><p>Select an example below. These are read-only snapshots of merchandise from real Stella &amp; Sage stores.</p></div><button type="button" data-go="builder" class="b4-mini-button">Try your logo <span>→</span></button></div>
+    <div class="b4-section-heading"><div><h2>Your demo dashboard</h2><p>Like your normal store dashboard: open any sample shop and explore its controls. The VFW event shop is your hands-on sandbox.</p></div><button type="button" data-go="builder" class="b4-mini-button">Try your logo <span>→</span></button></div>
     <div class="b4-store-tiles" data-store-tiles></div>
-    <div class="b4-next"><div><h3>Your team’s store can look this good.</h3><p>Choose an example, explore its products, then try the product builder without needing to sign in.</p></div><button type="button" class="b4-primary" data-go="store">Explore a storefront →</button></div>
+    <div class="b4-next"><div><h3>Your team’s store can look this good.</h3><p>Open the VFW Christmas Market, choose Admin Powers, and create a product using the event logo. No sign-in and no changes to the real store.</p></div><button type="button" class="b4-primary" data-go="store">Explore a storefront →</button></div>
   </section>
 
   <section data-view="store" class="b4-view" hidden>
     <div class="b4-view-heading"><div><p class="b4-eyebrow">A REAL GROUP STORE EXPERIENCE</p><h1>Shop the team's gear.</h1><p>Pick an example store, explore products, or see what the organizer controls.</p></div><button type="button" class="b4-subtle" data-go="dashboard">All example stores</button></div>
     <div class="b4-store-picker" role="group" aria-label="Choose an example store" data-store-picker></div>
     <div class="b4-store-shell">
-      <div class="b4-store-banner" data-store-banner><p>OFFICIAL GROUP GEAR</p><h2 data-shop-name>Sapphire Shooters</h2><p>Made for the team. Ordered by you.</p></div>
+      <div class="b4-store-banner" data-store-banner><img data-store-logo src="" alt="" hidden><div><p>GROUP GEAR · SHOP PREVIEW</p><h2 data-shop-name>VFW Christmas Vendor Market</h2><p data-shop-welcome>Made for the group. Ordered by you.</p></div></div>
       <div class="b4-shop-toolbar"><div><strong>Team collection</strong><span data-store-count></span></div><div><button type="button" data-shop-filter="all" aria-pressed="true">All</button><button type="button" data-shop-filter="tops" aria-pressed="false">Tees</button><button type="button" data-shop-filter="fleece" aria-pressed="false">Hoodies</button><button type="button" data-shop-filter="other" aria-pressed="false">Extras</button></div></div>
       <div class="b4-shop-grid" data-shop-products></div>
       <div class="b4-shop-foot">Browse-only sample. Orders, customer details, and access to the real store are not available here.</div>
@@ -53,10 +53,19 @@
         </div>
       </aside>
       <div class="b4-admin-main">
-        <div class="b4-admin-panel" data-admin-panel="products"><div class="b4-admin-heading"><div><h2>Manage the gear</h2><p>Add products, personalize designs, and decide what your team sees.</p></div><button type="button" class="b4-primary" data-go="builder">+ Design a demo product</button></div><div class="b4-admin-grid" data-admin-products></div><p class="b4-safe-note">Editing, hiding, deleting and pricing existing products are disabled here. The product builder creates temporary demo items only.</p></div>
-        <div class="b4-admin-panel" data-admin-panel="appearance" hidden><h2>Make it feel like your team.</h2><p>Organizers can customize the store's colors, hero message and appearance.</p><div class="b4-preview-card" data-appearance-card><span>STORE LOOK &amp; FEEL</span><h3 data-appearance-name></h3><p>Team gear. Made just for us.</p></div><p class="b4-safe-note">Appearance controls are preview-only on this shared iPad.</p></div>
+        <div class="b4-admin-panel" data-admin-panel="products"><div class="b4-admin-heading"><div><h2>Manage the gear</h2><p>Add products, personalize designs, and decide what your team sees.</p></div><button type="button" class="b4-primary" data-go="builder">+ Design a demo product</button></div><div class="b4-admin-grid" data-admin-products></div><p class="b4-safe-note" data-admin-safety-note>These controls modify only the booth demonstration. No real store products or orders can be changed.</p></div>
+        <div class="b4-admin-panel" data-admin-panel="appearance" hidden>
+          <h2>Make it feel like your group.</h2><p>See how owners can customize their store's colors and welcome message.</p>
+          <div class="b4-preview-card" data-appearance-card><span>STORE LOOK &amp; FEEL · DEMO</span><h3 data-appearance-name></h3><p data-appearance-welcome>Team gear. Made just for us.</p></div>
+          <div class="b4-edit-appearance" data-appearance-controls>
+            <label>Store color <input type="color" data-appearance-color value="#102f4a"></label>
+            <label>Welcome message <input type="text" data-appearance-message maxlength="90" value="Welcome to the VFW Christmas Vendor Market!"></label>
+            <button type="button" class="b4-primary" data-appearance-save>Update demo appearance</button>
+          </div>
+          <p class="b4-safe-note">Only this iPad's demo changes. No real store is affected.</p>
+        </div>
         <div class="b4-admin-panel" data-admin-panel="members" hidden><h2>Invite the whole group.</h2><p>Share a private store link, invite members, and manage who can shop or help with administration.</p><div class="b4-sample-action">Invite members <span>Disabled in booth mode</span></div><div class="b4-sample-action">Add an admin <span>Disabled in booth mode</span></div></div>
-        <div class="b4-admin-panel" data-admin-panel="settings" hidden><h2>Your store stays yours.</h2><p>Store owners can choose which products appear, adjust products later, and manage access from their dashboard.</p><div class="b4-sample-action">Store access <span>Demo view only</span></div><div class="b4-sample-action">Archive or delete store <span>Disabled in booth mode</span></div></div>
+        <div class="b4-admin-panel" data-admin-panel="settings" hidden><h2>Your store stays yours.</h2><p>Organizers control their products and who can access their store.</p><div class="b4-sample-action">Private store access <span>Preview only · no real link shared</span></div><div class="b4-sample-action">Orders and payouts <span>Disabled in booth mode</span></div><div class="b4-sample-action">Archive or delete store <span>Disabled in booth mode</span></div></div>
       </div>
     </div>
     <div class="b4-next"><div><h3>The best part? No team-merch manager needed.</h3><p>Keep the team look consistent while everyone chooses and buys their own gear.</p></div><button type="button" class="b4-primary" data-go="builder">Try building a product →</button></div>
@@ -94,8 +103,10 @@
             <button type="button" data-content="blank" aria-pressed="false">Blank</button>
           </div>
           <div data-logo-controls>
-            <label class="b4-upload">Choose logo from Photos or Files<input type="file" data-logo-upload accept="image\></label>
+            <button type="button" class="b4-event-logo-button" data-vfw-logo>Use the VFW Christmas event logo</button>
+            <label class="b4-upload">Or select a logo from Photos or Files<input type="file" data-logo-upload accept="image/*"></label>
             <p class="b4-file-status" data-file-status role="status">AirDrop a logo, then choose it here. PNG, JPG or WebP.</p>
+            <details class="b4-airdrop-help"><summary>How to send a logo to this iPad</summary><p>On the visitor's iPhone: open the logo in Photos or Files → Share → AirDrop → select this iPad. Accept it here, then choose the image above. Some transfers need an AirDrop code.</p></details>
             <label class="b4-checkbox"><input type="checkbox" data-remove-white> Remove plain white background <small>(simple graphics only)</small></label>
             <div class="b4-size-control"><label for="b4-art-size">Artwork size</label><input type="range" id="b4-art-size" min="25" max="100" step="5" value="65" data-art-size><output data-art-size-label>65%</output></div>
             <button type="button" data-clear-logo class="b4-text-button">Clear uploaded logo</button>
@@ -109,7 +120,7 @@
           </div>
           <div data-blank-controls hidden class="b4-safe-note">No artwork on this side. You can leave the back blank, or put a name and number on it.</div>
         </div>
-        <div class="b4-control-bottom"><button type="button" class="b4-primary" data-add-product>Add to my demo store →</button><p>Temporary preview only. At most two custom products; no changes to the live Shopify store.</p><button type="button" data-go="store" class="b4-text-button">View the example storefront</button></div>
+        <div class="b4-control-bottom"><button type="button" class="b4-primary" data-add-product>Add to my demo store →</button><p>Temporary demo products only. No checkout, no orders, and no changes to the live Shopify store.</p><button type="button" data-go="store" class="b4-text-button">View the example storefront</button></div>
       </div>
     </div>
   </section>
@@ -433,4 +444,7 @@
   ]
 }
 {% endschema %}
+
+
+
 

@@ -20,10 +20,11 @@ var stores,models;
 try{
   stores=JSON.parse($('[data-booth-store-data]').textContent);
   models=JSON.parse($('[data-booth-products]').textContent);
-  if(!Array.isArray(stores)||stores.length!==4||!Array.isArray(models)||models.length!==5)throw Error('invalid demo content');
+  if(!Array.isArray(stores)||stores.length!==5||!Array.isArray(models)||models.length!==5)throw Error('invalid demo content');
 }catch(e){var fallback=$('[data-view="dashboard"]');fallback.innerHTML='<h1>Demo unavailable</h1><p>Refresh the page to load the sample stores.</p>';return;}
-var screen='dashboard',storeIndex=0,modelIndex=0,colorIndex=0,side='back';
+var screen='dashboard',storeIndex=0,modelIndex=0,colorIndex=0,side='front';
 var mode={front:'logo',back:'name'},sizePct=65,positions={},fontKey='varsity_prime',fill='#ffffff',outline='#0d9488';
+var appearance={},hiddenProducts={};
 var logoImage=null,logoData='',logoName='',logoFormat='',created=[],currentAdmin='products',shopFilter='all';
 var fontRegistry={
   varsity_prime:{family:'Graduate',weight:400,style:'normal',stroke:.045},
@@ -38,7 +39,7 @@ var letterPalette=[
   {name:'Gold',hex:'#b7a36a'},{name:'Teal',hex:'#0d9488'},
   {name:'Red',hex:'#c8102e'},{name:'Royal',hex:'#2456c4'}
 ];
-var colorsByStore=['#102f4a','#203e6c','#254a39','#343434'];
+var colorsByStore=['#112f4c','#102f4a','#203e6c','#254a39','#343434'];
 var safeNum=function(n){return Number.isFinite(Number(n))?Number(n):0;};
 function make(tag,className,text){var n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;}
 function safeImage(url,width){try{
@@ -54,6 +55,7 @@ function hasBack(){return !!(currentModel().back&&currentColor().back);}
 function positionKey(){return currentModel().id+'-'+side;}
 function currentPosition(){var key=positionKey();if(!positions[key])positions[key]={x:.5,y:.42,size:65};return positions[key];}
 function setScreen(name){
+  if(name==='builder'&&storeIndex!==0)storeIndex=0;
   screen=['dashboard','store','admin','builder'].indexOf(name)>=0?name:'dashboard';
   $$('[data-view]').forEach(function(v){v.hidden=v.dataset.view!==screen;});
   $$('[data-go]').forEach(function(b){if(b.closest('.b4-navigation')){if(b.dataset.go===screen)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});
@@ -69,14 +71,24 @@ function selectStore(idx){storeIndex=Math.max(0,Math.min(stores.length-1,Number(
 function renderDashboard(){
   var wrap=$('[data-store-tiles]');wrap.replaceChildren();
   stores.forEach(function(store,index){
-    var card=make('button','b4-store-tile');card.type='button';card.setAttribute('aria-label','View '+store.name+' sample storefront');
-    var pic=make('img');pic.src=safeImage(store.products[0]&&store.products[0].image,500);pic.alt=store.name+' apparel example';pic.width=460;pic.height=360;pic.loading='lazy';
-    var content=make('span','b4-tile-content');
-    content.append(make('strong','b4-tile-title',store.name),make('span','b4-tile-sub',store.category),
-      make('span','b4-tile-open',store.products.length+' sample items · Explore →'));
-    card.append(pic,content);
-    card.addEventListener('click',function(){selectStore(index);setScreen('store');});
-    wrap.appendChild(card);
+    var row=make('div','b4-portal-card'+(store.editable?' b4-portal-featured':''));
+    var logo=make('span','b4-portal-logo'),pic=make('img');
+    pic.src=safeImage(store.logo||(store.products[0]&&store.products[0].image),250);
+    pic.alt=store.name+(store.logo?' event logo':' sample products');
+    pic.width=75;pic.height=75;pic.loading=index<2?'eager':'lazy';logo.appendChild(pic);
+    var identity=make('div','b4-portal-identity');
+    identity.append(make('strong','',store.name),make('small','',store.category));
+    var count=make('span','b4-portal-meta',store.products.length+' products · '+(store.editable?'VFW event demo':'Sample storefront'));
+    var status=make('span','b4-portal-status',store.editable?'VFW EVENT · EDITABLE DEMO':'EXAMPLE · READ ONLY');
+    var actions=make('div','b4-portal-actions');
+    var view=make('button','b4-mini-button','View store');view.type='button';
+    view.addEventListener('click',function(){storeIndex=index;shopFilter='all';setScreen('store');});
+    var admin=make('button','b4-mini-button b4-outline-button',store.editable?'Admin Powers':'View admin');
+    admin.type='button';
+    admin.addEventListener('click',function(){storeIndex=index;currentAdmin='products';setScreen('admin');});
+    actions.append(view,admin);
+    row.append(logo,identity,count,status,actions);
+    wrap.appendChild(row);
   });
 }
 function classifyProduct(name){
@@ -87,13 +99,16 @@ function classifyProduct(name){
 }
 function renderStore(){
   var s=formatStore(),banner=$('[data-store-banner]');
-  banner.style.setProperty('--store-color',colorsByStore[storeIndex]);
+  banner.style.setProperty('--store-color',(appearance[storeIndex]&&appearance[storeIndex].color)||colorsByStore[storeIndex]);
+  var storeLogo=$('[data-store-logo]');storeLogo.hidden=!s.logo;if(s.logo){storeLogo.src=safeImage(s.logo,250);storeLogo.alt=s.name+' logo';}
+  $('[data-shop-welcome]').textContent=((appearance[storeIndex]&&appearance[storeIndex].message)||'Made for the group. Ordered by you.');
   $('[data-shop-name]').textContent=s.name;
   var picker=$('[data-store-picker]');picker.replaceChildren();
   stores.forEach(function(store,index){var b=make('button','',store.name);b.type='button';b.setAttribute('aria-pressed',String(index===storeIndex));
     b.addEventListener('click',function(){storeIndex=index;shopFilter='all';renderStore();});picker.appendChild(b);});
   $$('[data-shop-filter]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.shopFilter===shopFilter));});
-  var data=s.products.filter(function(p){return shopFilter==='all'||classifyProduct(p.name)===shopFilter;});
+  var hides=hiddenProducts[s.id]||[];
+  var data=s.products.filter(function(p,index){return hides.indexOf(index)<0&&(shopFilter==='all'||classifyProduct(p.name)===shopFilter);});
   var temporary=created.filter(function(p){return p.storeIndex===storeIndex&&(shopFilter==='all'||classifyProduct(p.name)===shopFilter);});
   $('[data-store-count]').textContent=(data.length+temporary.length)+' items shown';
   var grid=$('[data-shop-products]');grid.replaceChildren();
@@ -108,7 +123,7 @@ function renderStore(){
     var card=make('div','b4-shop-item'),picture=make('img'),name=make('strong','',p.name);
     picture.src=safeImage(p.image,500);picture.alt=p.name;picture.width=300;picture.height=300;picture.loading='lazy';
     var stack=make('div','b4-created-stack');stack.appendChild(picture);
-    if(p.logo&&/^data:image\/png;base64,/.test(p.logo)){
+    if(p.logo&&(/^data:image\/png;base64,/.test(p.logo)||safeImage(p.logo))){
       var logoOverlay=make('img','b4-created-logo');logoOverlay.src=p.logo;logoOverlay.alt='';
       logoOverlay.style.left=(p.box[0]+p.box[2]*p.position.x)+'%';
       logoOverlay.style.top=(p.box[1]+p.box[3]*p.position.y)+'%';
@@ -137,24 +152,47 @@ function openProductDetails(p){
   if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
 }
 function renderAdmin(){
-  var s=formatStore();
-  $('[data-admin-name]').textContent=s.name;
-  $('[data-admin-avatar]').textContent=s.name.split(' ').slice(0,2).map(function(x){return x[0];}).join('').toUpperCase();
-  $('[data-appearance-name]').textContent=s.name;
-  $('[data-appearance-card]').style.background=colorsByStore[storeIndex];
+  var store=formatStore(),editable=!!store.editable,preview=appearance[storeIndex]||{};
+  $('[data-admin-name]').textContent=store.name;
+  $('[data-admin-avatar]').textContent=store.name.split(' ').slice(0,2).map(function(x){return x[0];}).join('').toUpperCase();
+  $('[data-appearance-name]').textContent=store.name;
+  $('[data-appearance-card]').style.background=preview.color||colorsByStore[storeIndex];
+  $('[data-appearance-welcome]').textContent=preview.message||'Team gear. Made just for us.';
+  $('[data-appearance-controls]').hidden=!editable;
+  if(editable){
+    $('[data-appearance-color]').value=preview.color||colorsByStore[storeIndex];
+    $('[data-appearance-message]').value=preview.message||'Welcome to the VFW Christmas Vendor Market!';
+  }
   $$('[data-admin-view]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.adminView===currentAdmin));});
   $$('[data-admin-panel]').forEach(function(p){p.hidden=p.dataset.adminPanel!==currentAdmin;});
+  $('[data-admin-safety-note]').textContent=editable?'Changes to visibility and products affect only this booth demo. The real VFW store is unchanged.':'Read-only example. To design and edit temporary products, choose the VFW event store.';
   var grid=$('[data-admin-products]');grid.replaceChildren();
-  s.products.slice(0,6).forEach(function(p){
+  var hides=hiddenProducts[store.id]||[];
+  store.products.slice(0,editable?12:6).forEach(function(p,index){
     var card=make('div','b4-admin-product'),picture=make('img');
-    picture.src=safeImage(p.image);picture.alt=p.name;picture.width=240;picture.height=180;
-    var disabled=make('button','','Edit design · Demo only');disabled.disabled=true;disabled.title='Existing product editing is disabled on the shared iPad';
-    card.append(picture,make('strong','',p.name),make('small','',p.price),disabled);grid.appendChild(card);
+    picture.src=safeImage(p.image,300);picture.alt=p.name;picture.width=240;picture.height=180;picture.loading='lazy';
+    var status=make('small','',p.price+(hides.indexOf(index)>=0?' · Hidden in demo':''));
+    var action=make('button','',editable?(hides.indexOf(index)>=0?'Show in demo':'Hide in demo'):'Preview only');
+    action.type='button';
+    action.disabled=!editable;
+    if(editable)action.addEventListener('click',function(){
+      var slot=hiddenProducts[store.id]||(hiddenProducts[store.id]=[]);
+      var position=slot.indexOf(index);
+      if(position>=0)slot.splice(position,1);else slot.push(index);
+      renderAdmin();announce('Updated product visibility in the demo only.');
+    });
+    card.append(picture,make('strong','',p.name),status,action);grid.appendChild(card);
   });
   created.filter(function(p){return p.storeIndex===storeIndex;}).forEach(function(p){
-    var card=make('div','b4-admin-product'),pic=make('img');pic.src=safeImage(p.image);pic.alt=p.name;
-    card.append(pic,make('strong','',p.name),make('small','','Just created · demo only'));
-    var edit=make('button','','Try another design');edit.type='button';edit.addEventListener('click',function(){setScreen('builder');});card.appendChild(edit);grid.insertBefore(card,grid.firstChild);
+    var card=make('div','b4-admin-product'),pic=make('img');
+    pic.src=safeImage(p.image,300);pic.alt=p.name;pic.loading='lazy';
+    card.append(pic,make('strong','',p.name),make('small','','Temporary demo design'));
+    var remove=make('button','','Remove demo item');remove.type='button';
+    remove.addEventListener('click',function(){
+      var index=created.indexOf(p);if(index>=0)created.splice(index,1);
+      renderAdmin();announce('Demo product removed.');
+    });
+    card.append(remove);grid.insertBefore(card,grid.firstChild);
   });
 }
 function updateColorOptions(){
@@ -213,7 +251,7 @@ function chooseModel(id){
   var index=models.findIndex(function(p){return p.id===id;});
   if(index<0)return;
   modelIndex=index;colorIndex=0;
-  side=hasBack()?'back':'front';
+  side='front'; // immediately show the event logo on each new product
   renderBuilder();
 }
 function readLogo(file){
@@ -309,15 +347,19 @@ function renderInks(){
   });
 }
 function addDemoProduct(){
-  if(created.length>=2){announce('Two demo products is the maximum. Reset for a fresh start.');alert('This shared iPad allows two demo products. Tap Reset demo to start again.');return;}
-  var content=mode[side];
+  if(storeIndex!==0){storeIndex=0;setScreen('builder');return;}
+  if(created.length>=12){announce('This demo already has 12 temporary products. Tap Reset demo for a fresh start.');return;}
   var s=formatStore(),p=currentModel(),c=currentColor();
-  var details=side+' · '+c.name+' · '+(content==='name'?'Name & number':content==='logo'?'Logo preview':'Blank');
-  var pos=currentPosition();
-  created.push({storeIndex:storeIndex,name:p.short+' · Demo design',image:safeImage(c[side]),details:details,
-    logo:content==='logo'?logoData:'',nameText:content==='name'?$('[data-name-input]').value.trim():'',
-    numberText:content==='name'?$('[data-number-input]').value.trim():'',
-    fontFamily:fontObject().family,position:{x:pos.x,y:pos.y,size:pos.size},box:p[side].slice()});
+  var frontMode=mode.front,backMode=hasBack()?mode.back:'blank';
+  var details=c.name+' · Front: '+(frontMode==='logo'?'Event logo':frontMode==='name'?'Name/number':'Blank')+' · Back: '+(backMode==='logo'?'Logo':backMode==='name'?'Name/number':'Blank');
+  var pos=positions[p.id+'-front']||{x:.5,y:.42,size:65};
+  created.push({storeIndex:storeIndex,name:p.short+' · Demo design',image:safeImage(c.front),details:details,
+    logo:frontMode==='logo'?logoData:'',nameText:frontMode==='name'?$('[data-name-input]').value.trim():'',
+    numberText:frontMode==='name'?$('[data-number-input]').value.trim():'',
+    backMode:backMode,backImage:safeImage(c.back),
+    backNameText:backMode==='name'?$('[data-name-input]').value.trim():'',
+    backNumberText:backMode==='name'?$('[data-number-input]').value.trim():'',
+    fontFamily:fontObject().family,position:{x:pos.x,y:pos.y,size:pos.size},box:p.front.slice()});
   announce('Demo product added to '+s.name+'. It was not saved to Shopify.');
   shopFilter='all';setScreen('store');
 }
@@ -358,9 +400,21 @@ root.addEventListener('click',function(event){
   else if(b.hasAttribute('data-side'))setSide(b.dataset.side);
   else if(b.hasAttribute('data-content')){mode[side]=b.dataset.content;applyMode();}
   else if(b.hasAttribute('data-add-product'))addDemoProduct();
+  else if(b.hasAttribute('data-vfw-logo'))applyVfwLogo();
 });
 $('[data-logo-upload]').addEventListener('change',function(e){readLogo(e.target.files&&e.target.files[0]);});
-$('[data-remove-white]').addEventListener('change',processLogo);
+$('[data-remove-white]').addEventListener('change',function(){
+  if(logoImage)processLogo();
+  else if(logoData)$('[data-file-status]').textContent='Background removal is available for uploaded photos. The VFW event logo is already prepared.';
+});
+$('[data-appearance-save]').addEventListener('click',function(){
+  if(!formatStore().editable)return;
+  var color=$('[data-appearance-color]').value;
+  if(!/^#[0-9a-f]{6}$/i.test(color))color='#112f4c';
+  var message=$('[data-appearance-message]').value.trim().slice(0,90);
+  appearance[storeIndex]={color:color,message:message||'Welcome to the VFW Christmas Vendor Market!'};
+  renderAdmin();announce('VFW demo appearance updated. No live store was changed.');
+});
 $('[data-clear-logo]').addEventListener('click',function(){logoData='';logoImage=null;logoName='';$('[data-logo-upload]').value='';$('[data-file-status]').textContent='Logo cleared; ready for another visitor.';refreshLogoImage();});
 $('[data-art-size]').addEventListener('input',function(e){currentPosition().size=safeNum(e.target.value);$('[data-art-size-label]').textContent=currentPosition().size+'%';renderPosition();});
 $('[data-name-input]').addEventListener('input',drawLettering);
@@ -372,11 +426,19 @@ $('[data-product-dialog-close]').addEventListener('click',function(){
 $('[data-product-dialog]').addEventListener('click',function(e){
   if(e.target===this){if(typeof this.close==='function')this.close();else this.removeAttribute('open');}
 });
+function applyVfwLogo(){
+  var store=stores[0];
+  if(!store||!store.logo)return;
+  logoImage=null;logoData=safeImage(store.logo);logoName='VFW Christmas Vendor Market';
+  $('[data-remove-white]').checked=false;
+  $('[data-file-status]').textContent='VFW event logo loaded. AirDrop another image to replace it in this demo.';
+  refreshLogoImage();
+}
 function resetAll(){
   var d=$('[data-product-dialog]');if(d.open){if(typeof d.close==='function')d.close();else d.removeAttribute('open');}
-  storeIndex=0;modelIndex=0;colorIndex=0;side='back';mode={front:'logo',back:'name'};positions={};created=[];currentAdmin='products';shopFilter='all';
+  storeIndex=0;modelIndex=0;colorIndex=0;side='front';mode={front:'logo',back:'name'};positions={};created=[];appearance={};hiddenProducts={};currentAdmin='products';shopFilter='all';
   logoData='';logoImage=null;logoName='';$('[data-remove-white]').checked=false;$('[data-logo-upload]').value='';
-  $('[data-file-status]').textContent='AirDrop a logo, then choose it here. PNG, JPG or WebP.';
+  applyVfwLogo();
   $('[data-name-input]').value='YOUR NAME';$('[data-number-input]').value='7';
   fill='#ffffff';outline='#0d9488';selectFont('varsity_prime');renderInks();setScreen('dashboard');
   announce('The demo has been reset and the uploaded logo cleared.');
@@ -393,8 +455,13 @@ try {
     new window.SSBoothQRCode(qr,{text:target.href,width:100,height:100,useSVG:true,colorDark:'#142238',colorLight:'#ffffff'});
   } else qr.textContent='stellasageco.com';
 } catch (_) { qr.textContent='stellasageco.com'; }
-renderInks();selectFont('varsity_prime');setScreen('dashboard');idle();
+applyVfwLogo();renderInks();selectFont('varsity_prime');setScreen('dashboard');idle();
 })();
+
+
+
+
+
 
 
 
