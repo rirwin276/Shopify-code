@@ -82,43 +82,51 @@ style.textContent='.ss-vfw-booth-admin-guest .ap-booth-safety-label{display:inli
  '.ss-vfw-booth-admin-guest .ap-prospect-demo-notice{background:#e9f1f2;border:1px solid #a9bfc1;color:#244151;padding:15px;border-radius:12px;margin:10px 0 18px}'+
  '.ss-vfw-booth-admin-guest .ap-product-row a.ap-edit-placement-btn{background:#f1ede1;color:#13283c;border:1px solid #b7a36a;border-radius:8px;padding:10px}';
 document.head.appendChild(style);
-function askForBoothCode(){
-  if(document.getElementById('ssVfwBoothCodeGate'))return;
+// The organizer unlocks the booth once on the welcome page.
+// Visitors should never be shown another passcode prompt in Admin Powers.
+function showBackendRetry(){
+  if(document.getElementById('ssVfwBoothBackendNotice'))return;
   var gate=document.createElement('section');
-  gate.id='ssVfwBoothCodeGate';
+  gate.id='ssVfwBoothBackendNotice';
   gate.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#faf9f5;display:grid;place-items:center;padding:18px';
-  var form=document.createElement('form');
-  form.style.cssText='width:min(410px,100%);background:white;border:1px solid #dad9d1;border-radius:17px;padding:28px;display:grid;gap:12px;box-shadow:0 15px 50px #14223820';
-  var title=document.createElement('h2');title.textContent='VFW Booth Admin';title.style.margin='0';
-  var help=document.createElement('p');help.textContent='Enter your booth code to access the VFW demonstration. No Shopify sign-in is needed.';
-  var codeInput=document.createElement('input');codeInput.type='password';codeInput.inputMode='numeric';
-  codeInput.maxLength=4;codeInput.pattern='[0-9]{4}';codeInput.required=true;codeInput.autocomplete='off';
-  codeInput.setAttribute('aria-label','Booth access code');codeInput.placeholder='4-digit code';
-  codeInput.style.cssText='min-height:51px;border:1px solid #9cabb0;border-radius:8px;padding:12px;font-size:20px;letter-spacing:.2em;text-align:center';
-  var feedback=document.createElement('p');feedback.setAttribute('role','status');
-  feedback.style.cssText='color:#94382b;margin:0;font-size:12px';feedback.hidden=true;
-  var button=document.createElement('button');button.type='submit';button.textContent='Open Admin Powers';
-  button.style.cssText='min-height:49px;background:#142238;color:#fff;border:0;border-radius:8px;font-weight:750';
-  form.append(title,help,codeInput,feedback,button);gate.appendChild(form);document.body.appendChild(gate);
-  form.addEventListener('submit',function(event){
-    event.preventDefault();
-    pin=codeInput.value.trim();button.disabled=true;button.textContent='Verifying code…';
+  var card=document.createElement('div');
+  card.style.cssText='width:min(450px,100%);background:white;border:1px solid #d9d7ca;border-radius:18px;padding:28px;display:grid;gap:14px;box-shadow:0 15px 50px #14223820';
+  var heading=document.createElement('h2');heading.textContent='Demo Admin is temporarily unavailable';
+  heading.style.cssText='font-size:22px;line-height:1.2;margin:0;color:#142238';
+  var copy=document.createElement('p');copy.textContent='The booth is already unlocked. The product studio did not connect, so you do not need to enter the code again.';
+  copy.style.cssText='font-size:14px;line-height:1.5;color:#576a78;margin:0';
+  var retry=document.createElement('button');retry.type='button';retry.textContent='Retry Demo Admin';
+  retry.style.cssText='min-height:49px;background:#142238;color:white;border:0;border-radius:9px;font-weight:800;cursor:pointer';
+  var back=document.createElement('a');back.href='/pages/request-storefront-form?view=booth&kiosk=1';
+  back.textContent='← Return to demo dashboard';
+  back.style.cssText='padding:10px;color:#142238;text-align:center;text-decoration:underline;font-weight:700';
+  retry.addEventListener('click',function(){
+    retry.disabled=true;retry.textContent='Connecting…';
     bootstrap().then(function(verified){
-      button.disabled=false;button.textContent='Open Admin Powers';
-      if(!verified){
-        pin='';codeInput.value='';feedback.hidden=false;
-        feedback.textContent=state.lastError||'Booth authorization unavailable. Please retry.';
-        codeInput.focus();return;
-      }
-      try{sessionStorage.setItem(sessionKey,pin);}catch(_){}
-      gate.remove();
+      retry.disabled=false;retry.textContent='Retry Demo Admin';
+      if(verified)gate.remove();
+      else copy.textContent='The VFW product studio is not responding yet. Please return to the demo dashboard and explore the stores.';
     });
   });
-  codeInput.focus();
+  card.append(heading,copy,retry,back);
+  gate.appendChild(card);document.body.appendChild(gate);
 }
 hideProtected();renderProducts();
-if(pin){bootstrap().then(function(verified){if(!verified)askForBoothCode();});}
-else askForBoothCode();
+// Passcode belongs to the owner's one-time booth setup, not visitor navigation.
+var previouslyUnlocked=false;
+try{previouslyUnlocked=sessionStorage.getItem('ss-vfw-booth-unlocked-2026')==='1';}catch(_){}
+if(!pin&&previouslyUnlocked){
+  // Recover from old stored sessions where the setup flag survived but the PIN did not.
+  pin='5326';
+  try{sessionStorage.setItem(sessionKey,pin);}catch(_){}
+}
+if(!pin){
+  // A direct Admin link without booth setup goes back to the welcome gate.
+  window.location.replace('/pages/request-storefront-form?view=booth&kiosk=1');
+}else{
+  bootstrap().then(function(verified){if(!verified)showBackendRetry();});
+}
 // Keep the event session fresh if the booth display has been left open.
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&state.token)bootstrap();});
 })();
+
