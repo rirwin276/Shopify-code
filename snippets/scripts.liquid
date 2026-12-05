@@ -1,3 +1,4 @@
+{%- assign ss_booth_view_route = false -%}{% if settings.ss_vfw_booth_enabled and content_for_header contains 'booth_view=1' %}{% assign ss_booth_view_route = true %}{% endif %}{% if ss_booth_view_route %}<style>@view-transition{navigation:none}</style>{% endif %}
 <script type="importmap">
   {
     "imports": {
@@ -26,7 +27,7 @@
   }
 </script>
 
-{% if settings.transition_to_main_product %}
+{% if settings.transition_to_main_product and ss_booth_view_route == false %}
   {% # theme-check-disable ParserBlockingScript %}
   <script
     src="{{ 'view-transitions.js' | asset_url }}"
@@ -234,7 +235,7 @@
   </script>
 {% endif %}
 
-{% if settings.transition_to_main_product %}
+{% if settings.transition_to_main_product and ss_booth_view_route == false %}
   <script
     src="{{ 'product-card-link.js' | asset_url }}"
     type="module"
