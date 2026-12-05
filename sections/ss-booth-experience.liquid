@@ -1,126 +1,127 @@
 {% assign start_path = section.settings.start_url | default: '/pages/request-storefront-form' %}
 {% if start_path contains '://' %}{% assign start_url = start_path %}{% else %}{% assign start_url = shop.url | append: start_path %}{% endif %}
-{% assign image_url = 'ss-triblend-ghost.webp' | asset_url %}
-<div class="ss-booth ss-booth-v2" data-booth data-catalog-url="{{ 'ss-raptors-demo.json' | asset_url }}" data-qr-module="{{ 'qr-code-generator.js' | asset_url }}" data-start-url="{{ start_url | escape }}">
-  <header class="booth-head">
-    <div class="booth-brand">Stella &amp; Sage <small>PRIVATE TEAM STORES · CUSTOM APPAREL</small></div>
-    <div class="booth-head-right"><span>LIVE DEMO</span><button type="button" class="booth-quiet" data-booth-reset>Start over ↺</button></div>
+<div class="ss-booth4" data-booth4 data-start-url="{{ start_url | escape }}" data-qr-module="{{ 'qr-code-generator.js' | asset_url }}">
+  <header class="b4-top">
+    <div class="b4-brand">
+      <strong>Stella &amp; Sage</strong><span>THE TEAM-STORE EXPERIENCE</span>
+    </div>
+    <div class="b4-topright"><span class="b4-status"><i></i> BOOTH DEMO</span><button type="button" data-reset class="b4-reset">Reset demo ↺</button></div>
   </header>
-
-  <div class="booth-hero">
-    <div><p class="booth-eyebrow">YOUR GROUP DESERVES MORE THAN A T-SHIRT</p><h1>Your logo. An entire store.<em> Automatically.</em></h1><p>See the gear, try your artwork, then explore how your own private store works. No design team or box of unsold shirts required.</p></div>
-    <div class="booth-facts"><div><strong>Free</strong><small>Store setup</small></div><div><strong>~15 min</strong><small>Typical build time</small></div><div><strong>Zero</strong><small>Minimum orders</small></div></div>
-  </div>
-
-  <nav class="booth-steps" aria-label="Explore the store builder">
-    <button type="button" data-booth-go="0" aria-current="step"><span>1</span>Design the gear</button>
-    <button type="button" data-booth-go="1"><span>2</span>See a finished store</button>
-    <button type="button" data-booth-go="2"><span>3</span>Build yours</button>
+  <nav class="b4-navigation" aria-label="Choose demo screen">
+    <button type="button" data-go="dashboard" aria-current="page">Dashboard</button>
+    <button type="button" data-go="store">Storefront</button>
+    <button type="button" data-go="admin">Admin Powers</button>
+    <button type="button" data-go="builder">Design a product</button>
   </nav>
-  <div class="booth-sr booth-live" aria-live="polite" aria-atomic="true"></div>
+  <div class="b4-announcer" aria-live="polite" aria-atomic="true" data-announcer></div>
 
-  <section data-booth-screen="0" class="booth-screen">
-    <div class="booth-screen-heading"><h2 tabindex="-1">Try your logo on five kinds of gear.</h2><p>Choose a product and color. AirDrop a PNG or photo onto this iPad, then tap <strong>Choose logo</strong> to preview it on the front. Your image stays on this device.</p></div>
-    <div class="booth-product-tabs" data-booth-product-tabs role="group" aria-label="Choose a product">
-      <button type="button" aria-pressed="true" data-product="tee">Adult tee</button>
-      <button type="button" aria-pressed="false" data-product="hoodie">Hoodie</button>
-      <button type="button" aria-pressed="false" data-product="youth">Youth tee</button>
-      <button type="button" aria-pressed="false" data-product="crew">Crewneck</button>
-      <button type="button" aria-pressed="false" data-product="tote">Tote bag</button>
+  <section data-view="dashboard" class="b4-view">
+    <div class="b4-headline">
+      <p class="b4-eyebrow">YOUR LOGO, A COMPLETE ONLINE STORE</p>
+      <h1>Upload once. <em>We build your whole shop.</em></h1>
+      <p>Stella &amp; Sage creates private team stores automatically. Your group gets shirts, hoodies and more, and everyone places their own order. No inventory, no minimums, no collecting money.</p>
     </div>
+    <div class="b4-proofline"><div><strong>2 minutes</strong><span>Tell us about your group</span></div><div><strong>About 15 minutes</strong><span>Automated store build</span></div><div><strong>Always free</strong><span>No store setup charge</span></div></div>
+    <div class="b4-section-heading"><div><h2>See real group stores</h2><p>Select an example below. These are read-only snapshots of merchandise from real Stella &amp; Sage stores.</p></div><button type="button" data-go="builder" class="b4-mini-button">Try your logo <span>→</span></button></div>
+    <div class="b4-store-tiles" data-store-tiles></div>
+    <div class="b4-next"><div><h3>Your team’s store can look this good.</h3><p>Choose an example, explore its products, then try the product builder without needing to sign in.</p></div><button type="button" class="b4-primary" data-go="store">Explore a storefront →</button></div>
+  </section>
 
-    <div class="booth-design" data-ss-pers data-ss-pers-demo="true" data-initial-color="Athletic Grey Triblend" data-font-family="Graduate" data-font-weight="400" data-font-style="normal" data-ink-fit="true" data-ink-stroke-ratio="0.045" data-name-stroke-min="0.06" data-name-stroke-cap="0.12" data-color-hex="#ffffff" data-outline-color-hex="#0d9488" data-outline-ratio="0.035" data-max-name="14" data-max-number="3" data-bbox-left="34" data-bbox-top="10" data-bbox-width="32" data-bbox-height="42.67" data-top-offset-pct="0.10" data-lift-pct="0" data-center-alone="0" data-name-zone-pct="0.28" data-name2-zone-pct="0.21" data-line-gap-pct="0.02" data-gap-pct="0.04" data-number-min-share="0.20" data-mockup-image-url="{{ image_url }}">
-      <div class="booth-product-side">
-        <div class="booth-preview" data-booth-preview>
-          <div class="booth-preview-front" data-booth-front-preview>
-            <img data-booth-garment src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3413-front-grey-triblend.png?v=1777937923" width="660" height="660" alt="Blank adult tee to preview your logo">
-            <div data-booth-logo-area class="booth-logo-area"><span data-booth-logo-placeholder>YOUR<br>LOGO</span><img data-booth-logo alt="Logo you selected from this iPad" hidden></div>
-          </div>
-          <div class="booth-preview-back" data-booth-back-preview hidden>
-            <canvas data-ss-pers-canvas width="640" height="640" role="img" aria-label="Live buyer name and number preview using the same lettering renderer as the store">Back shirt name-and-number preview</canvas>
-            <img data-booth-back-fallback src="{{ image_url }}" alt="Blank gray back of a tri-blend sample shirt" hidden>
-          </div>
+  <section data-view="store" class="b4-view" hidden>
+    <div class="b4-view-heading"><div><p class="b4-eyebrow">A REAL GROUP STORE EXPERIENCE</p><h1>Shop the team's gear.</h1><p>Pick an example store, explore products, or see what the organizer controls.</p></div><button type="button" class="b4-subtle" data-go="dashboard">All example stores</button></div>
+    <div class="b4-store-picker" role="group" aria-label="Choose an example store" data-store-picker></div>
+    <div class="b4-store-shell">
+      <div class="b4-store-banner" data-store-banner><p>OFFICIAL GROUP GEAR</p><h2 data-shop-name>Sapphire Shooters</h2><p>Made for the team. Ordered by you.</p></div>
+      <div class="b4-shop-toolbar"><div><strong>Team collection</strong><span data-store-count></span></div><div><button type="button" data-shop-filter="all" aria-pressed="true">All</button><button type="button" data-shop-filter="tops" aria-pressed="false">Tees</button><button type="button" data-shop-filter="fleece" aria-pressed="false">Hoodies</button><button type="button" data-shop-filter="other" aria-pressed="false">Extras</button></div></div>
+      <div class="b4-shop-grid" data-shop-products></div>
+      <div class="b4-shop-foot">Browse-only sample. Orders, customer details, and access to the real store are not available here.</div>
+    </div>
+    <div class="b4-next"><div><h3>Every parent orders their own gear.</h3><p>The organizer picks the look; each buyer chooses their size and pays online. You never have to collect a roster.</p></div><button type="button" class="b4-primary" data-go="admin">See Admin Powers →</button></div>
+  </section>
+
+  <section data-view="admin" class="b4-view" hidden>
+    <div class="b4-view-heading"><div><p class="b4-eyebrow">YOUR STORE. YOUR CONTROL.</p><h1>Meet Admin Powers.</h1><p>This is a safe demonstration of what store organizers can do. It never touches a real group's settings.</p></div><button type="button" class="b4-subtle" data-go="store">Back to store</button></div>
+    <div class="b4-admin-layout">
+      <aside class="b4-admin-sidebar">
+        <div class="b4-admin-avatar" data-admin-avatar>SS</div>
+        <strong data-admin-name>Sapphire Shooters</strong><span>Demo admin dashboard</span>
+        <div class="b4-admin-tabs">
+          <button type="button" data-admin-view="products" aria-pressed="true">Products</button>
+          <button type="button" data-admin-view="appearance" aria-pressed="false">Appearance</button>
+          <button type="button" data-admin-view="members" aria-pressed="false">Team members</button>
+          <button type="button" data-admin-view="settings" aria-pressed="false">Store settings</button>
         </div>
-        <div class="booth-color-area">
-          <div class="booth-color-header"><strong>Garment color</strong><span data-booth-color-name>Grey</span></div>
-          <div class="booth-product-colors" data-booth-colors role="group" aria-label="Choose an example garment color"></div>
-          <p data-booth-color-note>Colors shown are examples. Final options are set in each group's store.</p>
-        </div>
-      </div>
-      <div class="booth-design-side">
-        <div class="booth-mode-switch" role="group" aria-label="Preview side of the garment">
-          <button type="button" data-booth-side="front" aria-pressed="true">Front · Your logo</button>
-          <button type="button" data-booth-side="back" aria-pressed="false">Back · Name &amp; number</button>
-        </div>
-        <div data-booth-front-controls>
-          <div class="booth-control-header"><h3>Turn your logo into team gear.</h3><p>Try your own artwork on the shirt in seconds. It is a visual demo—nothing is uploaded to Shopify or saved as a product.</p></div>
-          <label class="booth-upload-label">Choose logo from Photos or Files<input data-booth-upload type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose logo PNG, JPEG, or WebP"></label>
-          <p class="booth-file-status" data-booth-file-status role="status">AirDrop a file to your iPad or choose an existing image. Transparent PNG looks best.</p>
-          <label class="booth-check"><input data-booth-white-remove type="checkbox"><span>Remove a plain white background <small>(preview only; best for simple logos)</small></span></label>
-          <label class="booth-slider-label">Logo size <output data-booth-size-label>100%</output><input type="range" min="60" max="160" step="5" value="100" data-booth-logo-size></label>
-          <label class="booth-slider-label">Move logo vertically <output data-booth-height-label>Center</output><input type="range" min="-10" max="10" step="1" value="0" data-booth-logo-height></label>
-          <button type="button" class="booth-quiet booth-remove" data-booth-remove-logo>Clear logo from demo</button>
-          <p class="booth-demo-disclaimer">The final print uses the real Pro Builder's calibrated placement, artwork checks and chosen garment colors—not this quick placement preview.</p>
-        </div>
-        <div data-booth-back-controls hidden>
-          <div class="booth-control-header"><h3>Every member makes it personal.</h3><p>Your organizer chooses the print style. Buyers type their own name and number when they order. This is the same lettering preview engine used on live products.</p></div>
-          <p class="booth-back-note">Back lettering is shown on a sample tri-blend tee. Front product tabs control the logo mockup.</p>
-          <div class="booth-fields"><label>Name <input data-ss-pers-name type="text" value="YOUR NAME" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label>Number <input data-ss-pers-number type="text" value="7" maxlength="3" inputmode="numeric" autocomplete="off"></label></div>
-          <fieldset><legend>Real lettering styles</legend><div class="booth-lettering" role="group" aria-label="Choose lettering"><button type="button" data-ss-pers-demo-font="varsity_prime" aria-pressed="true">Varsity Prime</button><button type="button" data-ss-pers-demo-font="courtside" aria-pressed="false">Courtside</button><button type="button" data-ss-pers-demo-font="afterburner" aria-pressed="false">Afterburner</button><button type="button" data-ss-pers-demo-font="battalion" aria-pressed="false">Battalion</button><button type="button" data-ss-pers-demo-font="ironclad" aria-pressed="false">Ironclad</button><button type="button" data-ss-pers-demo-font="rally" aria-pressed="false">Rally</button></div></fieldset>
-          <fieldset><legend>Letter fill</legend><div class="booth-choices" role="group" aria-label="Choose fill color"><button type="button" data-ss-pers-demo-fill data-hex="#ffffff" aria-pressed="true">White</button><button type="button" data-ss-pers-demo-fill data-hex="#b7a36a" aria-pressed="false">Gold</button><button type="button" data-ss-pers-demo-fill data-hex="#141414" aria-pressed="false">Black</button></div></fieldset>
-          <fieldset><legend>Letter outline</legend><div class="booth-choices" role="group" aria-label="Choose outline color"><button type="button" data-ss-pers-demo-outline data-hex="#0d9488" aria-pressed="true">Teal</button><button type="button" data-ss-pers-demo-outline data-hex="#c8102e" aria-pressed="false">Red</button><button type="button" data-ss-pers-demo-outline data-hex="#141414" aria-pressed="false">Black</button><button type="button" data-ss-pers-demo-outline data-hex="" aria-pressed="false">None</button></div></fieldset>
-        </div>
-        <button class="booth-primary booth-next" type="button" data-booth-go="1">See an automatically built team store <span aria-hidden="true">→</span></button>
+      </aside>
+      <div class="b4-admin-main">
+        <div class="b4-admin-panel" data-admin-panel="products"><div class="b4-admin-heading"><div><h2>Manage the gear</h2><p>Add products, personalize designs, and decide what your team sees.</p></div><button type="button" class="b4-primary" data-go="builder">+ Design a demo product</button></div><div class="b4-admin-grid" data-admin-products></div><p class="b4-safe-note">Editing, hiding, deleting and pricing existing products are disabled here. The product builder creates temporary demo items only.</p></div>
+        <div class="b4-admin-panel" data-admin-panel="appearance" hidden><h2>Make it feel like your team.</h2><p>Organizers can customize the store's colors, hero message and appearance.</p><div class="b4-preview-card" data-appearance-card><span>STORE LOOK &amp; FEEL</span><h3 data-appearance-name></h3><p>Team gear. Made just for us.</p></div><p class="b4-safe-note">Appearance controls are preview-only on this shared iPad.</p></div>
+        <div class="b4-admin-panel" data-admin-panel="members" hidden><h2>Invite the whole group.</h2><p>Share a private store link, invite members, and manage who can shop or help with administration.</p><div class="b4-sample-action">Invite members <span>Disabled in booth mode</span></div><div class="b4-sample-action">Add an admin <span>Disabled in booth mode</span></div></div>
+        <div class="b4-admin-panel" data-admin-panel="settings" hidden><h2>Your store stays yours.</h2><p>Store owners can choose which products appear, adjust products later, and manage access from their dashboard.</p><div class="b4-sample-action">Store access <span>Demo view only</span></div><div class="b4-sample-action">Archive or delete store <span>Disabled in booth mode</span></div></div>
       </div>
     </div>
+    <div class="b4-next"><div><h3>The best part? No team-merch manager needed.</h3><p>Keep the team look consistent while everyone chooses and buys their own gear.</p></div><button type="button" class="b4-primary" data-go="builder">Try building a product →</button></div>
   </section>
 
-  <section data-booth-screen="1" class="booth-screen" hidden>
-    <div class="booth-screen-heading"><h2 tabindex="-1">One upload. A whole storefront.</h2><p>Here's the difference: Stella &amp; Sage automatically builds a private shop around a group's logo. Members choose the products they love, pay individually, and orders go straight to fulfillment.</p></div>
-    <div class="booth-store-benefits"><div><strong>1 · Upload your logo</strong><p>Set your group name and what you're creating it for.</p></div><div><strong>2 · We build the products</strong><p>Shirts, youth sizes, hoodies and accessories are generated for your group.</p></div><div><strong>3 · Share one private link</strong><p>Everyone orders their own gear. No sorting orders or collecting sizes.</p></div></div>
-    <div class="booth-real-head"><div><h3>Explore a finished example</h3><p>Raptors team-store mockups. Tap a product to view its colors and sizes.</p></div><span>REAL SAMPLE STORE</span></div>
-    <div class="booth-catalog" data-booth-grid aria-busy="true"><p>Loading example team merchandise…</p></div>
-    <div class="booth-browse-foot"><p>Every group can have its own logo, products and shop appearance. No minimum orders, no store setup fee and free U.S. shipping.</p><button type="button" class="booth-primary" data-booth-go="2">Make a store for my group <span aria-hidden="true">→</span></button></div>
+  <section data-view="builder" class="b4-view" hidden>
+    <div class="b4-view-heading b4-builder-heading"><div><p class="b4-eyebrow">A SAFE, HANDS-ON PRO BUILDER DEMO</p><h1>Put your logo on the gear.</h1><p>Choose a product, tap Front or Back, and drag your logo inside its actual calibrated print area. Nothing is published or ordered.</p></div><button type="button" class="b4-subtle" data-go="admin">Back to Admin Powers</button></div>
+    <div class="b4-product-tabs" data-product-tabs role="group" aria-label="Choose apparel product">
+      <button type="button" data-product="tee" aria-pressed="true">Tri-blend tee</button>
+      <button type="button" data-product="hoodie" aria-pressed="false">Hoodie</button>
+      <button type="button" data-product="youth" aria-pressed="false">Youth tee</button>
+      <button type="button" data-product="crew" aria-pressed="false">Crewneck</button>
+      <button type="button" data-product="tote" aria-pressed="false">Tote bag</button>
+    </div>
+    <div class="b4-workspace">
+      <div class="b4-canvas-column">
+        <div class="b4-preview-header"><span data-product-title>Bella + Canvas Tri-Blend Tee</span><span class="b4-print-key"><i></i> Safe print zone</span></div>
+        <div class="b4-garment-stage" data-garment-stage aria-label="Product design canvas">
+          <img data-garment-image src="{{ 'ss-triblend-ghost.webp' | asset_url }}" width="1000" height="1000" alt="Bella Canvas tri-blend ghost t-shirt">
+          <div class="b4-print-zone" data-print-zone>
+            <div class="b4-art" data-logo-drag role="img" aria-label="Drag your uploaded artwork to reposition"><img data-logo-image alt="Your logo preview" hidden><span data-logo-fallback>YOUR<br>LOGO</span></div>
+            <canvas data-letter-canvas width="400" height="550" aria-label="Name and number placement preview" hidden></canvas>
+          </div>
+        </div>
+        <div class="b4-garment-bottom"><div class="b4-color-title"><strong>Garment color</strong><span data-color-label>Grey Triblend</span></div><div class="b4-color-options" data-color-options role="group" aria-label="Choose garment color"></div></div>
+        <p class="b4-calibration-note">Guides use the model-specific Pro Builder print-zone coordinates. Artwork is a visual preview; final printable files are validated in the actual builder.</p>
+      </div>
+      <div class="b4-controls-column">
+        <div class="b4-side-tabs" role="group" aria-label="Choose garment side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div>
+        <div class="b4-controls-section">
+          <div class="b4-control-heading"><h2 data-side-title>Front artwork</h2><p>Drag the artwork right on the garment. It stays inside the dashed border.</p></div>
+          <div class="b4-content-modes" role="group" aria-label="Choose design for this side">
+            <button type="button" data-content="logo" aria-pressed="true">Logo</button>
+            <button type="button" data-content="name" aria-pressed="false">Name + number</button>
+            <button type="button" data-content="blank" aria-pressed="false">Blank</button>
+          </div>
+          <div data-logo-controls>
+            <label class="b4-upload">Choose logo from Photos or Files<input type="file" data-logo-upload accept="image\></label>
+            <p class="b4-file-status" data-file-status role="status">AirDrop a logo, then choose it here. PNG, JPG or WebP.</p>
+            <label class="b4-checkbox"><input type="checkbox" data-remove-white> Remove plain white background <small>(simple graphics only)</small></label>
+            <div class="b4-size-control"><label for="b4-art-size">Artwork size</label><input type="range" id="b4-art-size" min="25" max="100" step="5" value="65" data-art-size><output data-art-size-label>65%</output></div>
+            <button type="button" data-clear-logo class="b4-text-button">Clear uploaded logo</button>
+          </div>
+          <div data-name-controls hidden>
+            <div class="b4-name-fields"><label>Name<input data-name-input maxlength="14" value="YOUR NAME" type="text" autocomplete="off"></label><label>Number<input data-number-input maxlength="3" value="7" type="text" inputmode="numeric" autocomplete="off"></label></div>
+            <strong class="b4-group-label">Live builder lettering presets</strong><div class="b4-font-picks" data-font-picks role="group" aria-label="Choose lettering style">
+              <button type="button" data-font="varsity_prime" aria-pressed="true">Varsity</button><button type="button" data-font="courtside" aria-pressed="false">Courtside</button><button type="button" data-font="afterburner" aria-pressed="false">Afterburner</button><button type="button" data-font="battalion" aria-pressed="false">Battalion</button><button type="button" data-font="ironclad" aria-pressed="false">Ironclad</button><button type="button" data-font="rally" aria-pressed="false">Rally</button>
+            </div>
+            <div class="b4-ink-grid"><div><strong class="b4-group-label">Fill</strong><div data-ink="fill" role="group" aria-label="Letter fill color"></div></div><div><strong class="b4-group-label">Outline</strong><div data-ink="outline" role="group" aria-label="Outline color"></div></div></div>
+          </div>
+          <div data-blank-controls hidden class="b4-safe-note">No artwork on this side. You can leave the back blank, or put a name and number on it.</div>
+        </div>
+        <div class="b4-control-bottom"><button type="button" class="b4-primary" data-add-product>Add to my demo store →</button><p>Temporary preview only. At most two custom products; no changes to the live Shopify store.</p><button type="button" data-go="store" class="b4-text-button">View the example storefront</button></div>
+      </div>
+    </div>
   </section>
 
-  <section data-booth-screen="2" class="booth-screen" hidden>
-    <div class="booth-screen-heading"><h2 tabindex="-1">Take the builder with you.</h2><p>Scan this code to start a private team store on your phone—add your group's logo and name, preview the products, then claim the shop when you're ready.</p></div>
-    <div class="booth-handoff"><div class="booth-qr-card"><div data-booth-qr role="img" aria-label="QR code that opens the regular Stella and Sage store builder"></div><strong>Scan with your phone camera</strong><p>Opens the regular free store-builder form.</p></div><div class="booth-handoff-copy"><h3>Fire yourself as the team merch manager.</h3><ol><li>Tell us your group and upload the logo.</li><li>Our automated system builds your products in minutes.</li><li>Share your private store. Everyone orders their own gear.</li></ol><a class="booth-primary" href="{{ start_url | escape }}" data-booth-phone-link>Open the builder <span aria-hidden="true">↗</span></a><p class="booth-small">This shared tablet saves no uploaded logos or visitor edits. The visual customization you tried here does not transfer to your phone.</p><button type="button" class="booth-quiet" data-booth-reset>Finished · Next visitor ↺</button></div></div>
-  </section>
-
-  <footer class="booth-footer"><span>STELLA &amp; SAGE · VETERAN OWNED &amp; OPERATED</span><span>Always open · No minimums · Individual ordering</span></footer>
-  <dialog class="booth-dialog" data-booth-product><button class="booth-close" type="button" data-booth-close aria-label="Close product preview">×</button><div data-booth-detail></div></dialog>
-  <dialog class="booth-idle" data-booth-idle><h2>Still exploring?</h2><p>The demo will clear your changes in 30 seconds so the next visitor can try it.</p><button type="button" class="booth-primary" data-booth-keep>Keep exploring</button><button type="button" class="booth-quiet" data-booth-reset>Start over</button></dialog>
-
-  <script type="application/json" data-booth-products>
-  [
-    {"id":"tee","title":"Adult tee","desc":"Soft unisex tri-blend tee","logoWidth":31,"logoY":34,"colors":[
-      {"name":"Grey","hex":"#969697","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3413-front-grey-triblend.png?v=1777937923"},
-      {"name":"Black","hex":"#181819","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3413-front-solid-black-triblend.png?v=1777938357"},
-      {"name":"White fleck","hex":"#f7f7f5","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3413-front-white-fleck-triblend.png?v=1777938595"}]},
-    {"id":"hoodie","title":"Hoodie","desc":"Premium unisex pullover","logoWidth":31,"logoY":36,"colors":[
-      {"name":"Latte","hex":"#b18d70","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2580-front-latte.png?v=1778444002"},
-      {"name":"Black","hex":"#161819","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2580-front-black.png?v=1778443830"},
-      {"name":"Team red","hex":"#c92f38","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2580-front-team-red.png?v=1778444266"},
-      {"name":"White","hex":"#f7f7f4","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2580-front-white.png?v=1778444321"}]},
-    {"id":"youth","title":"Youth tee","desc":"Bella + Canvas youth tee","logoWidth":29,"logoY":37,"colors":[
-      {"name":"Natural","hex":"#e9ddc6","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3001y-front-natural.png?v=1778114877"},
-      {"name":"Pink","hex":"#f3bec9","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3001y-front-pink.png?v=1778114944"},
-      {"name":"Navy","hex":"#19283c","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3001y-front-navy.png?v=1778114930"}]},
-    {"id":"crew","title":"Crewneck","desc":"Independent Trading Co. M2480","logoWidth":29,"logoY":36,"colors":[
-      {"name":"Carbon grey","hex":"#949394","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2480-front-carbon-grey.png?v=1782190843"},
-      {"name":"Black","hex":"#1a1b1c","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2480-front-black.png?v=1782190752"},
-      {"name":"Bone","hex":"#e8dfcc","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2480-front-bone.png?v=1782190803"},
-      {"name":"Cardinal","hex":"#751e2a","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2480-front-cardinal.png?v=1782190888"}]},
-    {"id":"tote","title":"Tote bag","desc":"Canvas group accessory","logoWidth":33,"logoY":53,"colors":[
-      {"name":"Oyster","hex":"#eee4d6","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/ec8000-front-oyster.png?v=1783275206"},
-      {"name":"Black","hex":"#161718","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/ec8000-front-black.png?v=1783275153"}]}
-  ]
-  </script>
+  <div class="b4-contact-strip"><div><strong>Want your own private store?</strong><p>Two-minute form · Automated store build · No minimums · Free U.S. shipping</p></div><div class="b4-qr" data-qr></div><p>Scan on your phone to start at <strong>stellasageco.com</strong></p></div>
+  <footer class="b4-footer"><span>STELLA &amp; SAGE · VETERAN OWNED &amp; OPERATED</span><span>DEMO ONLY · NO CHECKOUT · NO BACKEND CHANGES</span></footer>
+  <dialog class="b4-product-dialog" data-product-dialog aria-label="Example product details"><button type="button" class="b4-product-close" data-product-dialog-close aria-label="Close details">×</button><div class="b4-dialog-body" data-product-dialog-body></div></dialog>
+  <script type="application/json" data-booth-store-data>{% render 'ss-booth-stores' %}</script>
+  <script type="application/json" data-booth-products>{% render 'ss-booth-products-v4' %}</script>
 </div>
-<script src="{{ 'ss-tote-personalize.js' | asset_url }}" defer></script>
-<script src="{{ 'ss-booth-experience.js' | asset_url }}" defer></script>
-
+<script src="{{ 'ss-booth-qr-classic.js' | asset_url }}" defer></script>
+<script src="{{ 'ss-booth-v4.js' | asset_url }}" defer></script>
 {% schema %}
 {
   "name": "Booth experience",
@@ -432,3 +433,4 @@
   ]
 }
 {% endschema %}
+
