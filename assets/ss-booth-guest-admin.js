@@ -130,3 +130,20 @@ if(!pin){
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&state.token)bootstrap();});
 })();
 
+
+/* Tablet landscape booth catalog: three compact, tappable product previews. */
+(function(){
+  if(!document.documentElement.classList.contains('ss-vfw-booth-admin-guest'))return;
+  var sheet=document.createElement('style');
+  sheet.id='ss-vfw-booth-tablet-catalog';
+  sheet.textContent='@media (min-width:800px) and (max-width:1400px) and (pointer:coarse) and (orientation:landscape){'+
+    'html.ss-vfw-booth-admin-guest .ap-workspace #apCustomBuildersContainer,'+
+    'html.ss-vfw-booth-admin-guest .ap-workspace #apProductsAllContainer{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important;}'+
+    'html.ss-vfw-booth-admin-guest .ss-cat__media{aspect-ratio:4/3!important;}'+
+    'html.ss-vfw-booth-admin-guest .ss-cat__media img{object-fit:contain!important;padding:9px 12px!important;}'+
+    'html.ss-vfw-booth-admin-guest .ss-cat__info{padding:10px 11px 12px!important;}'+
+    'html.ss-vfw-booth-admin-guest .ss-cat__name{font-size:12px!important;min-height:2.3em!important;}'+
+    'html.ss-vfw-booth-admin-guest .ss-cat__hint{font-size:10px!important;}'+
+    '}';
+  document.head.appendChild(sheet);
+})();

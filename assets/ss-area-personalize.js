@@ -129,3 +129,4 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
   new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType!==1)return;if(node.matches('[data-ss-area-pers]'))init(node);node.querySelectorAll('[data-ss-area-pers]').forEach(init);});});}).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
