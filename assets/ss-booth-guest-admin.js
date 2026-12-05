@@ -26,7 +26,7 @@ function hideProtected(){
    .forEach(function(id){var item=document.getElementById(id);if(item){item.hidden=true;item.style.display='none';}});
   document.querySelectorAll('[data-ss-message-workspace],.ap-fr-settings-row,#apFrSettingsRow,[data-ss-welcome-open]')
     .forEach(function(node){node.style.display='none';});
-  if(hint)hint.innerHTML='<strong>VFW Christmas Market · Booth Admin</strong> &nbsp;Try the garment studio. The CC1717 shirt can create one real VFW product per visitor; other garment builders are previews. Checkout, editing older products, sleep, deletion, members, and fundraising remain locked.';
+  if(hint)hint.innerHTML='<strong>VFW Christmas Market · Booth Admin</strong> &nbsp;Try the garment studio. Available garments can create one real VFW product per session; any unsupported style remains a preview. Checkout, editing older products, sleep, deletion, members, and fundraising remain locked.';
   if(panel)panel.classList.add('ss-vfw-admin-ready');
 }
 function renderProducts(){
@@ -64,7 +64,7 @@ function bootstrap(){
     state.ready=true;state.enabled=true;state.token=String(body.demo_token);
     state.sessionId=body.session_id||'';state.state=body;
     document.dispatchEvent(new CustomEvent('ss:prospect-demo-ready',{detail:body}));
-    message('VFW garment studio ready. CC1717 can add a new VFW product while event slots remain; other garments are previews.',false);
+    message('VFW garment studio ready. Available garments can add a new VFW product while event slots remain.',false);
     if(hint)hint.style.display='';
     return true;
   })
