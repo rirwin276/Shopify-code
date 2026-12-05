@@ -58,6 +58,7 @@ function begin(){
   resetIdle();
 }
 function showCover(){
+  document.dispatchEvent(new Event("sbr:cover"));
   if(!isUnlocked())return;
   storeStarted(false);
   closeTour();

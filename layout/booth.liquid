@@ -46,10 +46,11 @@ try {
       <div><strong>03</strong><span>Try personalizing your gear</span></div>
     </div>
     <button type="button" class="sbr-attract-start" data-sbr-start>Start the 60-second demo <span aria-hidden="true">→</span></button>
-    <p class="sbr-attract-note">Hands-on and self-guided. No signup, purchase, or pressure. Ask us about a free store for your team, business, unit, or event.</p>
+    <p class="sbr-attract-note">Hands-on and self-guided. No signup on this tablet. When you are ready, scan a QR code to create a free store on your own phone.</p>
   </div>
 </div>
 <main id="MainContent">{{ content_for_layout }}</main>
+{% render "ss-booth-qr-handoff" %}
 <div class="sbr-tour" id="sbr-tour" aria-label="How to use this demonstration" tabindex="-1" hidden>
   <div class="sbr-tour-top"><strong>FAST AND EASY · HOW IT WORKS</strong><span data-sbr-tour-count>TIP 1 OF 3</span><button class="sbr-tour-close" type="button" aria-label="Close tips" data-sbr-tour-close>×</button></div>
   <p data-sbr-tour-text></p>
@@ -60,6 +61,8 @@ try {
 </div>
 {{ 'ss-booth-pin.js' | asset_url | script_tag }}
 {{ 'ss-booth-attract.js' | asset_url | script_tag }}
+{{ 'ss-booth-qr-classic.js' | asset_url | script_tag }}
+{{ 'ss-booth-qr-handoff.js' | asset_url | script_tag }}
 {% else %}
 <div class="sbr-offline" role="status">
   <div class="sbr-offline-card">

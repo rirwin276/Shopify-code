@@ -63,3 +63,42 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
 })();
+
+/* Keep normal links on storefront / product / Admin Powers within the
+   kiosk. No visitor should create or sign into a personal store on this iPad. */
+(function(){
+  'use strict';
+  if(window.__SS_VFW_BOOTH_EVENT_ENABLED__!==true)return;
+  var params=new URLSearchParams(location.search);
+  if(params.get('booth_view')!=='1'&&params.get('booth_admin')!=='1')return;
+  var dashboard='/pages/request-storefront-form?view=booth&kiosk=1';
+  function init(){
+    if(document.querySelector('.ss-vfw-dashboard-shortcut'))return;
+    var button=document.createElement('a');
+    button.className='ss-vfw-dashboard-shortcut';
+    button.href=dashboard;
+    button.textContent='← Demo dashboard';
+    button.setAttribute('aria-label','Return to the booth demo dashboard');
+    button.style.cssText='position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:176px;z-index:9000;min-height:44px;padding:12px 14px;border:1px solid #bda773;border-radius:12px;background:#faf9f5;color:#142238;text-decoration:none;font:800 12px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;box-shadow:0 6px 22px #1113';
+    document.body.appendChild(button);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a[href]');
+    if(!a)return;
+    var url;
+    try{url=new URL(a.href,location.origin);}catch(_){return;}
+    if(url.origin!==location.origin)return;
+    var path=url.pathname;
+    if(path==='/pages/request-storefront-form'&&url.searchParams.get('view')!=='booth'){
+      e.preventDefault();e.stopImmediatePropagation();
+      location.assign(dashboard+'&handoff=1');
+      return;
+    }
+    if(path==='/pages/portal'||path==='/'||path==='/pages/private-storefronts'||path.indexOf('/customer_authentication/')===0){
+      e.preventDefault();e.stopImmediatePropagation();
+      location.assign(dashboard);
+    }
+  },true);
+})();

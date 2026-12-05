@@ -1,0 +1,25 @@
+{% if settings.ss_vfw_booth_enabled %}
+<script>
+(function(){
+ try{
+ var path=location.pathname,q=new URLSearchParams(location.search);
+ var allowed=/^\/(products|collections)\//.test(path)||path==='/pages/admin-powers';
+ var explicit=q.get('booth_view')==='1'||q.get('booth_admin')==='1';
+ var continued=path.indexOf('/pages/admin-powers')!==0&&sessionStorage.getItem('ss-vfw-booth-browse-2026')==='1'&&sessionStorage.getItem('ss-vfw-booth-demo-started-2026')==='1';
+ if(allowed&&(explicit||continued))document.documentElement.classList.add('ss-vfw-kiosk-route');
+ }catch(e){}
+})();
+</script>
+<style>/* Kiosk header cleanup applies only to explicit demo pages. */
+html.ss-vfw-kiosk-route #header-group,
+html.ss-vfw-kiosk-route .shopify-section-group-header-group,
+html.ss-vfw-kiosk-route .shopify-section-group-footer-group,
+html.ss-vfw-kiosk-route #admin-guide-tab,
+html.ss-vfw-kiosk-route #admin-guide-panel,
+html.ss-vfw-kiosk-route #shopify-section-announcement-bar,
+html.ss-vfw-kiosk-route .shopify-section-group-announcement-bar{
+  display:none!important;
+}
+html.ss-vfw-kiosk-route body{padding-top:0!important}
+</style>
+{% endif %}
