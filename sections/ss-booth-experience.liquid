@@ -16,13 +16,23 @@
   <div class="b4-announcer" aria-live="polite" aria-atomic="true" data-announcer></div>
 
   <section data-view="dashboard" class="b4-view">
-    <div class="b4-headline">
-      <p class="b4-eyebrow">YOUR LOGO, A COMPLETE ONLINE STORE</p>
-      <h1>Upload once. <em>We build your whole shop.</em></h1>
-      <p>Stella &amp; Sage creates private team stores automatically. Your group gets shirts, hoodies and more, and everyone places their own order. No inventory, no minimums, no collecting money.</p>
+
+    <div class="b5-dashboard-title">
+      <div><p class="b4-eyebrow">MY DASHBOARD · BOOTH MODE</p>
+        <h1>Your team stores</h1>
+        <p>Every group has its own private shop. Stella &amp; Sage builds the products automatically, and every member orders and pays individually.</p>
+      </div>
+      <button type="button" class="b4-primary" data-scroll-to-qr>+ Create another store</button>
     </div>
-    <div class="b4-proofline"><div><strong>2 minutes</strong><span>Tell us about your group</span></div><div><strong>About 15 minutes</strong><span>Automated store build</span></div><div><strong>Always free</strong><span>No store setup charge</span></div></div>
-    <div class="b4-section-heading"><div><h2>Your demo dashboard</h2><p>Like your normal store dashboard: open any sample shop and explore its controls. The VFW event shop is your hands-on sandbox.</p></div><button type="button" data-go="builder" class="b4-mini-button">Try your logo <span>→</span></button></div>
+    <div class="b5-dashboard-metrics">
+      <span><strong>5</strong> Example stores</span>
+      <span><strong>VFW</strong> Editable sandbox</span>
+      <span><strong>15 min</strong> Typical automated setup</span>
+    </div>
+    <div class="b5-dashboard-tools">
+      <div><h2>My stores</h2><p>Open a storefront or try its Admin Powers.</p></div>
+      <label class="b5-search-label"><span>Search stores</span><input type="search" data-dashboard-search placeholder="Find a store…" autocomplete="off"></label>
+    </div>
     <div class="b4-store-tiles" data-store-tiles></div>
     <div class="b4-next"><div><h3>Your team’s store can look this good.</h3><p>Open the VFW Christmas Market, choose Admin Powers, and create a product using the event logo. No sign-in and no changes to the real store.</p></div><button type="button" class="b4-primary" data-go="store">Explore a storefront →</button></div>
   </section>
@@ -83,23 +93,43 @@
     <div class="b4-workspace">
       <div class="b4-canvas-column">
         <div class="b4-preview-header"><span data-product-title>Bella + Canvas Tri-Blend Tee</span><span class="b4-print-key"><i></i> Safe print zone</span></div>
-        <div class="b4-garment-stage" data-garment-stage aria-label="Product design canvas">
-          <img data-garment-image src="{{ 'ss-triblend-ghost.webp' | asset_url }}" width="1000" height="1000" alt="Bella Canvas tri-blend ghost t-shirt">
-          <div class="b4-print-zone" data-print-zone>
-            <div class="b4-art" data-logo-drag role="img" aria-label="Drag your uploaded artwork to reposition"><img data-logo-image alt="Your logo preview" hidden><span data-logo-fallback>YOUR<br>LOGO</span></div>
-            <canvas data-letter-canvas width="400" height="550" aria-label="Name and number placement preview" hidden></canvas>
+        <div class="b5-editor-tabbar" role="group" aria-label="Print side">
+          <button type="button" data-side="front" aria-pressed="true">FRONT</button>
+          <button type="button" data-side="back" aria-pressed="false">BACK</button>
+          <span>Tap to change print placement</span>
+        </div>
+        <div class="b4-garment-stage" data-garment-stage aria-label="Pro Builder garment canvas">
+          <div class="b5-camera" data-camera>
+            <img data-garment-image src="{{ 'ss-triblend-ghost.webp' | asset_url }}" width="1000" height="1000" alt="Bella Canvas tri-blend ghost t-shirt">
+            <div class="b5-name-preview" data-name-preview hidden></div>
+            <div class="b4-print-zone" data-print-zone>
+              <div class="b5-center-guide b5-guide-x" data-guide-x hidden></div>
+              <div class="b5-center-guide b5-guide-y" data-guide-y hidden></div>
+              <div class="b4-art" data-logo-drag role="img" aria-label="Drag or use the eight white resize handles to position your uploaded logo">
+                <img data-logo-image alt="Your logo preview" hidden><span data-logo-fallback>YOUR<br>LOGO</span>
+                <i data-handle="tl" aria-hidden="true"></i><i data-handle="tr" aria-hidden="true"></i>
+                <i data-handle="bl" aria-hidden="true"></i><i data-handle="br" aria-hidden="true"></i>
+                <i data-handle="t" aria-hidden="true"></i><i data-handle="b" aria-hidden="true"></i>
+                <i data-handle="l" aria-hidden="true"></i><i data-handle="r" aria-hidden="true"></i>
+              </div>
+              <canvas data-letter-canvas width="400" height="550" aria-label="Lettering preview" hidden></canvas>
+            </div>
           </div>
+          <button type="button" class="b5-zoom" data-zoom aria-pressed="false">Zoom preview</button>
         </div>
         <div class="b4-garment-bottom"><div class="b4-color-title"><strong>Garment color</strong><span data-color-label>Grey Triblend</span></div><div class="b4-color-options" data-color-options role="group" aria-label="Choose garment color"></div></div>
         <p class="b4-calibration-note">Guides use the model-specific Pro Builder print-zone coordinates. Artwork is a visual preview; final printable files are validated in the actual builder.</p>
       </div>
       <div class="b4-controls-column">
-        <div class="b4-side-tabs" role="group" aria-label="Choose garment side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div>
+        <div class="b4-side-tabs b5-context-tabs" role="group" aria-label="Quick design actions">
+          <button type="button" data-quick-logo>Place logo</button>
+          <button type="button" data-quick-name>Add name &amp; number → Back</button>
+        </div>
         <div class="b4-controls-section">
           <div class="b4-control-heading"><h2 data-side-title>Front artwork</h2><p>Drag the artwork right on the garment. It stays inside the dashed border.</p></div>
           <div class="b4-content-modes" role="group" aria-label="Choose design for this side">
             <button type="button" data-content="logo" aria-pressed="true">Logo</button>
-            <button type="button" data-content="name" aria-pressed="false">Name + number</button>
+            <button type="button" data-content="name" aria-pressed="false">Name + number → Back</button>
             <button type="button" data-content="blank" aria-pressed="false">Blank</button>
           </div>
           <div data-logo-controls>
@@ -120,7 +150,36 @@
           </div>
           <div data-blank-controls hidden class="b4-safe-note">No artwork on this side. You can leave the back blank, or put a name and number on it.</div>
         </div>
-        <div class="b4-control-bottom"><button type="button" class="b4-primary" data-add-product>Add to my demo store →</button><p>Temporary demo products only. No checkout, no orders, and no changes to the live Shopify store.</p><button type="button" data-go="store" class="b4-text-button">View the example storefront</button></div>
+        <div class="b4-control-bottom"><button type="button" class="b4-primary" data-add-product>Publish to demo store →</button><p>Temporary demo products only. No checkout, no orders, and no changes to the live Shopify store.</p><button type="button" data-go="store" class="b4-text-button">View the example storefront</button></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section data-view="product" class="b4-view" hidden>
+    <div class="b5-product-breadcrumb"><button type="button" data-go="store">VFW Christmas Vendor Market</button><span>/</span><strong>Demo product</strong></div>
+    <div class="b5-product-page">
+      <div class="b5-product-gallery">
+        <div class="b5-product-hero" data-product-gallery><img data-created-image alt="Created demo product mockup" width="900" height="900"><div class="b5-product-overlay" data-created-overlay hidden><img data-created-overlay-logo alt="" hidden><span data-created-overlay-name hidden></span></div></div>
+        <div class="b5-product-thumbs" role="group" aria-label="Product image view">
+          <button type="button" data-product-image-side="front" aria-pressed="true">Front view</button>
+          <button type="button" data-product-image-side="back" aria-pressed="false">Back view</button>
+        </div>
+      </div>
+      <div class="b5-product-details">
+        <span class="b5-demo-flag">DEMO PRODUCT · NOT FOR SALE</span>
+        <h1 data-created-title>Custom VFW event shirt</h1>
+        <p data-created-description></p>
+        <div class="b5-product-options">
+          <strong>Garment color</strong><span data-created-color></span>
+          <strong>Available sizes (example)</strong><div class="b5-size-list" data-created-sizes><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+        </div>
+        <button type="button" class="b5-no-checkout" disabled>Demo preview only — checkout disabled</button>
+        <p class="b5-product-trust">This product was created only on the booth iPad. A real team store would let each buyer choose a size, personalize when enabled, pay individually, and receive their own shipment.</p>
+        <div class="b5-product-actions">
+          <button type="button" class="b4-primary" data-edit-created>Edit this demo design</button>
+          <button type="button" class="b4-text-button" data-go="admin">Back to Admin Powers</button>
+        </div>
       </div>
     </div>
   </section>
@@ -132,6 +191,7 @@
   <script type="application/json" data-booth-products>{% render 'ss-booth-products-v4' %}</script>
 </div>
 <script src="{{ 'ss-booth-qr-classic.js' | asset_url }}" defer></script>
+<script src="{{ 'ss-tote-personalize.js' | asset_url }}" defer></script>
 <script src="{{ 'ss-booth-v4.js' | asset_url }}" defer></script>
 {% schema %}
 {
@@ -444,6 +504,9 @@
   ]
 }
 {% endschema %}
+
+
+
 
 
 
