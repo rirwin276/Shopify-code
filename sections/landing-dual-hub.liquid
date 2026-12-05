@@ -160,8 +160,8 @@
             <a class="ad-start" data-ad-hero-cta href="{{ request_url | escape }}">{{ cta_label | escape }} <span aria-hidden="true">→</span></a>
             <p class="ad-micro">{{ section.settings.hero_micro | escape }}</p>
             <div class="ad-demo-links">
-              <a class="ad-secondary" href="#ad-try-{{ section.id }}">Try your name on a shirt</a>
-              <a class="ad-secondary" href="#ad-store-{{ section.id }}">Explore a demo store</a>
+              <a class="ad-secondary ad-secondary-feature" href="/pages/request-storefront-form?view=booth">Try the interactive store demo <span aria-hidden="true">→</span></a>
+              <a class="ad-secondary ad-secondary-link" href="#ad-store-{{ section.id }}">See a finished team store</a>
             </div><p class="ad-signin">Always free to create. You only pay for gear you order.</p>
           </div>
           <div class="ad-stage" aria-label="Team gear examples">
@@ -226,7 +226,7 @@
             <div class="ad-store-chrome"><span class="ad-window-dots" aria-hidden="true">● ● ●</span><span>YOUR TEAM STORE</span><span class="ad-demo-tag">Demo · Browse only</span></div>
             <div class="ad-store-banner"><div><p>THE TEAM. THE FAMILIES. THE FANS.</p><h3>RAPTORS<br><span>GEAR UP.</span></h3></div><div class="ad-store-banner-note">A whole team look.<br>Zero group orders.</div></div>
             <div class="ad-store-toolbar"><strong>The team shop</strong><div role="group" aria-label="Filter demo products"><button type="button" data-store-filter="all" aria-pressed="true">All gear</button><button type="button" data-store-filter="adult" aria-pressed="false">Adults</button><button type="button" data-store-filter="youth" aria-pressed="false">Kids</button><button type="button" data-store-filter="extras" aria-pressed="false">Extras</button></div></div>
-            <div class="ad-store-grid" data-store-grid><p>Loading the Raptors gear…</p></div>
+            <div class="ad-store-grid" data-store-grid><p>Preparing the example products…</p></div><script type="application/json" data-store-sample>{% render 'ss-home-raptors-fallback' %}</script>
             <p class="ad-store-footnote">Real Raptors product photos. A demo you can explore freely—no sign-in, cart, or checkout.</p>
           </div>
           <div class="ad-store-after"><p><strong>Your logo goes here next.</strong> Create your store, choose your gear, and share one link.</p><a class="ad-start" href="{{ request_url | escape }}">{{ cta_label | escape }} <span aria-hidden="true">→</span></a></div>

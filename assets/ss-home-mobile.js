@@ -22,9 +22,12 @@
     if (store) {
       let products = [];
       let loadInProgress = false;
+      let loadedLive = false;
       const grid = store.querySelector('[data-store-grid]');
       const dialog = store.querySelector('[data-store-dialog]');
       const detail = store.querySelector('[data-store-detail]');
+      const showDemoDialog = () => typeof dialog.showModal === 'function' ? dialog.showModal() : dialog.setAttribute('open', '');
+      const closeDemoDialog = () => typeof dialog.close === 'function' ? dialog.close() : dialog.removeAttribute('open');
       const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       // The demo product view. Two things it deliberately does NOT fake: it
       // never invents a back image for a product that has none, and it never
@@ -96,13 +99,13 @@
         // Sends them to the live name & number preview instead of describing it.
         const jump = detail.querySelector('[data-pers-jump]');
         if (jump) jump.addEventListener('click', () => {
-          dialog.close();
+          closeDemoDialog();
           const play = document.querySelector('.ad-play-section');
           if (play) play.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
         paint();
-        dialog.showModal();
+        showDemoDialog();
       };
 
       const renderStore = category => {
@@ -129,9 +132,9 @@
       };
 
       const loadStore = async () => {
-        if (loadInProgress || products.length) return;
+        if (loadInProgress || loadedLive) return;
         loadInProgress = true;
-        grid.textContent = 'Loading the Raptors gear…';
+        if (!products.length) grid.textContent = 'Loading the Raptors gear…';
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 10000);
         try {
@@ -140,12 +143,22 @@
           const catalog = await response.json();
           if (!Array.isArray(catalog) || !catalog.length) throw new Error('Empty demo');
           products = catalog;
+          loadedLive = true;
+          const footnote = store.querySelector('.ad-store-footnote');
+          if (footnote) footnote.textContent = 'Real Raptors product photos. Browse the demo freely—no sign-in, cart, or checkout.';
           const selected = store.querySelector('[data-store-filter][aria-pressed="true"]');
           renderStore(selected ? selected.dataset.storeFilter : 'all');
         } catch (error) {
-          products = [];
-          grid.innerHTML = '<p>The sample gear couldn’t load. <button type="button" data-store-retry>Try again</button></p>';
-          grid.querySelector('[data-store-retry]').addEventListener('click', loadStore);
+          if (products.length) {
+            const footnote = store.querySelector('.ad-store-footnote');
+            if (footnote) {
+              footnote.innerHTML = 'Showing example gear while the full catalog is unavailable. <button type="button" class="ad-retry-link" data-store-retry>Retry full selection</button>';
+              footnote.querySelector('[data-store-retry]').addEventListener('click', loadStore);
+            }
+          } else {
+            grid.innerHTML = '<p>The sample gear couldn’t load. <button type="button" data-store-retry>Try again</button></p>';
+            grid.querySelector('[data-store-retry]').addEventListener('click', loadStore);
+          }
         } finally {
           window.clearTimeout(timeout);
           loadInProgress = false;
@@ -157,9 +170,20 @@
         if (products.length) renderStore(button.dataset.storeFilter);
         else loadStore();
       }));
-      store.querySelector('[data-store-close]').addEventListener('click', () => dialog.close());
-      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-      // This small same-origin catalog is used by the hero link and the product filters.
+      store.querySelector('[data-store-close]').addEventListener('click', closeDemoDialog);
+      dialog.addEventListener('click', event => { if (event.target === dialog) closeDemoDialog(); });
+      // Render real sample products immediately, without a network request.
+      // The full same-origin catalog enhances them when it responds.
+      const sampleNode = store.querySelector('[data-store-sample]');
+      if (sampleNode) {
+        try {
+          const samples = JSON.parse(sampleNode.textContent);
+          if (Array.isArray(samples) && samples.length) {
+            products = samples.filter(product => product && product.title && Array.isArray(product.colors) && product.colors[0] && product.colors[0].front);
+            if (products.length) renderStore('all');
+          }
+        } catch (_) { /* normal loading path remains available */ }
+      }
       loadStore();
     }
     const builderImage = root.querySelector('[data-ad-builder-image]');
