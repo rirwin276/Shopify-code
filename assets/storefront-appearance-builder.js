@@ -87,7 +87,8 @@
     var state = Object.assign({}, savedState);
     var selectedDesign = designFromState(savedState);
     var dirty = false;
-    var endpoint = '/apps/ss/relay/store/' + encodeURIComponent(builder.dataset.shopHandle || '') + '/appearance';
+    var isBoothDemo = builder.dataset.boothDemo === 'true';
+    var endpoint = (isBoothDemo ? '/apps/ss/relay/booth/' : '/apps/ss/relay/store/') + encodeURIComponent(builder.dataset.shopHandle || '') + '/appearance';
     var isProspectDemo = builder.dataset.prospectDemo === 'true';
     var lastFocus = null;
 

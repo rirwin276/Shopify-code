@@ -52,7 +52,7 @@
         <div class="sbr-mid ss-col-engine"><span class="sbr-live-dot ss-dot-live"></span><span>{% if is_vfw %}DEMO STORE ACTIVE{% else %}LIVE STOREFRONT{% endif %}</span></div>
         <div class="sbr-actions ss-col-controls">
           {% if is_vfw %}
-            <a class="sbr-admin ss-admin-btn" href="/pages/admin-powers?shop={{ handle | url_encode }}">Admin</a>
+            <a class="sbr-admin ss-admin-btn" href="/pages/admin-powers?shop={{ handle | url_encode }}&booth_admin=1">Admin</a>
           {% endif %}
           <a class="sbr-shop ss-open-btn" href="/collections/{{ handle | escape }}?booth_view=1">Shop Store <span aria-hidden="true">→</span></a>
         </div>
@@ -61,7 +61,7 @@
   </div>
   <div class="sbr-info">
     <div><h2>This is how a real team store works.</h2><p>Upload your group logo, let the automated system generate your store, and share one link. Everyone orders their own apparel and receives their own delivery.</p></div>
-    <div><a href="/pages/admin-powers?shop=vfw-christmas-vendor-market-3978" class="sbr-admin-large">Open VFW Admin Powers</a><span>The real Pro Builder is under <strong>Add Products</strong></span></div>
+    <div><a href="/pages/admin-powers?shop=vfw-christmas-vendor-market-3978&booth_admin=1" class="sbr-admin-large">Open VFW Admin Powers</a><span>The real Pro Builder is under <strong>Add Products</strong></span></div>
   </div>
   <p class="sbr-legal">Booth preview. Purchases are temporarily disabled for VFW products. The four other stores are opened in browse-only demonstration mode. Existing stores and products are otherwise unchanged.</p>
 </section>

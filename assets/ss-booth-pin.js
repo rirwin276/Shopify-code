@@ -10,7 +10,10 @@
   form.addEventListener('submit',function(e){
     e.preventDefault();
     if(input.value.trim()==='5326'){
-      try{sessionStorage.setItem(key,'1');}catch(_){}
+      try{
+        sessionStorage.setItem(key,'1');
+        sessionStorage.setItem('ss-vfw-booth-pin-2026',input.value.trim());
+      }catch(_){}
       input.value='';error.hidden=true;unlock();
     }else{error.hidden=false;input.value='';input.focus();}
   });

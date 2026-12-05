@@ -33,6 +33,12 @@
 
 {%- assign sfs_shop_candidate = shop.metaobjects.custom_shop[sfs_shop_handle] -%}
 {%- assign sfs_candidate_owner = sfs_shop_candidate.owner_customer_id.value | default: sfs_shop_candidate.owner_customer_id | default: '' | strip | downcase -%}
+{%- assign sfs_is_booth_demo = false -%}
+{%- assign sfs_page_check = content_for_header | split: '"pageurl":"' | last | split: '"' | first -%}
+{%- if settings.ss_vfw_booth_enabled and customer == nil and sfs_shop_handle == 'vfw-christmas-vendor-market-3978' and sfs_page_check contains 'booth_admin=1' -%}
+  {%- assign sfs_allowed = true -%}
+  {%- assign sfs_is_booth_demo = true -%}
+{%- endif -%}
 {%- assign sfs_is_prospect_demo = false -%}
 {%- if sfs_allowed == false and sfs_shop_handle != blank and sfs_candidate_owner == 'unclaimed' -%}
   {%- assign sfs_allowed = true -%}
@@ -47,7 +53,7 @@
   {%- assign sfs_settings = sfs_shop.storefront_settings.value | default: sfs_shop.storefront_settings -%}
   {%- assign sfs_logo = sfs_shop.logo.value | default: sfs_shop.logo -%}
 
-  <div class="sfs-builder-root" data-sfs-root data-shop-handle="{{ sfs_shop_handle | escape }}" data-prospect-demo="{{ sfs_is_prospect_demo }}">
+  <div class="sfs-builder-root" data-sfs-root data-shop-handle="{{ sfs_shop_handle | escape }}" data-prospect-demo="{% if sfs_is_prospect_demo or sfs_is_booth_demo %}true{% else %}false{% endif %}" data-booth-demo="{{ sfs_is_booth_demo }}">
     <section class="sfs-admin-launch" data-sfs-launch>
       <div class="sfs-admin-launch__icon" aria-hidden="true">🎨</div>
       <div class="sfs-admin-launch__copy">

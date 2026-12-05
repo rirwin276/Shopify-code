@@ -68,6 +68,12 @@
 {%- endcomment -%}
 {%- assign prospect_shop_meta = shop.metaobjects.custom_shop[shop_handle] -%}
 {%- assign prospect_owner = prospect_shop_meta.owner_customer_id.value | default: prospect_shop_meta.owner_customer_id | default: '' | strip | downcase -%}
+{%- assign is_booth_guest = false -%}
+{%- assign ap_check_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first -%}
+{%- assign ap_check_url = ap_check_url | replace: '\u0026', '&' -%}
+{%- if settings.ss_vfw_booth_enabled and customer == nil and shop_handle == 'vfw-christmas-vendor-market-3978' and ap_check_url contains 'booth_admin=1' -%}
+  {%- assign is_booth_guest = true -%}
+{%- endif -%}
 {%- assign is_prospect_demo_candidate = false -%}
 {%- if shop_handle != blank and prospect_owner == 'unclaimed' and is_admin_for_shop == false and is_super_admin == false -%}
   {%- assign is_prospect_demo_candidate = true -%}
@@ -78,7 +84,7 @@
 {{ 'ss-store-welcome.css' | asset_url | stylesheet_tag }}
 
 
-{%- if customer == nil and is_prospect_demo_candidate == false -%}
+{%- if customer == nil and is_prospect_demo_candidate == false and is_booth_guest == false -%}
 
 <div class="ap-auth-wrap">
   <div class="ap-auth-card">
@@ -89,7 +95,7 @@
   </div>
 </div>
 
-{%- elsif is_admin_for_shop == false and is_super_admin == false and is_prospect_demo_candidate == false -%}
+{%- elsif is_admin_for_shop == false and is_super_admin == false and is_prospect_demo_candidate == false and is_booth_guest == false -%}
 
 <div class="ap-auth-wrap">
   <div class="ap-auth-card">
@@ -182,7 +188,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-<div class="ap-wrap ap-workspace{% if is_prospect_demo_candidate %} ap-wrap--prospect-demo{% endif %}">
+<div class="ap-wrap ap-workspace{% if is_prospect_demo_candidate or is_booth_guest %} ap-wrap--prospect-demo{% endif %}{% if is_booth_guest %} ap-wrap--vfw-booth{% endif %}">
 
   <script>
     window.SSAP = window.SSAP || {};
@@ -190,7 +196,8 @@
     SSAP.shopHandle = {{ shop_handle | json }};
     SSAP.isSuperAdmin = {{ is_super_admin | json }};
     document.body.classList.add('ap-workspace-page');
-    SSAP.isProspectDemo = {{ is_prospect_demo_candidate | json }};
+    SSAP.isProspectDemo = {% if is_prospect_demo_candidate or is_booth_guest %}true{% else %}false{% endif %};
+    SSAP.isBoothDemo = {{ is_booth_guest | json }};
   </script>
 
   {%- comment -%}
@@ -213,7 +220,7 @@
     SSAP.editorProShirtBc3001yBaseUrl = {{ editor_pro_shirt_bc3001y_base_url | json }};
     SSAP.editorProShirtM2580BaseUrl = {{ editor_pro_shirt_m2580_base_url | json }};
     SSAP.editorProShirtZipHoodieBaseUrl = {{ editor_pro_shirt_zip_hoodie_base_url | json }};
-    SSAP.editorSecret = {% if is_prospect_demo_candidate %}""{% else %}{{ editor_secret | json }}{% endif %};
+    SSAP.editorSecret = {% if is_prospect_demo_candidate or is_booth_guest %}""{% else %}{{ editor_secret | json }}{% endif %};
     SSAP.shopLogoSrc = {{ ap_shop_logo_src | json }};
     SSAP.joinLink = {{ join_link | json }};
     SSAP.printGuideRead = {% if customer.tags contains 'ss-print-guide-v1-read' %}true{% else %}false{% endif %};
@@ -223,7 +230,7 @@
     SSAP.storeName = {{ store_name | json }};
     SSAP.liveStoreUrl = {{ ap_live_store_url | json }};
     SSAP.previewToken = {{ join_code | default: '1' | json }};
-    {%- if is_prospect_demo_candidate -%}
+    {%- if is_prospect_demo_candidate or is_booth_guest -%}
       {%- assign ap_preview_collection = collections[collection_handle] -%}
       SSAP.previewProducts = [
         {%- for product in ap_preview_collection.products limit: 50 -%}
@@ -241,11 +248,17 @@
     {%- endif -%}
   </script>
 
-  {%- if is_prospect_demo_candidate -%}
+  {%- if is_prospect_demo_candidate or is_booth_guest -%}
     <div class="ap-prospect-demo-notice" data-prospect-demo-notice>
-      <strong>You’re previewing your store admin.</strong>
-      Customize the storefront or build up to two real products—no sign-in required.
-      Protected controls unlock after you claim the store.
+      {% if is_booth_guest %}
+        <strong>VFW EVENT · ADMIN DEMONSTRATION</strong>
+        This is the real VFW Admin Powers layout and product catalog.
+        Build new VFW products and customize its storefront. Sleep, delete and purchase controls are disabled.
+      {% else %}
+        <strong>You’re previewing your store admin.</strong>
+        Customize the storefront or build up to two real products—no sign-in required.
+        Protected controls unlock after you claim the store.
+      {% endif %}
     </div>
   {%- endif -%}
 
@@ -948,13 +961,15 @@
 
 </div><!-- /.ap-wrap -->
 
-{%- if is_prospect_demo_candidate -%}
+{%- if is_booth_guest -%}
+  <script src="{{ 'ss-booth-guest-admin.js' | asset_url }}" defer></script>
+{%- elsif is_prospect_demo_candidate -%}
   <script src="{{ 'ss-prospect-admin-demo.js' | asset_url }}" defer></script>
 {%- endif -%}
 <script src="{{ 'ss-admin-powers-core.js' | asset_url }}" defer></script>
 <script src="{{ 'ss-admin-workspace.js' | asset_url }}" defer></script>
 <script src="{{ 'ss-store-welcome.js' | asset_url }}" defer></script>
-{%- unless is_prospect_demo_candidate -%}
+{%- unless is_prospect_demo_candidate or is_booth_guest -%}
   <script src="{{ 'ss-admin-fundraiser.js' | asset_url }}" defer></script>
 {%- endunless -%}
 

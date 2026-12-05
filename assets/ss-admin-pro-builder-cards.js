@@ -487,7 +487,7 @@
     var isDemo = !!ssap().isProspectDemo;
     if (!secret && !isDemo) return;
     var endpoint = isDemo
-      ? '/apps/ss/relay/prospect/' + encodeURIComponent(ssap().shopHandle || '') + '/catalog'
+      ? '/apps/ss/relay/' + (ssap().isBoothDemo ? 'booth/' : 'prospect/') + encodeURIComponent(ssap().shopHandle || '') + '/catalog'
       : RAILWAY + '/api/pro-builder-catalog';
     var options = {
       method: 'GET',
@@ -561,11 +561,11 @@
       showDemoMessage('Your secure product preview is still loading. Please try again in a moment.');
       return;
     }
-    if (demo.state && Number(demo.state.products_remaining) <= 0) {
+    if (!s.isBoothDemo && demo.state && Number(demo.state.products_remaining) <= 0) {
       showDemoMessage('You created both preview products. Claim this store to keep building without limits.');
       return;
     }
-    fetch('/apps/ss/relay/prospect/' + encodeURIComponent(s.shopHandle || '') + '/builder-session', {
+    fetch('/apps/ss/relay/' + (s.isBoothDemo ? 'booth/' : 'prospect/') + encodeURIComponent(s.shopHandle || '') + '/builder-session', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({demo_token: demo.token, model: b.id})
