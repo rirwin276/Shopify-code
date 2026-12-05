@@ -747,7 +747,7 @@
 
   /* Desktop nav: smaller gap so all six links fit instead of collapsing into More */
   @media screen and (min-width: 750px) {
-    #header-component header-menu,
+    #header-component header-menu:not(.hidden),
     #header-component .menu-list,
     #header-component .menu-list__list,
     #header-component .overflow-menu::part(list) {
@@ -777,32 +777,36 @@
       transform: translateY(-1px);
     }
 
-    /* Keep overflow from becoming the main desktop experience. If the nav fits, this never matters.
-       If Shopify still creates a More item at odd browser zooms, make it a small clean menu button. */
-    #header-component .menu-list__list-item[slot='overflow'] > .menu-list__link,
-    #header-component .menu-list__list-item[slot='overflow'] > button.menu-list__link {
-      width: 42px !important;
-      height: 42px !important;
-      min-width: 42px !important;
-      padding: 0 !important;
-      border-radius: 999px !important;
-      background: rgba(17, 16, 14, 0.045) !important;
-      border: 1px solid rgba(17, 16, 14, 0.075) !important;
-      color: transparent !important;
-      font-size: 0 !important;
-      overflow: hidden !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
+    /* Shopify moves the actual page links into the overflow slot. The
+       separate More button remains in the more slot. */
+    #header-component .menu-list__list-item[slot='overflow'] > .menu-list__link {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      color: var(--ss-ink);
+      font-size: 15px;
+      white-space: normal;
+    }
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 1199px) {
+    /* Give the links the middle of the row on the current logo/menu layout.
+       Keep the layout chosen in the editor for other placements. */
+    #header-component .header__columns:has(.header__column--left header-menu):has(.header__column--center .header-logo) {
+      grid-template-areas: 'center left right' !important;
+      grid-template-columns: auto minmax(0, 1fr) auto !important;
+      column-gap: clamp(12px, 2vw, 24px) !important;
     }
 
-    #header-component .menu-list__list-item[slot='overflow'] > .menu-list__link::before,
-    #header-component .menu-list__list-item[slot='overflow'] > button.menu-list__link::before {
-      content: "☰" !important;
-      color: var(--ss-ink) !important;
-      font-size: 22px !important;
-      line-height: 1 !important;
-      font-weight: 900 !important;
+    #header-component .header__column--left:has(header-menu) {
+      min-width: 0;
+    }
+  }
+
+  @media screen and (min-width: 750px) and (any-pointer: coarse) {
+    #header-component .menu-list__list-item > .menu-list__link {
+      min-height: 44px;
     }
   }
 

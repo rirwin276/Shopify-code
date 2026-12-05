@@ -25,3 +25,16 @@
   html.ss-request-v2 .sf-btn{padding:12px 15px!important;min-height:46px!important;font-size:15px!important}
   html.ss-request-v2 .sf-fineprint{font-size:11px!important;margin-top:8px!important}
 }
+
+/* Touch users can rotate into the compact layout while entering a store name. */
+@media (any-pointer: coarse) {
+  html.ss-request-v2 .sf-input,
+  html.ss-request-v2 .sf-select {
+    font-size: 16px !important;
+    min-height: 44px !important;
+  }
+
+  html.ss-request-v2 .ss-request-upload-button {
+    min-height: 44px !important;
+  }
+}

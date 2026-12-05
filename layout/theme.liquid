@@ -91,33 +91,8 @@
       <link rel="canonical" href="{{ canonical_url }}">
     {%- endif -%}
 
-    {%- comment -%}
-      STELLA & SAGE ANTI-FLASH GUARD
-
-      Thirty-two of this theme's sections emit their markup BEFORE their own
-      <style> block — seller-dashboard puts 82KB of HTML ahead of its CSS,
-      landing-dual-hub 18KB. A browser paints what it has, so those pages show
-      raw unstyled markup for a moment and then snap into place. It does not
-      read as loading; it reads as a broken site.
-
-      So the page is held at opacity 0 until its styles are in, and revealed
-      once. Every page, with no list of routes.
-
-      There WAS a list here, naming collections, products and eight or so
-      /pages/ paths. The home page was not on it, and neither was anything
-      added since — which is why this came back looking worse than before. The
-      list was also duplicated between the two scripts below, so covering a new
-      page meant remembering both. Guarding everything costs a few frames on
-      pages that never flashed and cannot silently miss one that does.
-
-      Two independent safety nets, because a page stuck at opacity 0 is far
-      worse than a flash:
-        - the hard timeout below reveals the page even if the release script
-          never runs, and it is registered in the SAME block that hides it, so
-          no failure can hide without also scheduling the reveal;
-        - with JavaScript off, nothing adds the class in the first place, and
-          the noscript rule makes that explicit rather than incidental.
-    {%- endcomment -%}
+    {%- comment -%}The homepage loads its own styles up front. Other routes can briefly hold their main content while section styles load.{%- endcomment -%}
+    {%- unless request.page_type == 'index' -%}
     <script>
       (function () {
         document.documentElement.className += ' ss-internal-booting ss-route-booting';
@@ -147,6 +122,7 @@
         html.ss-route-booting main.content-for-layout { opacity: 1 !important; }
       </style>
     </noscript>
+    {%- endunless -%}
 
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">

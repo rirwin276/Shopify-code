@@ -9,46 +9,21 @@
   padding-top: 0 !important;
 }
 
-/* --- SCROLL REVEAL BASE STATES --- */
-/* Elements start hidden/offset, then transition to visible when .ss-visible is added by JS */
-
+/* Keep content readable before and without the scroll observer. A reveal
+   moves the element slightly when it enters the viewport. */
 @media (prefers-reduced-motion: no-preference) {
-  .ss-reveal {
-    opacity: 0;
-    transform: translateY(22px);
-    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
   .ss-reveal.ss-visible {
-    opacity: 1;
-    transform: translateY(0);
+    animation: ss-reveal-in 350ms cubic-bezier(0.22, 1, 0.36, 1) var(--ss-reveal-delay, 0ms) backwards;
   }
 
-  /* Variants */
-  .ss-reveal--up { transform: translateY(22px); }
-  .ss-reveal--left { transform: translateX(-28px); }
-  .ss-reveal--right { transform: translateX(28px); }
-  .ss-reveal--scale {
-    transform: scale(0.94);
-    transform-origin: center bottom;
-  }
-  .ss-reveal--left.ss-visible,
-  .ss-reveal--right.ss-visible,
-  .ss-reveal--scale.ss-visible {
-    transform: none;
-  }
+  .ss-reveal--left { --ss-reveal-from: translateX(-12px); }
+  .ss-reveal--right { --ss-reveal-from: translateX(12px); }
+  .ss-reveal--scale { --ss-reveal-from: scale(0.98); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ss-reveal[data-delay="50"]  { transition-delay: 50ms; }
-  .ss-reveal[data-delay="100"] { transition-delay: 100ms; }
-  .ss-reveal[data-delay="150"] { transition-delay: 150ms; }
-  .ss-reveal[data-delay="200"] { transition-delay: 200ms; }
-  .ss-reveal[data-delay="250"] { transition-delay: 250ms; }
-  .ss-reveal[data-delay="300"] { transition-delay: 300ms; }
-  .ss-reveal[data-delay="350"] { transition-delay: 350ms; }
-  .ss-reveal[data-delay="400"] { transition-delay: 400ms; }
-  .ss-reveal[data-delay="450"] { transition-delay: 450ms; }
+@keyframes ss-reveal-in {
+  from { transform: var(--ss-reveal-from, translateY(8px)); }
+  to { transform: none; }
 }
 
 /* --- HERO GLOW ANIMATION --- */

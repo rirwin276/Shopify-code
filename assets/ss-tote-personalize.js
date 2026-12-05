@@ -16,7 +16,7 @@
     var link = document.getElementById(id);
     function ready() {
       if (document.fonts && document.fonts.load) {
-        document.fonts.load((fontStyle || 'normal') + ' ' + weight + ' 100px "' + family + '"').then(cb).catch(cb);
+        document.fonts.load((fontStyle || 'normal') + ' ' + weight + ' 100px "' + family + '"').then(cb, cb);
       } else { setTimeout(cb, 300); }
     }
     if (!link) {
@@ -26,9 +26,13 @@
       link.href = 'https://fonts.googleapis.com/css2?family='
         + family.replace(/ /g, '+') + (fontStyle === 'italic' ? ':ital,wght@1,' : ':wght@') + weight + '&display=swap';
       link.addEventListener('load', ready, { once: true });
-      link.addEventListener('error', cb, { once: true });
+      link.addEventListener('error', function () {
+        link.setAttribute('data-ss-font-failed', '');
+        cb();
+      }, { once: true });
       document.head.appendChild(link);
     } else if (link.sheet) { ready(); }
+    else if (link.hasAttribute('data-ss-font-failed')) { cb(); }
     else {
       link.addEventListener('load', ready, { once: true });
       link.addEventListener('error', cb, { once: true });
@@ -635,16 +639,16 @@
         if (group) group.forEach(function (b) {
           b.setAttribute('aria-pressed', String(b === button));
         });
+        fontFamily = preset.family;
+        fontWeight = preset.weight;
+        fontStyle = preset.style;
+        inkFit = true;
+        inkStrokeRatio = preset.stroke;
+        nameStrokeMin = preset.min;
+        nameStrokeCap = preset.cap;
+        draw();
         loadFont(preset.family, preset.weight, function () {
-          if (revision !== fontRevision) return;
-          fontFamily = preset.family;
-          fontWeight = preset.weight;
-          fontStyle = preset.style;
-          inkFit = true;
-          inkStrokeRatio = preset.stroke;
-          nameStrokeMin = preset.min;
-          nameStrokeCap = preset.cap;
-          draw();
+          if (revision === fontRevision) draw();
         }, preset.style);
       }
 
@@ -697,21 +701,21 @@
       } catch (_err) { /* ignore */ }
     });
 
-    loadFont(fontFamily, fontWeight, function () {
-      if (directMockup) {
-        loadBg(currentColor);
-      } else if (mockupsUrl) {
-        fetch(mockupsUrl)
-          .then(function (r) { return r.json(); })
-          .then(function (data) {
-            backMap = (data && data.back) || {};
-            loadBg(currentColor);
-          })
-          .catch(function () { draw(); });
-      } else {
-        draw();
-      }
-    }, fontStyle);
+    // The shirt and its editable lettering must work even when a venue blocks
+    // Google Fonts. Paint with the system fallback until the selected face loads.
+    if (directMockup) {
+      loadBg(currentColor);
+    } else if (mockupsUrl) {
+      fetch(mockupsUrl)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          backMap = (data && data.back) || {};
+          loadBg(currentColor);
+        })
+        .catch(function () { draw(); });
+    }
+    draw();
+    loadFont(fontFamily, fontWeight, draw, fontStyle);
   }
 
   // Binding twice would double every listener, so each widget is claimed once.

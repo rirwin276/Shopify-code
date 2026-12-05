@@ -306,3 +306,25 @@
  .ss-ad .ad-demo-layout{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.ss-ad .ad-store-card img{transition:none}}
+
+.ss-ad .ad-intro p { margin: 0; }
+.ss-ad .ad-demo-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.ss-ad .ad-play-section, .ss-ad .ad-store-section {
+  scroll-margin-top: calc(var(--header-height, 68px) + 12px);
+}
+.ss-ad .ad-experience { overflow: visible; }
+.ss-ad .ad-print-stage { border-radius: 15px 0 0 15px; overflow: hidden; }
+.ss-ad .ad-demo-controls { border-radius: 0 15px 15px 0; }
+@media (min-width: 761px) and (max-width: 1199px) {
+  .ss-ad .ad-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); }
+  .ss-ad .ad-stage { transform: none; }
+  .ss-ad .ad-demo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .ss-ad .ad-demo-controls { padding: 20px; }
+  .ss-ad .ad-print-stage { top: calc(var(--header-height, 68px) + 12px); }
+}
+@media (max-width: 760px) {
+  .ss-ad .ad-demo-links { justify-content: center; }
+  .ss-ad .ad-demo-links .ad-secondary { width: auto; text-decoration: underline; text-underline-offset: 4px; }
+  .ss-ad .ad-print-stage { border-radius: 15px 15px 0 0; }
+  .ss-ad .ad-demo-controls { border-radius: 0 0 15px 15px; }
+}

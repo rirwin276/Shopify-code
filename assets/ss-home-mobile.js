@@ -21,7 +21,7 @@
     const store = root.querySelector('[data-ad-store]');
     if (store) {
       let products = [];
-      let loaded = false;
+      let loadInProgress = false;
       const grid = store.querySelector('[data-store-grid]');
       const dialog = store.querySelector('[data-store-dialog]');
       const detail = store.querySelector('[data-store-detail]');
@@ -129,25 +129,38 @@
       };
 
       const loadStore = async () => {
-        if (loaded) return;
-        loaded = true;
+        if (loadInProgress || products.length) return;
+        loadInProgress = true;
+        grid.textContent = 'Loading the Raptors gear…';
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 10000);
         try {
-          const response = await fetch(store.dataset.catalogUrl);
+          const response = await fetch(store.dataset.catalogUrl, { signal: controller.signal });
           if (!response.ok) throw new Error('Demo unavailable');
-          products = await response.json();
-          renderStore(store.querySelector('[data-store-filter][aria-pressed="true"]').dataset.storeFilter);
-        } catch (_) { grid.innerHTML = '<p>The demo could not load. <button type="button" data-store-retry>Try again</button></p>'; loaded=false; grid.querySelector('[data-store-retry]').addEventListener('click',loadStore); }
+          const catalog = await response.json();
+          if (!Array.isArray(catalog) || !catalog.length) throw new Error('Empty demo');
+          products = catalog;
+          const selected = store.querySelector('[data-store-filter][aria-pressed="true"]');
+          renderStore(selected ? selected.dataset.storeFilter : 'all');
+        } catch (error) {
+          products = [];
+          grid.innerHTML = '<p>The sample gear couldn’t load. <button type="button" data-store-retry>Try again</button></p>';
+          grid.querySelector('[data-store-retry]').addEventListener('click', loadStore);
+        } finally {
+          window.clearTimeout(timeout);
+          loadInProgress = false;
+        }
       };
-      store.querySelectorAll('[data-store-filter]').forEach(button=>button.addEventListener('click',()=>{
-        store.querySelectorAll('[data-store-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-        if (loaded) renderStore(button.dataset.storeFilter); else loadStore();
+      const filters = store.querySelectorAll('[data-store-filter]');
+      filters.forEach(button => button.addEventListener('click', () => {
+        filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
+        if (products.length) renderStore(button.dataset.storeFilter);
+        else loadStore();
       }));
-      store.querySelector('[data-store-close]').addEventListener('click',()=>dialog.close());
-      dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
-      if ('IntersectionObserver' in window) {
-        const demoObserver = new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){demoObserver.disconnect();loadStore();}},{rootMargin:'400px'});
-        demoObserver.observe(store);
-      } else loadStore();
+      store.querySelector('[data-store-close]').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      // This small same-origin catalog is used by the hero link and the product filters.
+      loadStore();
     }
     const builderImage = root.querySelector('[data-ad-builder-image]');
     if (builderImage) {
@@ -189,7 +202,7 @@
       if (event.target.contains(root)) observer.disconnect();
     }, { once: true });
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true });
-  else start();
+  if (document.querySelector('[data-ss-ad]')) start();
+  else document.addEventListener('DOMContentLoaded', start, { once: true });
   document.addEventListener('shopify:section:load', start);
 })();

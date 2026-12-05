@@ -33,8 +33,12 @@
     <div class="ss-public-catalog__grid" data-ss-grid hidden></div>
 
     <div class="ss-public-catalog__error" data-ss-error hidden>
-      Browse team apparel including premium tees, youth shirts, hoodies, hats, bags, and personalized name-and-number products. Live availability, colors, and pricing appear when the catalog connects.
+      <span role="status" data-ss-status></span>
+      <button type="button" data-ss-retry hidden>Retry live catalog</button>
     </div>
+    {% if catalog_endpoint == 'https://printfulautomation-production.up.railway.app/public/catalog' %}
+      <script type="application/json" data-ss-catalog-sample>{% render 'ss-public-catalog-sample' %}</script>
+    {% endif %}
 
     <noscript>
       <p class="ss-public-catalog__fallback">
@@ -93,9 +97,11 @@
   #ss-catalog-{{ section.id }} .ss-public-catalog__name{font-size:14px;font-weight:900;line-height:1.2;letter-spacing:-.02em}
   #ss-catalog-{{ section.id }} .ss-public-catalog__price{font-size:13px;font-weight:900;color:#9c874e;margin-top:7px}
   #ss-catalog-{{ section.id }} .ss-public-catalog__hint{font-size:11px;line-height:1.4;color:var(--muted);margin-top:4px}
+  #ss-catalog-{{ section.id }} [hidden]{display:none!important}
+  #ss-catalog-{{ section.id }} [data-ss-retry]{min-height:44px;margin-inline-start:8px;background:transparent;color:inherit;border:0;text-decoration:underline;cursor:pointer}
   #ss-catalog-{{ section.id }} .ss-public-catalog__loading{min-height:280px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-weight:800}
   #ss-catalog-{{ section.id }} .ss-public-catalog__loading span{width:18px;height:18px;border-radius:50%;border:2px solid rgba(17,16,14,.12);border-top-color:var(--gold);animation:ssCatalogSpin .8s linear infinite}
-  #ss-catalog-{{ section.id }} .ss-public-catalog__error{background:#fff5f3;border:1px solid #efd0ca;color:#852d22;border-radius:14px;padding:18px;font-size:14px}
+  #ss-catalog-{{ section.id }} .ss-public-catalog__error{background:#f7f5ef;border:1px solid #e0dacb;color:#51483a;border-radius:14px;padding:18px;font-size:14px}
   @keyframes ssCatalogSpin{to{transform:rotate(360deg)}}
 
   #ss-catalog-{{ section.id }} .ss-public-catalog__dialog{width:min(920px,calc(100vw - 28px));max-height:min(86vh,820px);padding:0;border:0;border-radius:27px;overflow:hidden;box-shadow:0 35px 110px rgba(0,0,0,.3);color:var(--ink)}
@@ -186,13 +192,11 @@
   const dialogBody = root.querySelector('[data-ss-dialog-body]');
   let products = [];
   let activeFilter = 'all';
+  let showingSample = false;
 
-  const escapeHtml = (value) => String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
+  const escapeHtml = (value) => String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 
   const categoryFor = (product) => {
     const haystack = `${product.badge || ''} ${product.name || ''}`.toLowerCase();
@@ -270,6 +274,7 @@
             : `<span class="ss-public-catalog__nophoto ss-public-catalog__nophoto--modal">${escapeHtml(product.badge || 'Photo coming soon')}</span>`}
         </div>
         <div class="ss-public-catalog__modal-copy">
+          ${showingSample ? '<p>Sample product. Your store shows current prices and options.</p>' : ''}
           <div class="ss-public-catalog__modal-chips">
             <span class="ss-public-catalog__chip">${escapeHtml(product.badge)}</span>
             ${product.personalizable ? '<span class="ss-public-catalog__chip ss-public-catalog__chip--gold">Optional name + number</span>' : ''}
@@ -360,22 +365,50 @@
     });
   });
 
-  fetch(endpoint, { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
-    .then((response) => {
-      if (!response.ok) throw new Error(`Catalog HTTP ${response.status}`);
-      return response.json();
-    })
-    .then((data) => {
-      products = Array.isArray(data.products) ? data.products : [];
+  const retry = root.querySelector('[data-ss-retry]');
+  const status = root.querySelector('[data-ss-status]');
+  const sample = root.querySelector('[data-ss-catalog-sample]');
+  if (sample) {
+    products = JSON.parse(sample.textContent);
+    showingSample = true;
+    loading.hidden = true;
+    grid.hidden = false;
+    error.hidden = false;
+    status.textContent = 'Showing sample gear while the full catalog loads.';
+    renderCards();
+  }
+
+  async function loadCatalog() {
+    retry.hidden = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('Catalog unavailable');
+      const data = await response.json();
+      if (!Array.isArray(data.products) || !data.products.length) throw new Error('Empty catalog');
+      products = data.products;
+      showingSample = false;
       loading.hidden = true;
       grid.hidden = false;
+      error.hidden = true;
+      const focused = grid.contains(document.activeElement) ? document.activeElement.dataset.productId : null;
       renderCards();
-    })
-    .catch((reason) => {
-      console.error('[Stella & Sage catalog]', reason);
+      if (focused) {
+        const match = Array.from(grid.querySelectorAll('[data-product-id]')).find(card => card.dataset.productId === focused);
+        if (match) match.focus({ preventScroll: true });
+      }
+    } catch (reason) {
       loading.hidden = true;
       error.hidden = false;
-    });
+      status.textContent = showingSample ? 'Showing sample gear. The live catalog is temporarily unavailable.' : 'The live catalog is temporarily unavailable.';
+      retry.hidden = false;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+  retry.addEventListener('click', loadCatalog);
+  loadCatalog();
 })();
 </script>
 

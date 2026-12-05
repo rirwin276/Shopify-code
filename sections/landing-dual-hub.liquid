@@ -46,6 +46,10 @@
   {%- assign welcome_name = customer.email | split: '@' | first -%}
 {%- endif -%}
 
+{%- unless customer -%}
+  {{ 'ss-home-mobile.css' | asset_url | stylesheet_tag }}
+{%- endunless -%}
+
 <section class="ss-home{% unless customer %} ss-ad-home{% endunless %}" data-ss-home id="ss-home-{{ section.id }}">
 
   {%- if customer -%}
@@ -59,7 +63,7 @@
     <div class="ss-bg-orb ss-bg-orb--one"></div>
     <div class="ss-bg-orb ss-bg-orb--two"></div>
 
-    <section class="ss-member-hero ss-reveal">
+    <section class="ss-member-hero">
       <div class="ss-wrap">
         <div class="ss-member-shell">
           <div class="ss-eyebrow">
@@ -120,7 +124,7 @@
     {%- endcomment -%}
     <div class="ss-home-slot" data-ss-home-slot="reviews"></div>
 
-    <section class="ss-section ss-reveal">
+    <section class="ss-section">
       <div class="ss-wrap ss-wrap--narrow ss-center">
         <div class="ss-mini-kicker">CREATE ANOTHER STORE</div>
         <h2 class="ss-h2">{{ section.settings.second_store_headline | escape }}</h2>
@@ -144,7 +148,7 @@
           <div>
             <p class="ad-kicker">{{ section.settings.hero_kicker | escape }}</p>
             <h1>{{ section.settings.hero_headline | escape }}<br><em>{{ section.settings.hero_headline_em | escape }}</em></h1>
-            <p class="ad-intro">{{ section.settings.hero_intro }}</p>
+            <div class="ad-intro">{{ section.settings.hero_intro }}</div>
             {%- comment -%}
               The price line. "Free" appears a dozen times on this page and the
               question it leaves unanswered is "free store, but what does a
@@ -155,7 +159,10 @@
             <p class="ad-pricenote">{{ section.settings.hero_price_line | escape }}<span class="ad-pricenote-ship">Free US shipping</span></p>
             <a class="ad-start" data-ad-hero-cta href="{{ request_url | escape }}">{{ cta_label | escape }} <span aria-hidden="true">→</span></a>
             <p class="ad-micro">{{ section.settings.hero_micro | escape }}</p>
-            <a class="ad-secondary" href="#ad-store-{{ section.id }}">Explore a demo store <span aria-hidden="true">↗</span></a><p class="ad-signin">Always free to create. You only pay for gear you order.</p>
+            <div class="ad-demo-links">
+              <a class="ad-secondary" href="#ad-try-{{ section.id }}">Try your name on a shirt</a>
+              <a class="ad-secondary" href="#ad-store-{{ section.id }}">Explore a demo store</a>
+            </div><p class="ad-signin">Always free to create. You only pay for gear you order.</p>
           </div>
           <div class="ad-stage" aria-label="Team gear examples">
             <div class="ad-stage-top"><span>YOUR LOGO. THEIR FAVORITE GEAR.</span><span>Real team stores</span></div>
@@ -260,6 +267,12 @@
               <div class="ad-demo-controls">
                 <p class="ad-demo-eyebrow">Try the name &amp; number experience</p>
                 <h3>Make it personal.</h3>
+                <div class="ad-personal-fields ad-personal-fields-full">
+                  <label>Name<input type="text" data-ss-pers-name value="ADILYN" maxlength="14" autocomplete="off" spellcheck="false" placeholder="e.g. Emma"></label>
+                  <button type="button" class="ad-line-button" data-ss-pers-addline>+ Add a second line</button>
+                  <div class="ss-pers-hidden" data-ss-pers-line2-wrap><label>Second line<input type="text" data-ss-pers-name2 maxlength="14" autocomplete="off" spellcheck="false" placeholder="e.g. Johnson"></label><button type="button" class="ad-line-button" data-ss-pers-removeline>Remove second line</button></div>
+                  <label class="ad-number-label">Number <span>Optional</span><input type="text" data-ss-pers-number value="7" maxlength="3" inputmode="text" autocomplete="off" placeholder="7 or 2/9"></label>
+                </div>
                 <div class="ad-style-controls">
                   <div class="ad-pickgroup">
                     <span class="ad-picklabel" id="ad-font-label-{{ section.id }}">Lettering</span>
@@ -273,12 +286,6 @@
                     <span class="ad-picklabel" id="ad-out-label-{{ section.id }}">Outline color</span>
                     <div class="ad-inkrow" role="group" aria-labelledby="ad-out-label-{{ section.id }}"><button type="button" class="ad-ink ad-ink-none" data-ss-pers-demo-outline data-hex="" aria-pressed="false" title="No outline"><span class="ad-ink-dot ad-ink-dot-none" aria-hidden="true"></span><span class="ad-ink-name">None</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#ffffff" aria-pressed="false" title="White"><span class="ad-ink-dot" style="--ink:#ffffff" aria-hidden="true"></span><span class="ad-ink-name">White</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#141414" aria-pressed="false" title="Black"><span class="ad-ink-dot" style="--ink:#141414" aria-hidden="true"></span><span class="ad-ink-name">Black</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#b7a36a" aria-pressed="false" title="Gold"><span class="ad-ink-dot" style="--ink:#b7a36a" aria-hidden="true"></span><span class="ad-ink-name">Gold</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#1e2a4a" aria-pressed="false" title="Navy"><span class="ad-ink-dot" style="--ink:#1e2a4a" aria-hidden="true"></span><span class="ad-ink-name">Navy</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#2456c4" aria-pressed="false" title="Royal Blue"><span class="ad-ink-dot" style="--ink:#2456c4" aria-hidden="true"></span><span class="ad-ink-name">Royal Blue</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#c8102e" aria-pressed="false" title="Red"><span class="ad-ink-dot" style="--ink:#c8102e" aria-hidden="true"></span><span class="ad-ink-name">Red</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#14532d" aria-pressed="false" title="Forest"><span class="ad-ink-dot" style="--ink:#14532d" aria-hidden="true"></span><span class="ad-ink-name">Forest</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#e56ca5" aria-pressed="false" title="Pink"><span class="ad-ink-dot" style="--ink:#e56ca5" aria-hidden="true"></span><span class="ad-ink-name">Pink</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#ea6a1e" aria-pressed="false" title="Orange"><span class="ad-ink-dot" style="--ink:#ea6a1e" aria-hidden="true"></span><span class="ad-ink-name">Orange</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#6d28d9" aria-pressed="false" title="Purple"><span class="ad-ink-dot" style="--ink:#6d28d9" aria-hidden="true"></span><span class="ad-ink-name">Purple</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#0d9488" aria-pressed="true" title="Teal"><span class="ad-ink-dot" style="--ink:#0d9488" aria-hidden="true"></span><span class="ad-ink-name">Teal</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#7a1f2b" aria-pressed="false" title="Maroon"><span class="ad-ink-dot" style="--ink:#7a1f2b" aria-hidden="true"></span><span class="ad-ink-name">Maroon</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#38a9e0" aria-pressed="false" title="Sky Blue"><span class="ad-ink-dot" style="--ink:#38a9e0" aria-hidden="true"></span><span class="ad-ink-name">Sky Blue</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#ede6d6" aria-pressed="false" title="Bone"><span class="ad-ink-dot" style="--ink:#ede6d6" aria-hidden="true"></span><span class="ad-ink-name">Bone</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#d8c3a0" aria-pressed="false" title="Sand"><span class="ad-ink-dot" style="--ink:#d8c3a0" aria-hidden="true"></span><span class="ad-ink-name">Sand</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#b06a4f" aria-pressed="false" title="Clay"><span class="ad-ink-dot" style="--ink:#b06a4f" aria-hidden="true"></span><span class="ad-ink-name">Clay</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#92a38b" aria-pressed="false" title="Sage"><span class="ad-ink-dot" style="--ink:#92a38b" aria-hidden="true"></span><span class="ad-ink-name">Sage</span></button><button type="button" class="ad-ink" data-ss-pers-demo-outline data-hex="#8a8279" aria-pressed="false" title="Stone"><span class="ad-ink-dot" style="--ink:#8a8279" aria-hidden="true"></span><span class="ad-ink-name">Stone</span></button></div>
                   </div>
-                </div>
-                <div class="ad-personal-fields ad-personal-fields-full">
-                  <label>Name<input type="text" data-ss-pers-name value="ADILYN" maxlength="14" autocomplete="off" spellcheck="false" placeholder="e.g. Emma"></label>
-                  <button type="button" class="ad-line-button" data-ss-pers-addline>+ Add a second line</button>
-                  <div class="ss-pers-hidden" data-ss-pers-line2-wrap><label>Second line<input type="text" data-ss-pers-name2 maxlength="14" autocomplete="off" spellcheck="false" placeholder="e.g. Johnson"></label><button type="button" class="ad-line-button" data-ss-pers-removeline>Remove second line</button></div>
-                  <label class="ad-number-label">Number <span>Optional</span><input type="text" data-ss-pers-number value="7" maxlength="3" inputmode="text" autocomplete="off" placeholder="7 or 2/9"></label>
                 </div>
                 <p class="ad-demo-fine" data-ad-preview-status aria-live="polite">Leave the number blank for names only. Shared number? Try 2/9.</p>
                 <div class="ad-who-does-what"><p><strong>You set the team look.</strong> In Pro Builder, choose the shirt and name &amp; number design, then pick the font, inside color and outline color.</p><p><strong>Parents make it theirs.</strong> On the product page, they enter their own name, optional second line and number, check the live preview, then check out. You don't collect a roster.</p></div>
@@ -1985,7 +1992,6 @@
 {% endif %}
 
 {% unless customer %}
-  {{ 'ss-home-mobile.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'ss-home-mobile.js' | asset_url }}" defer></script>
   <script src="{{ 'ss-tote-personalize.js' | asset_url }}" defer></script>
 {% endunless %}

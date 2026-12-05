@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ shop.name | escape }} · Try the team store</title>
+{{ content_for_header }}
+{{ 'ss-booth-experience.css' | asset_url | stylesheet_tag }}
+</head>
+<body class="ss-booth-page"><main id="MainContent">{{ content_for_layout }}</main></body>
+</html>

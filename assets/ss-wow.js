@@ -32,16 +32,17 @@
   }
 
   // --- SCROLL REVEAL ---
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('ss-visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
   function initReveal() {
+    if (!('IntersectionObserver' in window)) return;
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('ss-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
     // Build a map of parent -> stagger index so each stagger group starts at 0
     const staggerCounters = new Map();
 
@@ -57,7 +58,7 @@
       } else {
         delay = 0;
       }
-      el.style.transitionDelay = delay + 'ms';
+      el.style.setProperty('--ss-reveal-delay', delay + 'ms');
       revealObserver.observe(el);
     });
   }
@@ -106,6 +107,15 @@
   function initCounters() {
     const counters = document.querySelectorAll('.ss-stat-num[data-target]');
     if (!counters.length) return;
+    if (!('IntersectionObserver' in window)) {
+      counters.forEach(el => {
+        const target = Number(el.dataset.target);
+        if (Number.isFinite(target)) {
+          el.textContent = (el.dataset.prefix || '') + target.toLocaleString() + (el.dataset.suffix || '');
+        }
+      });
+      return;
+    }
 
     const counterObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {

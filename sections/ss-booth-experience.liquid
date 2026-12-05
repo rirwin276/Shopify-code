@@ -1,0 +1,354 @@
+{% assign start_path = section.settings.start_url | default: '/pages/request-storefront-form' %}
+{% if start_path contains '://' %}{% assign start_url = start_path %}{% else %}{% assign start_url = shop.url | append: start_path %}{% endif %}
+{% assign image_url = 'ss-triblend-ghost.webp' | asset_url %}
+
+<section class="ss-booth" data-booth data-catalog-url="{{ 'ss-raptors-demo.json' | asset_url }}" data-qr-module="{{ 'qr-code-generator.js' | asset_url }}" data-start-url="{{ start_url | escape }}">
+  <header class="booth-head"><div class="booth-brand">{{ shop.name | escape }}<small>{{ section.settings.brand_line | escape }}</small></div><button type="button" class="booth-quiet" data-booth-reset>{{ section.settings.reset_label | escape }} ↺</button></header>
+  <nav class="booth-steps" aria-label="{{ section.settings.steps_label | escape }}">
+    <button type="button" data-booth-go="0" aria-current="step"><span>1</span>{{ section.settings.step_one | escape }}</button>
+    <button type="button" data-booth-go="1"><span>2</span>{{ section.settings.step_two | escape }}</button>
+    <button type="button" data-booth-go="2"><span>3</span>{{ section.settings.step_three | escape }}</button>
+  </nav>
+  <div class="booth-live booth-sr" aria-live="polite" aria-atomic="true"></div>
+  <div data-booth-screen="0" class="booth-screen">
+    <div class="booth-screen-heading"><h1 tabindex="-1">{{ section.settings.personal_heading | escape }}</h1><p>{{ section.settings.personal_intro | escape }}</p></div>
+    <div class="booth-personal" data-ss-pers data-ss-pers-demo="true" data-initial-color="Athletic Grey Triblend" data-font-family="Graduate" data-font-weight="400" data-font-style="normal" data-ink-fit="true" data-ink-stroke-ratio="0.045" data-name-stroke-min="0.06" data-name-stroke-cap="0.12" data-color-hex="#ffffff" data-outline-color-hex="#0d9488" data-outline-ratio="0.035" data-max-name="14" data-max-number="3" data-bbox-left="34" data-bbox-top="10" data-bbox-width="32" data-bbox-height="42.67" data-top-offset-pct="0.10" data-lift-pct="0" data-center-alone="0" data-name-zone-pct="0.28" data-name2-zone-pct="0.21" data-line-gap-pct="0.02" data-gap-pct="0.04" data-number-min-share="0.20" data-mockup-image-url="{{ image_url }}">
+      <div class="booth-stage"><canvas data-ss-pers-canvas width="640" height="640" role="img" aria-label="{{ section.settings.canvas_label | escape }}">{{ section.settings.canvas_label | escape }}</canvas><img data-booth-image-fallback crossorigin="anonymous" src="{{ image_url }}" alt="Blank grey tri-blend sample shirt" hidden><p data-booth-renderer-error role="status" hidden>{{ section.settings.renderer_error | escape }}</p><p>{{ section.settings.preview_note | escape }}</p></div>
+      <div class="booth-controls">
+        <div class="booth-fields"><label>{{ section.settings.name_label | escape }}<input data-ss-pers-name data-booth-name type="text" value="YOUR NAME" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label>{{ section.settings.number_label | escape }}<input data-ss-pers-number type="text" value="7" maxlength="3" inputmode="numeric" autocomplete="off"></label></div>
+        <fieldset><legend>{{ section.settings.lettering_label | escape }}</legend><div class="booth-choices"><button type="button" data-ss-pers-demo-font="varsity_prime" aria-pressed="true">Varsity</button><button type="button" data-ss-pers-demo-font="battalion" aria-pressed="false">Stencil</button><button type="button" data-ss-pers-demo-font="ironclad" aria-pressed="false">Block</button></div></fieldset>
+        <fieldset><legend>{{ section.settings.ink_label | escape }}</legend><div class="booth-choices"><button type="button" data-ss-pers-demo-fill data-hex="#ffffff" aria-pressed="true"><i style="--swatch:#ffffff"></i>White</button><button type="button" data-ss-pers-demo-fill data-hex="#b7a36a" aria-pressed="false"><i style="--swatch:#b7a36a"></i>Gold</button><button type="button" data-ss-pers-demo-fill data-hex="#141414" aria-pressed="false"><i style="--swatch:#141414"></i>Black</button></div></fieldset>
+        <fieldset><legend>{{ section.settings.outline_label | escape }}</legend><div class="booth-choices"><button type="button" data-ss-pers-demo-outline data-hex="#0d9488" aria-pressed="true"><i style="--swatch:#0d9488"></i>Teal</button><button type="button" data-ss-pers-demo-outline data-hex="#c8102e" aria-pressed="false"><i style="--swatch:#c8102e"></i>Red</button><button type="button" data-ss-pers-demo-outline data-hex="#141414" aria-pressed="false"><i style="--swatch:#141414"></i>Black</button></div></fieldset>
+        <p class="booth-explain">{{ section.settings.personal_explain | escape }}</p>
+        <button type="button" class="booth-primary" data-booth-go="1">{{ section.settings.browse_cta | escape }} <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+  <div data-booth-screen="1" class="booth-screen" hidden>
+    <div class="booth-screen-heading"><h1 tabindex="-1">{{ section.settings.browse_heading | escape }}</h1><p>{{ section.settings.browse_intro | escape }}</p></div>
+    <div class="booth-catalog" data-booth-grid aria-busy="true"><p>{{ section.settings.loading_copy | escape }}</p></div>
+    <div class="booth-browse-foot"><p>{{ section.settings.browse_note | escape }}</p><button type="button" class="booth-primary" data-booth-go="2">{{ section.settings.phone_cta | escape }} <span aria-hidden="true">→</span></button></div>
+  </div>
+  <div data-booth-screen="2" class="booth-screen" hidden>
+    <div class="booth-screen-heading"><h1 tabindex="-1">{{ section.settings.phone_heading | escape }}</h1><p>{{ section.settings.phone_intro | escape }}</p></div>
+    <div class="booth-handoff"><div class="booth-qr-card"><div data-booth-qr role="img" aria-label="{{ section.settings.qr_label | escape }}"></div><strong>{{ section.settings.scan_label | escape }}</strong><p>{{ section.settings.qr_note | escape }}</p></div><div class="booth-handoff-copy"><h2>{{ section.settings.next_heading | escape }}</h2><ol role="list"><li>{{ section.settings.next_one | escape }}</li><li>{{ section.settings.next_two | escape }}</li><li>{{ section.settings.next_three | escape }}</li></ol><a class="booth-primary" href="{{ start_url | escape }}" data-booth-phone-link>{{ section.settings.open_cta | escape }} <span aria-hidden="true">↗</span></a><p class="booth-small">{{ section.settings.handoff_note | escape }}</p><button type="button" class="booth-quiet" data-booth-reset>{{ section.settings.next_visitor | escape }} ↺</button></div></div>
+  </div>
+  <footer class="booth-footer"><span>{{ section.settings.footer_copy | escape }}</span><span>{{ section.settings.footer_brand | escape }}</span></footer>
+  <dialog class="booth-dialog" data-booth-product><button type="button" class="booth-close" data-booth-close aria-label="{{ section.settings.close_label | escape }}">×</button><div data-booth-detail></div></dialog>
+  <dialog class="booth-idle" data-booth-idle><h2>{{ section.settings.idle_heading | escape }}</h2><p>{{ section.settings.idle_copy | escape }}</p><button type="button" class="booth-primary" data-booth-keep>{{ section.settings.keep_label | escape }}</button><button type="button" class="booth-quiet" data-booth-reset>{{ section.settings.reset_label | escape }}</button></dialog>
+  <script type="application/json" data-booth-copy>{"loading":{{ section.settings.loading_copy | json }},"load_error":{{ section.settings.load_error | json }},"retry":{{ section.settings.retry_label | json }},"demo":{{ section.settings.demo_label | json }},"colors":{{ section.settings.colors_label | json }},"sizes":{{ section.settings.sizes_label | json }},"product_note":{{ section.settings.product_note | json }},"reset":{{ section.settings.reset_announcement | json }},"qr_error":{{ section.settings.qr_error | json }}}</script>
+</section>
+<script src="{{ 'ss-tote-personalize.js' | asset_url }}" defer></script>
+<script src="{{ 'ss-booth-experience.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Booth experience",
+  "settings": [
+    {
+      "type": "url",
+      "id": "start_url",
+      "label": "Store setup page"
+    },
+    {
+      "type": "text",
+      "id": "brand_line",
+      "label": "Brand subline",
+      "default": "Custom apparel. Your own group store."
+    },
+    {
+      "type": "text",
+      "id": "reset_label",
+      "label": "Start-over button",
+      "default": "Start over"
+    },
+    {
+      "type": "text",
+      "id": "steps_label",
+      "label": "Step navigation label",
+      "default": "Try the team store"
+    },
+    {
+      "type": "text",
+      "id": "step_one",
+      "label": "First step",
+      "default": "Make it yours"
+    },
+    {
+      "type": "text",
+      "id": "step_two",
+      "label": "Second step",
+      "default": "Browse the gear"
+    },
+    {
+      "type": "text",
+      "id": "step_three",
+      "label": "Third step",
+      "default": "Your own store"
+    },
+    {
+      "type": "text",
+      "id": "personal_heading",
+      "label": "Personalization heading",
+      "default": "Their name. Their number. Their shirt."
+    },
+    {
+      "type": "text",
+      "id": "personal_intro",
+      "label": "Personalization intro",
+      "default": "Try your name, pick a look, and see it on the shirt. About a minute to explore."
+    },
+    {
+      "type": "text",
+      "id": "canvas_label",
+      "label": "Shirt preview description",
+      "default": "Live back preview of a grey tri-blend shirt with your chosen name and number"
+    },
+    {
+      "type": "text",
+      "id": "preview_note",
+      "label": "Preview caption",
+      "default": "Interactive sample \u00b7 Back of a tri-blend tee"
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name field label",
+      "default": "Name"
+    },
+    {
+      "type": "text",
+      "id": "number_label",
+      "label": "Number field label",
+      "default": "Number (optional)"
+    },
+    {
+      "type": "text",
+      "id": "lettering_label",
+      "label": "Lettering label",
+      "default": "Lettering"
+    },
+    {
+      "type": "text",
+      "id": "ink_label",
+      "label": "Ink label",
+      "default": "Inside color"
+    },
+    {
+      "type": "text",
+      "id": "outline_label",
+      "label": "Outline label",
+      "default": "Outline color"
+    },
+    {
+      "type": "text",
+      "id": "personal_explain",
+      "label": "Personalization explanation",
+      "default": "You choose the team look. Each person adds their own name and number when they order."
+    },
+    {
+      "type": "text",
+      "id": "browse_cta",
+      "label": "Browse button",
+      "default": "See a team store"
+    },
+    {
+      "type": "text",
+      "id": "browse_heading",
+      "label": "Catalog heading",
+      "default": "One store. Everyone orders their own."
+    },
+    {
+      "type": "text",
+      "id": "browse_intro",
+      "label": "Catalog intro",
+      "default": "Explore real Raptors examples. Tap a product and try its colors and sizes."
+    },
+    {
+      "type": "text",
+      "id": "loading_copy",
+      "label": "Loading message",
+      "default": "Loading the team gear\u2026"
+    },
+    {
+      "type": "text",
+      "id": "browse_note",
+      "label": "Catalog note",
+      "default": "Example store \u00b7 Browse only. These are Raptors designs; your logo comes next."
+    },
+    {
+      "type": "text",
+      "id": "phone_cta",
+      "label": "Continue button",
+      "default": "Start with my group"
+    },
+    {
+      "type": "text",
+      "id": "phone_heading",
+      "label": "Phone heading",
+      "default": "Your group goes next."
+    },
+    {
+      "type": "text",
+      "id": "phone_intro",
+      "label": "Phone intro",
+      "default": "Scan with your phone to start your own store. Keep your logo and your progress on your device."
+    },
+    {
+      "type": "text",
+      "id": "qr_label",
+      "label": "QR description",
+      "default": "QR code to start a Stella and Sage team store"
+    },
+    {
+      "type": "text",
+      "id": "scan_label",
+      "label": "Scan instruction",
+      "default": "Open your camera. Scan. Start your store."
+    },
+    {
+      "type": "text",
+      "id": "qr_note",
+      "label": "QR explanation",
+      "default": "Opens the regular store-setup page."
+    },
+    {
+      "type": "text",
+      "id": "next_heading",
+      "label": "Next steps heading",
+      "default": "Bring your logo. We\u2019ll build the gear."
+    },
+    {
+      "type": "text",
+      "id": "next_one",
+      "label": "Next step one",
+      "default": "Add your group name and logo."
+    },
+    {
+      "type": "text",
+      "id": "next_two",
+      "label": "Next step two",
+      "default": "Explore your store and make it yours."
+    },
+    {
+      "type": "text",
+      "id": "next_three",
+      "label": "Next step three",
+      "default": "Activate it when you\u2019re ready to share."
+    },
+    {
+      "type": "text",
+      "id": "open_cta",
+      "label": "Same-device button",
+      "default": "Open setup on this device"
+    },
+    {
+      "type": "text",
+      "id": "handoff_note",
+      "label": "Handoff clarification",
+      "default": "This demo does not save or transfer the name, number, or product choices you tried."
+    },
+    {
+      "type": "text",
+      "id": "next_visitor",
+      "label": "Next visitor button",
+      "default": "Done \u00b7 Ready for the next visitor"
+    },
+    {
+      "type": "text",
+      "id": "footer_copy",
+      "label": "Footer demo label",
+      "default": "Try it freely \u00b7 No account or purchase needed for this demo"
+    },
+    {
+      "type": "text",
+      "id": "footer_brand",
+      "label": "Footer brand line",
+      "default": "Stella & Sage \u00b7 Veteran owned & operated"
+    },
+    {
+      "type": "text",
+      "id": "close_label",
+      "label": "Close button label",
+      "default": "Close product preview"
+    },
+    {
+      "type": "text",
+      "id": "idle_heading",
+      "label": "Idle reminder heading",
+      "default": "Still exploring?"
+    },
+    {
+      "type": "text",
+      "id": "idle_copy",
+      "label": "Idle reminder",
+      "default": "To clear the screen for the next visitor, this demo will reset in 30 seconds."
+    },
+    {
+      "type": "text",
+      "id": "keep_label",
+      "label": "Continue exploring button",
+      "default": "Keep exploring"
+    },
+    {
+      "type": "text",
+      "id": "load_error",
+      "label": "Catalog error",
+      "default": "The gear could not load. You can still try the shirt or continue on your phone."
+    },
+    {
+      "type": "text",
+      "id": "retry_label",
+      "label": "Retry button",
+      "default": "Try again"
+    },
+    {
+      "type": "text",
+      "id": "demo_label",
+      "label": "Product demo label",
+      "default": "Raptors \u00b7 Example product"
+    },
+    {
+      "type": "text",
+      "id": "colors_label",
+      "label": "Product color label",
+      "default": "Try a color"
+    },
+    {
+      "type": "text",
+      "id": "sizes_label",
+      "label": "Product size label",
+      "default": "Explore sizes"
+    },
+    {
+      "type": "text",
+      "id": "product_note",
+      "label": "Product explanation",
+      "default": "In your own store, members choose their gear and check out themselves. This preview does not place an order."
+    },
+    {
+      "type": "text",
+      "id": "reset_announcement",
+      "label": "Reset announcement",
+      "default": "Demo reset for the next visitor."
+    },
+    {
+      "type": "text",
+      "id": "qr_error",
+      "label": "QR error",
+      "default": "Ask Ryan to help you open setup on your phone."
+    },
+    {
+      "type": "text",
+      "id": "renderer_error",
+      "label": "Preview unavailable message",
+      "default": "The live preview could not load. Explore the gear or scan to try it on your phone."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Booth experience"
+    }
+  ]
+}
+{% endschema %}
