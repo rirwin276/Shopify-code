@@ -26,7 +26,7 @@ function hideProtected(){
    .forEach(function(id){var item=document.getElementById(id);if(item){item.hidden=true;item.style.display='none';}});
   document.querySelectorAll('[data-ss-message-workspace],.ap-fr-settings-row,#apFrSettingsRow,[data-ss-welcome-open]')
     .forEach(function(node){node.style.display='none';});
-  if(hint)hint.innerHTML='<strong>VFW Christmas Market · Booth Admin</strong> &nbsp;You can use the real Pro Builder and storefront appearance editor. Checkout, sleep, delete, member changes and fundraising are locked for this event.';
+  if(hint)hint.innerHTML='<strong>VFW Christmas Market · Booth Admin</strong> &nbsp;Explore the real garment studio in preview mode. Product publishing, checkout, sleep, deletion, member changes, and fundraising are locked on this tablet.';
   if(panel)panel.classList.add('ss-vfw-admin-ready');
 }
 function renderProducts(){
@@ -64,7 +64,7 @@ function bootstrap(){
     state.ready=true;state.enabled=true;state.token=String(body.demo_token);
     state.sessionId=body.session_id||'';state.state=body;
     document.dispatchEvent(new CustomEvent('ss:prospect-demo-ready',{detail:body}));
-    message('VFW product studio ready. Choose a garment under Add Products.',false);
+    message('VFW product previews ready. Choose a garment under Add Products; publishing is disabled in the booth.',false);
     if(hint)hint.style.display='';
     return true;
   })
