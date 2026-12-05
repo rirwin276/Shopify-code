@@ -48,16 +48,18 @@ function init(){
     var target=document.querySelector('main')||document.body;
     target.insertBefore(banner,target.firstChild);
   }
-  if(typeof MutationObserver==='function'){
-    new MutationObserver(function(changes){
-      for(var i=0;i<changes.length;i++){
-        for(var j=0;j<changes[i].addedNodes.length;j++){
-          var node=changes[i].addedNodes[j];
-          if(node.nodeType===1){if(node.matches&&node.matches('a[href]'))keepBrowsing(node.parentNode);else keepBrowsing(node);}
-        }
+  // A single delegated handler avoids walking Shopify's dynamic product gallery.
+  // Preserve booth_view for links inserted later by variant/related-product UI.
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a[href]');
+    if(!a)return;
+    try{
+      var url=new URL(a.href,location.origin);
+      if(isProductOrCollection(url)&&url.searchParams.get('booth_view')!=='1'){
+        url.searchParams.set('booth_view','1');a.href=url.href;
       }
-    }).observe(document.body,{childList:true,subtree:true});
-  }
+    }catch(_){}
+  },true);
 }
 document.addEventListener('submit',function(e){
   var f=e.target;
@@ -71,5 +73,6 @@ document.addEventListener('click',function(e){
 },true);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
 
 

@@ -10,15 +10,16 @@ var start=document.querySelector('[data-sbr-start]');
 var cover=document.getElementById('sbr-attract');
 var next=document.querySelector('[data-sbr-tour-next]');
 var skip=document.querySelector('[data-sbr-tour-skip]');
+var dismiss=document.querySelector('[data-sbr-tour-close]');
 var tour=document.getElementById('sbr-tour');
 var tourText=document.querySelector('[data-sbr-tour-text]');
 var tourCount=document.querySelector('[data-sbr-tour-count]');
 var replay=document.querySelector('[data-sbr-tour-replay]');
 var idleTimer=null,hiddenAt=0,step=0;
 var steps=[
- {target:'.sbr-stores',text:'These are real Stella & Sage group stores. Tap Shop Store to browse the actual shirts, hoodies and product pages.'},
- {target:'.sbr-vfw .sbr-admin',text:'This is the VFW event workspace. Admin Powers shows how an organizer adds products and customizes their store. All other example stores are view-only.'},
- {target:'.sbr-new-store',text:'The big idea: upload one logo. Stella & Sage builds a whole online store automatically. Everyone chooses their own size, pays individually and receives their own delivery.'}
+ {target:'.sbr-new-store',text:'Make a free team store in minutes: upload one logo, and Stella & Sage handles the setup. No inventory, no minimum order, no chasing people for sizes.'},
+ {target:'.sbr-stores',text:'Tap Shop Store to explore actual shirts and hoodies. Each family picks their size, pays separately, and gets their order shipped to them.'},
+ {target:'.sbr-vfw .sbr-admin',text:'Want more control? Try VFW Admin Powers to add products, edit your look, or personalize gear. Tap Skip tips to explore freely.'}
 ];
 function isUnlocked(){return document.documentElement.classList.contains('sbr-unlocked');}
 function hasStarted(){try{return sessionStorage.getItem(KEY)==='1';}catch(_){return false;}}
@@ -41,7 +42,7 @@ function renderTour(){
   if(step>=steps.length){closeTour();return;}
   var item=steps[step];
   tourText.textContent=item.text;
-  if(tourCount)tourCount.textContent='STEP '+(step+1)+' OF '+steps.length;
+  if(tourCount)tourCount.textContent='TIP '+(step+1)+' OF '+steps.length;
   next.textContent=step===steps.length-1?'Start exploring':'Next tip →';
   tour.hidden=false;
   var target=document.querySelector(item.target);
@@ -94,6 +95,7 @@ if(next)next.addEventListener('click',function(){
   renderTour();
 });
 if(skip)skip.addEventListener('click',closeTour);
+if(dismiss)dismiss.addEventListener('click',closeTour);
 if(replay)replay.addEventListener('click',function(){step=0;renderTour();resetIdle();});
 ['pointerdown','keydown','touchstart','scroll'].forEach(function(type){
   document.addEventListener(type,function(e){if(isInteraction(e))resetIdle();},{passive:true});
@@ -116,4 +118,5 @@ if(isUnlocked()&&hasStarted())document.documentElement.classList.add('sbr-starte
 if(cover)cover.hidden=false;
 resetIdle();
 })();
+
 

@@ -92,7 +92,7 @@
     {%- endif -%}
 
     {%- comment -%}The homepage loads its own styles up front. Other routes can briefly hold their main content while section styles load.{%- endcomment -%}
-    {%- unless request.page_type == 'index' -%}
+    {%- unless request.page_type == 'index' or request.page_type == 'product' -%}
     <script>
       (function () {
         document.documentElement.className += ' ss-internal-booting ss-route-booting';
