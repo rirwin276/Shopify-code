@@ -192,6 +192,22 @@ export default class VariantPicker extends Component {
     // preserve view parameter, if it exists, for alternative product view testing
     if (viewParamValue) params.push(`view=${viewParamValue}`);
 
+    // Private VFW booth product pages require booth_view=1 on EVERY server
+    // render, including asynchronous option_values fetches. Dropping that flag
+    // causes the private-store gate to return a login panel instead of the
+    // variant picker and gallery, so changing colors looks broken on iPad.
+    // Never apply the flag to unrelated products or ordinary shoppers.
+    if (this.dataset.templateProductMatch === 'true') {
+      const current = new URLSearchParams(window.location.search);
+      if (current.get('booth_view') === '1') {
+        params.push('booth_view=1');
+        for (const key of ['sh', 'shop']) {
+          const handle = current.get(key);
+          if (handle) params.push(`${key}=${encodeURIComponent(handle)}`);
+        }
+      }
+    }
+
     if (this.selectedOptionsValues.length && !source) {
       params.push(`option_values=${this.selectedOptionsValues.join(',')}`);
     } else if (source === 'product-card') {
@@ -364,3 +380,4 @@ export default class VariantPicker extends Component {
 if (!customElements.get('variant-picker')) {
   customElements.define('variant-picker', VariantPicker);
 }
+

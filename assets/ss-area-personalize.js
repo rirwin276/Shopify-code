@@ -113,8 +113,13 @@
     document.addEventListener('variant:update',function(e){
       var resource=e.detail&&e.detail.resource;
       if(!resource)return;
-      if(resource.product_id&&String(resource.product_id)!==root.dataset.productId)return;
-      if(e.target!==document&&!e.target.contains(root)&&!form.contains(e.target))return;
+      var changedId=(e.detail&&e.detail.data&&e.detail.data.productId)||resource.product_id;
+      if(changedId&&String(changedId)!==String(root.dataset.productId))return;
+      // The variant picker and personalization form are siblings inside the
+      // same Shopify section; neither contains the other.
+      var owner=root.closest('.shopify-section,dialog');
+      var source=e.target&&e.target.closest&&e.target.closest('.shopify-section,dialog');
+      if(owner&&source&&owner!==source)return;
       var next=resource.option1||(resource.options&&resource.options[0]);
       if(next&&next!==color){color=next;if(family)loadColor();}
     });
@@ -129,4 +134,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
   new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType!==1)return;if(node.matches('[data-ss-area-pers]'))init(node);node.querySelectorAll('[data-ss-area-pers]').forEach(init);});});}).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
 

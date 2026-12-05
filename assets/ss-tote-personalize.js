@@ -170,7 +170,7 @@
     var directMockup = root.getAttribute('data-mockup-image-url') || '';
     var currentColor = root.getAttribute('data-initial-color') || '';
     var backMap = {};
-    var bgImg = null;
+    var bgImg = null, bgRequest = 0;
 
     function setFont(size) {
       ctx.font = fontStyle + ' ' + fontWeight + ' ' + size + 'px \'' + fontFamily + '\', sans-serif';
@@ -319,12 +319,20 @@
     }
 
     function loadBg(colorName) {
-      var url = directMockup || backMap[colorName] || backMap[Object.keys(backMap)[0]] || '';
+      // Shopify and Printful sometimes differ only in letter case/spacing.
+      // Never silently use the FIRST color's photo when another color is
+      // selected; that's a misleading personalization preview.
+      var key = String(colorName || '').trim().toLowerCase();
+      var matched = Object.keys(backMap).find(function(k){
+        return String(k || '').trim().toLowerCase() === key;
+      });
+      var url = directMockup || backMap[colorName] || (matched && backMap[matched]) || '';
+      var request = ++bgRequest;
       if (!url) { bgImg = null; draw(); return; }
       var img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = function () { bgImg = img; draw(); };
-      img.onerror = function () { bgImg = null; draw(); };
+      img.onload = function () { if(request!==bgRequest)return; bgImg = img; draw(); };
+      img.onerror = function () { if(request!==bgRequest)return; bgImg = null; draw(); };
       img.src = url;
     }
 
@@ -689,11 +697,15 @@
       });
     }
 
-    // Follow garment color changes (theme's native variant-change event).
+    // Keep the garment photo in the Name & Number canvas synchronized with
+    // the same product's variant picker. Do not react to a different product.
     document.addEventListener('variant:update', function (e) {
       try {
+        var owner = root.closest('.shopify-section,dialog');
+        var source = e.target && e.target.closest && e.target.closest('.shopify-section,dialog');
+        if (owner && source && owner !== source) return;
         var resource = e && e.detail && e.detail.resource;
-        var name2 = resource && (resource.option1 || resource.title);
+        var name2 = resource && (resource.option1 || (resource.options && resource.options[0]));
         if (name2 && name2 !== currentColor) {
           currentColor = name2;
           loadBg(currentColor);
@@ -761,4 +773,5 @@
     watchForInjectedWidgets();
   }
 })();
+
 
