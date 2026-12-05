@@ -43,6 +43,14 @@
     assign can_add_to_cart = false
     assign add_to_cart_text = 'Claim this store to enable checkout'
   endif
+  capture ss_booth_lock_value
+    render 'ss-booth-product-lock', product: product
+  endcapture
+  assign ss_booth_lock_value = ss_booth_lock_value | strip
+  if ss_booth_lock_value == 'true'
+    assign can_add_to_cart = false
+    assign add_to_cart_text = 'Booth preview — checkout unavailable'
+  endif
 %}
 
 <span
@@ -70,6 +78,12 @@
         <div class="ss-demo-checkout-lock" role="note">
           <strong>Demo product preview</strong>
           <span>Claim this store to turn on checkout and keep the product.</span>
+        </div>
+      {%- endif -%}
+      {%- if ss_booth_lock_value == 'true' -%}
+        <div class="ss-demo-checkout-lock" role="note">
+          <strong>Event showroom · Browse only</strong>
+          <span>This item's checkout is temporarily disabled for the booth demonstration.</span>
         </div>
       {%- endif -%}
       {%- form 'product', product, id: product_form_id, data-type: 'add-to-cart-form' -%}
@@ -393,7 +407,7 @@
   {%- endif -%}
 </span>
 
-{% if ss_demo_lock_value == 'true' %}
+{% if ss_demo_lock_value == 'true' or ss_booth_lock_value == 'true' %}
   <style>
     .ss-demo-checkout-lock{display:grid;gap:3px;margin:0 0 12px;padding:13px 14px;border:1px solid rgba(183,163,106,.42);border-radius:12px;background:#fffaf0;color:#4f4328;font-size:12px;line-height:1.4}
     .ss-demo-checkout-lock strong{font-size:13px;color:#2f291d}

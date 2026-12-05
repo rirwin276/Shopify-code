@@ -1,0 +1,27 @@
+{%- comment -%}
+Temporary VFW event checkout lock.
+- Any VFW-tagged product: always disable the Shopify theme's normal purchase UI.
+- Any other product reached with ?booth_view=1: browse only for the booth.
+This is only a theme-level purchase guard. The Shopify Cart API is not an
+authoritative server-side purchasing gate.
+REMOVE this snippet usage when the event is over.
+{%- endcomment -%}
+{%- liquid
+  assign ss_event_locked = false
+  assign ss_vfw_event_lock_active = settings.ss_vfw_booth_enabled
+  if ss_vfw_event_lock_active and product and product.tags contains 'vfw-christmas-vendor-market-3978'
+    assign ss_event_locked = true
+  endif
+  assign ss_url_fragment = content_for_header | split: '"pageurl":"' | last | split: '"' | first
+  assign ss_url_fragment = ss_url_fragment | replace: '\u0026', '&'
+  if ss_vfw_event_lock_active and ss_url_fragment contains '?'
+    assign ss_query_pairs = ss_url_fragment | split: '?' | last | split: '&'
+    for ss_pair in ss_query_pairs
+      assign ss_key_value = ss_pair | split: '='
+      if ss_key_value[0] == 'booth_view' and ss_key_value[1] == '1'
+        assign ss_event_locked = true
+      endif
+    endfor
+  endif
+  echo ss_event_locked
+-%}

@@ -1,0 +1,71 @@
+{% comment %}
+  Event-only launcher for the REAL storefront and Admin Powers routes.
+  PIN is deliberately an interface convenience, NOT authentication.
+  /pages/admin-powers itself still checks Shopify customer/admin tags.
+  The four examples are linked to actual collection pages, never admin.
+{% endcomment %}
+{% assign booth_handles = 'vfw-christmas-vendor-market-3978|sapphire-shooters-3978|the-freedom-250-shop-3978|raptors-3978|cashmere-youth-football-1722' | split: '|' %}
+<section class="ss-booth-real ss-portal" data-booth-real aria-label="Stella and Sage booth workspace">
+  <header class="sbr-topline">
+    <div class="sbr-brand"><strong>Stella &amp; Sage</strong><small>PRIVATE TEAM STORES</small></div>
+    <div class="sbr-booth-tag"><span class="sbr-status-dot"></span>EVENT DEMO <span>· VFW CORONADO</span></div>
+  </header>
+  <div class="sbr-hero">
+    <div><p class="sbr-eyebrow">YOUR DASHBOARD · LIVE SITE DEMONSTRATION</p><h1>One dashboard. Every store.</h1>
+    <p>See what an actual Stella &amp; Sage group store looks like. Choose a store below. On VFW, Admin Powers uses the real product builder and creates real products.</p></div>
+    <a class="sbr-new-store" href="/pages/request-storefront-form">+ Start your own store <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="sbr-stats">
+    <div><strong>5</strong><span>Stores to explore</span></div>
+    <div><strong>1</strong><span>VFW admin workspace</span></div>
+    <div><strong>0</strong><span>Purchases in booth view</span></div>
+  </div>
+  <div class="sbr-section-heading"><div><h2>Active Productions</h2><p>Shop Store opens the real storefront. Admin opens the real VFW Admin Powers.</p></div>
+  <label class="sbr-search"><span class="visually-hidden">Search stores</span><input type="search" autocomplete="off" placeholder="Search your stores" data-sbr-filter></label></div>
+  <div class="sbr-stores ss-store-grid" data-sbr-list>
+    {% for handle in booth_handles %}
+      {% assign entry = shop.metaobjects.custom_shop[handle] %}
+      {% assign collection = collections[handle] %}
+      {% assign store_name = entry.name.value | default: collection.title | default: handle %}
+      {% assign logo_obj = entry.logo.value %}
+      {% assign logo_src = '' %}
+      {% if logo_obj != blank %}
+        {% if logo_obj.preview_image or logo_obj.src %}
+          {% assign logo_src = logo_obj | image_url: width: 240 %}
+        {% elsif logo_obj.url %}
+          {% assign logo_src = logo_obj.url %}
+        {% endif %}
+      {% endif %}
+      {% assign is_vfw = false %}
+      {% if handle == 'vfw-christmas-vendor-market-3978' %}{% assign is_vfw = true %}{% endif %}
+      <article class="sbr-store-card ss-store-card{% if is_vfw %} sbr-vfw{% endif %}" data-sbr-store="{{ store_name | escape | downcase }}">
+        <div class="sbr-identity ss-col-identity">
+          <div class="sbr-logo ss-logo-frame">
+            {% if logo_src != blank %}
+              <img src="{{ logo_src | escape }}" loading="{% if forloop.index <= 2 %}eager{% else %}lazy{% endif %}" width="72" height="72" alt="{{ store_name | escape }} logo">
+            {% else %}<span>{{ store_name | slice: 0, 2 | upcase }}</span>{% endif %}
+          </div>
+          <div class="sbr-name ss-identity-text">
+            <h3 class="ss-card-title">{{ store_name | escape }}</h3><small class="ss-card-subtitle">{% if is_vfw %}VFW event · Editable via Admin Powers{% else %}Private Collection · View only{% endif %}</small>
+          </div>
+        </div>
+        <div class="sbr-mid ss-col-engine"><span class="sbr-live-dot ss-dot-live"></span><span>{% if is_vfw %}DEMO STORE ACTIVE{% else %}LIVE STOREFRONT{% endif %}</span></div>
+        <div class="sbr-actions ss-col-controls">
+          {% if is_vfw %}
+            <a class="sbr-admin ss-admin-btn" href="/pages/admin-powers?shop={{ handle | url_encode }}">Admin</a>
+          {% endif %}
+          <a class="sbr-shop ss-open-btn" href="/collections/{{ handle | escape }}?booth_view=1">Shop Store <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  <div class="sbr-info">
+    <div><h2>This is how a real team store works.</h2><p>Upload your group logo, let the automated system generate your store, and share one link. Everyone orders their own apparel and receives their own delivery.</p></div>
+    <div><a href="/pages/admin-powers?shop=vfw-christmas-vendor-market-3978" class="sbr-admin-large">Open VFW Admin Powers</a><span>The real Pro Builder is under <strong>Add Products</strong></span></div>
+  </div>
+  <p class="sbr-legal">Booth preview. Purchases are temporarily disabled for VFW products. The four other stores are opened in browse-only demonstration mode. Existing stores and products are otherwise unchanged.</p>
+</section>
+{% schema %}
+{"name":"Booth live dashboard","settings":[],"presets":[{"name":"Booth live dashboard"}]}
+{% endschema %}
+

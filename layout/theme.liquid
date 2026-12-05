@@ -506,6 +506,8 @@
     {%- endcomment -%}
     {% render 'storefront-paint-report' %}
     <script src="{{ 'ss-anonymous-demo-conversion.js' | asset_url }}" defer></script>
+    <script>window.__SS_VFW_BOOTH_EVENT_ENABLED__ = {{ settings.ss_vfw_booth_enabled | json }};</script>
+    <script src="{{ 'ss-booth-browse-only.js' | asset_url }}" defer></script>
     {%- if customer -%}
       {%- assign ss_can_message = false -%}
       {%- for tag in customer.tags -%}

@@ -1,0 +1,109 @@
+/* The booth launcher reuses the real dashboard's structural CSS class names
+   and layout: logo / store identity / live status / Admin + Shop actions. */
+body.ss-booth-page{background:#faf9f5;color:#142238;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.ss-booth-page *, .ss-booth-page *::before,.ss-booth-page *::after{box-sizing:border-box}
+.ss-booth-page [hidden]{display:none!important}
+.ss-booth-page a:focus-visible,.ss-booth-page button:focus-visible,.ss-booth-page input:focus-visible{outline:3px solid #a17b37;outline-offset:3px}
+.ss-booth-page button,.ss-booth-page input{font:inherit}
+.ss-booth-page .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.ss-booth-real{max-width:1200px;margin:0 auto;padding:0 22px 32px}
+.sbr-topline{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #e4e1da;min-height:76px}
+.sbr-brand{display:flex;flex-direction:column;gap:5px}
+.sbr-brand strong{font:700 28px/.95 Georgia,"Times New Roman",serif;letter-spacing:-.045em;color:#12253b}
+.sbr-brand small{font-size:10px;letter-spacing:.13em;color:#6a7580;font-weight:750}
+.sbr-booth-tag{display:flex;align-items:center;gap:8px;color:#506176;font-size:10px;letter-spacing:.1em;font-weight:800}
+.sbr-status-dot,.sbr-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#20a67c;box-shadow:0 0 0 3px #20a67c24;flex-shrink:0}
+.sbr-hero{display:flex;justify-content:space-between;gap:25px;align-items:center;padding:42px 0 25px}
+.sbr-eyebrow{font-size:11px;color:#866a37;letter-spacing:.1em;font-weight:800;margin:0 0 10px}
+.sbr-hero h1{color:#142238;font-size:clamp(33px,4.3vw,56px);letter-spacing:-.055em;line-height:1.07;margin:0 0 10px}
+.sbr-hero p:not(.sbr-eyebrow){color:#637083;font-size:14px;max-width:770px;line-height:1.65;margin:0}
+.sbr-new-store{display:inline-flex;gap:12px;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;padding:14px 17px;border-radius:10px;color:white;background:#142238;font-size:13px;font-weight:800;min-height:49px}
+.sbr-new-store:hover,.sbr-shop:hover,.sbr-admin-large:hover{background:#28435b}
+.sbr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:4px 0 40px}
+.sbr-stats div{display:flex;flex-direction:column;background:#fff;border:1px solid #e4e1da;border-radius:15px;padding:19px 22px;box-shadow:0 7px 22px rgba(20,34,56,.03)}
+.sbr-stats strong{font-size:23px;line-height:1.1;letter-spacing:-.04em}
+.sbr-stats span{font-size:12px;color:#697788;margin-top:5px}
+.sbr-section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 12px}
+.sbr-section-heading h2{font-size:22px;color:#142238;margin:0 0 4px;letter-spacing:-.04em}
+.sbr-section-heading p{font-size:12px;color:#667586;margin:0}
+.sbr-search input{min-width:190px;min-height:46px;border-radius:12px;padding:10px 13px;background:#fff;border:1px solid #dbdeda;color:#142238}
+.sbr-stores{display:flex;flex-direction:column;gap:13px}
+.sbr-store-card{display:grid;grid-template-columns:minmax(250px,1.2fr) minmax(165px,1fr) minmax(215px,.87fr);align-items:center;gap:12px;background:#fff;border:1px solid #e3e0d6;border-radius:19px;padding:16px 19px;box-shadow:0 8px 24px rgba(20,34,56,.05);min-height:108px}
+.sbr-store-card.sbr-vfw{border-color:#c9b789;box-shadow:0 8px 24px rgba(148,110,41,.09)}
+.sbr-identity{display:flex;align-items:center;gap:15px;min-width:0}
+.sbr-logo{width:72px;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e5e4df;border-radius:15px;background:#fff}
+.sbr-logo img{height:100%;width:100%;padding:8%;object-fit:contain}
+.sbr-logo span{color:#7a8692;font-size:23px;font-weight:800}
+.sbr-name{min-width:0}
+.sbr-name h3{font-size:16px;letter-spacing:-.02em;margin:0 0 7px;line-height:1.2;color:#142238}
+.sbr-name small{border:1px solid #e8eced;background:#f2f6f7;color:#5b6d7e;padding:4px 8px;border-radius:8px;font-size:10.5px;line-height:1.4;display:inline-block}
+.sbr-mid{justify-self:center;display:flex;align-items:center;gap:8px;background:#edf9f1;border:1px solid #d5eee0;color:#26614a;border-radius:99px;padding:9px 12px;font-size:10px;font-weight:800;letter-spacing:.05em;text-align:center;white-space:nowrap}
+.sbr-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.sbr-shop,.sbr-admin,.sbr-admin-large{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 15px;border-radius:10px;text-decoration:none;min-height:45px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.sbr-shop,.sbr-admin-large{background:#142238;color:#fff}
+.sbr-admin{background:#f5f0e4;color:#665226;border:1px solid #d6c5a2}
+.sbr-admin:hover{background:#ecdfc4}
+.sbr-info{display:flex;justify-content:space-between;gap:25px;align-items:center;background:linear-gradient(115deg,#182b43,#2e4459);border-radius:17px;color:#fff;margin:36px 0 21px;padding:23px 28px}
+.sbr-info h2{color:#fff;font-size:23px;letter-spacing:-.035em;margin:0 0 7px}
+.sbr-info p{color:#d5dde5;font-size:13px;max-width:650px;margin:0;line-height:1.6}
+.sbr-info>div:last-child{display:flex;flex-direction:column;align-items:center;gap:9px}
+.sbr-info>div:last-child span{color:#d7dfeb;font-size:11px}
+.sbr-admin-large{background:#d7bf8d;color:#182b43}
+.sbr-admin-large:hover{background:#e4d1ae;color:#142238}
+.sbr-legal{color:#6c7682;font-size:11px;line-height:1.55;margin:0 0 20px}
+.sbr-pin-gate{position:fixed;inset:0;z-index:99999;background:#faf9f5;display:grid;place-items:center;padding:20px}
+.sbr-pin-card{width:min(430px,100%);background:#fff;border:1px solid #dfded6;border-radius:24px;box-shadow:0 25px 75px #1522341e;padding:34px;display:flex;flex-direction:column;gap:15px;align-items:stretch}
+.sbr-pin-icon{align-self:center;display:grid;place-items:center;width:68px;height:68px;background:#ece7d8;border-radius:17px;font-size:25px;color:#15283c}
+.sbr-pin-card h1{text-align:center;margin:0;color:#142238;font-size:30px;line-height:1.16;letter-spacing:-.04em}
+.sbr-pin-card p{font-size:13px;line-height:1.6;color:#677487;text-align:center;margin:0}
+.sbr-pin-card input{font-size:25px!important;line-height:1.3;text-align:center;letter-spacing:.3em;border:1px solid #b2bdc1;background:#fff;border-radius:10px;padding:12px;color:#142238;min-height:62px}
+.sbr-pin-card button{background:#142238;color:#fff;border:0;border-radius:10px;min-height:51px;cursor:pointer;font-size:15px;font-weight:750}
+.sbr-pin-error{color:#bb2935!important;font-weight:750}
+html:not(.sbr-unlocked) #MainContent{display:none!important}
+html.sbr-unlocked .sbr-pin-gate{display:none!important}
+@media(max-width:940px){.sbr-store-card{grid-template-columns:minmax(210px,1.3fr) minmax(155px,.7fr) auto;padding:13px 14px}.sbr-actions{flex-direction:column}.sbr-actions a{min-width:104px}.sbr-mid{font-size:9px}.sbr-name h3{font-size:14px}}
+@media(max-width:680px){.ss-booth-real{padding:0 14px 22px}.sbr-booth-tag>span:last-child{display:none}.sbr-hero{flex-direction:column;align-items:stretch;gap:18px;padding:28px 0 23px}.sbr-new-store{width:100%}.sbr-stats{gap:8px;margin:4px 0 25px}.sbr-stats div{padding:13px}.sbr-stats strong{font-size:21px}.sbr-stats span{font-size:10px}.sbr-section-heading{flex-direction:column;align-items:stretch}.sbr-search input{width:100%}.sbr-store-card{grid-template-columns:64px minmax(0,1fr);gap:10px}.sbr-identity{grid-column:1 / -1}.sbr-logo{width:64px;height:64px}.sbr-mid{grid-column:1;min-width:0;white-space:normal;justify-self:start}.sbr-actions{grid-column:2;flex-direction:row;flex-wrap:wrap}.sbr-actions a{min-width:0;padding:9px 12px}.sbr-info{flex-direction:column;align-items:stretch;padding:22px}.sbr-info>div:last-child{align-items:stretch;text-align:center}.sbr-admin-large{width:100%}}
+/* Reuse the portal's actual logo/identity/status/action classes without
+   inheriting its unrelated dashboards or customer tools. */
+.ss-booth-real.ss-portal .sbr-store-card.ss-store-card{display:grid!important;
+  grid-template-columns:minmax(250px,1.2fr) minmax(165px,1fr) minmax(215px,.87fr)!important;
+  align-items:center!important;gap:12px!important;padding:16px 19px!important;
+  border-radius:19px!important;content-visibility:visible!important;contain:none!important}
+.ss-booth-real.ss-portal .sbr-store-card.sbr-vfw{border-color:#c9b789!important}
+.ss-booth-real.ss-portal .sbr-identity.ss-col-identity{display:flex!important;width:auto!important;align-items:center!important;gap:15px!important}
+.ss-booth-real.ss-portal .sbr-logo.ss-logo-frame{width:72px!important;height:72px!important;flex-shrink:0}
+.ss-booth-real.ss-portal .sbr-logo.ss-logo-frame img{width:100%;height:100%;object-fit:contain;padding:8%!important}
+.ss-booth-real.ss-portal .sbr-mid.ss-col-engine{display:flex!important;justify-self:center!important;
+  justify-content:center!important;gap:8px!important;padding:9px 12px!important;width:auto!important}
+.ss-booth-real.ss-portal .sbr-actions.ss-col-controls{width:auto!important;display:flex!important;
+  gap:8px!important;align-items:center!important;justify-content:flex-end!important}
+.ss-booth-real.ss-portal .sbr-shop.ss-open-btn,
+.ss-booth-real.ss-portal .sbr-admin.ss-admin-btn{display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;min-height:45px!important;
+  border-radius:10px!important;line-height:1.3!important;text-align:center!important;
+  font-size:12.5px!important;padding:11px 15px!important}
+.ss-booth-real.ss-portal .sbr-shop.ss-open-btn{color:#fff!important;background:#142238!important}
+.ss-booth-real.ss-portal .sbr-admin.ss-admin-btn{background:#f5f0e4!important;color:#665226!important;
+  border:1px solid #d6c5a2!important}
+@media(max-width:940px){
+ .ss-booth-real.ss-portal .sbr-store-card.ss-store-card{
+   grid-template-columns:minmax(210px,1.3fr) minmax(155px,.7fr) auto!important;padding:13px 14px!important}
+ .ss-booth-real.ss-portal .sbr-actions.ss-col-controls{flex-direction:column!important}
+}
+@media(max-width:680px){
+ .ss-booth-real.ss-portal .sbr-store-card.ss-store-card{
+   grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
+ .ss-booth-real.ss-portal .sbr-identity.ss-col-identity{grid-column:1/-1!important}
+ .ss-booth-real.ss-portal .sbr-mid.ss-col-engine{grid-column:1!important;justify-self:start!important}
+ .ss-booth-real.ss-portal .sbr-actions.ss-col-controls{grid-column:2!important;
+   flex-direction:row!important;flex-wrap:wrap!important}
+ .ss-booth-real.ss-portal .sbr-logo.ss-logo-frame{width:64px!important;height:64px!important}
+ .ss-booth-real.ss-portal .sbr-shop.ss-open-btn,
+ .ss-booth-real.ss-portal .sbr-admin.ss-admin-btn{min-height:40px!important;padding:9px 12px!important}
+}
+.sbr-offline{min-height:80vh;display:grid;place-items:center;padding:24px;background:#faf9f5}
+.sbr-offline-card{width:min(560px,100%);background:#fff;border:1px solid #e3ded1;border-radius:20px;padding:38px;text-align:center;box-shadow:0 12px 38px #13223814}
+.sbr-offline-card>strong{display:block;font:700 29px Georgia,serif;color:#142238;margin-bottom:19px}
+.sbr-offline-card h1{font-size:30px;line-height:1.2;letter-spacing:-.04em;color:#142238}
+.sbr-offline-card p{color:#5b6470;font-size:14px;line-height:1.55}
+.sbr-offline-card a{display:inline-block;padding:12px 20px;margin-top:12px;border-radius:9px;background:#142238;color:#fff;text-decoration:none;font-weight:750}

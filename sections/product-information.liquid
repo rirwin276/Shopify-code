@@ -52,6 +52,13 @@
     # asks for something the visitor now wants.
     if private_store_level == 'preview'
       assign private_store_preview = true
+      assign private_store_booth_preview = false
+      if settings.ss_vfw_booth_enabled
+        assign sbr_pageurl = content_for_header | split: '"pageurl":"' | last | split: '"' | first
+        if sbr_pageurl contains 'booth_view=1'
+          assign private_store_booth_preview = true
+        endif
+      endif
     endif
   endif
 
@@ -135,9 +142,13 @@
   <div class="ps-preview-bar">
     <span class="ps-preview-bar__label">Preview</span>
     <span class="ps-preview-bar__text">
-      Try the colors, sizes and personalization. Ordering opens once this store is yours.
+      {% if private_store_booth_preview %}Explore real gear, colors, sizes and personalization. Checkout is disabled for the event demo.{% else %}Try the colors, sizes and personalization. Ordering opens once this store is yours.{% endif %}
     </span>
-    <a class="ps-preview-bar__cta" href="{{ ps_join_link }}">Get this store</a>
+    {% if private_store_booth_preview %}
+      <a class="ps-preview-bar__cta" href="/pages/request-storefront-form?view=booth&kiosk=1">← Booth dashboard</a>
+    {% else %}
+      <a class="ps-preview-bar__cta" href="{{ ps_join_link }}">Get this store</a>
+    {% endif %}
   </div>
   <style>
     .ps-preview-bar {
@@ -161,7 +172,7 @@
     .ps-is-preview .product-form-buttons [type="submit"],
     .ps-is-preview .shopify-payment-button { opacity: .35; pointer-events: none; }
   </style>
-  {% render 'private-store-preview-links', handle: private_store_handle %}
+  {% unless private_store_booth_preview %}{% render 'private-store-preview-links', handle: private_store_handle %}{% endunless %}
   <script>
     (function () {
       document.documentElement.classList.add('ps-is-preview');
@@ -538,3 +549,4 @@
   "presets": []
 }
 {% endschema %}
+

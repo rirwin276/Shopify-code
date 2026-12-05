@@ -56,8 +56,13 @@
   else
     assign can_add_to_cart = false
   endif
+  capture ss_booth_lock_value
+    render 'ss-booth-product-lock', product: product
+  endcapture
+  assign ss_booth_lock_value = ss_booth_lock_value | strip
 %}
 
+{% unless ss_booth_lock_value == 'true' %}
 <quick-add-component
   class="quick-add color-{{ settings.quick_add_color_scheme }} "
   ref="quickAdd"
@@ -130,6 +135,7 @@
     {%- endform -%}
   </product-form-component>
 </quick-add-component>
+{% endunless %}
 
 {% stylesheet %}
   /* Quick Add */

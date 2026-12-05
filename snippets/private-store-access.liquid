@@ -88,5 +88,32 @@
     endif
   endif
 
+  # Time-limited, explicitly whitelisted merchandise viewing for the VFW booth.
+  # No admin rights, invitations, cart authorization or backend credentials.
+  # Only these five user-selected example stores are included. Event-off
+  # restores the usual claimed-store member/admin access rule immediately.
+  if settings.ss_vfw_booth_enabled and ps_handle != blank
+    assign ps_booth_requested = false
+    assign ps_booth_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first
+    assign ps_booth_url = ps_booth_url | replace: '\u0026', '&'
+    if ps_booth_url contains '?'
+      assign ps_booth_params = ps_booth_url | split: '?' | last | split: '&'
+      for ps_booth_param in ps_booth_params
+        assign ps_booth_pair = ps_booth_param | split: '='
+        if ps_booth_pair[0] == 'booth_view' and ps_booth_pair[1] == '1'
+          assign ps_booth_requested = true
+        endif
+      endfor
+    endif
+    if ps_booth_requested
+      assign ps_booth_allow = '|vfw-christmas-vendor-market-3978|sapphire-shooters-3978|the-freedom-250-shop-3978|raptors-3978|cashmere-youth-football-1722|'
+      assign ps_booth_needle = '|' | append: ps_handle | append: '|'
+      if ps_booth_allow contains ps_booth_needle
+        assign ps_level = 'preview'
+      endif
+    endif
+  endif
+
   echo ps_level
 -%}
+

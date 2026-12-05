@@ -1,16 +1,39 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>{{ shop.name | escape }} · Interactive booth demo</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>{{ shop.name | escape }} · VFW Booth Dashboard</title>
 {{ content_for_header }}
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&family=Changa+One:ital@1&family=Graduate&family=Russo+One&family=Saira+Stencil+One&family=Teko:wght@700&display=swap">
-{{ 'ss-booth-v4.css' | asset_url | stylesheet_tag }}
+{{ 'ss-dashboard-home-theme.css' | asset_url | stylesheet_tag }}
+{{ 'ss-booth-real.css' | asset_url | stylesheet_tag }}
+<script>try{if(sessionStorage.getItem('ss-vfw-booth-unlocked-2026')==='1')document.documentElement.classList.add('sbr-unlocked')}catch(e){}</script>
 </head>
-<body class="ss-booth-page"><main id="MainContent">{{ content_for_layout }}</main></body>
+<body class="ss-booth-page">
+{% if settings.ss_vfw_booth_enabled %}
+<div class="sbr-pin-gate" id="sbr-gate">
+  <form class="sbr-pin-card" id="sbr-pin-form">
+    <div class="sbr-pin-icon" aria-hidden="true">✦</div>
+    <h1>Stella &amp; Sage Booth</h1>
+    <p>Enter your event access code to open the store dashboard.</p>
+    <label for="sbr-pin" class="visually-hidden">Four-digit booth access code</label>
+    <input id="sbr-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required autocomplete="off">
+    <p class="sbr-pin-error" id="sbr-pin-error" role="alert" hidden>That code doesn't match. Try again.</p>
+    <button type="submit">Open booth dashboard</button>
+    <p>Admin actions use your normal Shopify sign-in. This code only opens the booth screen.</p>
+  </form>
+</div>
+<main id="MainContent">{{ content_for_layout }}</main>
+{{ 'ss-booth-pin.js' | asset_url | script_tag }}
+{% else %}
+<div class="sbr-offline" role="status">
+  <div class="sbr-offline-card">
+    <strong>Stella &amp; Sage</strong>
+    <h1>The booth demo is closed between events.</h1>
+    <p>Visit our main site to explore custom apparel and free team stores.</p>
+    <a href="/">Visit Stella &amp; Sage</a>
+  </div>
+</div>
+{% endif %}
+</body>
 </html>
-
 
