@@ -95,9 +95,22 @@
       text('[data-demo-status-copy]', phase === 'ready' ? 'Your real store is ready. Explore the products and normal admin tools, then sign in to claim it if you like it.' : 'Your products and saved changes are connected to your account.');
       text('[data-demo-timing]', phase === 'ready' ? 'Purchasing, sharing and inviting members unlock after you claim the store.' : 'Opening your real store now.');
       var waitingRoom = '/pages/request-storefront-form?view=start-team-store';
-      safeLink('[data-open-preview]', state.preview_url, waitingRoom);
-      safeLink('[data-open-admin]', state.admin_url, waitingRoom);
-      safeLink('[data-claim-store]', state.claim_url, waitingRoom);
+      // Completed demos use the same Shopify collection as the claimed store.
+      var storeHandle = String(state.storefront_handle || '');
+      var validHandle = /^[a-z0-9][a-z0-9-]{0,127}$/.test(storeHandle);
+      var collectionPath = '/collections/' + encodeURIComponent(storeHandle);
+      var realPreview = collectionPath + (phase === 'claimed' ? '' : '?preview=1');
+      if (validHandle && phase === 'ready' && state.preview_url) {
+        try {
+          var supplied = new URL(state.preview_url, location.origin);
+          if (supplied.origin === location.origin && supplied.pathname === collectionPath && supplied.searchParams.get('preview')) {
+            realPreview = collectionPath + '?preview=' + encodeURIComponent(supplied.searchParams.get('preview'));
+          }
+        } catch (_) {}
+      }
+      safeLink('[data-open-preview]', validHandle ? realPreview : waitingRoom, waitingRoom);
+      safeLink('[data-open-admin]', validHandle ? '/pages/admin-powers?shop=' + encodeURIComponent(storeHandle) + (phase === 'ready' ? '&prospect_demo=1' : '') : waitingRoom, waitingRoom);
+      safeLink('[data-claim-store]', validHandle ? '/pages/join-store?shop=' + encodeURIComponent(storeHandle) : waitingRoom, waitingRoom);
       visible($('[data-demo-ready-actions]'), true);
       if (phase === 'claimed') {
         text('[data-open-preview]', 'Open my store →');
@@ -247,3 +260,4 @@
   if (saved && saved.token) { if (!saved.createdAt) saved.createdAt = Date.now(); save(saved); panel(waitPanel); startClock(); poll(); }
   else window.location.replace(root.getAttribute('data-permanent-url') || '/pages/request-storefront-form');
 })();
+
