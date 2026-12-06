@@ -962,4 +962,293 @@ document.addEventListener("DOMContentLoaded", function() {
       text-align: left;
       box-shadow: 0 14px 44px rgba(17,16,14,.075);
   
-[truncated 6620 characters]
+
+    }
+
+    #ps-storefront-{{ section.id }} .ps-hero-main {
+      display: contents;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-logo {
+      width: 72px;
+      height: 72px;
+      margin: 0;
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(17,16,14,.07);
+    }
+
+    #ps-storefront-{{ section.id }} .ps-logo-img {
+      width: 88%;
+      height: 88%;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-copy {
+      min-width: 0;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-eyebrow {
+      display: none;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-title {
+      font-size: clamp(27px, 8.5vw, 38px);
+      line-height: .94;
+      letter-spacing: -.065em;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-sub {
+      display: none;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-meta-row {
+      margin-top: 7px;
+      gap: 5px;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-meta-row span {
+      min-height: 23px;
+      padding: 0 8px;
+      font-size: 9px;
+      letter-spacing: .055em;
+      box-shadow: none;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-meta-row span:nth-child(n+3) {
+      display: none;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-action-panel {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 18px;
+      box-shadow: none;
+      background: rgba(255,255,255,.64);
+    }
+
+    #ps-storefront-{{ section.id }} .ps-action-panel-title {
+      display: none;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-btn {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 999px;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-shop-anchor {
+      display: none;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-action-panel .ps-btn-ghost {
+      order: 4;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-action-panel .ps-btn-soft {
+      order: 1;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-action-panel .ps-btn-admin {
+      order: 2;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-admin-mobile-bar {
+      display: none;
+    }
+
+    .ps-share-overlay {
+      align-items: flex-end;
+      padding: 12px;
+    }
+
+    .ps-share-dialog {
+      border-radius: 28px;
+      padding: 18px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+    }
+
+    .ps-share-head {
+      display: block;
+      padding-right: 42px;
+    }
+
+    .ps-share-icon {
+      width: 46px;
+      height: 46px;
+      margin-bottom: 12px;
+    }
+
+    .ps-share-head h2 {
+      font-size: 25px;
+    }
+
+    .ps-copy-row {
+      flex-direction: column;
+    }
+
+    .ps-copy-button {
+      width: 100%;
+    }
+
+    .ps-hero--auth {
+      padding: 30px 14px;
+    }
+
+    .ps-auth-card {
+      padding: 30px 18px;
+      border-radius: 28px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    #ps-storefront-{{ section.id }} .ps-hero-card {
+      grid-template-columns: 64px minmax(0, 1fr);
+      padding: 10px;
+      gap: 10px;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-title {
+      font-size: 26px;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-meta-row span {
+      font-size: 8.5px;
+      padding: 0 7px;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-action-panel {
+      padding: 7px;
+      gap: 6px;
+    }
+
+    #ps-storefront-{{ section.id }} .ps-btn {
+      min-height: 36px;
+      font-size: 11.5px;
+    }
+  }
+</style>
+
+{% if is_admin %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const overlay = document.getElementById("psShareOverlay");
+  const openBtn = document.getElementById("psShareStoreBtn");
+  const openBtnMobile = document.getElementById("psShareStoreBtnMobile");
+  const closeBtn = document.getElementById("psShareClose");
+  const copyBtn = document.getElementById("psCopyJoinLink");
+  const input = document.getElementById("psJoinLink");
+  const qrBox = document.getElementById("psQRCode");
+  const tabs = document.querySelectorAll("[data-ps-share-tab]");
+  const panels = document.querySelectorAll("[data-ps-share-panel]");
+  let qrMade = false;
+
+  function openShare() {
+    if (!overlay) return;
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    if (!qrMade && qrBox && window.QRCode && input) {
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: input.value,
+        width: 180,
+        height: 180,
+        colorDark: "#11100e",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      qrMade = true;
+    }
+  }
+
+  function closeShare() {
+    if (!overlay) return;
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  if (openBtn) openBtn.addEventListener("click", openShare);
+  if (openBtnMobile) openBtnMobile.addEventListener("click", openShare);
+  if (closeBtn) closeBtn.addEventListener("click", closeShare);
+
+  if (overlay) {
+    overlay.addEventListener("click", function(e) {
+      if (e.target === overlay) closeShare();
+    });
+  }
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") closeShare();
+  });
+
+  tabs.forEach(function(tab) {
+    tab.addEventListener("click", function() {
+      const target = tab.getAttribute("data-ps-share-tab");
+
+      tabs.forEach(function(t) {
+        t.classList.toggle("active", t === tab);
+      });
+
+      panels.forEach(function(panel) {
+        panel.classList.toggle("active", panel.getAttribute("data-ps-share-panel") === target);
+      });
+    });
+  });
+
+  if (copyBtn && input) {
+    copyBtn.addEventListener("click", function() {
+      const original = copyBtn.textContent;
+      const text = input.value;
+
+      function copied() {
+        copyBtn.textContent = "Copied";
+        setTimeout(function() {
+          copyBtn.textContent = original;
+        }, 1600);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(copied).catch(function() {
+          input.select();
+          document.execCommand("copy");
+          copied();
+        });
+      } else {
+        input.select();
+        document.execCommand("copy");
+        copied();
+      }
+    });
+  }
+});
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Private Store Hero",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Private Store Hero"
+    }
+  ]
+}
+{% endschema %}
+
