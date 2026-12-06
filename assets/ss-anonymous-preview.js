@@ -160,5 +160,32 @@
   if (!saved || !saved.token || saved.handle !== params.get('shop')) {
     $('[data-loading]').hidden = true; error('This is a private preview. Return in the browser where you created your store.'); return;
   }
-  refresh();
+  // Migrate legacy preview bookmarks to the real storefront using verified build status.
+  (async function redirectLegacyPreview() {
+    try {
+      var state = await call('/api/demo/status');
+      var handle = String(state.storefront_handle || '');
+      if (handle !== saved.handle || !/^[a-z0-9][a-z0-9-]{0,127}$/.test(handle)) throw new Error('Preview mismatch');
+      if (state.phase === 'claimed') {
+        location.replace('/collections/' + encodeURIComponent(handle));
+        return;
+      }
+      if (state.phase !== 'ready') throw new Error('Preview not ready');
+      var encoded = encodeURIComponent(handle);
+      var collectionPath = '/collections/' + encoded;
+      var preview = '1';
+      if (state.preview_url) {
+        try {
+          var u = new URL(state.preview_url, location.origin);
+          if (u.origin === location.origin && u.pathname === collectionPath && u.searchParams.get('preview')) preview = u.searchParams.get('preview');
+        } catch (_) {}
+      }
+      var target = tab === 'activate' ? '/pages/join-store?shop=' + encoded :
+        (tab === 'admin' || tab === 'appearance') ? '/pages/admin-powers?shop=' + encoded + '&prospect_demo=1' :
+        collectionPath + '?preview=' + encodeURIComponent(preview);
+      location.replace(target);
+    } catch (_) {
+      location.replace('/pages/request-storefront-form?view=start-team-store');
+    }
+  })();
 })();
