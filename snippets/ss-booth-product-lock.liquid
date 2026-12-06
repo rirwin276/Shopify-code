@@ -9,9 +9,6 @@ REMOVE this snippet usage when the event is over.
 {%- liquid
   assign ss_event_locked = false
   assign ss_vfw_event_lock_active = settings.ss_vfw_booth_enabled
-  if ss_vfw_event_lock_active and product and product.tags contains 'vfw-christmas-vendor-market-3978'
-    assign ss_event_locked = true
-  endif
   assign ss_url_fragment = content_for_header | split: '"pageurl":"' | last | split: '"' | first
   assign ss_url_fragment = ss_url_fragment | replace: '\u0026', '&'
   if ss_vfw_event_lock_active and ss_url_fragment contains '?'

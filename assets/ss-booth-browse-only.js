@@ -1,6 +1,6 @@
 /* Temporary event browse-only display.
    This is a UI-level guard, NOT server-side Shopify checkout validation.
-   Activated only by ?booth_view=1 or by having visited one in this tab.
+   Activated only by explicit ?booth_view=1 on product or collection pages.
    It carries the flag across real collection and product links.
    VFW product purchase disabling is also rendered in buy-buttons.liquid. */
 (function(){
@@ -10,8 +10,8 @@ if(window.__SS_VFW_BOOTH_EVENT_ENABLED__!==true){
   try{sessionStorage.removeItem(key);}catch(_){}
   return;
 }
-var isMarked=u.searchParams.get('booth_view')==='1';
-try{if(isMarked)sessionStorage.setItem(key,'1');else isMarked=sessionStorage.getItem(key)==='1';}catch(_){}
+var isMarked=u.searchParams.get('booth_view')==='1' && /^\/(products|collections)\//.test(u.pathname);
+try{if(isMarked)sessionStorage.setItem(key,'1');else sessionStorage.removeItem(key);}catch(_){}
 if(!isMarked)return;
 document.documentElement.classList.add('ss-booth-browse-only');
 var style=document.createElement('style');

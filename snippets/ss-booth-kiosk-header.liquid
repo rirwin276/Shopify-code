@@ -5,8 +5,7 @@
  var path=location.pathname,q=new URLSearchParams(location.search);
  var allowed=/^\/(products|collections)\//.test(path)||path==='/pages/admin-powers';
  var explicit=q.get('booth_view')==='1'||q.get('booth_admin')==='1';
- var continued=path.indexOf('/pages/admin-powers')!==0&&sessionStorage.getItem('ss-vfw-booth-browse-2026')==='1'&&sessionStorage.getItem('ss-vfw-booth-demo-started-2026')==='1';
- if(allowed&&(explicit||continued))document.documentElement.classList.add('ss-vfw-kiosk-route');
+ if(allowed&&explicit)document.documentElement.classList.add('ss-vfw-kiosk-route');
  }catch(e){}
 })();
 </script>
