@@ -1,0 +1,10 @@
+{% doc %}
+  Loads the demo data adapter only on the outreach view of existing pages.
+{% enddoc %}
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+{{ 'ss-outreach-session.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss-outreach-session.js' | asset_url }}"></script>
+{% if template.name == 'collection' or template.name == 'product' %}
+  <script src="{{ 'ss-outreach-products.js' | asset_url }}" defer></script>
+{% endif %}

@@ -1,0 +1,14 @@
+/* Only layout adjustments required by the demo controls and phone welcome. */
+html.ss-outreach-pending #MainContent{visibility:hidden}
+html.ss-outreach header-component,html.ss-outreach #header-group,html.ss-outreach .shopify-section-group-footer-group{display:none}
+.ss-outreach-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px max(12px,env(safe-area-inset-right));max-width:1200px;margin:auto}
+.ss-outreach-toolbar .button{font:inherit;font-weight:650;min-height:44px;padding:10px 12px;white-space:nowrap}
+.ss-outreach-dialog{width:min(430px,calc(100% - 32px));padding:30px 24px;border:1px solid var(--color-border,#d9d2c4);border-radius:var(--style-border-radius-popover,16px);color:var(--color-foreground);background:var(--color-background);max-height:85dvh}
+.ss-outreach-dialog::backdrop{background:#0006}.ss-outreach-dialog .ap-detail-close{position:absolute;right:8px;top:5px;background:none;border:0;font:inherit;font-size:28px;min-width:44px;min-height:44px}.ss-outreach-dialog h2{font-size:24px;margin:10px 0}.ss-outreach-dialog p{line-height:1.55;margin:0}
+html.ss-outreach-welcome .ss-portal,html.ss-outreach-welcome .ss-outreach-toolbar{display:none}
+html.ss-outreach .sbr-attract{position:relative;inset:auto;height:auto;overflow:visible}
+html.ss-outreach .sbr2-cover-start{width:100%;min-height:72px}
+html.ss-outreach .sbr2-cover-pitch h1{font-size:clamp(36px,7vw,78px)}
+html.ss-outreach .ss-outreach-start-top{margin:0 0 20px}
+@media(max-width:600px){html.ss-outreach .sbr2-cover{padding:18px 18px 26px;gap:18px}html.ss-outreach .sbr2-cover-main{display:flex;flex-direction:column;gap:22px}html.ss-outreach .sbr2-cover-brand img{width:58px;height:58px}html.ss-outreach .sbr2-cover-brand strong{font-size:21px}html.ss-outreach .sbr2-cover-top{display:block}html.ss-outreach .sbr2-event-note{display:none}html.ss-outreach .sbr2-cover-pitch{padding:0}html.ss-outreach .sbr2-kicker{font-size:10px!important;margin-bottom:10px!important}html.ss-outreach .sbr2-cover-pitch h1{font-size:42px;margin-bottom:14px}html.ss-outreach .sbr2-cover-desc{font-size:15px!important}html.ss-outreach .sbr2-stage{min-height:300px}html.ss-outreach .sbr2-cover-proof{grid-template-columns:1fr;gap:12px}html.ss-outreach .sbr2-cover-start b{font-size:26px}html.ss-outreach .ap-wrap,html.ss-outreach .ss-wrap{min-width:0}html.ss-outreach .ss-outreach-toolbar{gap:6px}html.ss-outreach .ss-outreach-toolbar .button{font-size:13px;padding:10px 9px}}
+html.ss-outreach-private-product #MainContent{visibility:hidden}
