@@ -4,7 +4,7 @@
   if (new URLSearchParams(location.search).get('view') !== 'outreach') return;
   var BASE = 'https://private-outreach-preview-production.up.railway.app';
   var KEY = 'ss-outreach-session-v1';
-  var ADMIN = 'vfw-christmas-vendor-market-3978';
+  var ADMIN = 'clearwater-sharks-3978';
   var CREATE = '/pages/request-storefront-form';
   var state, auth, catalog, modal, previousFocus;
   var images = new Map();
@@ -53,9 +53,9 @@
     var progressKey=page==='product'?'storefront':page;
     if(!state||(!replay&&state.tutorials.includes(progressKey)))return;
     var tips={
-      dashboard:['Explore as a member or a store owner','Shop Store shows the gear a member can order. To try running a store, choose the card with the Admin button. You can add your logo to a shirt and see it appear in that store.'],
+      dashboard:['Explore as a member or a store owner','You’re the admin of Clearwater Sharks. Tap Admin on its card to make a product with your own logo. Tap Shop Store on any team to see what a member sees.'],
       storefront:['Shop like a team member','Open a product to see its colors and sizes. In a real store, each person orders their own gear. Stella & Sage prints it and ships it directly to them, with free U.S. shipping.'],
-      admin:['Run your team store','Open Products to see the current lineup. Tap Add Products, choose a garment, and use Pro Builder to put your logo on it. When you tap Add to Store, your item appears in Products and on your demo storefront.'],
+      admin:['Run the Clearwater Sharks store','Try running Clearwater Sharks. In Add Products, pick a garment and open Pro Builder. Choose Change Image to upload a logo or design. Tap Add to Store, then open your storefront to see the finished piece. Only you can see your additions.'],
       product:['See what your members can order','Tap a color to preview it, then choose a size. If the item offers personalization, try a name or number. Members can buy one piece at a time in your real store.']
     };
     if(!tips[page])return;
@@ -138,8 +138,8 @@
   function productUrl(product){
     if(product.id.indexOf('original-')===0)return url('/products/'+product.id.slice(9)+'?sh='+ADMIN);
     var originals=catalog.stores.find(function(s){return s.handle===ADMIN;}).products;
-    var names={bc3001:/staple.*tee|staple.*t-shirt/i,bc3413:/tri.blend/i,cc1717:/comfort.colors|garment.dyed.tee/i,m2580:/m2580|cotton.heritage.*hoodie|premium.*hoodie/i};
-    var base=originals.find(function(p){return (names[product.model]||names.bc3001).test(p.title);})||originals[0];
+    var names={bc3001:/^(?!.*youth).*staple.*(?:tee|t-shirt)/i,bc3413:/tri.blend/i,cc1717:/^(?!.*youth).*(?:comfort.colors|garment.dyed).*(?:tee|t-shirt)/i,m2580:/m2580|pullover hoodie|cotton.heritage.*hoodie|premium.*hoodie/i};
+    var base=originals.find(function(p){return (names[product.model]||names.bc3001).test(p.title);})||originals.find(function(p){return /staple t-shirt/i.test(p.title);})||originals[0];
     return url('/products/'+base.id.slice(9)+'?sh='+ADMIN+'&outreach_product='+encodeURIComponent(product.id));
   }
   // Normal page controls stay visible. This handler blocks actions, not tabs

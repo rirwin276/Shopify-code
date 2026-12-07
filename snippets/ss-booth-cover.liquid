@@ -14,7 +14,7 @@
       <div class="sbr2-cover-pitch">
         {% if outreach %}
           <div class="ss-outreach-start-top">
-            <button class="sbr2-cover-start" type="button" data-sbr-start><span><b>START DEMO</b><small>Browse team gear or design a shirt with your logo.</small></span><span class="sbr2-cover-go" aria-hidden="true">↗</span></button>
+            <button class="sbr2-cover-start" type="button" data-sbr-start><span><b>START DEMO</b><small>Run the Clearwater Sharks store. Design a shirt with your logo.</small></span><span class="sbr2-cover-go" aria-hidden="true">↗</span></button>
             <a class="sbr2-cover-handoff ss-outreach-build-store" href="/pages/request-storefront-form" data-outreach-exit>Build my own store</a>
           </div>
         {% endif %}
@@ -35,9 +35,9 @@
         <div class="sbr2-stage-orbit" aria-hidden="true"></div>
         <div class="sbr2-stage-top"><span>THE POSSIBILITIES</span><strong>SHIRTS · HOODIES · HATS · MORE</strong></div>
         <div class="sbr2-stage-merch" aria-hidden="true">
-          <img class="sbr2-merch-hoodie" src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/mockup_vfw-christmas-vendor-market-3978_2db49c13_front_athletic-heather_dfe50cec-5e19-4b7c-b398-4e411c5a254f.jpg?v=1796456164" alt="" width="550" height="550" loading="eager">
-          <img class="sbr2-merch-tee" src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__BC3001_front__athletic-heather__front_mockup_db1be7e2-ca22-453a-b531-58459eb4c69a.jpg?v=1796456028" alt="" width="370" height="370" loading="eager">
-          <img class="sbr2-merch-cap" src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__39165_front_dtflex__navy-white-navy__front_mockup_f37c2581-a989-4411-b25a-522925d7502a.jpg?v=1796455933" alt="" width="320" height="320" loading="eager">
+          <img class="sbr2-merch-hoodie" src="{% if outreach %}https://cdn.shopify.com/s/files/1/0798/2055/4490/files/mockup_clearwater-sharks-3978_07986713_front_athletic-heather_f6ed2e9b-4e07-4384-8427-b3978c5e3c57.jpg?v=1796686843{% else %}https://cdn.shopify.com/s/files/1/0798/2055/4490/files/mockup_vfw-christmas-vendor-market-3978_2db49c13_front_athletic-heather_dfe50cec-5e19-4b7c-b398-4e411c5a254f.jpg?v=1796456164{% endif %}" alt="" width="550" height="550" loading="eager">
+          <img class="sbr2-merch-tee" src="{% if outreach %}https://cdn.shopify.com/s/files/1/0798/2055/4490/files/clearwater-sharks-3978__BC3001_front__athletic-heather__front_mockup_61267a1b-c0c3-46b8-a9a1-2b36c3b0e472.jpg?v=1796686700{% else %}https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__BC3001_front__athletic-heather__front_mockup_db1be7e2-ca22-453a-b531-58459eb4c69a.jpg?v=1796456028{% endif %}" alt="" width="370" height="370" loading="eager">
+          <img class="sbr2-merch-cap" src="{% if outreach %}https://cdn.shopify.com/s/files/1/0798/2055/4490/files/clearwater-sharks-3978__39165_front_dtflex__navy-white-navy__front_mockup_59c137e1-d7d0-467f-a8fe-357f4adc6205.jpg?v=1796686608{% else %}https://cdn.shopify.com/s/files/1/0798/2055/4490/files/vfw-christmas-vendor-market-3978__39165_front_dtflex__navy-white-navy__front_mockup_f37c2581-a989-4411-b25a-522925d7502a.jpg?v=1796455933{% endif %}" alt="" width="320" height="320" loading="eager">
         </div>
         <div class="sbr2-stage-bottom"><span>ACTUAL GEAR FROM AN ACTIVE STORE</span><strong>YOUR LOGO COULD BE NEXT.</strong></div>
       </div>

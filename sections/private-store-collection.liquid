@@ -21,7 +21,7 @@
 {% if settings.ss_vfw_booth_enabled and sbr_url contains 'booth_view=1' %}{% assign is_booth_preview = true %}{% endif %}
 {% if ps_access == 'admin' %}{% assign is_admin = true %}{% assign allowed = true %}{% endif %}
 {% if ps_access == 'member' %}{% assign allowed = true %}{% endif %}
-{% if ps_access == 'outreach' %}{% assign allowed = true %}{% if handle == 'vfw-christmas-vendor-market-3978' %}{% assign is_admin = true %}{% endif %}{% endif %}
+{% if ps_access == 'outreach' %}{% assign allowed = true %}{% if handle == 'clearwater-sharks-3978' %}{% assign is_admin = true %}{% endif %}{% endif %}
 {% if ps_access == 'preview' %}{% assign allowed = true %}{% assign is_preview = true %}{% endif %}
 
 {% assign entry = shop.metaobjects.custom_shop[handle] %}
@@ -1254,5 +1254,3 @@ document.addEventListener("DOMContentLoaded", function() {
   ]
 }
 {% endschema %}
-
-
