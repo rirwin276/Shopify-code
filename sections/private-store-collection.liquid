@@ -21,6 +21,7 @@
 {% if settings.ss_vfw_booth_enabled and sbr_url contains 'booth_view=1' %}{% assign is_booth_preview = true %}{% endif %}
 {% if ps_access == 'admin' %}{% assign is_admin = true %}{% assign allowed = true %}{% endif %}
 {% if ps_access == 'member' %}{% assign allowed = true %}{% endif %}
+{% if ps_access == 'outreach' %}{% assign allowed = true %}{% if handle == 'vfw-christmas-vendor-market-3978' %}{% assign is_admin = true %}{% endif %}{% endif %}
 {% if ps_access == 'preview' %}{% assign allowed = true %}{% assign is_preview = true %}{% endif %}
 
 {% assign entry = shop.metaobjects.custom_shop[handle] %}
@@ -47,7 +48,9 @@
 
 {% assign logo_url = store_logo | image_url: width: 400 %}
 {% assign join_link = shop.url | append: '/pages/join-store?shop=' | append: handle %}
-{% if join_code != blank %}
+{% if template.suffix == 'outreach' %}
+  {% assign join_link = '' %}
+{% elsif join_code != blank %}
   {% assign join_link = join_link | append: '&code=' | append: join_code %}
 {% endif %}
 
@@ -56,7 +59,7 @@
 
 {% if allowed %}
 
-  {% render 'storefront-activity-tracker', handle: handle %}
+  {% unless template.suffix == 'outreach' %}{% render 'storefront-activity-tracker', handle: handle %}{% endunless %}
 
   {%- if is_preview and is_booth_preview -%}
     <div class="ps-preview-banner">

@@ -1,0 +1,7 @@
+{% if page.handle == 'portal' %}
+  {{ 'ss-booth-experience-12056.css' | asset_url | stylesheet_tag }}
+  {% render 'ss-booth-cover', outreach: true %}
+  {% section 'seller-dashboard' %}
+{% elsif page.handle == 'admin-powers' %}
+  {% section 'admin-powers-page' %}
+{% endif %}

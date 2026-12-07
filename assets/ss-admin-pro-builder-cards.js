@@ -483,6 +483,7 @@
   }
 
   function fetchDynamicCatalog() {
+    if (ssap().isOutreachDemo) return;
     var secret = ssap()['editor' + 'Secret'] || '';
     var isDemo = !!ssap().isProspectDemo;
     if (!secret && !isDemo) return;
@@ -552,6 +553,7 @@
 
   function launch(b) {
     var s = ssap();
+    if (s.isOutreachDemo) return window.SSOutreach.openBuilder(b.id);
     if (!s.isProspectDemo) {
       openEditor(editorUrl(b));
       return;

@@ -1,3 +1,5 @@
+{% assign ap_customer = customer %}
+{% if template.suffix == 'outreach' %}{% assign ap_customer = nil %}{% endif %}
 {% comment %}
   ADMIN POWERS — V14 PREMIUM CONTROL CENTER (SECTION FILE)
   - Self-contained section (no Custom Liquid block needed).
@@ -37,22 +39,24 @@
   2. ADMIN ACCESS CHECK
 
   Access rules:
-  - Platform access: customer tag `super-admin` can manage every storefront.
+  - Platform access: ap_customer tag `super-admin` can manage every storefront.
   - Store access: current or legacy per-store admin tags can manage only that storefront.
 {%- endcomment -%}
+{%- assign is_outreach_demo = false -%}
+{%- if template.suffix == 'outreach' and shop_handle == 'vfw-christmas-vendor-market-3978' -%}{%- assign is_outreach_demo = true -%}{%- endif -%}
 {%- assign required_admin_tag = 'storefront-admin--' | append: shop_handle -%}
 {%- assign legacy_admin_tag = 'b2b-admin-' | append: shop_handle -%}
 {%- assign is_admin_for_shop = false -%}
 {%- capture platform_access_value -%}{%- render 'platform-super-admin' -%}{%- endcapture -%}
 {%- assign platform_access_value = platform_access_value | strip -%}
 {%- assign is_super_admin = false -%}
-{%- if platform_access_value == 'true' -%}{%- assign is_super_admin = true -%}{%- endif -%}
+{%- if platform_access_value == 'true' and template.suffix != 'outreach' -%}{%- assign is_super_admin = true -%}{%- endif -%}
 
-{%- if customer and shop_handle != blank -%}
+{%- if ap_customer and shop_handle != blank -%}
   {%- if is_super_admin -%}
     {%- assign is_admin_for_shop = true -%}
   {%- endif -%}
-  {%- for t in customer.tags -%}
+  {%- for t in ap_customer.tags -%}
     {%- assign tag_down = t | downcase | strip -%}
     {%- if tag_down == required_admin_tag or tag_down == legacy_admin_tag -%}
       {%- assign is_admin_for_shop = true -%}
@@ -71,11 +75,11 @@
 {%- assign is_booth_guest = false -%}
 {%- assign ap_check_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first -%}
 {%- assign ap_check_url = ap_check_url | replace: '\u0026', '&' -%}
-{%- if settings.ss_vfw_booth_enabled and customer == nil and shop_handle == 'vfw-christmas-vendor-market-3978' and ap_check_url contains 'booth_admin=1' -%}
+{%- if template.suffix != 'outreach' and settings.ss_vfw_booth_enabled and ap_customer == nil and shop_handle == 'vfw-christmas-vendor-market-3978' and ap_check_url contains 'booth_admin=1' -%}
   {%- assign is_booth_guest = true -%}
 {%- endif -%}
 {%- assign is_prospect_demo_candidate = false -%}
-{%- if shop_handle != blank and prospect_owner == 'unclaimed' and is_admin_for_shop == false and is_super_admin == false -%}
+{%- if template.suffix != 'outreach' and shop_handle != blank and prospect_owner == 'unclaimed' and is_admin_for_shop == false and is_super_admin == false -%}
   {%- assign is_prospect_demo_candidate = true -%}
 {%- endif -%}
 
@@ -84,7 +88,7 @@
 {{ 'ss-store-welcome.css' | asset_url | stylesheet_tag }}
 
 
-{%- if customer == nil and is_prospect_demo_candidate == false and is_booth_guest == false -%}
+{%- if ap_customer == nil and is_prospect_demo_candidate == false and is_booth_guest == false and is_outreach_demo == false -%}
 
 <div class="ap-auth-wrap">
   <div class="ap-auth-card">
@@ -95,7 +99,7 @@
   </div>
 </div>
 
-{%- elsif is_admin_for_shop == false and is_super_admin == false and is_prospect_demo_candidate == false and is_booth_guest == false -%}
+{%- elsif is_admin_for_shop == false and is_super_admin == false and is_prospect_demo_candidate == false and is_booth_guest == false and is_outreach_demo == false -%}
 
 <div class="ap-auth-wrap">
   <div class="ap-auth-card">
@@ -176,6 +180,7 @@
   {%- endif -%}
 {%- endif -%}
 
+{%- if is_outreach_demo -%}{%- assign join_code = '' -%}{%- assign dashboard_url = '/pages/portal?view=outreach' -%}{%- endif -%}
 {%- assign join_link = shop.url | append: join_path | append: '?shop=' | append: collection_handle -%}
 {%- if join_code != blank -%}
   {%- assign join_link = join_link | append: '&code=' | append: join_code -%}
@@ -186,9 +191,14 @@
   {%- assign ap_live_store_url = ap_live_store_url | append: '?preview=' | append: ap_preview_token -%}
 {%- endif -%}
 
+{%- if is_outreach_demo -%}
+  {%- assign join_link = '/pages/request-storefront-form' -%}
+  {%- assign ap_live_store_url = ap_live_store_url | append: '?view=outreach' -%}
+{%- else -%}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+{%- endif -%}
 
-<div class="ap-wrap ap-workspace{% if is_prospect_demo_candidate or is_booth_guest %} ap-wrap--prospect-demo{% endif %}{% if is_booth_guest %} ap-wrap--vfw-booth{% endif %}">
+<div class="ap-wrap ap-workspace{% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %} ap-wrap--prospect-demo{% endif %}{% if is_booth_guest %} ap-wrap--vfw-booth{% endif %}">
 
   <script>
     window.SSAP = window.SSAP || {};
@@ -196,15 +206,16 @@
     SSAP.shopHandle = {{ shop_handle | json }};
     SSAP.isSuperAdmin = {{ is_super_admin | json }};
     document.body.classList.add('ap-workspace-page');
-    SSAP.isProspectDemo = {% if is_prospect_demo_candidate or is_booth_guest %}true{% else %}false{% endif %};
+    SSAP.isProspectDemo = {% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %}true{% else %}false{% endif %};
     SSAP.isBoothDemo = {{ is_booth_guest | json }};
+    SSAP.isOutreachDemo = {{ is_outreach_demo | json }};
   </script>
 
   {%- comment -%}
     Checked immediately after the handle is stamped, before any of the page's
     own scripts run against it.
   {%- endcomment -%}
-  {% render 'admin-shop-identity-guard' %}
+  {% unless is_outreach_demo %}{% render 'admin-shop-identity-guard' %}{% endunless %}
 
   <script>
     window.SSAP = window.SSAP || {};
@@ -220,17 +231,17 @@
     SSAP.editorProShirtBc3001yBaseUrl = {{ editor_pro_shirt_bc3001y_base_url | json }};
     SSAP.editorProShirtM2580BaseUrl = {{ editor_pro_shirt_m2580_base_url | json }};
     SSAP.editorProShirtZipHoodieBaseUrl = {{ editor_pro_shirt_zip_hoodie_base_url | json }};
-    SSAP.editorSecret = {% if is_prospect_demo_candidate or is_booth_guest %}""{% else %}{{ editor_secret | json }}{% endif %};
+    SSAP.editorSecret = {% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %}""{% else %}{{ editor_secret | json }}{% endif %};
     SSAP.shopLogoSrc = {{ ap_shop_logo_src | json }};
     SSAP.joinLink = {{ join_link | json }};
-    SSAP.printGuideRead = {% if customer.tags contains 'ss-print-guide-v1-read' %}true{% else %}false{% endif %};
-    SSAP.customerId = {% if customer %}{{ customer.id | json }}{% else %}null{% endif %};
-    SSAP.customerEmail = {% if customer %}{{ customer.email | json }}{% else %}null{% endif %};
+    SSAP.printGuideRead = {% if ap_customer.tags contains 'ss-print-guide-v1-read' %}true{% else %}false{% endif %};
+    SSAP.customerId = {% if ap_customer %}{{ ap_customer.id | json }}{% else %}null{% endif %};
+    SSAP.customerEmail = {% if ap_customer %}{{ ap_customer.email | json }}{% else %}null{% endif %};
     SSAP.dashboardUrl = {{ dashboard_url | json }};
     SSAP.storeName = {{ store_name | json }};
     SSAP.liveStoreUrl = {{ ap_live_store_url | json }};
     SSAP.previewToken = {{ join_code | default: '1' | json }};
-    {%- if is_prospect_demo_candidate or is_booth_guest -%}
+    {%- if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo -%}
       {%- assign ap_preview_collection = collections[collection_handle] -%}
       SSAP.previewProducts = [
         {%- for product in ap_preview_collection.products limit: 50 -%}
@@ -267,7 +278,7 @@
     control on this page leads into the build service, so an admin should see
     the state of that service before they click one, not after.
   {%- endcomment -%}
-  {% render 'service-status-banner' %}
+  {% unless is_outreach_demo %}{% render 'service-status-banner' %}{% endunless %}
 
   <!-- HERO HEADER -->
   <div class="ap-hero">
@@ -705,11 +716,11 @@
 
     <div id="apPanelMessages" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMessages">
       <div class="ap-panel-head"><div><span class="ap-panel-kicker">A real person, here to help</span><h2>Messages with Stella &amp; Sage</h2></div></div>
-      {% render 'ss-store-welcome', is_demo: is_prospect_demo_candidate %}
+      {% unless is_outreach_demo %}{% render 'ss-store-welcome', is_demo: is_prospect_demo_candidate %}{% endunless %}
       {%- if is_prospect_demo_candidate -%}
         <p class="ss-welcome-claim-note">You can explore your demo at your own pace. Claim your store when you’re ready to keep it and send us a message.</p>
       {%- else -%}
-        <div data-ss-message-workspace></div>
+        {% unless is_outreach_demo %}<div data-ss-message-workspace></div>{% endunless %}
       {%- endif -%}
     </div>
 
@@ -759,7 +770,7 @@
         </div>
       </div>
 
-      {% render 'admin-printing-guide' %}
+      {% unless is_outreach_demo %}{% render 'admin-printing-guide' %}{% endunless %}
 
       <section class="ap-product-box ap-product-box--builder">
         <div class="ap-product-box-head">
@@ -961,7 +972,9 @@
 
 </div><!-- /.ap-wrap -->
 
-{%- if is_booth_guest -%}
+{%- if is_outreach_demo -%}
+  <script src="{{ 'ss-outreach-admin.js' | asset_url }}" defer></script>
+{%- elsif is_booth_guest -%}
   <script src="{{ 'ss-booth-guest-admin.js' | asset_url }}" defer></script>
   <script src="{{ 'ss-booth-admin-tour.js' | asset_url }}" defer></script>
 {%- elsif is_prospect_demo_candidate -%}
@@ -970,7 +983,7 @@
 <script src="{{ 'ss-admin-powers-core.js' | asset_url }}" defer></script>
 <script src="{{ 'ss-admin-workspace.js' | asset_url }}" defer></script>
 <script src="{{ 'ss-store-welcome.js' | asset_url }}" defer></script>
-{%- unless is_prospect_demo_candidate or is_booth_guest -%}
+{%- unless is_prospect_demo_candidate or is_booth_guest or is_outreach_demo -%}
   <script src="{{ 'ss-admin-fundraiser.js' | asset_url }}" defer></script>
 {%- endunless -%}
 

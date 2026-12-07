@@ -15,6 +15,9 @@
   {{ block.shopify_attributes }}
   style="--add-to-cart-font-case: {{ settings.button_text_case }};"
 >
+  {% if template.suffix == 'outreach' %}
+    <button type="button" class="button {{ class }}" data-outreach-restricted>{{ 'products.product.add_to_cart' | t }}</button>
+  {% else %}
   {% render 'add-to-cart-button',
     id: id,
     class: class,
@@ -22,6 +25,7 @@
     product: closest.product,
     add_to_cart_text: add_to_cart_text
   %}
+  {% endif %}
 </span>
 
 {% schema %}

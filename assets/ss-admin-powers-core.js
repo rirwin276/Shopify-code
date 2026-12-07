@@ -926,7 +926,7 @@
 
   function apRenderProducts(products){
     if(apProductsAllContainer) apProductsAllContainer.innerHTML = '';
-    if(apCustomBuildersContainer) apCustomBuildersContainer.innerHTML = '';
+    if(apCustomBuildersContainer && !SSAP.isOutreachDemo) apCustomBuildersContainer.innerHTML = '';
     var apMainCount = 0;
     var apCustomCount = 0;
     var apBuilderCount = 0;
@@ -1566,6 +1566,7 @@
 
     apRefreshProductEmptyStates(apMainCount, apCustomCount, apBuilderCount);
   }    // end apRenderProducts
+  if (SSAP.isOutreachDemo && window.SSOutreach) window.SSOutreach.renderProducts = apRenderProducts;
 
   function apEscape(str){
     return String(str)
@@ -1582,7 +1583,7 @@
     if(apProductsEmpty && !silent) apProductsEmpty.style.display = 'none';
     if(!silent){
       if(apProductsAllContainer) apProductsAllContainer.innerHTML = '';
-      if(apCustomBuildersContainer) apCustomBuildersContainer.innerHTML = '';
+      if(apCustomBuildersContainer && !SSAP.isOutreachDemo) apCustomBuildersContainer.innerHTML = '';
       apProductsStatus('', '');
     }
     try {
@@ -1602,6 +1603,7 @@
   }
 
   async function apToggleProductVisibility(productId, currentHidden, btn){
+    if (SSAP.isOutreachDemo) return window.SSOutreach.manageProduct('hide', productId);
     btn.disabled = true;
     apProductsStatus('Updating…', '');
     try {
@@ -1640,6 +1642,7 @@
   // moved here — a row jumping out from under the finger that just tapped it
   // is worse than waiting for the next refresh, which reorders anyway.
   async function apTogglePin(productId, currentPinned, btn){
+    if (SSAP.isOutreachDemo) return window.SSOutreach.manageProduct('pin', productId);
     btn.disabled = true;
     apProductsStatus(currentPinned ? 'Unpinning…' : 'Pinning…', '');
     try {
@@ -1672,6 +1675,7 @@
   }
 
   async function apDeleteProduct(productId, productTitle, row){
+    if (SSAP.isOutreachDemo) return window.SSOutreach.manageProduct('delete', productId);
     if(!confirm('Delete ' + productTitle + '? This cannot be undone.')) return;
     apProductsStatus('Deleting…', '');
     try {

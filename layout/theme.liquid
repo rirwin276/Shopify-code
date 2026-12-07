@@ -52,10 +52,11 @@
 <html class="no-js{% if request.design_mode %} shopify-design-mode{% endif %}" lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
+    {% if template.suffix == 'outreach' %}{% render 'ss-outreach-session' %}{% endif %}
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">
-    {% render "ss-booth-kiosk-header" %}
+    {% unless template.suffix == 'outreach' %}{% render "ss-booth-kiosk-header" %}{% endunless %}
     {%- liquid
       assign is_private_store_collection = false
       assign is_private_store_product = false
@@ -198,7 +199,7 @@
 
     {{ content_for_header }}
 
-    {%- if customer -%}
+    {%- if customer and template.suffix != 'outreach' -%}
       <script>
         (function () {
           var portalUrl = "{{ pages['portal'].url | default: '/pages/portal' }}";
@@ -291,7 +292,7 @@
     {%- endif -%}
 
     {% # theme-check-disable ParserBlockingScript %}
-    <script src="{{ 'storefront-context.js' | asset_url }}"></script>
+    {% unless template.suffix == 'outreach' %}<script src="{{ 'storefront-context.js' | asset_url }}"></script>{% endunless %}
     {% # theme-check-enable ParserBlockingScript %}
 
     {%- comment -%}
@@ -337,7 +338,7 @@
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     <div id="header-group">
-      {% sections 'header-group' %}
+      {% unless template.suffix == 'outreach' %}{% sections 'header-group' %}{% endunless %}
     </div>
 
     <script src="{{ 'critical.js' | asset_url }}" type="module" async blocking="render"></script>
@@ -354,10 +355,10 @@
         {% render 'ss-anonymous-home-return' %}
       {%- endif -%}
       {{ content_for_layout }}
-      {% render 'site-session-tracker' %}
+      {% unless template.suffix == 'outreach' %}{% render 'site-session-tracker' %}{% endunless %}
     </main>
 
-    {% sections 'footer-group' %}
+    {% unless template.suffix == 'outreach' %}{% sections 'footer-group' %}{% endunless %}
 
     {% render 'search-modal' %}
     <script src="{{ 'ss-area-personalize.js' | asset_url }}" defer></script>
@@ -506,11 +507,12 @@
       Inert unless the URL asks: ?layoutdebug=1
     {%- endcomment -%}
     {% render 'storefront-paint-report' %}
+    {%- unless template.suffix == 'outreach' -%}
     <script src="{{ 'ss-anonymous-demo-conversion.js' | asset_url }}" defer></script>
     <script>window.__SS_VFW_BOOTH_EVENT_ENABLED__ = {{ settings.ss_vfw_booth_enabled | json }};</script>
     <script src="{{ 'ss-booth-browse-only.js' | asset_url }}" defer></script>
     <script src="{{ 'ss-booth-kiosk-return.js' | asset_url }}" defer></script>
-    {%- if customer -%}
+    {%- if customer and template.suffix != 'outreach' -%}
       {%- assign ss_can_message = false -%}
       {%- for tag in customer.tags -%}
         {%- if tag == 'super-admin' or tag contains 'storefront-admin--' or tag contains 'b2b-admin-' -%}{%- assign ss_can_message = true -%}{%- endif -%}
@@ -520,6 +522,7 @@
         <script src="{{ 'ss-store-messages.js' | asset_url }}" defer></script>
       {%- endif -%}
     {%- endif -%}
+    {%- endunless -%}
   </body>
 </html>
 {% comment %}

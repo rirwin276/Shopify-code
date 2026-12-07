@@ -1,0 +1,171 @@
+/* Populate existing Shopify card, gallery and picker components from the private session. */
+(function () {
+  const demo = window.SSOutreach;
+  if (!demo) return;
+  const params = new URLSearchParams(location.search);
+  const grid = document.querySelector('[data-ss-private-catalog]');
+  const id = params.get('outreach_product');
+  const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
+
+  function photo(node, url, title) {
+    node.querySelectorAll('source').forEach(source => source.remove());
+    node.querySelectorAll('img').forEach(image => {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      image.src = url;
+      image.alt = title;
+    });
+  }
+
+  function label(node, product) {
+    node.querySelectorAll('[ref="productTitleLink"]').forEach(link => {
+      (link.querySelector('p,h1,h2,h3') || link).textContent = product.title;
+      link.href = demo.productUrl(product);
+    });
+    node.querySelectorAll('.ss-title').forEach(title => { title.textContent = product.title; });
+    node.querySelectorAll('.price:not(.compare-at-price),.ss-price').forEach(price => {
+      price.textContent = currency.format(product.price_cents / 100);
+    });
+  }
+
+  async function cards() {
+    if (location.pathname !== '/collections/' + demo.admin || !grid) return;
+    const original = grid.querySelector('.product-grid__item:not([data-outreach-card])');
+    if (!original) return;
+    const products = demo.state.products.filter(product => !product.hidden);
+    const fragment = document.createDocumentFragment();
+    for (const product of products) {
+      const card = original.cloneNode(true);
+      card.dataset.outreachCard = product.id;
+      card.dataset.productId = product.id;
+      card.dataset.ssCategories = product.model === 'm2580' ? 'hoodies' : 'shirts';
+      card.toggleAttribute('data-ss-pinned', !!product.pinned);
+      card.classList.toggle('ss-pinned', !!product.pinned);
+      card.removeAttribute('id');
+      card.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      card.querySelectorAll('variant-picker,swatches-variant-picker,quick-add-component,script,slideshow-controls,.product-card-badges').forEach(node => node.remove());
+      card.querySelectorAll('a').forEach(link => { link.href = demo.productUrl(product); });
+      photo(card, await demo.image(product.images[0]), product.title);
+      const sizes = [...new Set(product.variants.map(variant => variant.size))];
+      const sizeLabel = card.querySelector('.ss-sizes');
+      if (sizeLabel) sizeLabel.textContent = sizes.length > 1 ? sizes[0]+'–'+sizes[sizes.length-1] : sizes[0];
+      const swatches = card.querySelector('.ss-swatch-row');
+      if (swatches) {
+        const colors = demo.catalog.garments[product.model].mockups;
+        swatches.replaceChildren(...product.colors.map(color => {
+          const sample = colors.find(item => item.color_name === color);
+          const swatch = document.createElement('span');
+          swatch.className = 'ss-swatch';
+          swatch.title = color;
+          swatch.setAttribute('aria-label',color);
+          if (sample) swatch.style.backgroundColor = sample.color_hex;
+          return swatch;
+        }));
+      }
+      const alt = card.querySelector('.ss-img-secondary');
+      if (alt && product.images.length > 1) alt.src = await demo.image(product.images[1]);
+      label(card, product);
+      fragment.append(card);
+    }
+    grid.querySelectorAll('[data-outreach-card]').forEach(card => card.remove());
+    original.before(fragment);
+  }
+
+  function replaceSeries(nodes, count, populate) {
+    const first = nodes[0];
+    if (!first) return;
+    const next = document.createDocumentFragment();
+    for (let index = 0; index < count; index++) {
+      const copy = (nodes[index] || first).cloneNode(true);
+      populate(copy, index);
+      next.append(copy);
+    }
+    first.before(next);
+    nodes.forEach(node => node.remove());
+  }
+
+  async function gallery(product) {
+    const host = document.querySelector('media-gallery');
+    if (!host) throw Error('The product gallery could not be opened.');
+    const copy = host.cloneNode(true);
+    const urls = await Promise.all(product.images.map(demo.image));
+    replaceSeries([...copy.querySelectorAll('slideshow-slide')], urls.length, (slide, index) => {
+      photo(slide, urls[index], product.title);
+      slide.setAttribute('aria-hidden', String(index !== 0));
+      slide.removeAttribute('hidden');
+    });
+    copy.querySelectorAll('slideshow-controls').forEach(controls => {
+      const buttons = [...controls.querySelectorAll('button[on\\:click*="select"]')];
+      replaceSeries(buttons, urls.length, (button, index) => {
+        photo(button, urls[index], product.title);
+        button.setAttribute('on:click', '/select/'+index);
+        button.setAttribute('aria-selected', String(index === 0));
+        button.setAttribute('aria-label', 'Product image '+(index+1));
+      });
+    });
+    host.replaceWith(copy);
+  }
+
+  function variants(product) {
+    const picker = document.querySelector('variant-picker');
+    if (!picker) throw Error('The garment options could not be opened.');
+    const form = picker.querySelector('form');
+    const field = form.querySelector('fieldset');
+    const inputLabel = field && field.querySelector('label');
+    if (!inputLabel) throw Error('The garment options could not be opened.');
+    const selected = {color:product.variants[0].color, size:product.variants[0].size};
+    const groups = ['color','size'].map(key => {
+      const group = field.cloneNode(false);
+      group.className = 'variant-option variant-option--buttons';
+      const legend = document.createElement('legend');
+      legend.textContent = key === 'color' ? 'Color' : 'Size';
+      group.append(legend);
+      for (const value of new Set(product.variants.map(item => item[key]))) {
+        const option = inputLabel.cloneNode(false);
+        option.className = 'variant-option__button-label';
+        const radio = document.createElement('input');
+        radio.type = 'radio'; radio.name = 'outreach-'+key; radio.value = value;
+        radio.checked = value === selected[key];
+        const name = document.createElement('span');
+        name.className = 'variant-option__button-label__text'; name.textContent = value;
+        option.append(radio, name); group.append(option);
+      }
+      return group;
+    });
+    form.replaceChildren(...groups);
+    picker.addEventListener('change', event => {
+      event.stopImmediatePropagation();
+      const key = event.target.name.replace('outreach-','');
+      selected[key] = event.target.value;
+      const variant = product.variants.find(v => v.color === selected.color && v.size === selected.size);
+      const price = document.querySelector('product-price .price');
+      if (price) price.textContent = variant ? currency.format(variant.price_cents/100) : 'Unavailable';
+      if (key === 'color') {
+        const media = product.gallery.find(item => item.color === selected.color);
+        const index = media ? product.images.indexOf(media.image) : -1;
+        if (index >= 0) document.querySelector('media-gallery slideshow-component')?.select(index);
+      }
+    }, true);
+  }
+
+  demo.ready.then(async () => {
+    if (id) {
+      const product = demo.state.products.find(item => item.id === id);
+      if (!product) throw Error('This product is unavailable in your demo.');
+      await gallery(product);
+      variants(product);
+      label(document.querySelector('#MainContent'), product);
+      document.title = product.title + ' | Stella & Sage';
+      document.documentElement.classList.remove('ss-outreach-private-product');
+    } else if (grid) {
+      let revision;
+      async function update() {
+        const next = JSON.stringify(demo.state.products);
+        if (revision === next) return;
+        await cards(); revision = next;
+      }
+      await update();
+      document.addEventListener('ss:outreach-state', () => update().catch(error => demo.show('Your products', error.message)));
+    }
+  }).catch(error => demo.show('Your demo product', error.message));
+})();

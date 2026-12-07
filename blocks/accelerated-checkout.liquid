@@ -27,7 +27,9 @@
     hidden
   {% endunless %}
 >
-  {% if product != blank and form_obj != blank %}
+  {% if template.suffix == 'outreach' %}
+    <button type="button" class="button shopify-payment-button__button" data-outreach-restricted>Buy it now</button>
+  {% elsif product != blank and form_obj != blank %}
     {{ form_obj | payment_button }}
   {% endif %}
 </div>
