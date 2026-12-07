@@ -65,7 +65,9 @@
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
   function toolbar(){
     var nav=element('nav','','ss-outreach-toolbar');nav.setAttribute('aria-label','Demo navigation');
-    var home=element('a','← Dashboard','button button-secondary');home.href=url('/pages/portal');
+    var onDashboard=currentPage()==='dashboard';
+    var home=element('a',onDashboard?'← Demo home':'← Dashboard','button button-secondary');
+    home.href=url('/pages/portal')+(onDashboard?'&cover=1':'');
     var help=element('button','Quick tips','button button-secondary');help.type='button';help.addEventListener('click',function(){tip(currentPage(),true);});
     var create=element('a','Get started','button');create.href=CREATE;create.dataset.outreachExit='true';
     nav.append(home,help,create);document.body.prepend(nav);
@@ -91,7 +93,14 @@
         },{once:true});
       });
       // Opening a fresh link shows the booth cover immediately, even on a slow connection.
-      if(!auth)await enter;
+      var requestedCover=new URLSearchParams(location.search).get('cover')==='1';
+      if(!auth||requestedCover)await enter;
+      if(requestedCover){
+        var resumed=new URL(location.href);
+        resumed.searchParams.delete('cover');
+        history.replaceState(null,'',resumed.pathname+resumed.search+resumed.hash);
+      }
+      if(auth&&auth.expires*1000<=Date.now()){auth=null;localStorage.removeItem(KEY);}
     }
     if(!auth){
       var r=await fetch(BASE+'/outreach/theme/session',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{}'});
