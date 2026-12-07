@@ -114,8 +114,16 @@
   async function openBuilder(model,logo){
     await demo.ready;
     if(!catalog.garments[model])return restricted();
-    var fragment=new URLSearchParams({session:auth.token,model:model});if(logo)fragment.set('logo',logo);
-    location.assign(BASE+'/outreach#'+fragment.toString());
+    const form=document.createElement('form');
+    form.method='POST';
+    form.action=BASE+'/outreach/theme/handoff';
+    for(const [name,value] of Object.entries({session:auth.token,model:model})){
+      const input=document.createElement('input');
+      input.type='hidden';input.name=name;input.value=value;form.append(input);
+    }
+    document.body.append(form);
+    form.submit();
+    form.remove();
   }
   function productUrl(product){
     if(product.id.indexOf('original-')===0)return url('/products/'+product.id.slice(9)+'?sh='+ADMIN);

@@ -22,7 +22,8 @@
       (link.querySelector('p,h1,h2,h3') || link).textContent = product.title;
       link.href = demo.productUrl(product);
     });
-    node.querySelectorAll('.price:not(.compare-at-price)').forEach(price => {
+    node.querySelectorAll('.ss-title').forEach(title => { title.textContent = product.title; });
+    node.querySelectorAll('.price:not(.compare-at-price),.ss-price').forEach(price => {
       price.textContent = currency.format(product.price_cents / 100);
     });
   }
@@ -45,6 +46,24 @@
       card.querySelectorAll('variant-picker,swatches-variant-picker,quick-add-component,script,slideshow-controls,.product-card-badges').forEach(node => node.remove());
       card.querySelectorAll('a').forEach(link => { link.href = demo.productUrl(product); });
       photo(card, await demo.image(product.images[0]), product.title);
+      const sizes = [...new Set(product.variants.map(variant => variant.size))];
+      const sizeLabel = card.querySelector('.ss-sizes');
+      if (sizeLabel) sizeLabel.textContent = sizes.length > 1 ? sizes[0]+'–'+sizes[sizes.length-1] : sizes[0];
+      const swatches = card.querySelector('.ss-swatch-row');
+      if (swatches) {
+        const colors = demo.catalog.garments[product.model].mockups;
+        swatches.replaceChildren(...product.colors.map(color => {
+          const sample = colors.find(item => item.color_name === color);
+          const swatch = document.createElement('span');
+          swatch.className = 'ss-swatch';
+          swatch.title = color;
+          swatch.setAttribute('aria-label',color);
+          if (sample) swatch.style.backgroundColor = sample.color_hex;
+          return swatch;
+        }));
+      }
+      const alt = card.querySelector('.ss-img-secondary');
+      if (alt && product.images.length > 1) alt.src = await demo.image(product.images[1]);
       label(card, product);
       fragment.append(card);
     }
