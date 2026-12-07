@@ -66,8 +66,8 @@
     nav.append(home,help,create);document.body.prepend(nav);
   }
   async function start(){
-    var fragment=new URLSearchParams(location.hash.slice(1)), invitation=fragment.get('invite');
-    if(invitation)history.replaceState(null,'',location.pathname+location.search);
+    // Old shared links may include a fragment. Admission only uses the plain link.
+    if(new URLSearchParams(location.hash.slice(1)).has('invite'))history.replaceState(null,'',location.pathname+location.search);
     try{auth=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){auth=null;}
     if(auth&&auth.expires*1000<=Date.now()){auth=null;localStorage.removeItem(KEY);}
     await domReady;
@@ -78,14 +78,19 @@
       root.classList.add('ss-outreach-welcome');
       root.classList.remove('ss-outreach-pending');
       enter=new Promise(function(resolve){
-        cover.querySelector('[data-sbr-start]').addEventListener('click',resolve,{once:true});
+        const button=cover.querySelector('[data-sbr-start]');
+        button.addEventListener('click',function(){
+          button.setAttribute('aria-busy','true');
+          button.querySelector('b').textContent='Opening demo…';
+          resolve();
+        },{once:true});
       });
       // Opening a fresh link shows the booth cover immediately, even on a slow connection.
       if(!auth)await enter;
     }
-    if(invitation||!auth){
-      var r=await fetch(BASE+'/outreach/theme/session',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({invite:invitation,session:auth&&auth.token||''})});
-      var data=await r.json();if(!r.ok)throw Error(data.detail||'Your invitation could not be opened.');
+    if(!auth){
+      var r=await fetch(BASE+'/outreach/theme/session',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{}'});
+      var data=await r.json();if(!r.ok)throw Error(data.detail||'The demo could not be opened. Please try again.');
       auth=data;localStorage.setItem(KEY,JSON.stringify(auth));
     }
     if(!auth)throw Error('Please reopen the demo link.');

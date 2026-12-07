@@ -1,5 +1,10 @@
 /* Only layout adjustments required by the demo controls and phone welcome. */
-html.ss-outreach-pending #MainContent{visibility:hidden}
+/* Only the private listing needs to wait for its authenticated product data.
+   Native demo sections can paint immediately while the visitor session opens. */
+html.ss-outreach #MainContent{opacity:1!important}
+html.ss-outreach-pending #MainContent{cursor:progress}
+html.ss-outreach-pending #MainContent:has([data-ss-portal]) [data-ss-portal]{visibility:hidden}
+html.ss-outreach .ss-outreach-dialog{box-sizing:border-box;padding:28px 24px 24px}
 html.ss-outreach header-component,html.ss-outreach #header-group,html.ss-outreach .shopify-section-group-footer-group{display:none}
 .ss-outreach-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px max(12px,env(safe-area-inset-right));max-width:1200px;margin:auto}
 .ss-outreach-toolbar .button{font:inherit;font-weight:650;min-height:44px;padding:10px 12px;white-space:nowrap}
