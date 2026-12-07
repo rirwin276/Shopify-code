@@ -52,7 +52,12 @@
   async function tip(page,replay){
     var progressKey=page==='product'?'storefront':page;
     if(!state||(!replay&&state.tutorials.includes(progressKey)))return;
-    var tips={dashboard:['Your stores, together','Open any store to browse. You are the demo administrator of VFW—open Admin Powers to create a product.'],storefront:['Everyone orders their own','Choose merchandise, colors and sizes. Stella & Sage handles printing and shipping, with no minimum orders.'],admin:['Try your Admin Powers','Add Products opens the real Pro Builder. Your creations and artwork stay private until midnight Pacific.'],product:['Explore the product','Try the photos, colors, sizes and supported personalization. Ordering becomes available in your own store.']};
+    var tips={
+      dashboard:['Explore as a member or a store owner','Shop Store shows the gear a member can order. To try running a store, choose the card with the Admin button. You can add your logo to a shirt and see it appear in that store.'],
+      storefront:['Shop like a team member','Open a product to see its colors and sizes. In a real store, each person orders their own gear. Stella & Sage prints it and ships it directly to them, with free U.S. shipping.'],
+      admin:['Run your team store','Open Products to see the current lineup. Tap Add Products, choose a garment, and use Pro Builder to put your logo on it. When you tap Add to Store, your item appears in Products and on your demo storefront.'],
+      product:['See what your members can order','Tap a color to preview it, then choose a size. If the item offers personalization, try a name or number. Members can buy one piece at a time in your real store.']
+    };
     if(!tips[page])return;
     show(tips[page][0],tips[page][1]);
     if(!state.tutorials.includes(progressKey)){await api('tutorials/'+progressKey,{method:'POST'});state.tutorials.push(progressKey);}
