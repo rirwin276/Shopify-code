@@ -22,7 +22,8 @@
     });
     var status=document.getElementById('apStatusProducts');
     var running=demo.state.jobs.filter(function(j){return j.state==='queued'||j.state==='running';}).length;
-    if(status)status.textContent=running?'Creating '+running+' product'+(running===1?'':'s')+'… You can keep exploring.':'';
+    var failed=demo.state.jobs.filter(function(j){return j.state==='failed';}).length;
+    if(status)status.textContent=running?'Creating '+running+' product'+(running===1?'':'s')+'… You can keep exploring.':failed?'A product build did not finish. Try Add Products again.':demo.state.products.length?demo.state.products.length+' custom product'+(demo.state.products.length===1?'':'s')+' saved in your private demo until midnight Pacific.':'';
   }
   demo.manageProduct=async function(action,id){
     await demo.ready;
