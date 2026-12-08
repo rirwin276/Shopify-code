@@ -54,7 +54,11 @@
   function stage(){
     try{var saved=JSON.parse(localStorage.getItem(tourKey));return saved&&saved.expires===auth.expires?saved.step:'';}catch(_){return '';}
   }
-  function remember(step){localStorage.setItem(tourKey,JSON.stringify({expires:auth.expires,step:step}));}
+  function remember(step,productIds){
+    var record={expires:auth.expires,step:step};
+    if(productIds)record.productIds=productIds;
+    localStorage.setItem(tourKey,JSON.stringify(record));
+  }
   function placePointer(){
     if(!pointer||!pointed)return;
     var r=pointed.getBoundingClientRect(),x=Math.min(innerWidth-55,Math.max(55,r.left+r.width/2));
@@ -115,7 +119,11 @@
       }else{return offTrack();}
     }else if(step==='building'&&page==='admin'){
       var previous;
-      try{previous=JSON.parse(sessionStorage.getItem(tourKey+'-products')||'[]');}catch(_){previous=[];}
+      try{
+        var record=JSON.parse(localStorage.getItem(tourKey));
+        // Older walkthroughs kept their pre-build product list in the original tab.
+        previous=record.productIds||JSON.parse(sessionStorage.getItem(tourKey+'-products')||'[]');
+      }catch(_){previous=[];}
       var made=state.products.find(function(p){return !p.hidden && !previous.includes(p.id);});
       if(made){
         title='Your product is ready';copy='Your design is now in your private Clearwater Sharks shop. Tap Shop Store to see it alongside the team’s other gear.';
@@ -241,8 +249,7 @@
     form.method='POST';
     var guided=stage()==='manage';
     if(guided){
-      sessionStorage.setItem(tourKey+'-products',JSON.stringify(state.products.map(function(p){return p.id;})));
-      remember('building');
+      remember('building',state.products.map(function(p){return p.id;}));
     }
     form.action=BASE+'/outreach/theme/handoff?tour='+(guided?'guided':'free');
     for(const [name,value] of Object.entries({session:auth.token,model:model})){
