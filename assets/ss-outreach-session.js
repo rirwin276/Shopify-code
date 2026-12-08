@@ -1,7 +1,7 @@
 /* Private data/session adapter for the existing Shopify pages. */
 (function () {
   'use strict';
-  if (new URLSearchParams(location.search).get('view') !== 'outreach') return;
+  if (new URLSearchParams(location.search).get('view') !== 'outreach' || window.SSOutreach) return;
   var BASE = 'https://private-outreach-preview-production.up.railway.app';
   var KEY = 'ss-outreach-session-v1';
   var ADMIN = 'clearwater-sharks-3978';
@@ -97,7 +97,12 @@
     var y=below?r.bottom+10:r.top-h-10;
     panel.style.setProperty('--ss-guide-y',Math.min(Math.max(8,y),Math.max(8,innerHeight-h-12))+'px');
   }
-  function scheduleGuide(){cancelAnimationFrame(guideFrame);guideFrame=requestAnimationFrame(placePointer);}
+  function guideFailure(error){
+    // Guidance is optional; a presentation failure must never block the real demo.
+    clearGuide();
+    console.warn('Stella & Sage walkthrough:',error);
+  }
+  function scheduleGuide(){cancelAnimationFrame(guideFrame);guideFrame=requestAnimationFrame(function(){try{placePointer();}catch(error){guideFailure(error);}});}
   window.addEventListener('scroll',scheduleGuide,{capture:true,passive:true});
   window.addEventListener('resize',scheduleGuide);
   function clearGuide(){
@@ -120,6 +125,9 @@
     else location.assign(url('/pages/portal'));
   }
   function renderTour(){
+    try{return drawTour();}catch(error){guideFailure(error);}
+  }
+  function drawTour(){
     clearGuide();
     var page=currentPage(),step=stage(),target,title,copy,label,action;
     if((!step||step==='intro')&&page==='dashboard'){remember('browse');step='browse';}
@@ -171,7 +179,7 @@
       label='Got it';action=clearGuide;
     }else{if(step&&step!=='done')offTrack();return;}
     panel=element('aside','','ss-guide-result ss-tour-panel');panel.setAttribute('aria-label','Personal demo walkthrough');
-    var heading=element('strong',title);panel.append(heading,element('p',copy));if(instruction)panel.append(element('p',instruction,'ss-tour-instruction'));
+    var heading=element('strong',title);panel.append(heading,element('p',copy));
     var controls=element('div','','ss-tour-actions');panel.append(controls);
     if(target){
       targetSelector=target;
@@ -185,13 +193,14 @@
   }
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
   function toolbar(){
+    var existing=document.querySelector('.ss-outreach-toolbar');if(existing)return existing;
     var nav=element('nav','','ss-outreach-toolbar');nav.setAttribute('aria-label','Demo navigation');
     var onDashboard=currentPage()==='dashboard';
     var home=element('a',onDashboard?'← Demo home':'← Dashboard','button button-secondary');
     home.href=url('/pages/portal')+(onDashboard?'&cover=1':'');
     var help=element('button','Restart walkthrough','button button-secondary');help.type='button';help.addEventListener('click',restart);
     var create=element('a','Build my store','button');create.href=CREATE;create.dataset.outreachExit='true';
-    nav.append(home,help,create);document.body.prepend(nav);
+    nav.append(home,help,create);document.body.prepend(nav);return nav;
   }
   async function start(){
     // Old shared links may include a fragment. Admission only uses the plain link.
