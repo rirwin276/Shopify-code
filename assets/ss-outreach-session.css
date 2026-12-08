@@ -49,3 +49,13 @@ html.ss-outreach .ss-tour-actions .ss-guide-done{color:white;background:#142238;
 .ss-tour-instruction{font-weight:700}html.ss-tour-catalog .ss-modal__cta{outline:3px solid #b7a36a;outline-offset:2px}
 
 .ss-tour-pointer{position:fixed;z-index:12;pointer-events:none;transform:translateX(-50%);border-radius:6px;background:#142238;color:white;padding:4px 9px;font:700 12px/18px system-ui;box-shadow:0 2px 6px #14223833}.ss-tour-pointer[hidden]{display:none}
+
+/* Single contextual coach; no separate pointer or overlay band. */
+html.ss-outreach .ss-tour-panel.ss-tour-anchored:not([hidden]){position:fixed;z-index:1000;top:var(--ss-guide-y,calc(100dvh - 132px));left:50%;transform:translateX(-50%);width:min(390px,calc(100% - 24px));margin:0;padding:10px 14px;box-shadow:0 4px 18px #14223833;border-left:3px solid #80642c}
+html.ss-outreach .ss-tour-panel.ss-tour-anchored strong{font-size:13px;color:#80642c}
+html.ss-outreach .ss-tour-panel.ss-tour-anchored p{margin:4px 0 3px;font-size:14px;line-height:1.35;font-weight:650}
+html.ss-outreach .ss-tour-panel.ss-tour-anchored .ss-tour-actions button{min-height:30px;padding:3px 0;border:0;font-size:12px;text-decoration:underline;font-weight:500}
+html.ss-outreach .ss-tour-panel.ss-tour-in-modal:not([hidden]){position:static;transform:none;width:100%;margin:0 0 8px;box-shadow:none}
+html.ss-outreach.ss-tour-active .ss-outreach-toolbar a:last-child{background:transparent;color:#142238;border-color:transparent;text-decoration:underline;font-size:12px}
+html.ss-outreach.ss-tour-active .ss-outreach-toolbar .button{min-width:0}
+html.ss-outreach.ss-tour-catalog #apPanelAddProducts.active .ss-cat[data-ss-builder-id="bc3001"]:not(.ss-guide-point),html.ss-outreach.ss-tour-catalog .ss-modal__cta:not(.ss-guide-point){outline:none}
