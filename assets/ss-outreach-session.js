@@ -49,56 +49,70 @@
     return images.get(id);
   }
   async function refresh(){state=await api('session');auth.csrf=state.csrf;demo.state=state;return state;}
-  async function tip(page,replay){
-    var progressKey=page==='product'?'storefront':page;
-    if(!state||(!replay&&state.tutorials.includes(progressKey)))return;
-    var adding=page==='admin' && document.querySelector('#apPanelAddProducts.active');
-    var otherTab=page==='admin' && document.querySelector('.ap-main-panel.active:not(#apPanelProducts):not(#apPanelAddProducts)');
-    var target=page==='dashboard'?'a.ss-admin-btn':adding?'.ss-cat[data-ss-builder-id="bc3001"]':otherTab?'#apTabBtnAddProducts':page==='admin'?'[data-ap-open-tab="apTabBtnAddProducts"]':null;
-    var tips={
-      dashboard:['Run the Clearwater Sharks store','Imagine this is your team. Let’s make a shirt a parent would love to wear on meet day.',[
-        ['Start with Admin','Tap Admin on the Clearwater Sharks card. You can design a shirt there and see it in your own demo shop.'],
-        ['Just browsing?','Shop Store opens the team shop the way a parent would see it.']]],
-      admin:adding?['Pick your first tee','Try the Bella + Canvas 3001 for a classic team shirt.',[
-        ['Tap the garment card','Its details open first, with the price and available options.'],
-        ['Open the designer','Tap Customize this product at the bottom of the details.']]]:
-        ['Add a shirt for your team','The Sharks already have a lineup. Add one piece of your own to see how it works.',[
-        ['Open the garment choices',otherTab?'Tap Add Products to see the available garments.':'Tap + Add product to open the garment choices.'],
-        ['Try the classic tee','Tap the Bella + Canvas 3001 card to see its details, then tap Customize this product.']]],
-      storefront:['Take a look around the store','This is the team shop your members would open from their dashboard.',[
-        ['Open an item','Tap a product photo to explore its colors, sizes and price.'],
-        ['How ordering works','In your real store, each person orders their own gear. Stella & Sage prints it and ships it to them.']]],
-      product:['Try the fit and colors','This is where a team member chooses their gear.',[
-        ['Preview a color','Tap a color swatch to see the garment, then select a size.'],
-        ['Personalize supported items','If this design offers a name or number, try those options here. Checkout is available in your real store.']]]
-    };
-    if(!tips[page] || document.querySelector('.ss-demo-guide[open]'))return;
-    var guide=tips[page], opener=document.activeElement;
-    var card=element('dialog','','ss-demo-guide');
-    card.setAttribute('aria-labelledby','ssGuideTitle');
-    var close=element('button','×','ss-guide-x');close.type='button';close.setAttribute('aria-label','Close');
-    var title=element('h2',guide[0]);title.id='ssGuideTitle';title.tabIndex=-1;title.autofocus=true;
-    card.append(element('p','Stella & Sage  /  Demo guide','ss-guide-brand'),close,title,element('p',guide[1],'ss-guide-intro'));
-    guide[2].forEach(function(step){
-      var row=element('div','','ss-guide-row');row.append(element('strong',step[0]),element('p',step[1]));card.append(row);
-    });
-    var done=element('button',target?'Show me where':'Got it','ss-guide-done');done.type='button';card.append(done);
-    close.onclick=function(){card.close();};
-    done.onclick=function(){card.close(target?'point':'');};
-    card.addEventListener('click',function(e){
-      var r=card.getBoundingClientRect();
-      if(e.target===card&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))card.close();
-    });
-    card.addEventListener('close',function(){card.remove();
-      var next=card.returnValue==='point' && document.querySelector(target);
-      if(next && next.getClientRects().length){
-        next.scrollIntoView({block:'center'});next.focus({preventScroll:true});
-        next.classList.add('ss-guide-point');setTimeout(function(){next.classList.remove('ss-guide-point');},6500);
-        return;
-      }
-      if(opener&&opener.isConnected)opener.focus({preventScroll:true});},{once:true});
-    document.body.append(card);card.showModal();title.focus({preventScroll:true});
-    if(!state.tutorials.includes(progressKey)){await api('tutorials/'+progressKey,{method:'POST'});state.tutorials.push(progressKey);}
+  // Keep this optional tour with the visitor's existing same-day session.
+  var tourKey=KEY+'-walkthrough', panel, pointed;
+  function stage(){
+    try{var saved=JSON.parse(localStorage.getItem(tourKey));return saved&&saved.expires===auth.expires?saved.step:'';}catch(_){return '';}
+  }
+  function remember(step){localStorage.setItem(tourKey,JSON.stringify({expires:auth.expires,step:step}));}
+  function clearGuide(){
+    if(panel)panel.remove();panel=null;
+    if(pointed)pointed.classList.remove('ss-guide-point');pointed=null;
+    document.documentElement.classList.remove('ss-tour-catalog');
+  }
+  function restart(){
+    remember('intro');
+    if(currentPage()==='dashboard'){renderTour();window.scrollTo(0,0);}
+    else location.assign(url('/pages/portal'));
+  }
+  function renderTour(){
+    clearGuide();
+    var page=currentPage(),step=stage(),target,title,copy,label,action;
+    if(!step&&page==='dashboard'){remember('intro');step='intro';}
+    if(step==='intro'&&page==='dashboard'){
+      title='Your dashboard belongs to you';
+      copy='Every store you join or manage appears here. Shop Store shows the gear a family can order. An Admin button means you can also manage that store. Want to see both sides with Clearwater Sharks?';
+      label='Take the walkthrough';action=function(){remember('browse');renderTour();};
+    }else if(step==='browse'&&page==='dashboard'){
+      title='See the shop as a parent';copy='Find Clearwater Sharks and tap Shop Store. We’ll look at a finished product before making one.';
+      target='a[href*="/collections/'+ADMIN+'"]';
+    }else if(step==='browse'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
+      title='Pick something you’d wear';copy='Tap any product photo to see its price, colors and sizes. This is the same choice each family makes on its own.';
+      target='main a[href*="/products/"]';
+    }else if(step==='browse'&&page==='product'){
+      title='This is what families see';copy='Try a color and size. Some designs also offer a name and number. In a real shop, families order individually and Stella & Sage prints and ships each order.';
+      label='Try the admin view';action=function(){remember('manage');location.assign(url('/pages/admin-powers?shop='+ADMIN));};
+    }else if(step==='manage'&&page==='admin'){
+      if(document.querySelector('#apPanelProducts.active')){
+        title='Products is your team’s lineup';copy='These are the items families see in the shop. In your own store, you can pin favorites or hide items. To make a new shirt, tap + Add product.';
+        target='[data-ap-open-tab="apTabBtnAddProducts"]';
+      }else if(document.querySelector('#apPanelAddProducts.active')){
+        title='Choose a blank shirt';copy='Start with the Bella + Canvas 3001. Tap its card to see pricing and options, then tap Customize this product to open Pro Builder.';
+        target='.ss-cat[data-ss-builder-id="bc3001"]';
+        document.documentElement.classList.add('ss-tour-catalog');
+      }else{return;}
+    }else if(step==='building'&&page==='admin'){
+      var previous;
+      try{previous=JSON.parse(sessionStorage.getItem(tourKey+'-products')||'[]');}catch(_){previous=[];}
+      var made=state.products.find(function(p){return !p.hidden && !previous.includes(p.id);});
+      if(!made)return;
+      remember('done');
+      title='Your product is ready';copy='Open it to see what a parent sees. In your own store, you can invite families, pin team favorites, and add gear as the season goes on. We handle printing and shipping. The walkthrough ends here.';
+      label='See my finished product';action=function(){remember('done');location.assign(productUrl(made));};
+    }else{return;}
+    panel=element('aside','','ss-guide-result ss-tour-panel');panel.setAttribute('aria-label','Personal demo walkthrough');
+    var heading=element('strong',title);panel.append(heading,element('p',copy));
+    var controls=element('div','','ss-tour-actions');panel.append(controls);
+    if(target){
+      label='Show me where';action=function(){
+        var node=Array.from(document.querySelectorAll(target)).find(function(el){return el.getClientRects().length;});
+        if(node){pointed=node;node.classList.add('ss-guide-point');node.scrollIntoView({block:'center'});node.focus({preventScroll:true});}
+      };
+    }
+    var next=element('button',label,'ss-guide-done');next.type='button';next.onclick=action;
+    var stop=element('button',step==='intro'?'Explore on my own':'End walkthrough');stop.type='button';
+    stop.onclick=function(){remember('done');clearGuide();};controls.append(next,stop);
+    var nav=document.querySelector('.ss-outreach-toolbar');if(nav)nav.after(panel);
   }
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
   function toolbar(){
@@ -106,7 +120,7 @@
     var onDashboard=currentPage()==='dashboard';
     var home=element('a',onDashboard?'← Demo home':'← Dashboard','button button-secondary');
     home.href=url('/pages/portal')+(onDashboard?'&cover=1':'');
-    var help=element('button','Demo guide','button button-secondary');help.type='button';help.addEventListener('click',function(){tip(currentPage(),true);});
+    var help=element('button','Restart walkthrough','button button-secondary');help.type='button';help.addEventListener('click',restart);
     var create=element('a','Build my own store','button');create.href=CREATE;create.dataset.outreachExit='true';
     nav.append(home,help,create);document.body.prepend(nav);
   }
@@ -159,31 +173,17 @@
       document.documentElement.classList.remove('ss-outreach-welcome');
       window.scrollTo(0,0);
     }
-    if(currentPage()==='admin'){
-      var intro=document.querySelector('#apPanelAddProducts .ap-panel-head p');
-      if(intro)intro.textContent='Start with the Bella + Canvas 3001 tee. Tap its card, then Customize this product.';
-      var productsPanel=document.getElementById('apPanelProducts');
-      if(productsPanel){
-        var result=element('aside','','ss-guide-result');result.hidden=true;
-        productsPanel.prepend(result);
-        var copy=element('span','');copy.setAttribute('role','status');
-        var shop=element('a','See my shirt');result.append(copy,shop);
-        function updateResult(){
-          var visible=state.products.filter(function(p){return !p.hidden;});
-          var running=state.jobs.some(function(j){return j.state==='running'||j.state==='queued';});
-          var message=running?'Your new gear is being made. This page updates when it’s ready.':
-            visible.length===1?'Your product is ready. Take a look in your private shop.':visible.length?'Your gear is ready in your private shop.':'';
-          result.hidden=!message;if(copy.textContent!==message)copy.textContent=message;
-          shop.hidden=running||!visible.length;
-          if(!shop.hidden){
-            shop.href=visible.length===1?productUrl(visible[0]):url('/collections/'+ADMIN);
-            shop.textContent=visible.length===1?'See my product':'Shop Store';
-          }
-        }
-        updateResult();document.addEventListener('ss:outreach-state',updateResult);
-      }
+    var entry=new URL(location.href);
+    if(entry.searchParams.get('walkthrough')==='restart'){
+      remember('intro');entry.searchParams.delete('walkthrough');history.replaceState(null,'',entry);
     }
-    tip(currentPage());
+    renderTour();
+    window.addEventListener('pageshow',function(event){if(event.persisted)renderTour();});
+    if(currentPage()==='admin'){
+      var tabs=document.querySelector('#apPanelAddProducts');
+      if(tabs)new MutationObserver(function(){if(stage()==='manage')renderTour();}).observe(tabs,{attributes:true,attributeFilter:['class']});
+      document.addEventListener('ss:outreach-state',function(){if(stage()==='building'&&!panel)renderTour();});
+    }
     setTimeout(poll,5000);
     return demo;
   }
@@ -197,7 +197,12 @@
     if(!catalog.garments[model])return restricted();
     const form=document.createElement('form');
     form.method='POST';
-    form.action=BASE+'/outreach/theme/handoff';
+    var guided=stage()==='manage';
+    if(guided){
+      sessionStorage.setItem(tourKey+'-products',JSON.stringify(state.products.map(function(p){return p.id;})));
+      remember('building');
+    }
+    form.action=BASE+'/outreach/theme/handoff?tour='+(guided?'guided':'free');
     for(const [name,value] of Object.entries({session:auth.token,model:model})){
       const input=document.createElement('input');
       input.type='hidden';input.name=name;input.value=value;form.append(input);
@@ -229,7 +234,7 @@
       }else if(target.pathname!==location.pathname||!target.hash){e.preventDefault();e.stopImmediatePropagation();restricted();}
     }
   },true);
-  var demo=window.SSOutreach={api:api,image:image,refresh:refresh,restricted:restricted,show:show,tip:tip,url:url,productUrl:productUrl,openBuilder:openBuilder,admin:ADMIN,element:element};
+  var demo=window.SSOutreach={api:api,image:image,refresh:refresh,restricted:restricted,show:show,url:url,productUrl:productUrl,openBuilder:openBuilder,admin:ADMIN,element:element};
   demo.ready=start().catch(async function(error){await domReady;toolbar();show('Your Stella & Sage demo',error.message);throw error;});
   demo.ready.catch(function(){});
 })();
