@@ -27,4 +27,14 @@
 @media(max-width:760px){.gh-guest-header .gh-nav{height:auto;min-height:69px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding-block:10px}.gh-guest-header .gh-nav nav{display:flex;grid-column:1/-1;grid-row:2;gap:15px;flex-wrap:wrap;font-size:12px;padding:3px 0 6px}.gh-guest-header .gh-nav-cta{grid-column:2;grid-row:1}.ss-guest .gh-show-bottom .gh-view-store{min-height:36px;padding:8px 9px;font-size:11px}.ss-guest .gh-show-bottom strong{font-size:16px}}
 
 /* Returning members can sign in without competing with the two main CTAs. */
-.ss-guest .gh-member-signin{display:flex;align-items:baseline;gap:4px 7px;flex-wrap:wrap;margin:13px 0 0;font-size:13px;color:#d2dae3;line-height:1.5}.ss-guest .gh-member-signin a{display:inline-flex;align-items:center;gap:4px;min-height:32px;color:var(--gold);font-weight:750;text-decoration:underline;text-underline-offset:3px}.ss-guest .gh-member-signin a:hover{color:#fff}.ss-guest .gh-member-signin a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2px}.ss-guest .gh-member-signin+.gh-demo-note{margin-top:6px}@media(max-width:760px){.ss-guest .gh-member-signin{margin-top:9px;font-size:12px}.ss-guest .gh-member-signin a{min-height:36px}}
+.ss-guest a.gh-member-signin{box-sizing:border-box;display:flex;align-items:center;gap:13px;width:100%;max-width:480px;min-height:76px;margin:16px 0 0;padding:13px 14px;border-top:1px solid rgba(231,201,134,.36);border-bottom:1px solid rgba(231,201,134,.18);border-radius:0;color:var(--gold);text-decoration:none;transition:background .18s ease,border-color .18s ease}
+.ss-guest a.gh-member-signin:hover{background:rgba(231,201,134,.08);border-color:rgba(231,201,134,.65)}
+.ss-guest a.gh-member-signin:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.ss-guest .gh-member-icon{width:34px;height:34px;flex:none;color:var(--gold)}
+.ss-guest .gh-member-copy{display:grid;gap:3px;flex:1;min-width:0;line-height:1.25}
+.ss-guest .gh-member-copy>span{color:#fff;font-size:13px;font-weight:500}
+.ss-guest .gh-member-copy>strong{color:var(--gold);font-size:18px;font-weight:750;letter-spacing:-.015em}
+.ss-guest .gh-member-arrow{color:var(--gold);font-size:22px;font-weight:600;flex:none}
+.ss-guest .gh-member-signin+.gh-demo-note{margin-top:9px}
+@media(max-width:760px){.ss-guest a.gh-member-signin{margin-top:12px;padding:12px 9px;gap:11px;min-height:70px}.ss-guest .gh-member-copy>span{font-size:12px}.ss-guest .gh-member-copy>strong{font-size:17px}.ss-guest .gh-member-icon{width:31px;height:31px}}
+@media(prefers-reduced-motion:reduce){.ss-guest a.gh-member-signin{transition:none}}
