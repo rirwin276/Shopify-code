@@ -41,7 +41,7 @@
     var headers=Object.assign({},options.headers||{}, {'Authorization':'Bearer '+auth.token,'X-Outreach-CSRF':auth.csrf});
     if(typeof options.body==='string')headers['Content-Type']='application/json';
     var response=await fetch(BASE+'/outreach/api/'+path,Object.assign({},options,{headers:headers,credentials:'omit',cache:'no-store'}));
-    if(!response.ok){var data=await response.json();if(response.status===401){localStorage.removeItem(KEY);location.replace(url('/pages/portal?cover=1'));}throw Error(data.detail||'Please try again.');}
+    if(!response.ok){var data=await response.json();if(response.status===401){localStorage.removeItem(KEY);location.replace(url('/pages/portal'));}throw Error(data.detail||'Please try again.');}
     return response;
   }
   async function api(path,options){return (await request(path,options)).json();}
@@ -233,7 +233,8 @@
     var nav=element('nav','','ss-outreach-toolbar');nav.setAttribute('aria-label','Demo navigation');
     var onDashboard=currentPage()==='dashboard';
     var home=element('a',onDashboard?'← Home':'← Dashboard','button button-secondary');
-    home.href=url('/pages/portal')+(onDashboard?'&cover=1':'');
+    home.href=onDashboard?'/':url('/pages/portal');
+    if(onDashboard)home.dataset.outreachExit='true';
     var help=element('button','Restart tour','button button-secondary');help.type='button';help.setAttribute('aria-label','Restart walkthrough');help.addEventListener('click',restart);
     var create=element('a','Build my store','button');create.href=CREATE;create.dataset.outreachExit='true';
     nav.append(home,help,create);document.body.prepend(nav);return nav;
@@ -244,30 +245,6 @@
     try{auth=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){auth=null;}
     if(auth&&auth.expires*1000<=Date.now()){auth=null;localStorage.removeItem(KEY);}
     await domReady;
-    var cover=document.getElementById('sbr-attract');
-    var enter;
-    if(cover){
-      var root=document.documentElement;
-      root.classList.add('ss-outreach-welcome');
-      root.classList.remove('ss-outreach-pending');
-      enter=new Promise(function(resolve){
-        const button=cover.querySelector('[data-sbr-start]');
-        button.addEventListener('click',function(){
-          button.setAttribute('aria-busy','true');
-          button.querySelector('b').textContent='Opening demo…';
-          resolve();
-        },{once:true});
-      });
-      // Opening a fresh link shows the booth cover immediately, even on a slow connection.
-      var requestedCover=new URLSearchParams(location.search).get('cover')==='1';
-      if(!auth||requestedCover)await enter;
-      if(requestedCover){
-        var resumed=new URL(location.href);
-        resumed.searchParams.delete('cover');
-        history.replaceState(null,'',resumed.pathname+resumed.search+resumed.hash);
-      }
-      if(auth&&auth.expires*1000<=Date.now()){auth=null;localStorage.removeItem(KEY);}
-    }
     if(!auth){
       var r=await fetch(BASE+'/outreach/theme/session',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{}'});
       var data=await r.json();if(!r.ok)throw Error(data.detail||'The demo could not be opened. Please try again.');
@@ -277,19 +254,16 @@
     await refresh();catalog=await api('catalog');demo.catalog=catalog;
     await domReady;toolbar();
     document.documentElement.classList.remove('ss-outreach-pending');
-    if(cover){
-      if(!state.tutorials.includes('welcome')){
-        await enter;
-        await api('tutorials/welcome',{method:'POST'});
-        state.tutorials.push('welcome');
-      }
-      cover.hidden=true;
-      document.documentElement.classList.remove('ss-outreach-welcome');
-      window.scrollTo(0,0);
+    // The public homepage is the welcome screen. The booth keeps its own cover.
+    if(Array.isArray(state.tutorials)&&!state.tutorials.includes('welcome')){
+      api('tutorials/welcome',{method:'POST'}).then(function(){if(!state.tutorials.includes('welcome'))state.tutorials.push('welcome');}).catch(function(){});
     }
     var entry=new URL(location.href);
-    if(entry.searchParams.get('walkthrough')==='restart'){
-      remember('intro');entry.searchParams.delete('walkthrough');history.replaceState(null,'',entry);
+    var walkthrough=entry.searchParams.get('walkthrough');
+    if(walkthrough==='restart')remember('intro');
+    else if(walkthrough==='store'&&currentPage()==='storefront'&&location.pathname==='/collections/'+ADMIN)remember('browse');
+    if(walkthrough==='restart'||walkthrough==='store'||entry.searchParams.has('cover')){
+      entry.searchParams.delete('walkthrough');entry.searchParams.delete('cover');history.replaceState(null,'',entry);
     }
     renderTour();
     // Observe only visibility/overlay changes, not guide DOM itself.
@@ -365,6 +339,6 @@
     }
   },true);
   var demo=window.SSOutreach={api:api,image:image,refresh:refresh,restricted:restricted,show:show,url:url,productUrl:productUrl,openBuilder:openBuilder,admin:ADMIN,element:element};
-  demo.ready=start().catch(async function(error){await domReady;toolbar();show('Your Stella & Sage demo',error.message);throw error;});
+  demo.ready=start().catch(async function(error){await domReady;toolbar();var opening=document.querySelector('[data-outreach-opening]');if(opening){opening.querySelector('strong').textContent='Could not open the demo';opening.querySelector('p').textContent='Please retry or return to the homepage.';opening.querySelector('[data-outreach-retry]').hidden=false;}show('Your Stella & Sage demo',error.message);throw error;});
   demo.ready.catch(function(){});
 })();
