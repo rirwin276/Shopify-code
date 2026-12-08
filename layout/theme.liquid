@@ -192,6 +192,7 @@
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-schemes' -%}
+    {% if request.page_type == 'index' and customer == nil %}{{ 'ss-guest-home.css' | asset_url | stylesheet_tag }}{% endif %}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -338,7 +339,7 @@
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     <div id="header-group">
-      {% unless template.suffix == 'outreach' %}{% sections 'header-group' %}{% endunless %}
+      {% unless template.suffix == 'outreach' %}{% if request.page_type == 'index' and customer == nil %}{% render 'ss-guest-home-nav' %}{% else %}{% sections 'header-group' %}{% endif %}{% endunless %}
     </div>
 
     <script src="{{ 'critical.js' | asset_url }}" type="module" async blocking="render"></script>
