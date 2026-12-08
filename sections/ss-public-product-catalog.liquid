@@ -1,3 +1,4 @@
+{% if section.settings.only_how_it_works != true or page.handle == 'private-storefronts' %}
 {% comment %}
   Public product catalog based on the same Pro Builder products used in Admin Powers.
   Product details and current color maps are loaded from the sanitized Railway endpoint.
@@ -6,7 +7,7 @@
 {% assign catalog_endpoint = section.settings.catalog_endpoint | default: 'https://printfulautomation-production.up.railway.app/public/catalog' %}
 
 <section class="ss-public-catalog" id="ss-catalog-{{ section.id }}">
-  <div class="ss-public-catalog__wrap">
+  <div class="ss-public-catalog__wrap"{% if page.handle == 'private-storefronts' %} id="product-catalog"{% endif %}>
     <header class="ss-public-catalog__head">
       <div>
         <p class="ss-public-catalog__eyebrow">{{ section.settings.eyebrow | escape }}</p>
@@ -412,10 +413,13 @@
 })();
 </script>
 
+
+{% endif %}
 {% schema %}
 {
   "name": "Public product catalog",
   "settings": [
+    { "type": "checkbox", "id": "only_how_it_works", "label": "Show only on How It Works", "default": false },
     {
       "type": "text",
       "id": "eyebrow",
