@@ -33,6 +33,11 @@
     const original = grid.querySelector('.product-grid__item:not([data-outreach-card])');
     if (!original) return;
     const products = demo.state.products.filter(product => !product.hidden);
+    const countBadge = document.querySelector('[data-outreach-base-count]');
+    if (countBadge) {
+      const count = Number(countBadge.dataset.outreachBaseCount) + products.length;
+      countBadge.textContent = count + (count === 1 ? ' item' : ' items');
+    }
     const fragment = document.createDocumentFragment();
     for (const product of products) {
       const card = original.cloneNode(true);
@@ -115,15 +120,16 @@
     const field = form.querySelector('fieldset');
     const inputLabel = field && field.querySelector('label');
     if (!inputLabel) throw Error('The garment options could not be opened.');
+    form.dataset.outreachOptions = '';
     const selected = {color:product.variants[0].color, size:product.variants[0].size};
     const groups = ['color','size'].map(key => {
-      const group = field.cloneNode(false);
+      const group = document.createElement('fieldset');
       group.className = 'variant-option variant-option--buttons';
       const legend = document.createElement('legend');
       legend.textContent = key === 'color' ? 'Color' : 'Size';
       group.append(legend);
       for (const value of new Set(product.variants.map(item => item[key]))) {
-        const option = inputLabel.cloneNode(false);
+        const option = document.createElement('label');
         option.className = 'variant-option__button-label';
         const radio = document.createElement('input');
         radio.type = 'radio'; radio.name = 'outreach-'+key; radio.value = value;
@@ -135,10 +141,37 @@
       return group;
     });
     form.replaceChildren(...groups);
+    function syncSizes() {
+      const available = product.variants.filter(v => v.color === selected.color).map(v => v.size);
+      if (!available.includes(selected.size)) selected.size = available[0];
+      groups[1].querySelectorAll('input').forEach(radio => {
+        radio.disabled = !available.includes(radio.value);
+        radio.checked = radio.value === selected.size;
+      });
+    }
+    syncSizes();
+    const sizes = [...new Set(product.variants.map(v => v.size))].join(', ');
+    document.querySelectorAll('#MainContent p, #MainContent li').forEach(line => {
+      if (/^available sizes\s*:/i.test(line.textContent.trim()) && !line.querySelector('p,li')) {
+        const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (/^\s*available sizes\s*:/i.test(node.textContent)) {
+            const range = document.createRange();
+            range.setStart(node, node.textContent.indexOf(':') + 1);
+            range.setEnd(line, line.childNodes.length);
+            range.deleteContents();
+            line.append(' ' + sizes);
+            break;
+          }
+        }
+      }
+    });
     picker.addEventListener('change', event => {
       event.stopImmediatePropagation();
       const key = event.target.name.replace('outreach-','');
       selected[key] = event.target.value;
+      syncSizes();
       const variant = product.variants.find(v => v.color === selected.color && v.size === selected.size);
       const price = document.querySelector('product-price .price');
       if (price) price.textContent = variant ? currency.format(variant.price_cents/100) : 'Unavailable';

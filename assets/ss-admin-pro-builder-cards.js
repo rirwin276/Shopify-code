@@ -402,13 +402,21 @@
     return fallbackNum;
   }
   // Front price (number) for a builder — live value or hardcoded fallback.
+  function demoGarment(b) {
+    var demo = window.SSOutreach;
+    return demo && demo.catalog && demo.catalog.garments[b.id];
+  }
   function frontPrice(b) {
+    var garment = demoGarment(b);
+    if (garment) return garment.front_cents / 100;
     var keys = PRICE_KEYS[b.id] || {};
     var fb = parseDollars(b.pricing[0] && b.pricing[0].price);
     return livePrice(keys.front, fb);
   }
   // Back / front+back price (number) for a builder, or null if not offered.
   function backPrice(b) {
+    var garment = demoGarment(b);
+    if (garment) return garment.front_back_cents ? garment.front_back_cents / 100 : null;
     var keys = PRICE_KEYS[b.id] || {};
     if (!keys.back || !b.pricing[1]) return null;
     var fb = parseDollars(b.pricing[1].price);
@@ -1184,7 +1192,7 @@
     var timer = setInterval(function () {
       if (shouldRun()) {
         renderCards(false);
-        if (!pricesRequested) { pricesRequested = true; fetchLivePrices(); }
+        if (!pricesRequested) { pricesRequested = true; if (window.SSOutreach) window.SSOutreach.ready.then(function(){renderCards(true);}).catch(function(){}); else fetchLivePrices(); }
         if (!catalogRequested) { catalogRequested = true; fetchDynamicCatalog(); }
       }
       if (++tries >= 240) clearInterval(timer);

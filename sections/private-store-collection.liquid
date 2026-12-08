@@ -157,7 +157,7 @@
             </p>
 
             <div class="ps-meta-row">
-              <span>{{ collection.products_count }} {% if collection.products_count == 1 %}item{% else %}items{% endif %}</span>
+              <span{% if ps_access == 'outreach' %} data-outreach-base-count="{{ collection.products_count }}"{% endif %}>{{ collection.products_count }} {% if collection.products_count == 1 %}item{% else %}items{% endif %}</span>
               <span>{% if is_booth_preview %}Checkout disabled{% else %}Direct checkout{% endif %}</span>
               <span>Reorder anytime</span>
             </div>

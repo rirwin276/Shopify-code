@@ -77,3 +77,11 @@ html.ss-outreach .ss-card-shell.ss-guide-point{outline:3px solid #ddc18c!importa
 html.ss-outreach .ss-tour-panel.ss-tour-dock.ss-tour-in-modal:not([hidden]){position:static;transform:none;width:100%;margin:0 0 6px;padding:8px 10px;box-shadow:none}
 html.ss-outreach .ss-tour-in-modal .ss-tour-actions{justify-content:flex-end}
 @media(max-width:360px){html.ss-outreach .ss-outreach-toolbar .button{font-size:11px!important;padding-inline:4px!important}}
+
+html.ss-outreach .ss-backbar .ss-backbtn--solid,
+html.ss-outreach .ps-btn-ghost[href^="/pages/portal"]{display:none}
+html.ss-outreach [data-outreach-options] label{min-height:44px;cursor:pointer}
+html.ss-outreach [data-outreach-options] label:has(input:checked){background:#142238;color:white;border-color:#142238}
+html.ss-outreach [data-outreach-options] label:has(input:checked) span{color:white}
+html.ss-outreach [data-outreach-options] label:has(input:focus-visible){outline:3px solid #80642c;outline-offset:2px}
+html.ss-outreach [data-outreach-options] label:has(input:disabled){opacity:.45;cursor:default}

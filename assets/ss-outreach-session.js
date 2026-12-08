@@ -40,7 +40,7 @@
     var headers=Object.assign({},options.headers||{}, {'Authorization':'Bearer '+auth.token,'X-Outreach-CSRF':auth.csrf});
     if(typeof options.body==='string')headers['Content-Type']='application/json';
     var response=await fetch(BASE+'/outreach/api/'+path,Object.assign({},options,{headers:headers,credentials:'omit',cache:'no-store'}));
-    if(!response.ok){var data=await response.json();if(response.status===401){localStorage.removeItem(KEY);document.documentElement.classList.add('ss-outreach-pending');}throw Error(data.detail||'Please try again.');}
+    if(!response.ok){var data=await response.json();if(response.status===401){localStorage.removeItem(KEY);location.replace(url('/pages/portal?cover=1'));}throw Error(data.detail||'Please try again.');}
     return response;
   }
   async function api(path,options){return (await request(path,options)).json();}
@@ -78,7 +78,7 @@
     if(!panel||!targetSelector)return;
     var node=resolveTarget();
     if(!node){
-      if(guideButton)guideButton.disabled=true;
+      if(guideButton)guideButton.disabled=guideButton.onclick===activateGuide;
       if(pointed)pointed.classList.remove('ss-guide-point');pointed=null;
       return;
     }
@@ -92,7 +92,7 @@
       var foot=node.closest('.ss-modal__foot')||node.parentElement;
       panel.classList.add('ss-tour-in-modal');
       if(panel.parentElement!==foot)foot.insertBefore(panel,node);
-      panel.querySelector('strong').textContent='4 / 6 · Open the designer';
+      panel.querySelector('strong').textContent='4 / 6 · Design a shirt';
       panel.querySelector('p').textContent='Now customize your shirt.';
       // The real garment button is already the primary action inside the dialog.
       if(guideButton)guideButton.hidden=true;
@@ -111,7 +111,7 @@
     if(lastTarget!==node){
       lastTarget=node;
       // Leave the product detail page at its natural start so families can browse.
-      if(currentPage()!=='product'){
+      if(currentPage()!=='product' && currentPage()!=='storefront'){
         var focus=node.querySelector('.ss-image-stage')||highlight;
         var r=focus.getBoundingClientRect();
         var available=innerHeight-panel.offsetHeight-18;
@@ -162,22 +162,25 @@
       target='a.ss-open-btn[href*="/collections/'+ADMIN+'"]';
     }else if(step==='browse'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
       title='2 / 6 · Shop as a parent';copy='Your team gear is ready to shop. See what families see.';actionText='Explore this product';
-      target='[data-ss-private-catalog] .product-grid__item:not([hidden]) a.ss-link-wrapper[href*="/products/"]';
+      var card='[data-ss-private-catalog] .product-grid__item:not([hidden]) a.ss-link-wrapper';
+      var featured=card+'[href*="/products/bella-canvas-unisex-tri-blend-tee-24"]';
+      target=visibleTarget(document.querySelector(featured))?featured:card+'[href*="/products/"]';
     }else if((step==='browse'||step==='back')&&page==='product'){
       remember('back');title='3 / 6 · Families order individually';
-      copy='Try any colors and sizes. Families order their own gear.';actionText='Next: manage the store';
-      target='.ss-outreach-toolbar a:first-child';
+      copy='Explore the available garment options. Each family orders its own gear.';actionText='Open Admin Powers';
+      target='variant-picker fieldset, variant-picker select';
+      action=function(){location.assign(url('/pages/admin-powers?shop='+ADMIN));};
     }else if(step==='back'&&page==='dashboard'){
-      title='4 / 6 · Run the team store';copy='Now see what a team store owner can do.';actionText='Open Admin Powers';
+      title='4 / 6 · Design a shirt';copy='Now see what a team store owner can do.';actionText='Open Admin Powers';
       target='a.ss-admin-btn[href*="'+ADMIN+'"]';
     }else if(step==='back'&&page==='admin'){
       remember('manage');return renderTour();
     }else if(step==='manage'&&page==='admin'){
       if(document.querySelector('#apPanelProducts.active')){
-        title='4 / 6 · Add merchandise';copy='Add a new design to your team’s collection.';actionText='Add a product';
+        title='4 / 6 · Design a shirt';copy='Add a new design to your team’s collection.';actionText='Add a product';
         target='[data-ap-open-tab="apTabBtnAddProducts"]';
       }else if(document.querySelector('#apPanelAddProducts.active')){
-        title='4 / 6 · Choose a garment';copy='Let’s start with a classic Bella + Canvas tee.';actionText='Choose this shirt';
+        title='4 / 6 · Design a shirt';copy='Let’s start with a classic Bella + Canvas tee.';actionText='Choose this shirt';
         target='.ss-cat[data-ss-builder-id="bc3001"]';
         document.documentElement.classList.add('ss-tour-catalog');
       }else{return offTrack();}
@@ -211,7 +214,7 @@
     if(target){
       targetSelector=target;guideTitle=title;guideCopy=copy;guideActionText=actionText;
       guideButton=element('button',actionText+' →','ss-guide-done');guideButton.type='button';
-      guideButton.disabled=true;guideButton.onclick=activateGuide;controls.append(guideButton);
+      guideButton.disabled=!action;guideButton.onclick=action||activateGuide;controls.append(guideButton);
     }
     if(label){var next=element('button',label,'ss-guide-done');next.type='button';next.onclick=action;controls.append(next);}
     var stop=element('button','Skip tour','ss-tour-skip');stop.type='button';
