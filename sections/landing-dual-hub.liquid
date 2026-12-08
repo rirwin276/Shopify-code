@@ -1,3 +1,4 @@
+{% if customer %}
 {% comment %}
   LANDING — Stella & Sage Premium Front Page (V13 toned gold)
   - Built from existing V11 homepage file.
@@ -1995,6 +1996,11 @@
   <script src="{{ 'ss-home-mobile.js' | asset_url }}" defer></script>
   <script src="{{ 'ss-tote-personalize.js' | asset_url }}" defer></script>
 {% endunless %}
+
+
+{% else %}
+  {% render 'ss-guest-home' %}
+{% endif %}
 
 {% schema %}
 {
