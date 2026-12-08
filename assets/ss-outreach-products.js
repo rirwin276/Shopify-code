@@ -150,7 +150,14 @@
       });
     }
     syncSizes();
-    const sizes = [...new Set(product.variants.map(v => v.size))].join(', ');
+    const offered = new Set(product.variants.map(v => v.size));
+    document.querySelectorAll('#MainContent table').forEach(table => {
+      if (table.rows[0]?.cells[0]?.textContent.trim().toLowerCase() !== 'size') return;
+      Array.from(table.rows).slice(1).forEach(row => {
+        row.hidden = !offered.has(row.cells[0]?.textContent.trim());
+      });
+    });
+    const sizes = [...offered].join(', ');
     document.querySelectorAll('#MainContent p, #MainContent li').forEach(line => {
       if (/^available sizes\s*:/i.test(line.textContent.trim()) && !line.querySelector('p,li')) {
         const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);

@@ -105,7 +105,8 @@
       panel.querySelector('p').textContent=guideCopy;
     }
     if(guideButton){
-      guideButton.hidden=false;guideButton.textContent=guideActionText+' →';
+      guideButton.hidden=false;
+      if(guideButton.textContent!==guideActionText+' →')guideButton.textContent=guideActionText+' →';
       guideButton.disabled=!!node.disabled||node.getAttribute('aria-disabled')==='true';
     }
     if(lastTarget!==node){
