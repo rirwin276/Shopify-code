@@ -50,7 +50,7 @@
   }
   async function refresh(){state=await api('session');auth.csrf=state.csrf;demo.state=state;return state;}
   // Keep this optional tour with the visitor's existing same-day session.
-  var tourKey=KEY+'-walkthrough', panel, pointed, pointer;
+  var tourKey=KEY+'-walkthrough', panel, pointed, spotlight, targetObserver, frame;
   function stage(){
     try{var saved=JSON.parse(localStorage.getItem(tourKey));return saved&&saved.expires===auth.expires?saved.step:'';}catch(_){return '';}
   }
@@ -59,22 +59,56 @@
     if(productIds)record.productIds=productIds;
     localStorage.setItem(tourKey,JSON.stringify(record));
   }
-  function placePointer(){
-    if(!pointer||!pointed)return;
-    var r=pointed.getBoundingClientRect(),x=Math.min(innerWidth-55,Math.max(55,r.left+r.width/2));
-    var below=r.top<40, y=below?r.bottom+6:r.top-31;
-    var at=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)),Math.max(0,Math.min(innerHeight-1,r.top+Math.min(12,r.height/2))));
-    pointer.hidden=!r.width||!r.height||y<0||y+26>innerHeight||!pointed.contains(at);
-    pointer.style.left=x+'px';pointer.style.top=y+'px';
-    pointer.textContent=below?'↑ Tap here':'Tap here ↓';
+  function positionSpotlight(){
+    if(!pointed||!spotlight)return;
+    var r=pointed.getBoundingClientRect();
+    var x=r.left+r.width/2,y=r.top+r.height/2;
+    // A short viewport can put the last control under the dock even at
+    // maximum scroll. Move the hint above it while that control is visible.
+    panel.classList.toggle('dock-top',y>innerHeight-panel.offsetHeight-20 && y>panel.offsetHeight+20);
+    var hit=document.elementFromPoint(x,y);
+    spotlight.hidden=!r.width||!r.height||!pointed.contains(hit);
+    Object.assign(spotlight.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
   }
-  window.addEventListener('scroll',placePointer,{capture:true,passive:true});
-  window.addEventListener('resize',placePointer);
+  function schedulePosition(){
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(positionSpotlight);
+  }
+  window.addEventListener('scroll',schedulePosition,{capture:true,passive:true});
+  window.addEventListener('resize',schedulePosition);
   function clearGuide(){
-    if(pointer)pointer.remove();pointer=null;
+    if(targetObserver)targetObserver.disconnect();
+    targetObserver=null;
+    cancelAnimationFrame(frame);
+    if(spotlight)spotlight.remove();spotlight=null;
     if(panel)panel.remove();panel=null;
-    if(pointed)pointed.classList.remove('ss-guide-point');pointed=null;
-    document.documentElement.classList.remove('ss-tour-catalog');
+    if(pointed)pointed.removeAttribute('data-tour-target');pointed=null;
+    document.documentElement.classList.remove('ss-tour-active');
+  }
+  function focusControl(selector){
+    var node=Array.from(document.querySelectorAll(selector)).find(function(el){return el.getClientRects().length;});
+    if(!node)return false;
+    pointed=node;node.dataset.tourTarget='';
+    if(!node.closest('.ss-modal')){
+      node.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      spotlight=element('div','','ss-tour-spotlight');
+      spotlight.hidden=true;spotlight.setAttribute('aria-hidden','true');document.body.append(spotlight);
+      // Reposition after fonts and product photos settle, without taking the
+      // visitor back if they deliberately scroll elsewhere.
+      targetObserver=new ResizeObserver(schedulePosition);
+      targetObserver.observe(node);targetObserver.observe(document.body);
+    }
+    panel.hidden=false;schedulePosition();
+    return true;
+  }
+  function followControl(selector){
+    if(focusControl(selector))return;
+    // Some native controls are created only after the catalog has loaded.
+    targetObserver=new MutationObserver(function(){
+      var pending=targetObserver;
+      if(focusControl(selector))pending.disconnect();
+    });
+    targetObserver.observe(document.body,{childList:true,subtree:true});
   }
   function offTrack(){
     clearGuide();
@@ -84,38 +118,50 @@
   }
   function restart(){
     remember('intro');
-    if(currentPage()==='dashboard'){renderTour();window.scrollTo(0,0);}
+    if(currentPage()==='dashboard'){renderTour();}
     else location.assign(url('/pages/portal'));
   }
+  var sizeControl='main .variant-option label:has(input[name^="Size-" i]:not([aria-disabled="true"])), main select[name="options[Size]" i]';
   function renderTour(){
     clearGuide();
     var page=currentPage(),step=stage(),target,title,copy,label,action;
     if((!step||step==='intro')&&page==='dashboard'){remember('browse');step='browse';}
     if(step==='browse'&&page==='dashboard'){
-      title='This is your personal dashboard';
-      copy='Every store you manage or belong to appears here. Start as a parent: find Clearwater Sharks and tap Shop Store to see the team’s gear.';
+      title='1 of 6 · Your dashboard';
+      copy='Your dashboard holds every store you manage or belong to. Tap Shop Store to visit Clearwater Sharks as a parent.';
       target='a.ss-open-btn[href*="/collections/'+ADMIN+'"]';
     }else if(step==='browse'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
-      title='Your first products are already here';copy='When you create your store, Stella & Sage puts your logo on a starter collection automatically, typically in under 15 minutes. You can edit or delete any starter product in your own store, then add more gear with different logos and designs.';
-      var instruction='Tap a product photo to see what a family can order.';
-      target='main a[href*="/products/"]';
+      title='2 of 6 · The team store';
+      copy='We typically build your starter gear in under 15 minutes using your logo. Edit or delete any starter product, or add your own designs. Tap a product photo.';
+      target='[data-ss-private-catalog] .product-grid__item a.ss-link-wrapper[href*="/products/"]';
     }else if((step==='browse'||step==='back')&&page==='product'){
-      remember('back');title='Try this product as a parent';
-      copy='Tap a color to preview it, then pick a size. Each family places its own order. Ready to make something? Tap Dashboard at the top to go back to your stores.';
-      target='.ss-outreach-toolbar a:first-child';
+      var hasSize=Array.from(document.querySelectorAll(sizeControl)).some(function(n){return n.getClientRects().length;});
+      title='3 of 6 · A parent’s view';
+      if(step==='browse'&&hasSize){
+        copy='Families choose their own gear and order directly. Try a size.';
+        target=sizeControl;
+      }else{
+        remember('back');copy='Each family places its own order. Tap Dashboard to try running the store.';
+        target='.ss-outreach-toolbar a:first-child';
+      }
     }else if(step==='back'&&page==='dashboard'){
-      title='Now take the admin seat';copy='You manage Clearwater Sharks, so its card has an Admin button. Tap Admin to see how you add merchandise for your team.';
+      title='4 of 6 · Run the store';copy='You manage Clearwater Sharks. Tap Admin to make a shirt for the team.';
       target='a.ss-admin-btn';
     }else if(step==='back'&&page==='admin'){
       remember('manage');return renderTour();
     }else if(step==='manage'&&page==='admin'){
       if(document.querySelector('#apPanelProducts.active')){
-        title='Products is your team’s lineup';copy='These are the items families see in the shop. In your own store, you can pin favorites or hide items. To make a new shirt, tap + Add product.';
+        title='4 of 6 · Your lineup';copy='These are the products your families see. Tap + Add product to make another.';
         target='[data-ap-open-tab="apTabBtnAddProducts"]';
       }else if(document.querySelector('#apPanelAddProducts.active')){
-        title='Choose a blank shirt';copy='Start with the Bella + Canvas 3001. Tap its card to see pricing and options, then tap Customize this product to open Pro Builder.';
-        target='.ss-cat[data-ss-builder-id="bc3001"]';
-        document.documentElement.classList.add('ss-tour-catalog');
+        var designer=document.querySelector('.ss-overlay.open .ss-modal__cta');
+        if(designer){
+          title='5 of 6 · Open the designer';copy='Tap Customize this product to put your design on the shirt.';
+          target='.ss-overlay.open .ss-modal__cta';
+        }else{
+          title='5 of 6 · Choose a shirt';copy='Tap the Bella + Canvas 3001 to see its price and design options.';
+          target='.ss-cat[data-ss-builder-id="bc3001"]';
+        }
       }else{return offTrack();}
     }else if(step==='building'&&page==='admin'){
       var previous;
@@ -136,28 +182,18 @@
       copy='Your new product is here. Browse around, open it, or try another design. When you’re ready for a store of your own, tap Build my store at the top.';
       label='Got it';action=clearGuide;
     }else{if(step&&step!=='done')offTrack();return;}
-    panel=element('aside','','ss-guide-result ss-tour-panel');panel.setAttribute('aria-label','Personal demo walkthrough');
-    var heading=element('strong',title);panel.append(heading,element('p',copy));if(instruction)panel.append(element('p',instruction,'ss-tour-instruction'));
-    var controls=element('div','','ss-tour-actions');panel.append(controls);
-    if(target){
-      var selector=target;
-      function point(scroll){
-        var node=Array.from(document.querySelectorAll(selector)).find(function(el){return el.getClientRects().length;});
-        if(!node)return;
-        pointed=node;node.classList.add('ss-guide-point');
-        if(!pointer){pointer=element('span','','ss-tour-pointer');pointer.setAttribute('aria-hidden','true');document.body.append(pointer);}
-        requestAnimationFrame(placePointer);
-        if(scroll){node.scrollIntoView({block:'center'});node.focus({preventScroll:true});}
-      }
-      point(false);
-      label='Point to the button';action=function(){
-        point(true);
-      };
-    }
-    if(label){var next=element('button',label,'ss-guide-done');next.type='button';next.onclick=action;controls.append(next);}
-    var stop=element('button','End walkthrough');stop.type='button';
-    stop.onclick=function(){remember('done');clearGuide();};if(stage()!=='done')controls.append(stop);
-    var nav=document.querySelector('.ss-outreach-toolbar');if(nav)nav.after(panel);requestAnimationFrame(placePointer);
+    document.documentElement.classList.toggle('ss-tour-active',stage()!=='done');
+    panel=element('aside','','ss-tour-panel');panel.setAttribute('aria-label','Personal demo walkthrough');
+    panel.append(element('strong',title),element('p',copy));panel.setAttribute('aria-live','polite');
+    if(label){var next=element('button',label,'ss-guide-done');next.type='button';next.onclick=action;panel.append(next);}
+    var stop=element('button','×','ss-tour-end');stop.type='button';stop.setAttribute('aria-label','End walkthrough');
+    stop.onclick=function(){remember('done');clearGuide();};if(stage()!=='done')panel.append(stop);
+    if(designer){
+      // Inside the existing garment sheet, keep its own backdrop and put the
+      // instruction in its footer so the Customize button stays reachable.
+      designer.before(panel);panel.classList.add('in-sheet');
+    }else document.body.append(panel);
+    if(target){panel.hidden=true;followControl(target);}
   }
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
   function toolbar(){
@@ -224,10 +260,37 @@
     }
     renderTour();
     window.addEventListener('pageshow',function(event){if(event.persisted)renderTour();});
+    if(currentPage()==='product'){
+      function pickedSize(e){
+        if(stage()==='browse' && e.target.closest(sizeControl) && (e.type==='change'||e.target.closest('label'))){
+          remember('back');requestAnimationFrame(renderTour);
+        }
+      }
+      document.addEventListener('click',pickedSize,true);document.addEventListener('change',pickedSize,true);
+    }
     if(currentPage()==='admin'){
       var lastBuildState='';
       var tabs=document.querySelector('#apPanelAddProducts');
       if(tabs)new MutationObserver(function(){if(stage()==='manage')renderTour();}).observe(tabs,{attributes:true,attributeFilter:['class']});
+      // The native garment sheet is created lazily. Its open state also
+      // changes on Escape, keyboard activation and backdrop dismissal.
+      function observeSheet(){
+        var sheet=document.querySelector('.ss-overlay');
+        if(!sheet)return false;
+        new MutationObserver(function(){
+          if(stage()==='manage')renderTour();
+        }).observe(sheet,{attributes:true,attributeFilter:['aria-hidden']});
+        return true;
+      }
+      if(!observeSheet()){
+        var sheetAdded=new MutationObserver(function(){
+          if(observeSheet()){
+            sheetAdded.disconnect();
+            if(stage()==='manage')renderTour();
+          }
+        });
+        sheetAdded.observe(document.body,{childList:true});
+      }
       document.addEventListener('ss:outreach-state',function(){if(stage()==='building'){
           var ids=state.products.map(function(p){return [p.id,p.hidden];});
           var signature=JSON.stringify([ids,state.jobs.map(function(j){return [j.id,j.state];})]);
@@ -272,7 +335,6 @@
   document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();restricted();},true);
   document.addEventListener('click',function(e){
     var node=e.target.closest('a,button,[role="button"]');if(!node)return;
-    if(pointed&&pointed.contains(e.target)&&pointer){pointer.remove();pointer=null;}
     var denied=node.matches('[data-outreach-restricted],#apBtnShareStore,#psShareStoreBtn,#psShareStoreBtnMobile,[data-ss-share],.ss-share-btn,.ss-leave-btn,#apFrLaunchBtn,#apBtnSleepStore,#apBtnWakeStore,#apBtnNukeStore,#apBtnSaveSettings,#apBtnChangeLogo,.ap-edit-placement-btn,[name="add"],[type="submit"],.shopify-payment-button__button')||node.closest('#apPanelMembers,#apPanelSettings,#apPanelDanger')&&!node.matches('.ap-main-tab-btn');
     if(denied){e.preventDefault();e.stopImmediatePropagation();restricted();return;}
     if(node.tagName==='A'){

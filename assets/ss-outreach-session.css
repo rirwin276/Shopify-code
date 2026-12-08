@@ -33,19 +33,24 @@ html.ss-outreach dialog.ss-demo-guide button.ss-guide-done{appearance:none;posit
 html.ss-outreach dialog.ss-demo-guide button:focus:not(:focus-visible){outline:none;box-shadow:none}
 html.ss-outreach dialog.ss-demo-guide button:focus-visible{outline:2px solid #80642c;outline-offset:2px}
 
-html.ss-outreach .ss-guide-point,html.ss-outreach.ss-tour-catalog #apPanelAddProducts.active .ss-cat[data-ss-builder-id="bc3001"]{outline:3px solid #80642c;outline-offset:2px}
-html.ss-outreach .ss-guide-result:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:14px 16px;margin-bottom:12px;background:#faf9f5;color:#142238;border-left:3px solid #80642c}
-html.ss-outreach .ss-guide-result a{font-weight:700;text-decoration:underline}
+
+html.ss-outreach .ss-tour-panel{
+  position:fixed;z-index:9992;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  box-sizing:border-box;width:min(404px,calc(100% - 24px));margin:0;padding:12px 48px 12px 16px;
+  background:#faf9f5;color:#142238;border:1px solid #d9d2c4;border-left:3px solid #80642c;border-radius:14px;
+  box-shadow:0 4px 22px #14223833;font:inherit;text-align:left
+}
+html.ss-outreach .ss-tour-panel strong{display:block;font-size:14px;font-weight:750;color:#715926}
+html.ss-outreach .ss-tour-panel p{margin:4px 0 0;font:inherit;font-size:15px;line-height:1.4}
+html.ss-outreach .ss-tour-panel[hidden],.ss-tour-spotlight[hidden]{display:none}
+html.ss-outreach .ss-tour-panel.in-sheet{position:relative;inset:auto;transform:none;width:100%;margin:0 0 8px;box-shadow:none}
+html.ss-outreach .ss-tour-panel[data-paused]{position:static;transform:none;margin:8px auto;padding:8px 12px;font-size:14px;box-shadow:none}
+html.ss-outreach .ss-tour-end{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:transparent;color:#142238;font:24px/1 sans-serif;cursor:pointer}
+html.ss-outreach .ss-guide-done{min-height:44px;margin-top:8px;padding:8px 14px;border:0;border-radius:9px;background:#142238;color:white;font:inherit;cursor:pointer}
+.ss-tour-spotlight{position:fixed;z-index:9988;pointer-events:none;box-sizing:border-box;border-radius:8px;outline:2px solid #b7a36a;box-shadow:0 0 0 150vmax rgba(20,34,56,.4)}
+html.ss-tour-active [data-tour-target]:is(.ss-modal__cta){outline:2px solid #80642c;outline-offset:2px}
+html.ss-tour-active .ss-outreach-toolbar a:last-child{background:transparent;color:#142238;border:0;box-shadow:none;text-decoration:underline;font-weight:500}
+html.ss-tour-active .ss-outreach-toolbar a:last-child::after{display:none}
 @media(max-width:480px){html.ss-outreach .ss-outreach-toolbar{gap:4px;padding-inline:8px}html.ss-outreach .ss-outreach-toolbar .button{font-size:13px;padding-inline:6px;white-space:normal;text-align:center}}
 
-html.ss-outreach .ss-tour-panel:not([hidden]){display:block;box-sizing:border-box;max-width:680px;margin:8px auto 14px;padding:14px 18px;background:#faf9f5;border:1px solid #d9d2c4;border-left:3px solid #80642c;border-radius:12px}
-html.ss-outreach .ss-tour-panel strong{font-size:18px}
-html.ss-outreach .ss-tour-panel p{margin:5px 0 10px;font-size:15px;line-height:1.45}
-.ss-tour-actions{display:flex;flex-wrap:wrap;gap:8px}
-html.ss-outreach .ss-tour-actions button{font:inherit;font-size:14px;font-weight:650;cursor:pointer;min-height:44px;padding:7px 12px;border-radius:9px;background:transparent;color:#142238;border:1px solid #d9d2c4}
-html.ss-outreach .ss-tour-actions .ss-guide-done{color:white;background:#142238;border-color:#142238}
-@media(max-width:700px){html.ss-outreach .ss-tour-panel:not([hidden]){margin-inline:12px}}
-
-.ss-tour-instruction{font-weight:700}html.ss-tour-catalog .ss-modal__cta{outline:3px solid #b7a36a;outline-offset:2px}
-
-.ss-tour-pointer{position:fixed;z-index:12;pointer-events:none;transform:translateX(-50%);border-radius:6px;background:#142238;color:white;padding:4px 9px;font:700 12px/18px system-ui;box-shadow:0 2px 6px #14223833}.ss-tour-pointer[hidden]{display:none}
+html.ss-outreach .ss-tour-panel.dock-top{top:max(12px,env(safe-area-inset-top));bottom:auto}
