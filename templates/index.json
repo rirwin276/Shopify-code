@@ -50,28 +50,19 @@
       "type": "ss-featured-store-reviews",
       "name": "Approved store reviews",
       "settings": {
-        "review_api": "https://social-engine-production-68da.up.railway.app/"
+        "review_api": "https://social-engine-production-68da.up.railway.app/",
+        "heading": "Loved by our teams."
       }
     },
     "home_catalog_control": {
       "type": "custom-liquid",
-      "name": "Homepage catalog controller",
+      "name": "Member homepage controller",
       "settings": {
-        "custom_liquid": "{% if customer %}{% assign ss_has_store = false %}{% for tag in customer.tags %}{% assign ss_tag = tag | downcase | strip %}{% if ss_tag contains 'storefront-member--' or ss_tag contains 'storefront-admin--' or ss_tag contains 'b2b-' %}{% assign ss_has_store = true %}{% break %}{% endif %}{% endfor %}<style>.ss-public-catalog{display:none!important}</style><link rel=\"stylesheet\" href=\"{{ 'ss-member-home.css' | asset_url }}\"><div data-ss-member-home-control data-has-store=\"{{ ss_has_store }}\" data-request-url=\"/pages/request-storefront-form\" data-dashboard-url=\"/pages/portal\" data-orders-url=\"/account\" data-support-url=\"/pages/support\" hidden></div><script src=\"{{ 'ss-member-home.js' | asset_url }}\" defer=\"defer\"></script>{% endif %}<div data-ss-home-catalog-control data-signed-in=\"{% if customer %}true{% else %}false{% endif %}\" hidden></div><script src=\"{{ 'ss-home-catalog-controller.js' | asset_url }}\" defer=\"defer\"></script>",
+        "custom_liquid": "{% if customer %}{% assign ss_has_store = false %}{% for tag in customer.tags %}{% assign ss_tag = tag | downcase | strip %}{% if ss_tag contains 'storefront-member--' or ss_tag contains 'storefront-admin--' or ss_tag contains 'b2b-' %}{% assign ss_has_store = true %}{% break %}{% endif %}{% endfor %}<style>.ss-public-catalog{display:none!important}</style><link rel=\"stylesheet\" href=\"{{ 'ss-member-home.css' | asset_url }}\"><div data-ss-member-home-control data-has-store=\"{{ ss_has_store }}\" data-request-url=\"/pages/request-storefront-form\" data-dashboard-url=\"/pages/portal\" data-orders-url=\"/account\" data-support-url=\"/pages/support\" hidden></div><script src=\"{{ 'ss-member-home.js' | asset_url }}\" defer=\"defer\"></script>{% endif %}",
         "color_scheme": "",
         "section_width": "full-width",
         "padding-block-start": 0,
         "padding-block-end": 0
-      }
-    },
-    "home_product_catalog": {
-      "type": "ss-public-product-catalog",
-      "name": "Homepage product catalog",
-      "settings": {
-        "eyebrow": "AVAILABLE PRODUCTS",
-        "heading": "See what your store can sell.",
-        "subheading": "Start with four quick options, then open the full catalog when you are ready. Click any product to see sizes, pricing, personalization, and available color swatches.",
-        "catalog_endpoint": "https://printfulautomation-production.up.railway.app/public/catalog"
       }
     }
   },
@@ -79,7 +70,6 @@
     "custom_liquid_kXiyBF",
     "home_catalog_control",
     "landing_dual_hub_rtcYFK",
-    "featured_store_reviews",
-    "home_product_catalog"
+    "featured_store_reviews"
   ]
 }
