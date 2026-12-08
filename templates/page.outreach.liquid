@@ -1,6 +1,6 @@
 {% if page.handle == 'portal' %}
   {{ 'ss-booth-experience-12056.css' | asset_url | stylesheet_tag }}
-  {% render 'ss-booth-cover', outreach: true %}
+  <div class="ss-outreach-opening" data-outreach-opening role="status"><strong>Opening your demo dashboard…</strong><p>Getting the sample team stores ready.</p><a data-outreach-retry href="/pages/portal?view=outreach&amp;walkthrough=restart" hidden>Retry demo →</a><a href="/" data-outreach-exit="true">Return home</a></div>
   {% section 'seller-dashboard' %}
 {% elsif page.handle == 'admin-powers' %}
   {% section 'admin-powers-page' %}
