@@ -5,6 +5,7 @@
   var BASE = 'https://private-outreach-preview-production.up.railway.app';
   var KEY = 'ss-outreach-session-v1';
   var ADMIN = 'clearwater-sharks-3978';
+  var shareCopy='In your own store, send the invite link or show the QR code. Families sign in to join as members and shop. Each store they join appears on their dashboard. Admin access is separate.';
   var CREATE = '/pages/request-storefront-form';
   var state, auth, catalog, modal, previousFocus;
   var images = new Map();
@@ -203,9 +204,13 @@
         label='Try again';action=function(){remember('manage');document.querySelector('#apTabBtnAddProducts')?.click();renderTour();};
       }else{return offTrack();}
     }else if(step==='finish'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
-      remember('done');title='You’ve run your first team store';
-      copy='Your product is here. Explore freely or build your own store.';
-      label='Explore freely';action=clearGuide;
+      title='Your shirt is ready to share';
+      copy='See how families join your private team store.';
+      label='Share Store';action=function(){remember('sharing');renderTour();};
+    }else if(step==='sharing'&&page==='storefront'){
+      title='One invite brings the team together';
+      copy=shareCopy;
+      label='Explore freely';action=function(){remember('done');clearGuide();};
     }else{if(step&&step!=='done')offTrack();return;}
     panel=element('aside','','ss-guide-result ss-tour-panel');panel.setAttribute('aria-label','Personal demo walkthrough');
     var heading=element('strong',title);panel.append(heading,element('p',copy));
@@ -342,7 +347,13 @@
   document.addEventListener('click',function(e){
     var node=e.target.closest('a,button,[role="button"]');if(!node)return;
 
-    var denied=node.matches('[data-outreach-restricted],#apBtnShareStore,#psShareStoreBtn,#psShareStoreBtnMobile,[data-ss-share],.ss-share-btn,.ss-leave-btn,#apFrLaunchBtn,#apBtnSleepStore,#apBtnWakeStore,#apBtnNukeStore,#apBtnSaveSettings,#apBtnChangeLogo,.ap-edit-placement-btn,[name="add"],[type="submit"],.shopify-payment-button__button')||node.closest('#apPanelMembers,#apPanelSettings,#apPanelDanger')&&!node.matches('.ap-main-tab-btn');
+    if(node.matches('#apBtnShareStore,#psShareStoreBtn,#psShareStoreBtnMobile,[data-ss-share],.ss-share-btn')){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(stage()==='finish'){remember('sharing');renderTour();}
+      else show('Share your private store',shareCopy);
+      return;
+    }
+    var denied=node.matches('[data-outreach-restricted],.ss-leave-btn,#apFrLaunchBtn,#apBtnSleepStore,#apBtnWakeStore,#apBtnNukeStore,#apBtnSaveSettings,#apBtnChangeLogo,.ap-edit-placement-btn,[name="add"],[type="submit"],.shopify-payment-button__button')||node.closest('#apPanelMembers,#apPanelSettings,#apPanelDanger')&&!node.matches('.ap-main-tab-btn');
     if(denied){e.preventDefault();e.stopImmediatePropagation();restricted();return;}
     if(node.tagName==='A'){
       var target=new URL(node.href,location.origin);
