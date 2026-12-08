@@ -1,0 +1,4 @@
+{% doc %}
+  Guest homepage navigation; all other pages retain the standard site navigation.
+{% enddoc %}
+<div class="ss-guest gh-guest-header"><div class="gh-dark"><header class="gh-wrap gh-nav"><a class="gh-brand" href="/">{% if settings.logo != blank %}{{ settings.logo | image_url: width: 160 | image_tag: width: 54, height: 54, alt: "" }}{% else %}<img src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/stella-and-sage-company-3978__cc1467y_front__emblem__265b58cfce.png?v=1780099679&width=160" alt="" width="54" height="54">{% endif %}<span>STELLA &amp; SAGE<small>COMPANY</small></span></a><nav aria-label="Main navigation"><a href="/pages/private-storefronts">How it works</a><a href="/pages/portal?stay=1">My dashboard</a><a href="/pages/about-us">About us</a><a href="/pages/resources">Resources</a></nav><a class="gh-nav-cta" href="/pages/request-storefront-form">Start a store <span>↗</span></a></header></div></div>
