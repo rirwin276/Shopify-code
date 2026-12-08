@@ -42,6 +42,8 @@
       card.toggleAttribute('data-ss-pinned', !!product.pinned);
       card.classList.toggle('ss-pinned', !!product.pinned);
       card.removeAttribute('id');
+      card.removeAttribute('hidden');
+      card.removeAttribute('aria-hidden');
       card.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
       card.querySelectorAll('variant-picker,swatches-variant-picker,quick-add-component,script,slideshow-controls,.product-card-badges').forEach(node => node.remove());
       card.querySelectorAll('a').forEach(link => { link.href = demo.productUrl(product); });
