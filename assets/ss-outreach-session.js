@@ -52,13 +52,19 @@
   async function tip(page,replay){
     var progressKey=page==='product'?'storefront':page;
     if(!state||(!replay&&state.tutorials.includes(progressKey)))return;
+    var adding=page==='admin' && document.querySelector('#apPanelAddProducts.active');
+    var otherTab=page==='admin' && document.querySelector('.ap-main-panel.active:not(#apPanelProducts):not(#apPanelAddProducts)');
+    var target=page==='dashboard'?'a.ss-admin-btn':adding?'.ss-cat[data-ss-builder-id="bc3001"]':otherTab?'#apTabBtnAddProducts':page==='admin'?'[data-ap-open-tab="apTabBtnAddProducts"]':null;
     var tips={
-      dashboard:['Your team stores','You’re the store admin for Clearwater Sharks. The other teams show you what it’s like to be a member.',[
-        ['Try running a store','Tap Admin on the Clearwater Sharks card to add a shirt with your own artwork.'],
-        ['Browse as a member','Tap Shop Store on any card to see the gear that team can order.']]],
-      admin:['Build the Sharks’ next shirt','Products shows the team’s current lineup. Here’s how to add something of your own.',[
-        ['Pick a garment','Tap Add Products, choose the Bella + Canvas 3001 tee, then tap Customize this product.'],
-        ['Make it yours','In Pro Builder, use Change Image to upload a logo. Tap Add to Store when you’re ready. Only you will see your new item.']]],
+      dashboard:['Run the Clearwater Sharks store','Imagine this is your team. Let’s make a shirt a parent would love to wear on meet day.',[
+        ['Start with Admin','Tap Admin on the Clearwater Sharks card. You can design a shirt there and see it in your own demo shop.'],
+        ['Just browsing?','Shop Store opens the team shop the way a parent would see it.']]],
+      admin:adding?['Pick your first tee','Try the Bella + Canvas 3001 for a classic team shirt.',[
+        ['Tap the garment card','Its details open first, with the price and available options.'],
+        ['Open the designer','Tap Customize this product at the bottom of the details.']]]:
+        ['Add a shirt for your team','The Sharks already have a lineup. Add one piece of your own to see how it works.',[
+        ['Open the garment choices',otherTab?'Tap Add Products to see the available garments.':'Tap + Add product to open the garment choices.'],
+        ['Try the classic tee','Tap the Bella + Canvas 3001 card to see its details, then tap Customize this product.']]],
       storefront:['Take a look around the store','This is the team shop your members would open from their dashboard.',[
         ['Open an item','Tap a product photo to explore its colors, sizes and price.'],
         ['How ordering works','In your real store, each person orders their own gear. Stella & Sage prints it and ships it to them.']]],
@@ -76,13 +82,21 @@
     guide[2].forEach(function(step){
       var row=element('div','','ss-guide-row');row.append(element('strong',step[0]),element('p',step[1]));card.append(row);
     });
-    var done=element('button','Got it','ss-guide-done');done.type='button';card.append(done);
-    close.onclick=done.onclick=function(){card.close();};
+    var done=element('button',target?'Show me where':'Got it','ss-guide-done');done.type='button';card.append(done);
+    close.onclick=function(){card.close();};
+    done.onclick=function(){card.close(target?'point':'');};
     card.addEventListener('click',function(e){
       var r=card.getBoundingClientRect();
       if(e.target===card&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))card.close();
     });
-    card.addEventListener('close',function(){card.remove();if(opener&&opener.isConnected)opener.focus({preventScroll:true});},{once:true});
+    card.addEventListener('close',function(){card.remove();
+      var next=card.returnValue==='point' && document.querySelector(target);
+      if(next && next.getClientRects().length){
+        next.scrollIntoView({block:'center'});next.focus({preventScroll:true});
+        next.classList.add('ss-guide-point');setTimeout(function(){next.classList.remove('ss-guide-point');},6500);
+        return;
+      }
+      if(opener&&opener.isConnected)opener.focus({preventScroll:true});},{once:true});
     document.body.append(card);card.showModal();title.focus({preventScroll:true});
     if(!state.tutorials.includes(progressKey)){await api('tutorials/'+progressKey,{method:'POST'});state.tutorials.push(progressKey);}
   }
@@ -92,8 +106,8 @@
     var onDashboard=currentPage()==='dashboard';
     var home=element('a',onDashboard?'← Demo home':'← Dashboard','button button-secondary');
     home.href=url('/pages/portal')+(onDashboard?'&cover=1':'');
-    var help=element('button','Quick tips','button button-secondary');help.type='button';help.addEventListener('click',function(){tip(currentPage(),true);});
-    var create=element('a','Get started','button');create.href=CREATE;create.dataset.outreachExit='true';
+    var help=element('button','Demo guide','button button-secondary');help.type='button';help.addEventListener('click',function(){tip(currentPage(),true);});
+    var create=element('a','Build my own store','button');create.href=CREATE;create.dataset.outreachExit='true';
     nav.append(home,help,create);document.body.prepend(nav);
   }
   async function start(){
@@ -144,6 +158,30 @@
       cover.hidden=true;
       document.documentElement.classList.remove('ss-outreach-welcome');
       window.scrollTo(0,0);
+    }
+    if(currentPage()==='admin'){
+      var intro=document.querySelector('#apPanelAddProducts .ap-panel-head p');
+      if(intro)intro.textContent='Start with the Bella + Canvas 3001 tee. Tap its card, then Customize this product.';
+      var productsPanel=document.getElementById('apPanelProducts');
+      if(productsPanel){
+        var result=element('aside','','ss-guide-result');result.hidden=true;
+        productsPanel.prepend(result);
+        var copy=element('span','');copy.setAttribute('role','status');
+        var shop=element('a','See my shirt');result.append(copy,shop);
+        function updateResult(){
+          var visible=state.products.filter(function(p){return !p.hidden;});
+          var running=state.jobs.some(function(j){return j.state==='running'||j.state==='queued';});
+          var message=running?'Your new gear is being made. This page updates when it’s ready.':
+            visible.length===1?'Your product is ready. Take a look in your private shop.':visible.length?'Your gear is ready in your private shop.':'';
+          result.hidden=!message;if(copy.textContent!==message)copy.textContent=message;
+          shop.hidden=running||!visible.length;
+          if(!shop.hidden){
+            shop.href=visible.length===1?productUrl(visible[0]):url('/collections/'+ADMIN);
+            shop.textContent=visible.length===1?'See my product':'Shop Store';
+          }
+        }
+        updateResult();document.addEventListener('ss:outreach-state',updateResult);
+      }
     }
     tip(currentPage());
     setTimeout(poll,5000);
