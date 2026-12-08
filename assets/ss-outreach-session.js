@@ -53,13 +53,37 @@
     var progressKey=page==='product'?'storefront':page;
     if(!state||(!replay&&state.tutorials.includes(progressKey)))return;
     var tips={
-      dashboard:['Explore as a member or a store owner','You’re the admin of Clearwater Sharks. Tap Admin on its card to make a product with your own logo. Tap Shop Store on any team to see what a member sees.'],
-      storefront:['Shop like a team member','Open a product to see its colors and sizes. In a real store, each person orders their own gear. Stella & Sage prints it and ships it directly to them, with free U.S. shipping.'],
-      admin:['Run the Clearwater Sharks store','Try running Clearwater Sharks. In Add Products, pick a garment and open Pro Builder. Choose Change Image to upload a logo or design. Tap Add to Store, then open your storefront to see the finished piece. Only you can see your additions.'],
-      product:['See what your members can order','Tap a color to preview it, then choose a size. If the item offers personalization, try a name or number. Members can buy one piece at a time in your real store.']
+      dashboard:['Your team stores','You’re the store admin for Clearwater Sharks. The other teams show you what it’s like to be a member.',[
+        ['Try running a store','Tap Admin on the Clearwater Sharks card to add a shirt with your own artwork.'],
+        ['Browse as a member','Tap Shop Store on any card to see the gear that team can order.']]],
+      admin:['Build the Sharks’ next shirt','Products shows the team’s current lineup. Here’s how to add something of your own.',[
+        ['Pick a garment','Tap Add Products, choose the Bella + Canvas 3001 tee, then tap Customize this product.'],
+        ['Make it yours','In Pro Builder, use Change Image to upload a logo. Tap Add to Store when you’re ready. Only you will see your new item.']]],
+      storefront:['Take a look around the store','This is the team shop your members would open from their dashboard.',[
+        ['Open an item','Tap a product photo to explore its colors, sizes and price.'],
+        ['How ordering works','In your real store, each person orders their own gear. Stella & Sage prints it and ships it to them.']]],
+      product:['Try the fit and colors','This is where a team member chooses their gear.',[
+        ['Preview a color','Tap a color swatch to see the garment, then select a size.'],
+        ['Personalize supported items','If this design offers a name or number, try those options here. Checkout is available in your real store.']]]
     };
-    if(!tips[page])return;
-    show(tips[page][0],tips[page][1]);
+    if(!tips[page] || document.querySelector('.ss-demo-guide[open]'))return;
+    var guide=tips[page], opener=document.activeElement;
+    var card=element('dialog','','ss-demo-guide');
+    card.setAttribute('aria-labelledby','ssGuideTitle');
+    var close=element('button','×','ss-guide-x');close.type='button';close.setAttribute('aria-label','Close');
+    var title=element('h2',guide[0]);title.id='ssGuideTitle';title.tabIndex=-1;title.autofocus=true;
+    card.append(element('p','Stella & Sage  /  Demo guide','ss-guide-brand'),close,title,element('p',guide[1],'ss-guide-intro'));
+    guide[2].forEach(function(step){
+      var row=element('div','','ss-guide-row');row.append(element('strong',step[0]),element('p',step[1]));card.append(row);
+    });
+    var done=element('button','Got it','ss-guide-done');done.type='button';card.append(done);
+    close.onclick=done.onclick=function(){card.close();};
+    card.addEventListener('click',function(e){
+      var r=card.getBoundingClientRect();
+      if(e.target===card&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))card.close();
+    });
+    card.addEventListener('close',function(){card.remove();if(opener&&opener.isConnected)opener.focus({preventScroll:true});},{once:true});
+    document.body.append(card);card.showModal();title.focus({preventScroll:true});
     if(!state.tutorials.includes(progressKey)){await api('tutorials/'+progressKey,{method:'POST'});state.tutorials.push(progressKey);}
   }
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
