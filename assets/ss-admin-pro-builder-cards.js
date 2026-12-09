@@ -516,14 +516,24 @@
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/card.webp'],
           pricing: [{price: '$' + data.price}], builderUrl: route + storeQuery
         };
+        var pilotCards = [bag];
+        if (data.tee_price) pilotCards.push({
+          id: 'aop257', name: 'All-over T-shirt', badge: 'All-over print',
+          categories: ['shirts'], personalize: false, fixedPrice: true,
+          hint: 'Front, back and both sleeves', sizes: 'S–XL',
+          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/tee-card.webp'],
+          pricing: [{price: '$' + data.tee_price}], builderUrl: route + storeQuery + '&product=tee'
+        });
         if (marker.hasAttribute('data-builder-only')) {
           injectStyles();
           var panel = marker.content.cloneNode(true);
-          panel.querySelector('.ap-product-list').appendChild(makeCard(bag));
+          pilotCards.forEach(function (item) {panel.querySelector('.ap-product-list').appendChild(makeCard(item));});
           var denied = $('#apStoreAccessDenied');
           if (denied) denied.replaceWith(panel);
-        } else if (!BUILDERS.some(function (b) { return b.id === bag.id; })) {
-          BUILDERS.splice(3, 0, bag);
+        } else {
+          pilotCards.forEach(function (item, index) {
+            if (!BUILDERS.some(function (b) {return b.id === item.id;})) BUILDERS.splice(3 + index, 0, item);
+          });
           renderCards(true);
         }
       }).catch(function () {});
