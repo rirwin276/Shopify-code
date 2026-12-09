@@ -70,7 +70,10 @@
     if(s.isProspectDemo){window.alert('You can post announcements after claiming your own store.');return}
     document.getElementById('apTabBtnAppearance')?.click();
     var field=document.querySelector('[data-a3-field="announcement"]');
-    if(field){window.requestAnimationFrame(function(){field.scrollIntoView({block:'center',behavior:'smooth'});field.focus({preventScroll:true})})}
+    if(field){window.requestAnimationFrame(function(){
+     var enabled=document.querySelector('[data-a3-field="show_announcement"]');if(enabled&&!enabled.checked)enabled.click();
+     field.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});field.focus({preventScroll:true});
+    })}
    });
    document.getElementById('apTabBtnMembers')?.addEventListener('click',function(){if(!loaded&&!busy)load()});
    document.addEventListener('ss-members-changed',function(){if(!s.isProspectDemo)load()});
