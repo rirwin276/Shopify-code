@@ -25,7 +25,7 @@
   return s;
  }
  var timers=new WeakMap();
- var durations={stadium:1950,championship:1800,velocity:1800,clean:550};
+ var durations={stadium:2550,championship:2350,velocity:1750,clean:650};
  function replay(doc,animation,manual){
   var hero=doc.querySelector(".ps-v3"),state=doc.getElementById("ss-private-store-state");if(!hero||!state)return;
   var selected=ANIM.includes(animation)?animation:state.dataset.logoAnimation;
@@ -46,9 +46,10 @@
   }
   // Decode the real image before animating it, including in a freshly loaded
   // appearance iframe. Superseded decode promises cannot restart an old effect.
-  if(logo&&typeof logo.decode==="function")logo.decode().then(start,function(){if(logo.complete&&logo.naturalWidth)start()});
-  else if(logo&&!logo.complete)logo.addEventListener("load",start,{once:true});
-  else start();
+  function fitted(){if(timers.get(hero)!==run)return;Promise.resolve(logoContrast(doc)).then(start,start)}
+  if(logo&&typeof logo.decode==="function")logo.decode().then(fitted,function(){if(logo.complete&&logo.naturalWidth)fitted()});
+  else if(logo&&!logo.complete)logo.addEventListener("load",fitted,{once:true});
+  else fitted();
  }
 
  // Match real product mockups, never an arbitrary second gallery image.
@@ -208,35 +209,82 @@
    setPair(initialInfo&&initialInfo.color,initialSrc);
   });
  }
- // Logo ink is sampled separately from the stored original. Only the visual
- // halo changes; product artwork, uploaded files and saved colors are untouched.
+
+ // Measure visible ink, not the uploaded canvas. The original image stays
+ // untouched; percentage offsets fit its visible bounds inside a stable box.
+ function measureLogoInk(data,w,h){
+  if(!data||w<1||h<1||data.length<w*h*4)return null;
+  var left=w,top=h,right=-1,bottom=-1,count=0,sum=0,solid=0;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+   var i=(y*w+x)*4,a=data[i+3];
+   if(a>=24){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++}
+   if(a>=190){sum+=.299*data[i]+.587*data[i+1]+.114*data[i+2];solid++}
+  }
+  if(count<Math.max(4,w*h*.0005)||right<left||bottom<top)return null;
+  // Keep antialiasing and fine lettering. A two-sample-pixel safety border
+  // also protects the edges of downsampled artwork.
+  left=Math.max(0,left-2);top=Math.max(0,top-2);
+  right=Math.min(w,right+3);bottom=Math.min(h,bottom+3);
+  return {left:left/w,top:top/h,width:(right-left)/w,height:(bottom-top)/h,ratio:w/h,luma:solid>=12?sum/solid:null};
+ }
+ function fitLogoInk(ink,w,h){
+  if(!ink||!(w>0&&h>0&&ink.width>0&&ink.height>0&&ink.ratio>0))return null;
+  // Reserve room for a small entrance overshoot. Wide artwork uses width;
+  // tall artwork uses height. Bound extreme zoom from tiny isolated pixels.
+  var scale=Math.min(w*.87/(ink.width*ink.ratio),h*.84/ink.height,4*w/ink.ratio,4*h);
+  var iw=scale*ink.ratio,ih=scale;
+  return {width:100*iw/w,height:100*ih/h,left:100*((w-iw*ink.width)/2-iw*ink.left)/w,top:100*((h-ih*ink.height)/2-ih*ink.top)/h};
+ }
  var inkRequests=new WeakMap();
  function logoContrast(doc){
-  var stage=doc.querySelector(".ps-v3 .ps-logo"),logo=stage&&stage.querySelector(".ps-logo-img");
-  if(!logo)return;
+  var stage=doc.querySelector(".ps-v3 .ps-logo"),logo=stage&&stage.querySelector(".ps-logo-img"),art=stage&&stage.querySelector(".ps-v3-art");
+  if(!logo||!art)return Promise.resolve();
   var source=logo.currentSrc||logo.getAttribute("src");
-  if(!source||inkRequests.get(stage)===source)return;
-  inkRequests.set(stage,source);
-  // Clear a legacy frame in case an older cached script already set it.
+  if(!source)return Promise.resolve();
+  var prior=inkRequests.get(stage);
+  if(prior&&prior.source===source)return prior.promise;
+  if(prior&&prior.observer)prior.observer.disconnect();
+  delete stage.dataset.inkFit;delete stage.dataset.inkContrast;
+  var run={source:source,observer:null,promise:null};
+  inkRequests.set(stage,run);
   if(stage.dataset.ssContrastApplied==="1"){stage.style.removeProperty("background");stage.style.removeProperty("border-color");stage.classList.remove("ss-logo-frame--dark");delete stage.dataset.ssContrastApplied}
-  try{
-   var u=new URL(source,doc.baseURI);
-   if(u.protocol!=="https:"&&u.origin!==window.location.origin)return;
-   if(u.hostname==="cdn.shopify.com"||u.pathname.includes("/cdn/shop/"))u.searchParams.set("width","96");
-   var probe=new Image();probe.crossOrigin="anonymous";
-   probe.onload=function(){
-    if(inkRequests.get(stage)!==source||!stage.isConnected)return;
-    try{
-     var canvas=doc.createElement("canvas");canvas.width=48;canvas.height=48;
-     var ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return;
-     ctx.drawImage(probe,0,0,48,48);var data=ctx.getImageData(0,0,48,48).data;
-     var sum=0,count=0;for(var i=0;i<data.length;i+=4){if(data[i+3]<190)continue;sum+=.299*data[i]+.587*data[i+1]+.114*data[i+2];count++}
-     if(count<12)return;
-     var mean=sum/count;stage.dataset.inkContrast=mean<76?"dark":mean>183?"light":"balanced";
-    }catch(e){}
-   };
-   probe.src=u.href;
-  }catch(e){}
+  run.promise=new Promise(function(resolve){
+   var finished=false,timer;
+   function finish(){if(finished)return;finished=true;clearTimeout(timer);resolve()}
+   timer=setTimeout(finish,1050);
+   try{
+    var u=new URL(source,doc.baseURI);
+    if(u.protocol!=="https:"&&u.origin!==window.location.origin){finish();return}
+    if(u.hostname==="cdn.shopify.com"||u.pathname.includes("/cdn/shop/"))u.searchParams.set("width","192");
+    var probe=new Image();probe.crossOrigin="anonymous";
+    probe.onload=function(){
+     // A failed, superseded or very slow sample must not resize artwork
+     // halfway through an entrance or while someone is already shopping.
+     if(finished||inkRequests.get(stage)!==run||!stage.isConnected){finish();return}
+     try{
+      var ratio=Math.min(1,192/Math.max(probe.naturalWidth,probe.naturalHeight));
+      var canvas=doc.createElement("canvas");canvas.width=Math.max(1,Math.round(probe.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(probe.naturalHeight*ratio));
+      var ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx){finish();return}
+      ctx.drawImage(probe,0,0,canvas.width,canvas.height);
+      var ink=measureLogoInk(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+      if(!ink){finish();return}
+      if(ink.luma!==null)stage.dataset.inkContrast=ink.luma<76?"dark":ink.luma>183?"light":"balanced";
+      function fit(){
+       if(inkRequests.get(stage)!==run||!stage.isConnected)return;
+       var f=fitLogoInk(ink,art.clientWidth,art.clientHeight);if(!f)return;
+       Object.keys(f).forEach(function(key){art.style.setProperty("--ss-ink-"+key,f[key].toFixed(4)+"%")});
+       stage.dataset.inkFit="true";
+      }
+      fit();
+      var win=doc.defaultView||window;
+      if(win.ResizeObserver){run.observer=new win.ResizeObserver(fit);run.observer.observe(art)}
+     }catch(e){/* CORS/decoding failure: use the normal, uncropped image. */}
+     finish();
+    };
+    probe.onerror=finish;probe.src=u.href;
+   }catch(e){finish()}
+  });
+  return run.promise;
  }
  function navigationBack(win){
   try{var entry=win.performance.getEntriesByType("navigation")[0];if(entry)return entry.type==="back_forward";return win.performance.navigation&&win.performance.navigation.type===2}catch(e){return false}
