@@ -116,7 +116,13 @@
                   data-config="{{ name_layer | json | escape }}"
                   data-product-id="{{ product.id }}"
                   data-initial-color="{{ product.selected_or_first_available_variant.option1 | escape }}">
-                  <canvas width="800" height="800" data-ss-name-canvas aria-label="{{ name_layer.label | escape }} name and artwork preview"></canvas>
+                  <div class="ss-area-preview-grid">
+                    <div class="ss-pers-mobile-dock" data-ss-pers-preview-dock>
+                      <span class="ss-pers-preview-caption">Live preview</span>
+                      <canvas width="800" height="800" data-ss-name-canvas aria-label="{{ name_layer.label | escape }} name and artwork preview"></canvas>
+                      <button type="button" class="ss-pers-preview-size" data-ss-pers-preview-size aria-expanded="false" hidden>View larger</button>
+                    </div>
+                    <div class="ss-area-mobile-fields">
                   <label for="AreaName-{{ product.id }}-{{ name_layer.area }}">Name to print</label>
                   <input id="AreaName-{{ product.id }}-{{ name_layer.area }}" type="text" name="properties[{{ name_layer.property_name | escape }}]"
                     aria-label="{{ name_layer.label | escape }} name ({% if name_layer.required %}required{% else %}optional{% endif %})"
@@ -147,6 +153,8 @@
                       autocomplete="off" placeholder="e.g. ERA"
                       pattern="(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.\-]+">
                     <button type="button" class="ss-area-removeline" data-ss-area-removeline>Remove second line</button>
+                  </div>
+                    </div>
                   </div>
                   <p data-ss-name-status role="status">Loading preview…</p>
                 </div>
@@ -217,8 +225,12 @@
             <span class="ss-pers-kicker">Personalize the Back</span>
             <p class="ss-pers-sub">Add your name and number — printed on the back in {{ ss_pers.font_label | default: 'our jersey style' }}.</p>
             <div class="ss-pers-grid">
-              <div class="ss-pers-preview">
-                <canvas class="ss-pers-canvas" data-ss-pers-canvas width="640" height="640" aria-label="Personalization preview"></canvas>
+              <div class="ss-pers-mobile-dock" data-ss-pers-preview-dock>
+                <span class="ss-pers-preview-caption">Live preview</span>
+                <div class="ss-pers-preview">
+                  <canvas class="ss-pers-canvas" data-ss-pers-canvas width="640" height="640" aria-label="Personalization preview"></canvas>
+                </div>
+                <button type="button" class="ss-pers-preview-size" data-ss-pers-preview-size aria-expanded="false" hidden>View larger</button>
               </div>
               <div class="ss-pers-fields">
                 <label class="ss-pers-label" for="PersName-{{ product.id }}">Name</label>
@@ -246,9 +258,9 @@
                   name="properties[Number]" data-ss-pers-number autocomplete="off"
                   maxlength="{{ ss_pers.max_number_len | default: 3 }}"
                   pattern="[0-9]{1,3}|[0-9](?:/|-)[0-9]" placeholder="e.g. 7 or 2/9">
-                <p class="ss-pers-note">Up to three digits, or two joined by / or &ndash; if a shirt is shared (2/9). Leave the name or the number blank if you don't want it — the preview is exactly what gets printed.</p>
               </div>
             </div>
+            <p class="ss-pers-note">Up to three digits, or two joined by / or &ndash; if a shirt is shared (2/9). Leave the name or the number blank if you don't want it — the preview is exactly what gets printed.</p>
           </div>
           {%- comment -%}
             Shown when a buyer leaves the name or the number blank. Leaving one
