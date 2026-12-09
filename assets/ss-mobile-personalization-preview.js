@@ -66,7 +66,7 @@
   queued=0;
   var v=viewportBox(),target=focusedCanvas();
   if(!target){
-   if(v.scale<=1.08){baseline.width=v.width;baseline.height=v.height}
+   if(v.scale<=1.08){if(Math.abs(baseline.width-v.width)>=45)baseline.height=0;baseline.width=v.width;baseline.height=Math.max(baseline.height,v.height)}
    hide();return;
   }
   var layoutHeight=Math.max(window.innerHeight,document.documentElement.clientHeight||0);
