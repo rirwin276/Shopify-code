@@ -13,6 +13,11 @@
   text.value=announcement;
   function message(t,error){status.textContent=t;status.dataset.error=String(!!error)}
   function allowed(){if(sample){alert('The launch kit uses your own store’s invitation link after you claim a store.');return false}if(!href){message('Your store invitation is unavailable. Refresh the page and try again.',true);return false}return true}
+  document.querySelectorAll('[data-launch-open]').forEach(function(button){button.addEventListener('click',function(){
+   document.getElementById('apShareClose')?.click();
+   document.getElementById('apTabBtnMembers')?.click();
+   requestAnimationFrame(function(){root.scrollIntoView({block:'start',behavior:'smooth'})});
+  })});
   root.querySelector('[data-launch-copy-btn]').addEventListener('click',async function(){
    if(!allowed())return;
    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text.value);message('Announcement copied.')}else{text.select();message('Select and copy the announcement.')}}catch(e){text.select();message('Select and copy the announcement.')}
@@ -70,7 +75,8 @@
     ctx.font='800 '+Math.round(w*.071)+'px system-ui,sans-serif';
     var lines=wrap(ctx,name,w*.87);var font=lines.length>2?w*.048:w*.071;
     ctx.font='800 '+Math.round(font)+'px system-ui,sans-serif';lines=wrap(ctx,name,w*.87);
-    var centerY=h*.36;lines.forEach(function(line,i){centered(ctx,line,centerY+(i-(lines.length-1)/2)*font*1.08,w*.88,font,w*.034,800,'#142638')});
+    if(lines.length>2){lines=[name];font=w*.05}
+    var centerY=h*.36;lines.forEach(function(line,i){centered(ctx,line,centerY+(i-(lines.length-1)/2)*font*1.08,w*.88,font,w*.025,800,'#142638')});
     centered(ctx,'YOUR STORE IS OPEN',h*.45,w*.9,w*.049,w*.032,850,'#142638');
     centered(ctx,'Custom gear for our group',h*.50,w*.87,w*.028,w*.02,600,'#536574');
     centered(ctx,'Scan to join and shop',h*.565,w*.88,w*.035,w*.025,750,'#142638');
