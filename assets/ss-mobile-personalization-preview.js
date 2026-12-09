@@ -22,6 +22,7 @@
   if(!root.querySelector('[data-ss-pers-preview-dock]')||!root.querySelector('[data-ss-pers-preview-size]'))return;
   root.setAttribute('data-ss-preview-inline','true');
   root.querySelector('[data-ss-pers-preview-size]').hidden=false;
+  var caption=root.querySelector('.ss-pers-preview-caption');if(caption)caption.hidden=false;
   setExpanded(root,false);
  }
  function scan(node){
