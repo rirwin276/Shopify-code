@@ -104,12 +104,13 @@
 {%- elsif is_admin_for_shop == false and is_super_admin == false and is_prospect_demo_candidate == false and is_booth_guest == false and is_outreach_demo == false -%}
 
 <div class="ap-auth-wrap">
-  <div class="ap-auth-card">
+  <div class="ap-auth-card" id="apStoreAccessDenied">
     <span class="ap-auth-icon">🚫</span>
     <h2>Access Denied</h2>
     <p>You don't have permission to manage <strong>{{ shop_handle }}</strong>.</p>
     <a href="{{ dashboard_url }}" class="ap-btn ap-btn--outline">← Back to Dashboard</a>
   </div>
+  {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, limited_entry: true, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo %}
 </div>
 
 {%- else -%}
