@@ -116,9 +116,20 @@
       if(currentPage()!=='product' && currentPage()!=='storefront'){
         var focus=node.querySelector('.ss-image-stage')||highlight;
         var r=focus.getBoundingClientRect();
-        var available=innerHeight-panel.offsetHeight-18;
-        if(r.top<12||r.bottom>available){
-          var y=Math.max(0,window.scrollY+r.top-Math.max(12,(available-Math.min(r.height,available))/2));
+        // Account for the two-row sticky admin navigation and the bottom
+        // walkthrough dock so the highlighted control is actually tappable.
+        var top=12;
+        var nav=document.querySelector('.ap-workspace-v3 .ap-main-tabs-wrap');
+        if(nav){
+          var stickyTop=Math.max(0,parseFloat(getComputedStyle(nav).top)||0);
+          top=stickyTop+12;
+          if(matchMedia('(max-width:850px)').matches&&!nav.contains(node))top+=nav.getBoundingClientRect().height;
+        }
+        var bottom=Math.max(top+1,innerHeight-panel.offsetHeight-18);
+        if(r.top<top||r.bottom>bottom){
+          var room=bottom-top;
+          var dest=top+Math.max(0,(room-Math.min(r.height,room))/2);
+          var y=Math.max(0,window.scrollY+r.top-dest);
           window.scrollTo({top:y,left:0,behavior:'instant'});
         }
       }
@@ -188,7 +199,7 @@
     }else if(step==='manage'&&page==='admin'){
       if(document.querySelector('#apPanelProducts.active')){
         title='4 / 6 · Add Products';copy='Choose Add Products to design new gear for your store.';actionText='Add Products';
-        target='[data-ap-open-tab="apTabBtnAddProducts"]';
+        target='#apTabBtnAddProducts';
       }else if(document.querySelector('#apPanelAddProducts.active')){
         title='4 / 6 · Add Products';copy='Browse the garment categories. Let’s start with a Bella + Canvas tee.';actionText='Choose this shirt';
         var all=document.querySelector('#apBuilderCategoryNav [data-category="all"]');if(all&&all.getAttribute('aria-pressed')!=='true')all.click();
