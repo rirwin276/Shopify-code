@@ -1,0 +1,68 @@
+
+/* Admin Powers v3 skin — all existing controls/IDs are retained. */
+.ap-workspace.ap-workspace-v3{padding:16px 20px 50px!important}
+.ap-workspace-v3 .ap-hero{padding:15px 18px!important;gap:12px!important;grid-template-columns:64px minmax(0,1fr) minmax(0,350px)!important;border-radius:13px!important;margin-bottom:13px!important}
+.ap-workspace-v3 .ap-hero .ap-hero-logo{width:64px!important;height:64px!important;border-radius:9px!important}
+.ap-workspace-v3 .ap-hero h1{font-family:Georgia,serif!important;font-size:clamp(24px,3vw,32px)!important;margin:0 0 4px!important}
+.ap-workspace-v3 .ap-hero-description,.ap-workspace-v3 .ap-hero-meta .ap-hero-pill:first-child,.ap-workspace-v3 .ap-hero-meta .ap-hero-pill:last-child{display:none!important}
+.ap-workspace-v3 .ap-hero-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+.ap-workspace-v3 .ap-hero-actions .ap-fr-zone{grid-column:1/-1}
+.ap-workspace-v3 .ap-hero-actions .ap-btn{font-size:11px!important;min-height:38px!important;padding:7px 5px!important;border-radius:7px!important}
+.ap-workspace-v3 .ap-main-card{grid-template-columns:185px minmax(0,1fr)!important;gap:14px!important}
+.ap-workspace-v3 .ap-main-tabs-wrap{padding:10px!important;background:#fffdf8!important;border:1px solid #ddd8cc!important;border-radius:12px!important}
+.ap-workspace-v3 .ap-main-tab-btn{border:1px solid transparent!important;border-radius:7px!important;min-height:43px!important;padding:8px 9px!important;font-size:12px!important;color:#172638!important}
+.ap-workspace-v3 .ap-main-tab-btn.active{background:#142638!important;color:#fff!important;border-color:#142638!important}
+.ap-workspace-v3 .ap-main-tab-btn.active .ap-tab-icon{color:#e7c986!important}
+.ap-workspace-v3 .ap-tab-icon{filter:none!important;display:grid!important;place-items:center;width:20px!important;height:20px!important}
+.ap-workspace-v3 .ap-v3-icon{width:19px;height:19px}
+.ap-workspace-v3 .ap-main-panel{background:#fffdf8!important;border-radius:12px!important;padding:19px!important}
+.ap-workspace-v3 .ap-panel-head{padding-bottom:13px!important;margin-bottom:14px!important}
+.ap-workspace-v3 .ap-panel-head h2{font-family:Georgia,serif!important;letter-spacing:-.04em!important}
+.ap-v3-advanced{margin-top:20px;border:1px solid #e3cfc3;border-radius:9px;background:#fff9f5;padding:12px}
+.ap-v3-advanced summary{color:#8b4131;font-weight:750;cursor:pointer}
+.ap-v3-danger-panel{padding-top:14px}
+@media(max-width:850px){
+ .ap-workspace-v3 .ap-main-card{display:block!important}
+ .ap-workspace-v3 .ap-main-tabs-wrap{position:sticky!important;top:var(--header-height,0px)!important;margin-bottom:10px!important;padding:5px!important;z-index:7!important;box-shadow:0 4px 12px #14263810!important}
+ .ap-workspace-v3 .ap-nav-caption{display:none!important}
+ .ap-workspace-v3 .ap-main-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;border:0!important;padding:0!important;overflow:visible!important}
+ .ap-workspace-v3 .ap-main-tab-btn{width:100%!important;min-width:0!important;min-height:54px!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;background:#f6f4ed!important;border-color:#e4dfd3!important;padding:6px 2px!important;text-align:center!important}
+ .ap-workspace-v3 .ap-main-tab-btn .ap-tab-label{font-size:11px!important;line-height:1.15!important;white-space:normal!important}
+}
+@media(max-width:720px){.ap-workspace.ap-workspace-v3{padding:10px 9px 25px!important}.ap-workspace-v3 .ap-hero{grid-template-columns:49px minmax(0,1fr)!important;gap:9px!important;padding:11px!important}.ap-workspace-v3 .ap-hero .ap-hero-logo{width:49px!important;height:49px!important}.ap-workspace-v3 .ap-hero h1{font-size:23px!important}.ap-workspace-v3 .ap-hero-actions{grid-column:1/-1;padding-top:7px!important}.ap-workspace-v3 .ap-main-panel{padding:12px!important}.ap-workspace-v3 .ap-main-tab-btn .ap-tab-label{font-size:10px!important}}
+/* Compact inline Appearance editor with a real, sandboxed interactive collection preview. */
+.ss-a3{--a3-navy:#142638;--a3-gold:#e7c986;--a3-border:#ded9ce;color:#172638}
+.ss-a3-grid{display:grid;grid-template-columns:minmax(210px,265px) minmax(0,1fr);align-items:start;gap:14px}
+.ss-a3-controls,.ss-a3-preview{min-width:0;border:1px solid var(--a3-border);border-radius:9px;background:#fff;padding:12px}
+.ss-a3-controls h3,.ss-a3-preview h3{font-size:15px!important;margin:0 0 9px!important;line-height:1.25!important}
+.ss-a3-controls fieldset{border:0;border-top:1px solid #e6e1d7;padding:12px 0;margin:0;min-width:0}
+.ss-a3-controls legend{font-size:12px;font-weight:800;padding:0 6px 0 0}
+.ss-a3-themes{display:grid;gap:5px}
+.ss-a3-theme{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 7px;min-height:53px;border:1px solid #d9d4ca;border-radius:7px;background:#fff;color:#172638;font-size:12px;cursor:pointer}
+.ss-a3-theme[aria-pressed=true]{border-color:#af8d46;background:#faf2df;box-shadow:inset 0 0 0 1px #d2b575}
+.ss-a3-theme i{width:47px;height:35px;border-radius:5px;flex:none;background:linear-gradient(145deg,#102333 30%,#17678e 31% 61%,#4eaca5 62%)}
+.ss-a3-theme[data-theme=minimal] i{background:linear-gradient(135deg,#f4f4ef 65%,#c1d6d2 66%)}
+.ss-a3-theme[data-theme=heritage] i{background:repeating-linear-gradient(135deg,#e8d7b6 0 5px,#f5eee0 5px 10px)}
+.ss-a3-theme[data-theme=night] i{background:radial-gradient(ellipse at 70% 40%,#267975,#0e1927 65%)}
+.ss-a3-theme[data-theme=coastal] i{background:linear-gradient(145deg,#d6f3ec,#539dbf)}
+.ss-a3-theme strong,.ss-a3-theme small{display:block}.ss-a3-theme small{font-size:10px;color:#637080}
+.ss-a3-colors{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ss-a3-colors label{display:grid;gap:4px;font-size:11px;font-weight:700}
+.ss-a3-colors input[type=color]{width:100%;height:35px;padding:3px;border:1px solid #d9d4ca;background:#fff;border-radius:6px;cursor:pointer}
+.ss-a3-colors output{font-size:10px;color:#637080;font-variant-numeric:tabular-nums}
+.ss-a3 p{font-size:12px;color:#637080;margin:6px 0}
+.ss-a3 label{font-size:12px}.ss-a3 input[type=text],.ss-a3 select{border:1px solid #d9d4ca;padding:7px 8px;border-radius:6px;background:#fff;color:#172638;min-height:39px;font:inherit;max-width:100%}
+.ss-a3 input[type=text]{width:100%;font-size:12px}.ss-a3 input[type=checkbox]{accent-color:#142638}
+.ss-a3-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.ss-a3-btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid #cec5b1;border-radius:7px;background:#fffdf8;color:#172638;font-size:12px;font-weight:750;min-height:40px;padding:8px 10px;cursor:pointer}
+.ss-a3-btn:hover{border-color:#ae8f4f}.ss-a3-btn:disabled{opacity:.6;cursor:default}.ss-a3-btn.primary{background:#142638;color:#fff;border-color:#142638}
+.ss-a3-preview-head{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+.ss-a3-preview-head h3{margin:0!important}
+.ss-a3-frame-wrap{width:100%;border:1px solid #d4d9dc;border-radius:8px;overflow:hidden;background:#f7f8f5;position:relative}
+.ss-a3-frame-wrap.mobile{max-width:390px;margin:auto}
+.ss-a3-frame{display:block;border:0;width:100%;height:min(650px,75dvh);min-height:400px}
+.ss-a3-preview-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ss-a3-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;margin-top:12px;border-top:1px solid #e2ded3}
+.ss-a3-footer>div{display:flex;gap:6px}.ss-a3-status{font-size:12px;color:#596879}.ss-a3-status[data-error=true]{color:#a32c22;font-weight:700}
+@media(max-width:1050px){.ss-a3-grid{grid-template-columns:minmax(180px,220px) minmax(0,1fr);gap:9px}.ss-a3-controls,.ss-a3-preview{padding:10px}}
+@media(max-width:720px){.ss-a3-grid{display:flex;flex-direction:column;gap:10px}.ss-a3-preview{order:0;width:100%}.ss-a3-controls{order:1;width:100%}.ss-a3-themes{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-a3-theme{min-height:48px;padding:6px 5px;gap:5px;font-size:11px}.ss-a3-theme i{width:35px}.ss-a3-theme small{font-size:9px}.ss-a3-frame{height:395px;min-height:0}.ss-a3-footer{position:sticky;bottom:0;background:#fffdf8;z-index:6;padding:9px 0 calc(7px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}.ss-a3-footer>div{flex:1;justify-content:flex-end}.ss-a3-btn{font-size:11px;min-height:38px}}
