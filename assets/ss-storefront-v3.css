@@ -245,7 +245,7 @@
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:50%;
   background:transparent;
 }
-#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="stadium"],[data-theme-v3="night"])) .ps-v3 .ps-logo[data-ink-contrast="dark"]::before{
+#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="stadium"],[data-theme-v3="night"],[data-theme-v3="heritage_classic"])) .ps-v3 .ps-logo[data-ink-contrast="dark"]::before{
   background:radial-gradient(ellipse at center,rgba(237,245,249,.96) 0%,rgba(229,240,244,.78) 36%,rgba(218,232,239,.44) 56%,transparent 80%);
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="minimal"],[data-theme-v3="heritage"],[data-theme-v3="coastal"])) .ps-v3 .ps-logo[data-ink-contrast="light"]::before{
@@ -343,7 +343,7 @@
   inset:14px!important;width:calc(100% - 28px)!important;height:calc(100% - 28px)!important;
   max-width:calc(100% - 28px)!important;max-height:calc(100% - 28px)!important;
 }
-#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="stadium"],[data-theme-v3="night"])) .ps-v3 .ps-logo[data-ink-contrast="dark"]::before{
+#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="stadium"],[data-theme-v3="night"],[data-theme-v3="heritage_classic"])) .ps-v3 .ps-logo[data-ink-contrast="dark"]::before{
   background:radial-gradient(ellipse closest-side,rgba(237,245,249,.9) 0%,rgba(229,240,244,.68) 40%,rgba(218,232,239,.3) 64%,transparent 98%);
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="minimal"],[data-theme-v3="heritage"],[data-theme-v3="coastal"])) .ps-v3 .ps-logo[data-ink-contrast="light"]::before{
@@ -459,4 +459,53 @@
  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .product-grid{isolation:isolate;position:relative;z-index:0}
  /* The guided tour has a bottom dock and positions its own highlights. */
  html.ss-tour-active #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .collection-wrapper > .ss-catalog-controls{position:relative!important;top:auto!important}
+}
+
+/* Six full-catalog appearances. Existing saved theme IDs are deliberately
+   unchanged. No product cards, account links, or access rules are replaced. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]){--v3-page:var(--v3-paper);background:var(--v3-page)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="stadium"]){--v3-paper:#e4efef;--v3-line:#ccdfe0;--v3-page:repeating-linear-gradient(125deg,transparent 0 65px,color-mix(in srgb,var(--ss-team-primary) 6%,transparent) 66px 69px,transparent 70px 120px),linear-gradient(150deg,#e4efef,#faf9f4)}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]){--v3-paper:#f3ebdb;--v3-card:#fffdf5;--v3-line:color-mix(in srgb,var(--ss-team-primary) 25%,#d5c9ac);--v3-page:repeating-linear-gradient(135deg,transparent 0 6px,#a7874510 6px 7px),#f3ebdb;--v3-hero:linear-gradient(135deg,#fbf7ea,#e7dfc8)}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="night"]){--v3-paper:#0f1d2c;--v3-card:#142638;--v3-line:color-mix(in srgb,var(--ss-team-secondary) 32%,#253c50);--v3-page:radial-gradient(ellipse at 15% 16%,color-mix(in srgb,var(--ss-team-primary) 30%,#081522),transparent 55%),linear-gradient(155deg,#0a1624,#14283a 65%,#081522)}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="coastal"]){--v3-paper:#e3f5f1;--v3-card:#faffff;--v3-line:color-mix(in srgb,var(--ss-team-secondary) 28%,#cfdfdf);--v3-page:repeating-linear-gradient(155deg,transparent 0 90px,color-mix(in srgb,var(--ss-team-secondary) 9%,transparent) 92px 100px,transparent 102px 170px),linear-gradient(180deg,#ebf8f4,color-mix(in srgb,var(--ss-team-primary) 16%,#f6fffc),#ebf8f4)}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]){--v3-paper:#f6f8f9;--v3-card:#fff;--v3-ink:#172a38;--v3-line:color-mix(in srgb,var(--ss-team-primary) 12%,#dde3e5);--v3-page:linear-gradient(180deg,#f6f8f9,#fff 50%,#f6f8f9);--v3-hero:linear-gradient(180deg,#fff,#fbfcfc);--v3-hero-ink:#172a38}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]){--v3-paper:#f0e7d3;--v3-card:#fffdf6;--v3-line:color-mix(in srgb,var(--ss-team-primary) 27%,#d5c6aa);--v3-page:repeating-linear-gradient(90deg,transparent 0 47px,#9a78420b 48px 49px,transparent 50px 96px),linear-gradient(180deg,#f0e7d3,#fcf8ef 45%,#eee3ce);--v3-hero:linear-gradient(100deg,color-mix(in srgb,var(--ss-team-primary) 30%,#152536),color-mix(in srgb,var(--ss-team-primary) 45%,#152536));--v3-hero-ink:#fff4dc;--v3-ink:#263548;--v3-muted:#645b4a}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"][data-heading-style="theme"]){--v3-head:Graduate,Georgia,serif}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-v3-catalog-heading{padding-left:11px;border-left:4px solid var(--ss-team-secondary)}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .collection-wrapper > .ss-catalog-controls:not([hidden]){background:var(--v3-paper)!important;border-bottom:1px solid var(--v3-line)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="stadium"]) .ss-private-catalog .product-grid__item{border-top:3px solid var(--ss-team-primary)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="stadium"]) .ss-private-catalog .product-grid__item:nth-child(2n){border-top-color:var(--ss-team-secondary)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]) .ps-v3 .ps-hero-card{border-radius:2px!important;border-top:4px solid var(--ss-team-primary)!important;border-bottom-width:1px!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]) .ps-v3 .ps-hero-card:before,#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="coastal"]) .ps-v3 .ps-hero-card:before,#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ps-v3 .ps-hero-card:before{background:none}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]) .ss-private-catalog .product-grid__item,#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-private-catalog .product-grid__item{border-radius:2px!important;padding:5px!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]) .ss-private-catalog .ss-image-stage,#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-private-catalog .ss-image-stage{border:1px solid var(--v3-line)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]) .ss-private-catalog .ss-info-deck,#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-private-catalog .ss-info-deck{padding-inline:6px!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="night"]) .ss-private-catalog .product-grid__item{border-radius:12px!important;box-shadow:0 7px 18px #0004!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="night"]) .ss-private-catalog .ss-image-stage{background:#e9eeee!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="night"]) .ss-private-catalog .ss-card-shell .ss-price{color:color-mix(in srgb,var(--ss-team-secondary) 50%,#ffffff)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="coastal"]) .ss-private-catalog .product-grid__item{border-radius:13px!important;border-bottom:3px solid color-mix(in srgb,var(--ss-team-secondary) 65%,#fff)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ps-v3 .ps-hero-card{border-radius:2px!important;border:3px double color-mix(in srgb,var(--ss-team-secondary) 60%,#d6b881)!important;border-bottom:5px double #ddbd82!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ps-v3 .ps-btn-solid{background:#f1e2bf!important;color:#152638!important;border-color:#e0c187!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ps-v3-benefits,#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-private-catalog .collection-wrapper > .ss-catalog-controls:not([hidden]){border-bottom:3px double var(--v3-line)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-v3-catalog-heading{border-left:0;border-bottom:3px double var(--v3-line);padding:0 0 8px}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-category-tab{border-radius:2px!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-private-catalog .product-grid__item{box-shadow:inset 0 0 0 2px #fff9ea,0 3px 9px #604a2210!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-private-catalog .ss-image-stage{border-bottom:3px double var(--v3-line)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-private-catalog .ss-meta-row{border-top:3px double var(--v3-line)}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ps-v3 .ps-hero-card{border-radius:2px!important;border:0!important;border-bottom:2px solid var(--ss-team-primary)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ps-v3-benefits{border-width:0 0 1px;background:transparent}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ss-v3-catalog-heading{border:0;padding-left:0}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ss-category-tab{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ss-category-tab.active{background:transparent!important;color:var(--v3-ink)!important;border-bottom-color:var(--ss-team-primary)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ss-private-catalog .product-grid__item{border-radius:2px!important;box-shadow:none!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ss-private-catalog .ss-image-stage{background:#f4f6f7!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-hero-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo{width:min(100%,490px)!important;height:var(--ss-logo-height,clamp(220px,28vw,330px))!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-art .ps-logo-img{inset:5%!important;width:90%!important;height:90%!important;max-width:90%!important;max-height:90%!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo[data-ink-fit="true"] .ps-v3-art .ps-logo-img{inset:auto!important;left:var(--ss-ink-left)!important;top:var(--ss-ink-top)!important;width:var(--ss-ink-width)!important;height:var(--ss-ink-height)!important;max-width:none!important;max-height:none!important;object-fit:fill!important}
+@media(max-width:768px){
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-hero-card{grid-template-columns:minmax(0,1fr)!important;padding-inline:9px!important}
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo{width:100%!important;max-width:100%!important;height:var(--ss-logo-height,clamp(200px,30dvh,260px))!important}
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-v3-catalog-heading{padding-left:8px}
+ #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) .ss-v3-catalog-heading,#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]) .ss-v3-catalog-heading{padding-left:0}
 }
