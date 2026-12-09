@@ -1,4 +1,13 @@
-{% comment %}Inline appearance workspace. Render only inside the existing authorized Admin Powers branch.{% endcomment %}
+{% doc %}
+  Inline appearance workspace for the already authorized Admin Powers branch.
+  @param {string} shop_handle - Current authorized store handle.
+  @param {object} shop_meta - Current store metaobject.
+  @param {string} store_name - Store display name.
+  @param {string} logo_src - Current logo image URL.
+  @param {string} store_url - Authorized storefront URL.
+  @param {boolean} is_outreach - Isolated public demo mode.
+  @param {boolean} is_prospect - Unclaimed prospect preview.
+{% enddoc %}
 {% assign a3_saved = shop_meta.storefront_settings.value | default: shop_meta.storefront_settings %}
 {% assign a3_collection_handle = shop_meta.collection_handle.value | default: shop_handle %}
 {% assign a3_collection = collections[a3_collection_handle] %}
