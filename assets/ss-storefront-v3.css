@@ -100,3 +100,79 @@
 /* Interactive swatches are a sibling of the card link, not nested buttons. */
 #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-card-shell:has([data-ss-interactive-swatches]) .ss-link-wrapper{height:auto!important;flex:1 1 auto!important;min-height:0}
 #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-card-shell .ss-swatch-row[data-ss-interactive-swatches]{flex:none!important}
+
+/* V3 owns the whole hero grid. The old template's rail counted action
+   buttons, and its more-specific :has() selector reserved a phantom column
+   on phones. Explicit grid areas prevent implicit tracks and make the logo
+   and text span the entire mobile hero, including in the live preview. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-hero-card {
+  grid-template-areas:"copy logo" "actions logo"!important;
+  grid-auto-columns:minmax(0,1fr)!important;
+  grid-auto-rows:auto!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo {
+  grid-area:logo!important;
+  justify-self:center!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-copy {
+  grid-area:copy!important;
+  max-width:100%!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-action-panel {
+  grid-area:actions!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-title {
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  hyphens:none;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-admin-bar #psShareStoreBtn {
+  color:#f4f0e7!important;background:transparent!important;border:1px solid #ffffff42!important;box-shadow:none!important;
+}
+@media(max-width:768px){
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-hero-card{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto!important;
+    grid-template-areas:"logo" "copy" "actions"!important;
+    justify-items:center!important;
+    align-items:center!important;
+    gap:6px!important;
+    padding:12px 12px 15px!important;
+  }
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo{
+    width:min(88%,218px)!important;
+    height:clamp(134px,20dvh,173px)!important;
+    max-width:100%!important;
+    margin:0 auto!important;
+  }
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-copy{
+    justify-self:stretch!important;
+    width:100%!important;
+    max-width:100%!important;
+    text-align:center!important;
+    align-self:center!important;
+  }
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-title{
+    width:100%!important;
+    max-width:none!important;
+    font-size:clamp(25px,7.7vw,40px)!important;
+    line-height:1.02!important;
+    letter-spacing:-.035em!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    text-align:center!important;
+  }
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-eyebrow{
+    max-width:100%;justify-content:center!important;white-space:normal;
+  }
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-sub:not([hidden]){
+    width:100%!important;max-width:50ch!important;margin:6px auto!important;
+  }
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-action-panel{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    justify-content:center!important;align-self:center!important;
+  }
+  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-action-panel .ps-btn{
+    min-width:0!important;max-width:100%!important;padding-inline:12px!important;
+  }
+}
