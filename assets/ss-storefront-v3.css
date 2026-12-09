@@ -347,3 +347,32 @@
 }
 
 #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-swatch-select.ss-swatch-named{width:auto;max-width:100%;border-radius:6px;padding:4px 6px;min-height:30px;height:auto;white-space:normal}
+
+/* Image gestures must not be native link gestures on mobile Safari. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell:has([data-ss-image-touch]) > .ss-link-wrapper{
+  height:auto!important;flex:1 1 auto!important;min-height:0;position:relative;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell > .ss-image-stage[data-ss-image-touch]{
+  flex:none;width:100%;position:relative;touch-action:pan-y pinch-zoom;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-image-stage[data-ss-image-touch] :is(img,svg,.ss-master-box,.ss-image-layers,.ss-zone-box){
+  pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  -webkit-user-drag:none;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-card-image-hit{
+  appearance:none;-webkit-appearance:none;position:absolute;inset:0;z-index:20;
+  display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;
+  border-radius:0;background:transparent;box-shadow:none;cursor:pointer;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;touch-action:pan-y pinch-zoom;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-card-image-hit:focus-visible{
+  outline:2px solid var(--ss-team-primary);outline-offset:-4px;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell:has([data-ss-image-touch]):active{transform:none!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-shirt-img{transition:opacity .16s cubic-bezier(.2,.65,.25,1)!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-img-secondary{z-index:2;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-shirt-img{transition:none!important}
+}
