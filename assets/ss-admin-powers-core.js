@@ -674,6 +674,7 @@
     } finally {
       btnAdd.disabled = false; btnRemove.disabled = false;
       if(btnRemoveAdmin) btnRemoveAdmin.disabled = false;
+      document.dispatchEvent(new CustomEvent('ss-members-changed'));
     }
   }
 
