@@ -2,7 +2,7 @@
 /* Shared storefront presentation helpers. No product or checkout writes. */
 (function(){
  "use strict";
- var THEME=["stadium","minimal","heritage","night","coastal"], ANIM=["stadium","championship","velocity","clean","off"], HEAD=["theme","athletic","modern","varsity"];
+ var THEME=["stadium","minimal","heritage","night","coastal","heritage_classic"], ANIM=["stadium","championship","velocity","clean","off"], HEAD=["theme","athletic","modern","varsity"];
  function color(v,f){return /^#[a-f0-9]{6}$/i.test(String(v||""))?String(v).toLowerCase():f}
  function contrast(hex){var n=[1,3,5].map(function(i){var x=parseInt(hex.slice(i,i+2),16)/255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return n[0]*.2126+n[1]*.7152+n[2]*.0722>.179?"#111111":"#ffffff"}
  function normalize(s){
@@ -231,9 +231,15 @@
   if(!ink||!(w>0&&h>0&&ink.width>0&&ink.height>0&&ink.ratio>0))return null;
   // Reserve room for a small entrance overshoot. Wide artwork uses width;
   // tall artwork uses height. Bound extreme zoom from tiny isolated pixels.
-  var scale=Math.min(w*.87/(ink.width*ink.ratio),h*.84/ink.height,4*w/ink.ratio,4*h);
+  var scale=Math.min(w*.89/(ink.width*ink.ratio),h*.87/ink.height,4*w/ink.ratio,4*h);
   var iw=scale*ink.ratio,ih=scale;
   return {width:100*iw/w,height:100*ih/h,left:100*((w-iw*ink.width)/2-iw*ink.left)/w,top:100*((h-ih*ink.height)/2-ih*ink.top)/h};
+ }
+ function logoStageHeight(ink,w,mobile){
+  if(!ink||!(w>0&&ink.width>0&&ink.height>0&&ink.ratio>0))return null;
+  var shape=ink.width*ink.ratio/ink.height;
+  var lo=mobile?134:190,hi=mobile?Math.min(305,w*.98):365;
+  return Math.round(Math.min(Math.max(lo,hi),Math.max(lo,w*.89/(shape*.87))));
  }
  var inkRequests=new WeakMap();
  function logoContrast(doc){
@@ -244,7 +250,7 @@
   var prior=inkRequests.get(stage);
   if(prior&&prior.source===source)return prior.promise;
   if(prior&&prior.observer)prior.observer.disconnect();
-  delete stage.dataset.inkFit;delete stage.dataset.inkContrast;
+  delete stage.dataset.inkFit;delete stage.dataset.inkContrast;stage.style.removeProperty("--ss-logo-height");
   var run={source:source,observer:null,promise:null};
   inkRequests.set(stage,run);
   if(stage.dataset.ssContrastApplied==="1"){stage.style.removeProperty("background");stage.style.removeProperty("border-color");stage.classList.remove("ss-logo-frame--dark");delete stage.dataset.ssContrastApplied}
@@ -272,6 +278,9 @@
       if(ink.luma!==null)stage.dataset.inkContrast=ink.luma<76?"dark":ink.luma>183?"light":"balanced";
       function fit(){
        if(inkRequests.get(stage)!==run||!stage.isConnected){if(run.observer)run.observer.disconnect();return}
+       var win=doc.defaultView||window;
+       var desired=logoStageHeight(ink,stage.clientWidth,win.matchMedia("(max-width:768px)").matches);
+       if(desired&&stage.style.getPropertyValue("--ss-logo-height")!==desired+"px")stage.style.setProperty("--ss-logo-height",desired+"px");
        var f=fitLogoInk(ink,art.clientWidth,art.clientHeight);if(!f)return;
        Object.keys(f).forEach(function(key){art.style.setProperty("--ss-ink-"+key,f[key].toFixed(4)+"%")});
        stage.dataset.inkFit="true";
