@@ -96,3 +96,7 @@
 .ps-v3.ss-v3-playing:is([data-animation="stadium"],[data-animation="championship"]) .ps-v3-logo-ring{animation:ss-v3-ring 1.6s .55s ease-out both}
 .ps-v3.ss-v3-playing:is([data-animation="stadium"],[data-animation="championship"]) .ps-v3-ring-two{animation-delay:.78s}
 @media(prefers-reduced-motion:reduce){.ps-v3:not(.ss-v3-manual-motion) *{animation:none!important;transition:none!important}}
+
+/* Interactive swatches are a sibling of the card link, not nested buttons. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-card-shell:has([data-ss-interactive-swatches]) .ss-link-wrapper{height:auto!important;flex:1 1 auto!important;min-height:0}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-card-shell .ss-swatch-row[data-ss-interactive-swatches]{flex:none!important}
