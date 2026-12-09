@@ -86,6 +86,7 @@
 {{ 'ss-admin-powers.css' | asset_url | stylesheet_tag }}
 {{ 'ss-admin-workspace.css' | asset_url | stylesheet_tag }}
 {{ 'ss-admin-v3.css' | asset_url | stylesheet_tag }}
+{{ 'ss-store-community.css' | asset_url | stylesheet_tag }}
 {{ 'ss-store-welcome.css' | asset_url | stylesheet_tag }}
 
 
@@ -374,6 +375,7 @@
         <div class="ap-qr-box">
           <div id="ap-qrcode"></div>
           <p class="ap-helper">Best for flyers, team meetings, sign-up tables, or handing your phone to a parent. QR access is member-only.</p>
+          {% unless is_booth_guest %}<button type="button" class="ap-btn ap-btn--primary" data-launch-open>Open launch kit</button>{% endunless %}
         </div>
       </div>
     </div>
@@ -808,12 +810,32 @@
     <div id="apPanelMembers" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMembers">
       <div class="ap-panel-head">
         <div>
-          <span class="ap-panel-kicker">Access</span>
+          <span class="ap-panel-kicker">Community</span>
           <h2>Members</h2>
           <p>Add shoppers or admins. Members can buy from the store; admins can help manage it.</p>
         </div>
       </div>
 
+
+      {% unless is_booth_guest %}
+      <section class="ss-community" data-ss-community-admin aria-label="Your store community">
+        <div class="ss-community-head"><div><h3>Your community</h3><p>Manage the people who shop here, not their orders or spending.</p></div><button type="button" class="ap-btn ap-btn--primary ap-btn--sm" data-community-invite>+ Invite</button></div>
+        <div class="ss-community-stats"><div><small>Community members</small><strong data-community-total>—</strong></div><div><small>Store admins</small><strong data-community-admins>—</strong></div></div>
+        <label class="ap-label" for="ssCommunitySearch">Search members</label><input class="ss-community-search" id="ssCommunitySearch" data-community-search type="search" placeholder="Name or email" autocomplete="off">
+        <p class="ss-community-status" data-community-status role="status" aria-live="polite">Open Members to load your community.</p>
+        <div data-community-list></div>
+        <div class="ss-community-tools"><button type="button" class="ap-btn ap-btn--outline ap-btn--sm" data-community-refresh>Refresh</button><button type="button" class="ap-btn ap-btn--outline ap-btn--sm" data-community-announce>Post store announcement</button></div>
+      </section>
+      <section class="ss-launch-kit" data-ss-launch-kit>
+        <h3>Store launch kit</h3><p>Ready-to-share artwork using your store name, logo and member invitation QR code.</p>
+        <div class="ss-launch-actions"><button type="button" class="ap-btn ap-btn--primary ap-btn--sm" data-launch-image="flyer">Get printable flyer</button><button type="button" class="ap-btn ap-btn--outline ap-btn--sm" data-launch-image="social">Get social graphic</button></div>
+        <label class="ap-label" for="ssLaunchCopy">Team announcement</label><textarea id="ssLaunchCopy" data-launch-copy aria-label="Ready-to-send team announcement"></textarea>
+        <div class="ss-launch-actions"><button type="button" class="ap-btn ap-btn--outline ap-btn--sm" data-launch-copy-btn>Copy announcement</button></div>
+        <p class="ss-launch-status" data-launch-status role="status" aria-live="polite">Share only with the people you want to invite. Nothing is sent automatically.</p>
+      </section>
+      {% endunless %}
+
+      <h3 class="ap-label">Manage access by email</h3>
       <div class="ap-form-group">
         <label class="ap-label" for="apInputEmails">Member emails</label>
         <textarea id="apInputEmails" class="ap-textarea" placeholder="alice@example.com, bob@example.com..."></textarea>
@@ -1001,6 +1023,8 @@
   <script src="{{ 'ss-prospect-admin-demo.js' | asset_url }}" defer></script>
 {%- endif -%}
 <script src="{{ 'ss-admin-powers-core.js' | asset_url }}" defer></script>
+<script src="{{ 'ss-store-community.js' | asset_url }}" defer></script>
+<script src="{{ 'ss-store-launch-kit.js' | asset_url }}" defer></script>
 <script src="{{ 'ss-admin-workspace.js' | asset_url }}" defer></script>
 <script src="{{ 'ss-store-welcome.js' | asset_url }}" defer></script>
 {%- unless is_prospect_demo_candidate or is_booth_guest or is_outreach_demo -%}
