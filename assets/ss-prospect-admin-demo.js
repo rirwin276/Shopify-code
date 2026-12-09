@@ -167,7 +167,11 @@
       intro.innerHTML = '<span>Store Customizer</span><h2>Make this storefront yours</h2>' +
         '<p>These are the real appearance controls. Change anything you like.</p>';
       settings.insertBefore(intro, settings.firstChild);
-      if (!appearance) {
+      if (document.getElementById('apPanelAppearance')) {
+        intro.innerHTML='<span>Store appearance</span><h2>Make this storefront yours</h2><p>Open Store Appearance to customize the colors, theme and logo entrance.</p>';
+        var openAppearance=document.createElement('button');openAppearance.type='button';openAppearance.className='ap-btn ap-btn--primary';openAppearance.textContent='Store Appearance';
+        openAppearance.addEventListener('click',function(){document.getElementById('apTabBtnAppearance').click();});settings.appendChild(openAppearance);
+      } else if (!appearance) {
         var wait = document.createElement('div');
         wait.className = 'ap-demo-appearance-wait';
         wait.textContent = 'Loading the Store Customizer…';
