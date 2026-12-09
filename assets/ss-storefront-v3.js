@@ -242,7 +242,7 @@
  function logoStageHeight(ink,w,mobile){
   if(!ink||!(w>0&&ink.width>0&&ink.height>0&&ink.ratio>0))return null;
   var shape=ink.width*ink.ratio/ink.height;
-  var lo=mobile?134:190,hi=mobile?Math.min(305,w*.98):365;
+  var lo=mobile?105:190,hi=mobile?Math.min(184,w*.98):365;
   return Math.round(Math.min(Math.max(lo,hi),Math.max(lo,w*.89/(shape*.87))));
  }
  var inkRequests=new WeakMap();
