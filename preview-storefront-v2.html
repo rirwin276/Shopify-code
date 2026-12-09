@@ -292,7 +292,7 @@ function tab(id,updateHash=true){
 }
 function navigate(view,updateHash=true){
  if((view==="admin"||view==="appearance")&&previewRole==="member")setRole("admin");
- if(view==="appearance"){view="admin";currentTab="appearance"}else if(view==="admin")currentTab="products";
+ if(view==="appearance"){view="admin";currentTab="appearance"}else if(view==="admin"&&updateHash)currentTab="products";
  currentView=["store","dashboard","admin"].includes(view)?view:"store";document.body.dataset.view=currentView;
  for(const name of ["store","dashboard","admin"])$("#"+name+"Screen").hidden=name!==currentView;
  if(currentView==="store"){movePreview("#storeMount");refreshProducts();replay(false,false)}else if(currentView==="admin")tab(currentTab,false);
