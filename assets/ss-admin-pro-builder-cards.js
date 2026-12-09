@@ -500,6 +500,35 @@
     return added;
   }
 
+  function loadBagPilot() {
+    var marker = $('#apAllOverPrintPilot');
+    if (!marker) return;
+    var route = '/apps/ss/admin/product-lab/all-over-bag/';
+    var storeQuery = '?store=' + encodeURIComponent(marker.dataset.store);
+    fetch(route + 'available' + storeQuery, {cache: 'no-store'})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || data.available !== true || !data.price) return;
+        var bag = {
+          id: 'aop262', name: 'Drawstring bag', badge: 'All-over print',
+          categories: ['accessories'], personalize: false, fixedPrice: true,
+          hint: 'One pattern across both sides',
+          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/card.webp'],
+          pricing: [{price: '$' + data.price}], builderUrl: route + storeQuery
+        };
+        if (marker.hasAttribute('data-builder-only')) {
+          injectStyles();
+          var panel = marker.content.cloneNode(true);
+          panel.querySelector('.ap-product-list').appendChild(makeCard(bag));
+          var denied = $('#apStoreAccessDenied');
+          if (denied) denied.replaceWith(panel);
+        } else if (!BUILDERS.some(function (b) { return b.id === bag.id; })) {
+          BUILDERS.splice(3, 0, bag);
+          renderCards(true);
+        }
+      }).catch(function () {});
+  }
+
   function fetchDynamicCatalog() {
     if (ssap().isOutreachDemo) {
       // Browse the same public catalog, but launch() still delegates to the
@@ -1072,7 +1101,7 @@
     card.setAttribute('data-ss-builder-categories', builderCategories(b).join(' '));
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', 'Preview ' + b.name);
+    card.setAttribute('aria-label', (b.builderUrl ? 'Design ' : 'Preview ') + b.name);
 
     var media = document.createElement('div');
     media.className = 'ss-cat__media';
@@ -1103,13 +1132,17 @@
     info.className = 'ss-cat__info';
     info.innerHTML =
       '<div class="ss-cat__name">' + esc(b.name) + '</div>' +
-      '<div class="ss-cat__price">From ' + esc(fmtPrice(frontPrice(b))) + '</div>' +
+      '<div class="ss-cat__price">' + (b.fixedPrice ? '' : 'From ') + esc(fmtPrice(frontPrice(b))) + '</div>' +
       '<div class="ss-cat__hint">' + esc(b.hint) + '</div>';
 
     card.appendChild(media);
     card.appendChild(info);
 
-    function activate() { card.focus(); openModal(b); }
+    function activate() {
+      card.focus();
+      if (b.builderUrl) window.location.assign(b.builderUrl);
+      else openModal(b);
+    }
     card.addEventListener('click', activate);
     card.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
@@ -1209,6 +1242,7 @@
 
   /* ─── Boot ──────────────────────────────────────────────────────────────── */
   function boot() {
+    loadBagPilot();
     var tries = 0;
     var pricesRequested = false;
     var catalogRequested = false;

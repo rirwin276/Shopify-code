@@ -103,6 +103,8 @@
    if(!link||!photo||!stage)return;
    initializedCards.add(card);
    var media=Array.from(card.querySelectorAll("[data-ss-card-media] [data-ss-media-src]")).map(function(n){return{src:n.dataset.ssMediaSrc,alt:n.dataset.ssMediaAlt||""}});
+   // The bag publisher verifies the studio, on-model and rear images in this order.
+   var bagModel=media.length>=2 && media[0].alt==="Drawstring bag, front view" && media[1].alt==="Drawstring bag worn by a model" ? media[1] : null;
    var pairs=cardPairs(media,doc.baseURI),initialSrc=photo.getAttribute("src")||photo.src;
    var initialInfo=pairs.byImage.get(imageKey(initialSrc,doc.baseURI)),preferred=initialInfo?initialInfo.side:"front";
    var secondary=card.querySelector(".ss-img-secondary"),toggle=doc.createElement("button"),alternate=null,shown=false,holdTimer=null,gesture=null,suppressUntil=0,revision=0,loaded=false,hovered=false,wantsView=false;
@@ -117,14 +119,20 @@
    card.insertBefore(stage,link);
    stage.appendChild(hit);
    function now(){return Date.now()}
-   function label(){toggle.textContent=shown?(alternate&&alternate.side==="back"?"Front ↻":"Back ↻"):(alternate&&alternate.side==="front"?"Front ↻":"Back ↻");toggle.setAttribute("aria-label",shown?"Return to original product view":"View "+(alternate?alternate.side:"other side")+" of selected color");toggle.setAttribute("aria-pressed",String(shown))}
+   function label(){
+    if(bagModel){
+     toggle.textContent=shown?"Front ↻":"On model ↻";
+     toggle.setAttribute("aria-label",shown?"Show the front of the bag":"Show the bag on a model");
+     toggle.setAttribute("aria-pressed",String(shown));return;
+    }
+    toggle.textContent=shown?(alternate&&alternate.side==="back"?"Front ↻":"Back ↻"):(alternate&&alternate.side==="front"?"Front ↻":"Back ↻");toggle.setAttribute("aria-label",shown?"Return to original product view":"View "+(alternate?alternate.side:"other side")+" of selected color");toggle.setAttribute("aria-pressed",String(shown))}
    function show(value){
     shown=!!(value&&alternate&&loaded);card.classList.toggle("ss-show-other-side",shown);label();
    }
    function cancelHold(){if(holdTimer!==null){win.clearTimeout(holdTimer);holdTimer=null}}
    function warmAlternate(){if(secondary&&alternate&&!loaded){secondary.loading="eager"}}
    function setPair(color,src){
-    revision++;var version=revision;cancelHold();gesture=null;wantsView=false;show(false);loaded=false;alternate=oppositeSide(pairs,src,color,doc.baseURI);
+    revision++;var version=revision;cancelHold();gesture=null;wantsView=false;show(false);loaded=false;alternate=bagModel?{src:bagModel.src,side:"on model"}:oppositeSide(pairs,src,color,doc.baseURI);
     toggle.hidden=!alternate;stage.toggleAttribute("data-ss-side-ready",!!alternate);label();
     if(!alternate)return;
     if(!secondary){secondary=doc.createElement("img");secondary.className="ss-shirt-img ss-img-secondary";secondary.alt="";secondary.setAttribute("aria-hidden","true");card.querySelector(".ss-image-layers").appendChild(secondary)}
@@ -183,7 +191,7 @@
    }
    // Only display a side control when a verified alternate actually exists.
    var hasPairs=Array.from(pairs.byColor.values()).some(function(p){return p.front&&p.back});
-   if(!hasPairs)return;
+   if(!hasPairs&&!bagModel)return;
    if(!row){row=doc.createElement("div");row.className="ss-swatch-row";row.dataset.ssInteractiveSwatches="true";link.after(row)}
    row.appendChild(toggle);
    toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;wantsView=loaded?!shown:!wantsView;if(loaded)show(wantsView);else warmAlternate()});
