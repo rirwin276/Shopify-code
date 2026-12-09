@@ -56,8 +56,11 @@
       const sizes = [...new Set(product.variants.map(variant => variant.size))];
       const sizeLabel = card.querySelector('.ss-sizes');
       if (sizeLabel) sizeLabel.textContent = sizes.length > 1 ? sizes[0]+'–'+sizes[sizes.length-1] : sizes[0];
-      const swatches = card.querySelector('.ss-swatch-row');
+      card.querySelector('.ss-card-shell')?.classList.remove('ss-swatch-selected');
+      let swatches = card.querySelector('.ss-swatch-row');
+      if (!swatches) { swatches=document.createElement('div');swatches.className='ss-swatch-row';card.querySelector('.ss-info-deck')?.append(swatches); }
       if (swatches) {
+        swatches.removeAttribute('data-ss-interactive-swatches');
         const colors = demo.catalog.garments[product.model].mockups;
         swatches.replaceChildren(...product.colors.map(color => {
           const sample = colors.find(item => item.color_name === color);
@@ -65,7 +68,9 @@
           swatch.className = 'ss-swatch';
           swatch.title = color;
           swatch.setAttribute('aria-label',color);
-          if (sample) swatch.style.backgroundColor = sample.color_hex;
+          swatch.setAttribute('role','img');
+          if (sample && /^#[a-f0-9]{6}$/i.test(sample.color_hex)) swatch.style.backgroundColor = sample.color_hex;
+          else { swatch.className='ss-swatch-more'; swatch.textContent=color; }
           return swatch;
         }));
       }
