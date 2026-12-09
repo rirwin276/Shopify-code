@@ -80,7 +80,7 @@
   }
   frame.addEventListener("load",bindFrame);
   if(panel){new MutationObserver(function(){if(panel.classList.contains("active"))loadPreview(false)}).observe(panel,{attributes:true,attributeFilter:["class"]})}
-  function replay(){if(!frameReady)return;frame.scrollIntoView({block:"nearest",behavior:"auto"});try{var d=frame.contentDocument;d.documentElement.scrollTop=0;d.body.scrollTop=0;UI.replay(d,draft.logo_animation,true)}catch(e){}}
+  function replay(){if(!frameReady)return;try{var d=frame.contentDocument;d.documentElement.scrollTop=0;d.body.scrollTop=0;var nav=document.querySelector(".ap-workspace-v3 .ap-main-tabs-wrap"),top=nav&&window.matchMedia("(max-width:850px)").matches?Math.max(0,parseFloat(getComputedStyle(nav).top)||0)+nav.getBoundingClientRect().height+10:12;var box=frame.getBoundingClientRect();if(box.top<top||box.top>innerHeight*.52)window.scrollTo({top:Math.max(0,scrollY+box.top-top),behavior:"instant"});UI.replay(d,draft.logo_animation,true)}catch(e){}}
   $$("[data-a3-replay]").forEach(function(b){b.addEventListener("click",replay)});
   $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input",function(){draft[k]=el.type==="checkbox"?el.checked:k==="grid_columns"?Number(el.value):el.value;changed(k==="logo_animation"||k==="theme_v3")})});
   $$("[data-a3-theme]").forEach(function(b){b.addEventListener("click",function(){draft.theme_v3=b.dataset.a3Theme;changed(true)})});
