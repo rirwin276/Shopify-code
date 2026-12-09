@@ -118,7 +118,7 @@
                   data-initial-color="{{ product.selected_or_first_available_variant.option1 | escape }}">
                   <div class="ss-area-preview-grid">
                     <div class="ss-pers-mobile-dock" data-ss-pers-preview-dock>
-                      <span class="ss-pers-preview-caption">Live preview</span>
+                      <span class="ss-pers-preview-caption" hidden>Live preview</span>
                       <canvas width="800" height="800" data-ss-name-canvas aria-label="{{ name_layer.label | escape }} name and artwork preview"></canvas>
                       <button type="button" class="ss-pers-preview-size" data-ss-pers-preview-size aria-expanded="false" hidden>View larger</button>
                     </div>
@@ -226,7 +226,7 @@
             <p class="ss-pers-sub">Add your name and number — printed on the back in {{ ss_pers.font_label | default: 'our jersey style' }}.</p>
             <div class="ss-pers-grid">
               <div class="ss-pers-mobile-dock" data-ss-pers-preview-dock>
-                <span class="ss-pers-preview-caption">Live preview</span>
+                <span class="ss-pers-preview-caption" hidden>Live preview</span>
                 <div class="ss-pers-preview">
                   <canvas class="ss-pers-canvas" data-ss-pers-canvas width="640" height="640" aria-label="Personalization preview"></canvas>
                 </div>
