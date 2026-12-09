@@ -133,7 +133,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   {% endif %}
 
-  <section class="ps-hero{% if ps_v3 %} ps-v3{% endif %}" id="ps-storefront-{{ section.id }}">
+  <section class="ps-hero{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
     <div class="ps-shell">
       {% if ps_v3 and is_admin %}
         <div class="ps-v3-admin-bar" aria-label="Store administrator actions"><span>Store admin</span><div>
