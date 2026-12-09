@@ -160,7 +160,7 @@
 {% assign ss_v3_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first %}
 {% if settings.ss_vfw_booth_enabled and ss_v3_url contains 'booth_view=1' %}{% assign ss_v3 = false %}{% endif %}
 {% assign ss_v3_theme = ss_settings.theme_v3 | default: '' %}
-{% assign ss_v3_known = 'stadium,minimal,heritage,night,coastal' | split: ',' %}
+{% assign ss_v3_known = 'stadium,minimal,heritage,night,coastal,heritage_classic' | split: ',' %}
 {% unless ss_v3_known contains ss_v3_theme %}
   {% case ss_layout %}
     {% when 'pro' %}{% assign ss_v3_theme = 'night' %}
