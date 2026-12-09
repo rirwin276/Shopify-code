@@ -170,7 +170,8 @@
     {% else %}{% assign ss_v3_theme = 'minimal' %}
   {% endcase %}
 {% endunless %}
-{% assign ss_v3_animation = ss_settings.logo_animation | default: 'off' %}
+{% assign ss_v3_animation = ss_settings.logo_animation | default: 'clean' %}
+{% if template.suffix == 'outreach' and ss_handle == 'clearwater-sharks-3978' and ss_settings.logo_animation == blank %}{% assign ss_v3_animation = 'stadium' %}{% endif %}
 {% assign ss_v3_heading = ss_settings.heading_style | default: 'theme' %}
 {% assign ss_v3_columns = ss_settings.grid_columns | default: 4 %}
 {% if ss_v3_columns != 2 and ss_v3_columns != 3 and ss_v3_columns != 4 %}{% assign ss_v3_columns = 4 %}{% endif %}
