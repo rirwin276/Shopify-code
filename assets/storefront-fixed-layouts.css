@@ -858,12 +858,12 @@
   align-self: start !important;
 }
 
-#MainContent:has(#ss-private-store-state[data-enabled="true"])
+#MainContent:has(#ss-private-store-state[data-enabled="true"]:not([data-v3="true"]))
   .ps-hero-card:not(:has(.ps-action-panel > .ps-btn:nth-child(5))) {
   grid-template-columns: minmax(0, 1fr) 236px !important;
 }
 
-#MainContent:has(#ss-private-store-state[data-enabled="true"])
+#MainContent:has(#ss-private-store-state[data-enabled="true"]:not([data-v3="true"]))
   .ps-hero-card:not(:has(.ps-action-panel > .ps-btn:nth-child(4))) {
   grid-template-columns: minmax(0, 1fr) 214px !important;
 }
