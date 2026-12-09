@@ -57,16 +57,23 @@
  function colorKey(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
  function imageKey(url,base){if(!url)return "";try{var u=new URL(url,base);return decodeURIComponent(u.pathname.split("/").pop())}catch(e){return ""}}
  function mockupInfo(media,base){
-  if(/^\s*Lifestyle mockup:/i.test(media.alt||""))return null;
-  var name=imageKey(media.src,base).split("/").pop().toLowerCase().replace(/\.[a-z0-9]+$/i,"").replace(/_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:_\d+)?$/i,"");
-  var match=name.match(/^mockup_.+_[a-f0-9]{6,64}_(front|back)_(.+)$/);
-  if(match)return {side:match[1],color:colorKey(match[2])};
+  var alt=String(media.alt||"").trim();
+  if(/^Lifestyle mockup:/i.test(alt))return null;
+  // New publishers persist explicit, readable side/color metadata. It takes
+  // precedence over the filename (which Shopify may rename when attaching).
+  var match=alt.match(/^(front|back)\s*(?:view|mockup)?\s*[:–-]\s*(.+)$/i);
+  if(match)return {side:match[1].toLowerCase(),color:colorKey(match[2])};
+  match=alt.match(/^Additional product view:\s*(.+?)\s+[—–-]\s+(?:blank\s+)?(front|back)$/i);
+  if(match)return {side:match[2].toLowerCase(),color:colorKey(match[1])};
+  var name=imageKey(media.src,base).toLowerCase().replace(/\.[a-z0-9]+$/i,"").replace(/_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:_\d+)?$/i,"");
+  // Older published products have only filenames. Never infer a side from
+  // gallery order, a lifestyle shot, or an unnamed color.
+  match=name.match(/^mockup_.+_[a-f0-9]{8}_(front|back)_(?:\d+_)?(.+)$/);
+  if(match&&!/^(?:namebase|sample)(?:_|-)/.test(match[2]))return {side:match[1],color:colorKey(match[2])};
   match=name.match(/__([^_]+)__(front|back)_mockup$/);
   if(match)return {side:match[2],color:colorKey(match[1])};
   match=name.match(/^[a-z0-9]+-(front|back)-(.+)$/);
   if(match)return {side:match[1],color:colorKey(match[2])};
-  match=String(media.alt||"").match(/^\s*(front|back)\s*(?:view|mockup)?\s*[:–-]\s*(.+)\s*$/i);
-  if(match)return {side:match[1].toLowerCase(),color:colorKey(match[2])};
   return null;
  }
  function cardPairs(media,base){
@@ -121,9 +128,10 @@
    }
    function select(dot,button){
     var color=colorKey(dot.dataset.ssSwatchColor||dot.title),pair=pairs.byColor.get(color),src=dot.dataset.ssSwatchImage;
-    if(pair&&pair[preferred])src=pair[preferred];
-    if(!src&&pair)src=pair.front||pair.back;
+    if(pair)src=pair[preferred]||pair.front||pair.back||src;
     if(!src)return;
+    var known=pairs.byImage.get(imageKey(src,doc.baseURI));
+    if(known&&known.color!==color)return;
     photo.removeAttribute("srcset");photo.removeAttribute("sizes");photo.src=src;
     card.classList.add("ss-swatch-selected");
     if(row)row.querySelectorAll(".ss-swatch-select").forEach(function(b){b.setAttribute("aria-pressed",String(b===button))});
@@ -134,7 +142,7 @@
     Array.from(row.querySelectorAll("[data-ss-swatch-color],[data-ss-swatch-image]")).forEach(function(dot){
      var color=colorKey(dot.dataset.ssSwatchColor||dot.title);
      if(!dot.dataset.ssSwatchImage&&!pairs.byColor.has(color))return;
-     var button=doc.createElement("button");button.type="button";button.className="ss-swatch-select";
+     var button=doc.createElement("button");button.type="button";button.className="ss-swatch-select"+(dot.classList.contains("ss-swatch-more")?" ss-swatch-named":"");
      button.setAttribute("aria-label",dot.getAttribute("aria-label")||dot.title||"Color");button.title=dot.title;
      var selected=initialInfo?initialInfo.color===color:imageKey(dot.dataset.ssSwatchImage||"",doc.baseURI)===imageKey(initialSrc,doc.baseURI);
      button.setAttribute("aria-pressed",String(selected));dot.removeAttribute("role");dot.removeAttribute("aria-label");
