@@ -58,6 +58,9 @@
 {{ 'ss-mobile-product-cards.css' | asset_url | stylesheet_tag }}
 
 {% if allowed %}
+  {% assign ps_v3 = true %}
+  {% if is_booth_preview %}{% assign ps_v3 = false %}{% endif %}
+  {% assign ps_appearance = entry.storefront_settings.value | default: entry.storefront_settings %}
 
   {% unless template.suffix == 'outreach' %}{% render 'storefront-activity-tracker', handle: handle %}{% endunless %}
 
@@ -130,13 +133,20 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   {% endif %}
 
-  <section class="ps-hero" id="ps-storefront-{{ section.id }}">
+  <section class="ps-hero{% if ps_v3 %} ps-v3{% endif %}" id="ps-storefront-{{ section.id }}">
     <div class="ps-shell">
+      {% if ps_v3 and is_admin %}
+        <div class="ps-v3-admin-bar" aria-label="Store administrator actions"><span>Store admin</span><div>
+          <button class="ps-btn ps-btn-soft" id="psShareStoreBtn" type="button">Share Store</button>
+          <a class="ps-btn ps-btn-admin" href="/pages/admin-powers?shop={{ handle | url_encode }}">Admin Powers</a>
+        </div></div>
+      {% endif %}
       <div class="ps-hero-card">
 
         <div class="ps-hero-main">
           {% render 'logo-frame-contrast' %}
           <div class="ps-logo">
+            {% if ps_v3 %}<span class="ps-v3-logo-light" aria-hidden="true"></span><span class="ps-v3-logo-ring" aria-hidden="true"></span><span class="ps-v3-logo-ring ps-v3-ring-two" aria-hidden="true"></span><span class="ps-v3-logo-sweep" aria-hidden="true"></span>{% endif %}
             {% if store_logo != blank %}
               {{ store_logo | image_url: width: 520 | image_tag: class: 'ps-logo-img', loading: 'eager', alt: store_name }}
             {% else %}
@@ -150,11 +160,9 @@
               Private Storefront
             </div>
 
-            <h1 class="ps-title">{{ store_name }}</h1>
+            <h1 class="ps-title">{{ store_name | escape }}</h1>
 
-            <p class="ps-sub">
-              Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.
-            </p>
+            <p class="ps-sub"{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
 
             <div class="ps-meta-row">
               <span{% if ps_access == 'outreach' %} data-outreach-base-count="{{ collection.products_count }}"{% endif %}>{{ collection.products_count }} {% if collection.products_count == 1 %}item{% else %}items{% endif %}</span>
@@ -214,7 +222,7 @@
             </a>
           {% endif %}
 
-          {% if is_admin %}
+          {% if is_admin and ps_v3 == false %}
             <button class="ps-btn ps-btn-soft" id="psShareStoreBtn" type="button">
               🔗 Share Store
             </button>
@@ -227,7 +235,11 @@
 
       </div>
 
-      {% if is_admin %}
+      {% if ps_v3 %}
+        <div class="ps-v3-benefits"{% if ps_appearance.show_benefits == false %} hidden{% endif %}><span>✓ Free U.S. shipping</span><span>✓ Made to order</span><span>✓ No deadlines</span></div>
+        <div class="ps-v3-announcement" data-ss-v3-announcement{% unless ps_appearance.show_announcement == true and ps_appearance.announcement != blank %} hidden{% endunless %}>{{ ps_appearance.announcement | escape }}</div>
+      {% endif %}
+      {% if is_admin and ps_v3 == false %}
         <div class="ps-admin-mobile-bar" aria-label="Admin quick actions">
           <button class="ps-mobile-pill" id="psShareStoreBtnMobile" type="button">🔗 Share</button>
           <a class="ps-mobile-pill ps-mobile-pill--dark" href="/pages/admin-powers?shop={{ handle | url_encode }}">Admin</a>
