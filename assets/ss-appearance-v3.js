@@ -8,7 +8,7 @@
   var $=function(q){return root.querySelector(q)},$$=function(q){return Array.from(root.querySelectorAll(q))};
   var frame=$("[data-a3-frame]"),panel=root.closest(".ap-main-panel"),outreach=root.dataset.outreach==="true",prospect=root.dataset.prospect==="true",savedRaw=readJSON(root.dataset.settings),saved,draft,dirty=false,busy=false,loaded=false,loading=false,frameReady=false,requestNo=0;
   if(!savedRaw.layout&&root.dataset.legacyLayout&&root.dataset.legacyLayout!=="private-store")savedRaw.layout=root.dataset.legacyLayout;
-  if(outreach){try{var temp=JSON.parse(sessionStorage.getItem(UI.demoKey())||"null");if(temp)savedRaw=temp}catch(e){}}
+  if(outreach){if(!savedRaw.logo_animation)savedRaw.logo_animation="stadium";try{var temp=JSON.parse(sessionStorage.getItem(UI.demoKey())||"null");if(temp)savedRaw=temp}catch(e){}}
   saved=UI.normalize(savedRaw);draft=Object.assign({},saved);
   var palette=savedRaw.logo_primary_color&&savedRaw.logo_secondary_color?{primary:saved.logo_primary_color,secondary:saved.logo_secondary_color}:null;
   var stateFields=["theme_v3","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","catalog_enabled","featured_enabled"];
@@ -27,7 +27,7 @@
    if(outreach)u.searchParams.set("view","outreach");
    else {u.searchParams.set("view","private-store")}
    var current=new URL(location.href);["preview_theme_id","pb","_fd"].forEach(function(k){if(current.searchParams.has(k))u.searchParams.set(k,current.searchParams.get(k))});
-   if(!u.searchParams.has("preview_theme_id")&&window.Shopify&&Shopify.theme&&Shopify.theme.role!=="main"&&Shopify.theme.id)u.searchParams.set("preview_theme_id",String(Shopify.theme.id));
+   if(!u.searchParams.has("preview_theme_id")&&window.Shopify&&window.Shopify.theme&&window.Shopify.theme.role!=="main"&&window.Shopify.theme.id)u.searchParams.set("preview_theme_id",String(window.Shopify.theme.id));
    u.searchParams.set("ss_builder_snapshot","1");return u;
   }
   function snapshot(html){
@@ -97,15 +97,15 @@
    if(!q)q=UI.contrast(hex(p))==="#ffffff"?[245,245,245]:[17,17,17];
    return {primary:hex(p),secondary:hex(q)};
   }
-  async function readPalette(){
-   if(palette)return palette;
+  async function readPalette(force){
+   if(palette&&!force)return palette;
    var u=new URL(root.dataset.logo,location.origin);if(u.protocol!=="https:"&&u.origin!==location.origin)throw Error("Invalid image");
    var img=await new Promise(function(resolve,reject){var image=new Image(),timer=setTimeout(function(){reject(Error("Logo read timed out"))},8000);image.crossOrigin="anonymous";image.onload=function(){clearTimeout(timer);resolve(image)};image.onerror=function(){clearTimeout(timer);reject(Error("Logo could not be read"))};image.src=u.href});
    var c=document.createElement("canvas"),r=Math.min(1,160/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));var ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);palette=palettePixels(ctx.getImageData(0,0,c.width,c.height).data);return palette;
   }
   async function logoColors(reset){
    var button=$("[data-a3-logo-colors]");button.disabled=true;
-   try{var p=await readPalette();if(reset)draft=UI.normalize({theme_v3:"stadium",logo_animation:"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
+   try{var p;try{p=await readPalette(true)}catch(error){if(!palette)throw error;p=palette}if(reset)draft=UI.normalize({theme_v3:"stadium",logo_animation:"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
    catch(e){status("Could not read the logo colors. Your chosen colors are unchanged.",true)}
    finally{button.disabled=false}
   }
