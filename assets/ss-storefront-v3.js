@@ -55,7 +55,7 @@
  // Published builders use three filename formats. Explicit side/color alt
  // labels also work. Unknown images remain available on the product page.
  function colorKey(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
- function imageKey(url,base){try{var u=new URL(url,base);return decodeURIComponent(u.pathname)}catch(e){return ""}}
+ function imageKey(url,base){if(!url)return "";try{var u=new URL(url,base);return decodeURIComponent(u.pathname.split("/").pop())}catch(e){return ""}}
  function mockupInfo(media,base){
   if(/^\s*Lifestyle mockup:/i.test(media.alt||""))return null;
   var name=imageKey(media.src,base).split("/").pop().toLowerCase().replace(/\.[a-z0-9]+$/i,"").replace(/_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:_\d+)?$/i,"");
@@ -97,7 +97,7 @@
    var media=Array.from(card.querySelectorAll("[data-ss-card-media] [data-ss-media-src]")).map(function(n){return{src:n.dataset.ssMediaSrc,alt:n.dataset.ssMediaAlt||""}});
    var pairs=cardPairs(media,doc.baseURI),initialSrc=photo.getAttribute("src")||photo.src;
    var initialInfo=pairs.byImage.get(imageKey(initialSrc,doc.baseURI)),preferred=initialInfo?initialInfo.side:"front";
-   var secondary=card.querySelector(".ss-img-secondary"),toggle=doc.createElement("button"),alternate=null,shown=false,holdTimer=null,gesture=null,suppressUntil=0,revision=0,loaded=false;
+   var secondary=card.querySelector(".ss-img-secondary"),toggle=doc.createElement("button"),alternate=null,shown=false,holdTimer=null,gesture=null,suppressUntil=0,revision=0,loaded=false,hovered=false,wantsView=false;
    toggle.type="button";toggle.className="ss-side-toggle";toggle.hidden=true;toggle.setAttribute("aria-pressed","false");
    var win=doc.defaultView||window;
    function now(){return Date.now()}
@@ -107,14 +107,17 @@
    }
    function cancelHold(){if(holdTimer!==null){win.clearTimeout(holdTimer);holdTimer=null}}
    function setPair(color,src){
-    revision++;var version=revision;cancelHold();gesture=null;show(false);loaded=false;alternate=oppositeSide(pairs,src,color,doc.baseURI);
+    revision++;var version=revision;cancelHold();gesture=null;wantsView=false;show(false);loaded=false;alternate=oppositeSide(pairs,src,color,doc.baseURI);
     toggle.hidden=!alternate;stage.toggleAttribute("data-ss-side-ready",!!alternate);label();
     if(!alternate)return;
     if(!secondary){secondary=doc.createElement("img");secondary.className="ss-shirt-img ss-img-secondary";secondary.alt="";secondary.setAttribute("aria-hidden","true");card.querySelector(".ss-image-layers").appendChild(secondary)}
     secondary.removeAttribute("srcset");secondary.removeAttribute("sizes");
-    secondary.onload=function(){if(version===revision&&alternate){loaded=true;if(gesture&&gesture.held)show(true)}};
+    secondary.loading="lazy";secondary.decoding="async";
+    var expected=imageKey(alternate.src,doc.baseURI);
+    function actualLoaded(){return secondary.complete&&secondary.naturalWidth&&imageKey(secondary.currentSrc||secondary.src,doc.baseURI)===expected}
+    secondary.onload=function(){if(version===revision&&alternate&&actualLoaded()){loaded=true;if(hovered||wantsView||gesture&&gesture.held)show(true)}};
     secondary.onerror=function(){if(version===revision){loaded=false;show(false);toggle.hidden=true;stage.removeAttribute("data-ss-side-ready")}};
-    secondary.src=alternate.src;loaded=!!(secondary.complete&&secondary.naturalWidth);
+    secondary.src=alternate.src;loaded=!!actualLoaded();if(loaded&&hovered)show(true);
    }
    function select(dot,button){
     var color=colorKey(dot.dataset.ssSwatchColor||dot.title),pair=pairs.byColor.get(color),src=dot.dataset.ssSwatchImage;
@@ -144,12 +147,12 @@
    var hasPairs=Array.from(pairs.byColor.values()).some(function(p){return p.front&&p.back});
    if(!hasPairs)return;
    if(!row){row=doc.createElement("div");row.className="ss-swatch-row";row.dataset.ssInteractiveSwatches="true";link.after(row)}
-   row.appendChild(toggle);toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;if(loaded)show(!shown);else if(secondary)secondary.addEventListener("load",function(){show(true)},{once:true})});
-   stage.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"&&alternate){if(loaded)show(true)}});
-   stage.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")show(false)});
+   row.appendChild(toggle);toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;wantsView=loaded?!shown:!wantsView;if(loaded)show(wantsView)});
+   stage.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){hovered=true;if(alternate&&loaded)show(true)}});
+   stage.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){hovered=false;if(!wantsView)show(false)}});
    stage.addEventListener("pointerdown",function(e){
     if(e.pointerType!=="touch"&&e.pointerType!=="pen"||!alternate||e.isPrimary===false)return;
-    cancelHold();suppressUntil=0;show(false);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,held:false};
+    cancelHold();suppressUntil=0;wantsView=false;show(false);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,held:false};
     holdTimer=win.setTimeout(function(){holdTimer=null;if(!gesture)return;gesture.held=true;if(loaded)show(true)},260);
    },{passive:true});
    stage.addEventListener("pointermove",function(e){if(gesture&&gesture.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>10){cancelHold();if(gesture.held)suppressUntil=now()+800;gesture=null;show(false)}},{passive:true});
