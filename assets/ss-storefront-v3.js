@@ -50,22 +50,116 @@
   else if(logo&&!logo.complete)logo.addEventListener("load",start,{once:true});
   else start();
  }
+
+ // Match real product mockups, never an arbitrary second gallery image.
+ // Published builders use three filename formats. Explicit side/color alt
+ // labels also work. Unknown images remain available on the product page.
+ function colorKey(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+ function imageKey(url,base){try{var u=new URL(url,base);return decodeURIComponent(u.pathname)}catch(e){return ""}}
+ function mockupInfo(media,base){
+  if(/^\s*Lifestyle mockup:/i.test(media.alt||""))return null;
+  var name=imageKey(media.src,base).split("/").pop().toLowerCase().replace(/\.[a-z0-9]+$/i,"").replace(/_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:_\d+)?$/i,"");
+  var match=name.match(/^mockup_.+_[a-f0-9]{6,64}_(front|back)_(.+)$/);
+  if(match)return {side:match[1],color:colorKey(match[2])};
+  match=name.match(/__([^_]+)__(front|back)_mockup$/);
+  if(match)return {side:match[2],color:colorKey(match[1])};
+  match=name.match(/^[a-z0-9]+-(front|back)-(.+)$/);
+  if(match)return {side:match[1],color:colorKey(match[2])};
+  match=String(media.alt||"").match(/^\s*(front|back)\s*(?:view|mockup)?\s*[:–-]\s*(.+)\s*$/i);
+  if(match)return {side:match[1].toLowerCase(),color:colorKey(match[2])};
+  return null;
+ }
+ function cardPairs(media,base){
+  var byColor=new Map(),byImage=new Map();
+  media.forEach(function(m){
+   var info=mockupInfo(m,base);if(!info||!info.color)return;
+   if(!byColor.has(info.color))byColor.set(info.color,{});
+   var pair=byColor.get(info.color);
+   if(!pair[info.side])pair[info.side]=m.src;
+   byImage.set(imageKey(m.src,base),info);
+  });
+  return {byColor:byColor,byImage:byImage};
+ }
+ function oppositeSide(pairs,src,color,base){
+  var info=pairs.byImage.get(imageKey(src,base));
+  // A known variant source alone is not proof of which side it depicts.
+  if(!info||color&&info.color!==color)return null;
+  var pair=pairs.byColor.get(info.color),side=info.side==="front"?"back":"front";
+  return pair&&pair[side]&&imageKey(pair[side],base)!==imageKey(src,base)?{src:pair[side],side:side}:null;
+ }
+ var initializedCards=new WeakSet();
  function swatches(doc){
   doc.querySelectorAll(".ss-private-catalog .ss-card-shell").forEach(function(card){
-   if(card.closest("[data-outreach-card]"))return;
-   var row=card.querySelector(".ss-swatch-row"),link=card.querySelector("a.ss-link-wrapper"),photo=card.querySelector(".ss-img-primary");if(!row||!link||!photo||row.dataset.ssInteractiveSwatches)return;
-   var dots=Array.from(row.querySelectorAll("[data-ss-swatch-image]"));if(!dots.length)return;
-   row.dataset.ssInteractiveSwatches="true";
-   dots.forEach(function(dot){
-    var src=dot.dataset.ssSwatchImage;if(!src)return;
-    var button=doc.createElement("button");button.type="button";button.className="ss-swatch-select";button.setAttribute("aria-label",dot.getAttribute("aria-label")||dot.title||"Color");button.title=dot.title;button.setAttribute("aria-pressed",String(new URL(src,doc.baseURI).href.split("?")[0]===new URL(photo.src,doc.baseURI).href.split("?")[0]));dot.removeAttribute("role");dot.removeAttribute("aria-label");dot.removeAttribute("data-ss-swatch-image");dot.replaceWith(button);button.appendChild(dot);
-    button.addEventListener("click",function(e){e.stopPropagation();photo.removeAttribute("srcset");photo.removeAttribute("sizes");photo.src=src;card.classList.add("ss-swatch-selected");row.querySelectorAll(".ss-swatch-select").forEach(function(b){b.setAttribute("aria-pressed",String(b===button))})});
-   });
-   // Separate the interactive color buttons from the existing product link.
-   link.after(row);
+   if(initializedCards.has(card)||card.closest("[data-outreach-card]"))return;
+   var row=card.querySelector(".ss-swatch-row"),link=card.querySelector("a.ss-link-wrapper"),photo=card.querySelector(".ss-img-primary"),stage=card.querySelector(".ss-image-stage");
+   if(!link||!photo||!stage)return;
+   initializedCards.add(card);
+   var media=Array.from(card.querySelectorAll("[data-ss-card-media] [data-ss-media-src]")).map(function(n){return{src:n.dataset.ssMediaSrc,alt:n.dataset.ssMediaAlt||""}});
+   var pairs=cardPairs(media,doc.baseURI),initialSrc=photo.getAttribute("src")||photo.src;
+   var initialInfo=pairs.byImage.get(imageKey(initialSrc,doc.baseURI)),preferred=initialInfo?initialInfo.side:"front";
+   var secondary=card.querySelector(".ss-img-secondary"),toggle=doc.createElement("button"),alternate=null,shown=false,holdTimer=null,gesture=null,suppressUntil=0,revision=0,loaded=false;
+   toggle.type="button";toggle.className="ss-side-toggle";toggle.hidden=true;toggle.setAttribute("aria-pressed","false");
+   var win=doc.defaultView||window;
+   function now(){return Date.now()}
+   function label(){toggle.textContent=shown?(alternate&&alternate.side==="back"?"Front ↻":"Back ↻"):(alternate&&alternate.side==="front"?"Front ↻":"Back ↻");toggle.setAttribute("aria-label",shown?"Return to original product view":"View "+(alternate?alternate.side:"other side")+" of selected color");toggle.setAttribute("aria-pressed",String(shown))}
+   function show(value){
+    shown=!!(value&&alternate&&loaded);card.classList.toggle("ss-show-other-side",shown);label();
+   }
+   function cancelHold(){if(holdTimer!==null){win.clearTimeout(holdTimer);holdTimer=null}}
+   function setPair(color,src){
+    revision++;var version=revision;cancelHold();gesture=null;show(false);loaded=false;alternate=oppositeSide(pairs,src,color,doc.baseURI);
+    toggle.hidden=!alternate;stage.toggleAttribute("data-ss-side-ready",!!alternate);label();
+    if(!alternate)return;
+    if(!secondary){secondary=doc.createElement("img");secondary.className="ss-shirt-img ss-img-secondary";secondary.alt="";secondary.setAttribute("aria-hidden","true");card.querySelector(".ss-image-layers").appendChild(secondary)}
+    secondary.removeAttribute("srcset");secondary.removeAttribute("sizes");
+    secondary.onload=function(){if(version===revision&&alternate){loaded=true;if(gesture&&gesture.held)show(true)}};
+    secondary.onerror=function(){if(version===revision){loaded=false;show(false);toggle.hidden=true;stage.removeAttribute("data-ss-side-ready")}};
+    secondary.src=alternate.src;loaded=!!(secondary.complete&&secondary.naturalWidth);
+   }
+   function select(dot,button){
+    var color=colorKey(dot.dataset.ssSwatchColor||dot.title),pair=pairs.byColor.get(color),src=dot.dataset.ssSwatchImage;
+    if(pair&&pair[preferred])src=pair[preferred];
+    if(!src&&pair)src=pair.front||pair.back;
+    if(!src)return;
+    photo.removeAttribute("srcset");photo.removeAttribute("sizes");photo.src=src;
+    card.classList.add("ss-swatch-selected");
+    if(row)row.querySelectorAll(".ss-swatch-select").forEach(function(b){b.setAttribute("aria-pressed",String(b===button))});
+    setPair(color,src);
+   }
+   if(row){
+    row.dataset.ssInteractiveSwatches="true";
+    Array.from(row.querySelectorAll("[data-ss-swatch-color],[data-ss-swatch-image]")).forEach(function(dot){
+     var color=colorKey(dot.dataset.ssSwatchColor||dot.title);
+     if(!dot.dataset.ssSwatchImage&&!pairs.byColor.has(color))return;
+     var button=doc.createElement("button");button.type="button";button.className="ss-swatch-select";
+     button.setAttribute("aria-label",dot.getAttribute("aria-label")||dot.title||"Color");button.title=dot.title;
+     var selected=initialInfo?initialInfo.color===color:imageKey(dot.dataset.ssSwatchImage||"",doc.baseURI)===imageKey(initialSrc,doc.baseURI);
+     button.setAttribute("aria-pressed",String(selected));dot.removeAttribute("role");dot.removeAttribute("aria-label");
+     dot.replaceWith(button);button.appendChild(dot);
+     button.addEventListener("click",function(e){e.stopPropagation();select(dot,button)});
+    });
+    link.after(row);
+   }
+   // Only create a control row when at least one confirmed pair exists.
+   var hasPairs=Array.from(pairs.byColor.values()).some(function(p){return p.front&&p.back});
+   if(!hasPairs)return;
+   if(!row){row=doc.createElement("div");row.className="ss-swatch-row";row.dataset.ssInteractiveSwatches="true";link.after(row)}
+   row.appendChild(toggle);toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;if(loaded)show(!shown);else if(secondary)secondary.addEventListener("load",function(){show(true)},{once:true})});
+   stage.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"&&alternate){if(loaded)show(true)}});
+   stage.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")show(false)});
+   stage.addEventListener("pointerdown",function(e){
+    if(e.pointerType!=="touch"&&e.pointerType!=="pen"||!alternate||e.isPrimary===false)return;
+    cancelHold();suppressUntil=0;show(false);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,held:false};
+    holdTimer=win.setTimeout(function(){holdTimer=null;if(!gesture)return;gesture.held=true;if(loaded)show(true)},260);
+   },{passive:true});
+   stage.addEventListener("pointermove",function(e){if(gesture&&gesture.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>10){cancelHold();if(gesture.held)suppressUntil=now()+800;gesture=null;show(false)}},{passive:true});
+   function endGesture(e){if(!gesture||gesture.id!==e.pointerId)return;cancelHold();if(gesture.held)suppressUntil=now()+800;gesture=null;show(false)}
+   stage.addEventListener("pointerup",endGesture);stage.addEventListener("pointercancel",endGesture);stage.addEventListener("lostpointercapture",endGesture);
+   stage.addEventListener("contextmenu",function(e){if(gesture&&alternate)e.preventDefault()});
+   link.addEventListener("click",function(e){if(suppressUntil>now()){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0}},true);
+   setPair(initialInfo&&initialInfo.color,initialSrc);
   });
  }
-
  // Logo ink is sampled separately from the stored original. Only the visual
  // halo changes; product artwork, uploaded files and saved colors are untouched.
  var inkRequests=new WeakMap();
