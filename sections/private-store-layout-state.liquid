@@ -176,6 +176,8 @@
 {% if ss_v3_columns != 2 and ss_v3_columns != 3 and ss_v3_columns != 4 %}{% assign ss_v3_columns = 4 %}{% endif %}
 {% assign ss_v3_benefits = true %}{% if ss_settings.show_benefits == false %}{% assign ss_v3_benefits = false %}{% endif %}
 {% if ss_v3 %}
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,900&amp;family=Graduate&amp;display=swap">
   {{ 'ss-storefront-v3.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'ss-storefront-v3.js' | asset_url }}" defer></script>
 {% endif %}
