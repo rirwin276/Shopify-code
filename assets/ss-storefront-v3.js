@@ -107,25 +107,54 @@
    var secondary=card.querySelector(".ss-img-secondary"),toggle=doc.createElement("button"),alternate=null,shown=false,holdTimer=null,gesture=null,suppressUntil=0,revision=0,loaded=false,hovered=false,wantsView=false;
    toggle.type="button";toggle.className="ss-side-toggle";toggle.hidden=true;toggle.setAttribute("aria-pressed","false");
    var win=doc.defaultView||window;
+   // The image is no longer inside an anchor. iOS can otherwise display its
+   // native link preview before a contextmenu handler has any effect.
+   var hit=doc.createElement("button"),title=card.querySelector(".ss-title");
+   hit.type="button";hit.className="ss-card-image-hit";
+   hit.setAttribute("aria-label","Open "+(title?title.textContent.trim():"product"));
+   stage.setAttribute("data-ss-image-touch","true");
+   card.insertBefore(stage,link);
+   stage.appendChild(hit);
    function now(){return Date.now()}
    function label(){toggle.textContent=shown?(alternate&&alternate.side==="back"?"Front ↻":"Back ↻"):(alternate&&alternate.side==="front"?"Front ↻":"Back ↻");toggle.setAttribute("aria-label",shown?"Return to original product view":"View "+(alternate?alternate.side:"other side")+" of selected color");toggle.setAttribute("aria-pressed",String(shown))}
    function show(value){
     shown=!!(value&&alternate&&loaded);card.classList.toggle("ss-show-other-side",shown);label();
    }
    function cancelHold(){if(holdTimer!==null){win.clearTimeout(holdTimer);holdTimer=null}}
+   function warmAlternate(){if(secondary&&alternate&&!loaded){secondary.loading="eager"}}
    function setPair(color,src){
     revision++;var version=revision;cancelHold();gesture=null;wantsView=false;show(false);loaded=false;alternate=oppositeSide(pairs,src,color,doc.baseURI);
     toggle.hidden=!alternate;stage.toggleAttribute("data-ss-side-ready",!!alternate);label();
     if(!alternate)return;
     if(!secondary){secondary=doc.createElement("img");secondary.className="ss-shirt-img ss-img-secondary";secondary.alt="";secondary.setAttribute("aria-hidden","true");card.querySelector(".ss-image-layers").appendChild(secondary)}
     secondary.removeAttribute("srcset");secondary.removeAttribute("sizes");
-    secondary.loading="lazy";secondary.decoding="async";
+    secondary.loading="lazy";secondary.decoding="async";secondary.draggable=false;
     var expected=imageKey(alternate.src,doc.baseURI);
     function actualLoaded(){return secondary.complete&&secondary.naturalWidth&&imageKey(secondary.currentSrc||secondary.src,doc.baseURI)===expected}
-    secondary.onload=function(){if(version===revision&&alternate&&actualLoaded()){loaded=true;if(hovered||wantsView||gesture&&gesture.held)show(true)}};
+    function ready(){
+     if(version!==revision||!alternate||!actualLoaded())return;
+     loaded=true;if(hovered||wantsView||gesture&&gesture.held)show(true);
+    }
+    // Decode the selected alternate before the fade; late decode promises
+    // cannot expose a previous swatch's image.
+    function decode(){if(typeof secondary.decode==="function")secondary.decode().then(ready,function(){ready()});else ready()}
+    secondary.onload=decode;
     secondary.onerror=function(){if(version===revision){loaded=false;show(false);toggle.hidden=true;stage.removeAttribute("data-ss-side-ready")}};
-    secondary.src=alternate.src;loaded=!!actualLoaded();if(loaded&&hovered)show(true);
+    secondary.src=alternate.src;
+    if(actualLoaded())decode();
    }
+   // Forward a normal image tap to the existing product link. This preserves
+   // private-store access, demo routing, and the Appearance iframe click handler.
+   hit.addEventListener("click",function(e){
+    e.preventDefault();e.stopPropagation();
+    if(suppressUntil>now()){suppressUntil=0;return}
+    link.click();
+   });
+   hit.addEventListener("contextmenu",function(e){e.preventDefault();e.stopPropagation()});
+   stage.addEventListener("contextmenu",function(e){e.preventDefault()});
+   stage.addEventListener("dragstart",function(e){e.preventDefault()});
+   // A fresh pointer contact always resets the previous hold suppression.
+   hit.addEventListener("pointerdown",function(){suppressUntil=0},{passive:true});
    function select(dot,button){
     var color=colorKey(dot.dataset.ssSwatchColor||dot.title),pair=pairs.byColor.get(color),src=dot.dataset.ssSwatchImage;
     if(pair)src=pair[preferred]||pair.front||pair.back||src;
@@ -151,23 +180,31 @@
     });
     link.after(row);
    }
-   // Only create a control row when at least one confirmed pair exists.
+   // Only display a side control when a verified alternate actually exists.
    var hasPairs=Array.from(pairs.byColor.values()).some(function(p){return p.front&&p.back});
    if(!hasPairs)return;
    if(!row){row=doc.createElement("div");row.className="ss-swatch-row";row.dataset.ssInteractiveSwatches="true";link.after(row)}
-   row.appendChild(toggle);toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;wantsView=loaded?!shown:!wantsView;if(loaded)show(wantsView)});
-   stage.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){hovered=true;if(alternate&&loaded)show(true)}});
-   stage.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){hovered=false;if(!wantsView)show(false)}});
-   stage.addEventListener("pointerdown",function(e){
-    if(e.pointerType!=="touch"&&e.pointerType!=="pen"||!alternate||e.isPrimary===false)return;
-    cancelHold();suppressUntil=0;wantsView=false;show(false);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,held:false};
-    holdTimer=win.setTimeout(function(){holdTimer=null;if(!gesture)return;gesture.held=true;if(loaded)show(true)},260);
+   row.appendChild(toggle);
+   toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;wantsView=loaded?!shown:!wantsView;if(loaded)show(wantsView);else warmAlternate()});
+   hit.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){hovered=true;warmAlternate();if(alternate&&loaded)show(true)}});
+   hit.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){hovered=false;if(!wantsView)show(false)}});
+   hit.addEventListener("pointerdown",function(e){
+    if((e.pointerType!=="touch"&&e.pointerType!=="pen")||!alternate||e.isPrimary===false)return;
+    cancelHold();wantsView=false;show(false);warmAlternate();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,held:false};
+    holdTimer=win.setTimeout(function(){holdTimer=null;if(!gesture)return;gesture.held=true;if(loaded)show(true)},180);
    },{passive:true});
-   stage.addEventListener("pointermove",function(e){if(gesture&&gesture.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>10){cancelHold();if(gesture.held)suppressUntil=now()+800;gesture=null;show(false)}},{passive:true});
-   function endGesture(e){if(!gesture||gesture.id!==e.pointerId)return;cancelHold();if(gesture.held)suppressUntil=now()+800;gesture=null;show(false)}
-   stage.addEventListener("pointerup",endGesture);stage.addEventListener("pointercancel",endGesture);stage.addEventListener("lostpointercapture",endGesture);
-   stage.addEventListener("contextmenu",function(e){if(gesture&&alternate)e.preventDefault()});
-   link.addEventListener("click",function(e){if(suppressUntil>now()){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0}},true);
+   hit.addEventListener("pointermove",function(e){
+    if(gesture&&gesture.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>10){
+     cancelHold();suppressUntil=now()+800;gesture=null;show(false);
+    }
+   },{passive:true});
+   function endGesture(e){
+    if(!gesture||gesture.id!==e.pointerId)return;
+    cancelHold();
+    if(gesture.held||e.type==="pointercancel"||e.type==="lostpointercapture")suppressUntil=now()+800;
+    gesture=null;show(false);
+   }
+   hit.addEventListener("pointerup",endGesture);hit.addEventListener("pointercancel",endGesture);hit.addEventListener("lostpointercapture",endGesture);
    setPair(initialInfo&&initialInfo.color,initialSrc);
   });
  }
