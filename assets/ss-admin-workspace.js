@@ -36,7 +36,7 @@
       detail.innerHTML = '<button class="ap-detail-close" type="button" aria-label="Close product preview">×</button>' +
         '<div class="ap-detail-layout"><img class="ap-detail-image" alt=""><div class="ap-detail-copy">' +
         '<span class="ap-detail-eyebrow">Your store · product preview</span><h2 id="apDetailTitle"></h2>' +
-        '<p data-ap-detail-state></p><p>Use the editor to adjust artwork, placement, and available colors. Pin and visibility controls stay on the product card.</p>' +
+        '<p data-ap-detail-state></p><p data-ap-edit-help></p>' +
         '<button type="button" class="ap-detail-edit">Edit product</button></div></div>';
       document.body.appendChild(detail);
       detail.querySelector('.ap-detail-close').addEventListener('click', closeDetail);
@@ -59,8 +59,12 @@
     detail.querySelector('h2').textContent = title(row);
     detail.querySelector('[data-ap-detail-state]').textContent = row.dataset.hidden === 'true' ? 'Hidden from your storefront.' : 'Visible in your storefront.';
     var editor = row.querySelector('.ap-edit-placement-btn');
+    var redesign = editor && editor.dataset.redesign === 'true';
+    detail.querySelector('[data-ap-edit-help]').textContent = redesign
+      ? 'Open a copy with the saved pattern and placements. Once the new version is ready, you can hide or delete the original.'
+      : 'Use the editor to adjust artwork, placement, and available colors. Pin and visibility controls stay on the product card.';
     detail.querySelector('.ap-detail-edit').disabled = !editor || editor.disabled;
-    detail.querySelector('.ap-detail-edit').textContent = (window.SSAP || {}).isProspectDemo ? 'Editing unlocks after claim' : editor ? 'Edit product' : 'Editor unavailable';
+    detail.querySelector('.ap-detail-edit').textContent = (window.SSAP || {}).isProspectDemo ? 'Editing unlocks after claim' : redesign ? 'Redesign a copy' : editor ? 'Edit product' : 'Editor unavailable';
     if ((window.SSAP || {}).isProspectDemo) detail.querySelector('[data-ap-detail-state]').textContent = 'Preview product · claim the store to manage it.';
     if (typeof detail.showModal === 'function') { detail.showModal(); document.body.classList.add('ap-product-detail-open'); }
   }

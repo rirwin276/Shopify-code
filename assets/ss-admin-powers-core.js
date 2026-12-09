@@ -1466,6 +1466,24 @@
         }
       }
 
+      var pilot = document.getElementById('apAllOverPrintPilot');
+      if(pilot && !SSAP.isProspectDemo && pilot.dataset.store === SSAP.shopHandle){
+        var types = {'model--aop571':'trunks','model--aop257':'tee','model--aop262':'bag'};
+        var model = _tagListForProCheck.find(function(t){return Object.prototype.hasOwnProperty.call(types,t);});
+        if(model){
+          var redesign = document.createElement('button');
+          redesign.type = 'button';
+          redesign.className = 'ap-edit-placement-btn';
+          redesign.textContent = 'Redesign a copy';
+          redesign.dataset.redesign = 'true';
+          redesign.addEventListener('click', function(){
+            var params = new URLSearchParams({store:pilot.dataset.store, product:types[model], redesign:product.handle});
+            window.location.assign('/apps/ss/admin/product-lab/all-over-bag/?' + params);
+          });
+          actionsEl.appendChild(redesign);
+        }
+      }
+
       // Every badge lives in ONE wrapping cluster in the card's top-left.
       // They used to be three independently placed elements — CUSTOM pinned
       // absolute-left, NAME & NUMBER pinned absolute-right, and the status

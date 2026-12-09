@@ -514,7 +514,7 @@
           id: 'aop262', name: 'Drawstring bag', badge: 'All-over print',
           categories: ['accessories'], personalize: false, fixedPrice: true,
           hint: 'One pattern across both sides',
-          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/card.webp'],
+          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/card.webp?v=coastal1'],
           pricing: [{price: '$' + data.price}], builderUrl: route + storeQuery
         };
         var pilotCards = [bag];
@@ -522,14 +522,14 @@
           id: 'aop257', name: 'All-over T-shirt', badge: 'All-over print',
           categories: ['shirts'], personalize: false, fixedPrice: true,
           hint: 'Front, back and both sleeves', sizes: 'S–XL',
-          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/tee-card.webp'],
+          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/tee-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.tee_price}], builderUrl: route + storeQuery + '&product=tee'
         });
         if (data.trunks_price) pilotCards.push({
           id: 'aop571', name: 'Recycled swim trunks', badge: 'All-over print',
           categories: ['bottoms'], personalize: false, fixedPrice: true,
           hint: 'Design each leg and the pocket', sizes: 'S–XL',
-          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/trunks-card.webp'],
+          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/trunks-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.trunks_price}], builderUrl: route + storeQuery + '&product=trunks'
         });
         if (marker.hasAttribute('data-builder-only')) {
@@ -1126,6 +1126,10 @@
 
     var img = document.createElement('img');
     img.src = b.gallery[0];
+    if(/^aop(257|262|571)$/.test(b.id)){
+      img.style.objectFit = 'contain';
+      img.style.objectPosition = 'center';
+    }
     img.addEventListener('error',function(){img.hidden=true;media.classList.add('ss-cat__media--unavailable')},{once:true});
     img.alt = b.name;
     img.loading = 'eager';
