@@ -337,12 +337,6 @@
     }
 
     function draw() {
-      try { drawOriginalPreview(); }
-      finally {
-        if (window.SSMobilePersonalizationPreview) window.SSMobilePersonalizationPreview.refresh(canvas);
-      }
-    }
-    function drawOriginalPreview() {
       var w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#f5f1e8';
