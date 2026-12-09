@@ -45,10 +45,10 @@
         {%- when 'black/white/black' -%}{%- assign color_hex = 'linear-gradient(135deg,#202020 0 30%,#ffffff 30% 70%,#202020 70% 100%)' -%}
       {%- endcase -%}
       {%- if color_hex != blank -%}
-        <span class="ss-swatch" style="background: {{ color_hex | escape }};" title="{{ color_name | escape }}" role="img" aria-label="{{ color_name | escape }}"{% if swatch_variant_image != blank %} data-ss-swatch-image="{{ swatch_variant_image | escape }}"{% endif %}></span>
+        <span class="ss-swatch" data-ss-swatch-color="{{ color_name | escape }}" style="background: {{ color_hex | escape }};" title="{{ color_name | escape }}" role="img" aria-label="{{ color_name | escape }}"{% if swatch_variant_image != blank %} data-ss-swatch-image="{{ swatch_variant_image | escape }}"{% endif %}></span>
       {%- else -%}
         {%- comment -%}Unknown specialty colors stay named rather than displaying a misleading color.{%- endcomment -%}
-        <span class="ss-swatch-more" title="{{ color_name | escape }}">{{ color_name | escape }}</span>
+        <span class="ss-swatch-more" data-ss-swatch-color="{{ color_name | escape }}" title="{{ color_name | escape }}">{{ color_name | escape }}</span>
       {%- endif -%}
     {%- endfor -%}
     {%- if color_count > 6 -%}<span class="ss-swatch-more">+{{ color_count | minus: 6 }}</span>{%- endif -%}
