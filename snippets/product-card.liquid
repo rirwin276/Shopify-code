@@ -182,6 +182,19 @@
       </div>
     </div>
   </a>
+  {%- if request.page_type == 'collection' -%}
+    {%- if template.suffix contains 'private-store' or template.suffix == 'outreach' -%}
+      <div data-ss-card-media hidden aria-hidden="true">
+        {%- for ss_view in p.media limit: 50 -%}
+          {%- if ss_view.media_type == 'image' and ss_view.preview_image != blank -%}
+            {%- unless ss_view.alt contains 'Lifestyle mockup:' -%}
+              <span data-ss-media-src="{{ ss_view.preview_image | image_url: width: 600 | escape }}" data-ss-media-alt="{{ ss_view.alt | escape }}"></span>
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  {%- endif -%}
 </div>
 
 <style>
