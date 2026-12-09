@@ -96,6 +96,7 @@
     }
 
     function setDark(frame) {
+      if (frame.closest('.ps-v3')) return;
       frame.classList.add('ss-logo-frame--dark');
       // Also written inline with !important, which outranks every stylesheet
       // rule regardless of source order or selector weight.
@@ -120,6 +121,8 @@
 
       var frame = img.closest(FRAME_SELECTOR);
       if (!frame) return;
+      // V3 owns its own transparent, bounded logo stage and contrast halo.
+      if (frame.closest('.ps-v3')) return;
       // An inline background is a deliberate choice by whoever wrote the
       // markup (the onboarding sample tiles set their own); do not override
       // it. Our own inline style does not count — see setDark.
