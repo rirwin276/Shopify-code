@@ -278,3 +278,50 @@
    opacity:1!important;transform:none!important;
  }
 }
+
+/* Keep the animation inside the hero, not a visible square around the logo.
+   The artwork alone is clipped to its safe area; the light has soft edges. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo {
+  overflow:visible!important;contain:layout!important;isolation:isolate;
+  background:transparent!important;box-shadow:none!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-art {
+  position:absolute;inset:8px;z-index:3;overflow:hidden;contain:layout paint;
+  pointer-events:none;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-art .ps-logo-img{
+  inset:0!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-logo-sweep{
+  inset:-35%;border-radius:50%;mix-blend-mode:normal;
+  -webkit-mask-image:radial-gradient(ellipse closest-side,#000 22%,#000 45%,transparent 98%);
+  mask-image:radial-gradient(ellipse closest-side,#000 22%,#000 45%,transparent 98%);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-logo-light{
+  inset:-22%;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--ss-team-secondary) 22%,transparent) 0%,transparent 96%);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo::before{inset:-9%;border-radius:50%}
+/* For V3 cards, never use the old unverified second-gallery-image hover.
+   The alternate is assigned only when the same color's other side is found. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-img-primary{opacity:1!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-img-secondary{opacity:0!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell.ss-show-other-side .ss-img-primary{opacity:0!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell.ss-show-other-side .ss-img-secondary{opacity:1!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell.ss-show-other-side .ss-zone-box{visibility:hidden}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-image-stage[data-ss-side-ready]{
+  touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;user-select:none;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-shirt-img{transition:opacity .20s ease-out}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-side-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:32px;padding:4px 8px;margin:1px 0 1px auto;border:1px solid var(--v3-line);
+  border-radius:6px;background:var(--v3-card);color:var(--v3-ink);
+  font:650 11px/1.2 system-ui;cursor:pointer;white-space:nowrap;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-side-toggle[hidden]{display:none!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-side-toggle:focus-visible{outline:2px solid var(--ss-team-primary);outline-offset:2px}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-swatch-row:has(.ss-side-toggle:not([hidden])){margin:0!important;padding:0 8px 7px!important;background:var(--v3-card)!important}
+@media(prefers-reduced-motion:reduce){
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-shirt-img{transition:none!important}
+}
