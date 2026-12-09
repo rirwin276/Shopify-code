@@ -336,6 +336,7 @@
     hat39165: ['hats']
   };
   var activeCategory = 'all';
+  var builderSearch = '';
 
   function productTips(builder) {
     var id = String(builder.id || '').toLowerCase();
@@ -360,7 +361,16 @@
     var raw = builder && (builder.categories || builder.category);
     if (Array.isArray(raw) && raw.length) return raw.map(function (item) { return String(item).toLowerCase(); });
     if (raw) return [String(raw).toLowerCase()];
-    return BUILDER_CATEGORIES[builder.id] || ['more'];
+    if (BUILDER_CATEGORIES[builder.id]) return BUILDER_CATEGORIES[builder.id];
+    var title=[builder.id,builder.name,builder.badge].join(' ').toLowerCase(), categories=[];
+    if (/hoodie|crewneck|sweatshirt|fleece/.test(title)) categories.push('hoodies');
+    else if (/tank|racerback/.test(title)) categories.push('tanks');
+    else if (/hat|trucker|\bcap\b/.test(title)) categories.push('hats');
+    else if (/bag|tote|sling/.test(title)) categories.push('accessories');
+    else if (/tee|t-shirt|shirt|long sleeve|polo/.test(title)) categories.push('shirts');
+    if (/youth|toddler|kids|bc3501y|g3321/.test(title)) categories.push('youth');
+    if (builder.personalize) categories.push('personalized');
+    return categories.length?categories:['more'];
   }
 
   /* ─── Live pricing ──────────────────────────────────────────────────────── */
@@ -491,7 +501,18 @@
   }
 
   function fetchDynamicCatalog() {
-    if (ssap().isOutreachDemo) return;
+    if (ssap().isOutreachDemo) {
+      // Browse the same public catalog, but launch() still delegates to the
+      // isolated demo allowlist. This cannot publish a live Shopify product.
+      fetch(RAILWAY+'/public/catalog',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(data){
+        var rows=data&&data.products;if(!Array.isArray(rows))return;
+        var added=mergeDynamicCatalog(rows.filter(function(p){return p&&/^[a-z0-9_]+$/.test(p.id)&&p.image&&/^https:\/\//.test(p.image)}).map(function(p){
+          return {id:p.id,badge:p.badge,name:p.name,from:p.from,hint:p.hint,personalize:p.personalizable===true,route:'/editor/pro-shirt/'+p.id,gallery:[p.image],desc:p.description,specs:p.specs,sizes:p.sizes,pricing:p.pricing};
+        }));
+        if(added)renderCards(true);
+      }).catch(function(){});
+      return;
+    }
     var secret = ssap()['editor' + 'Secret'] || '';
     var isDemo = !!ssap().isProspectDemo;
     if (!secret && !isDemo) return;
@@ -1058,6 +1079,7 @@
 
     var img = document.createElement('img');
     img.src = b.gallery[0];
+    img.addEventListener('error',function(){img.hidden=true;media.classList.add('ss-cat__media--unavailable')},{once:true});
     img.alt = b.name;
     img.loading = 'eager';
     img.decoding = 'async';
@@ -1111,7 +1133,7 @@
     if (!container) return;
     container.querySelectorAll('.ss-cat').forEach(function (card) {
       var categories = (card.getAttribute('data-ss-builder-categories') || '').split(/\s+/);
-      card.hidden = activeCategory !== 'all' && categories.indexOf(activeCategory) === -1;
+      card.hidden = (activeCategory !== 'all' && categories.indexOf(activeCategory) === -1) || (!!builderSearch && !card.textContent.toLowerCase().includes(builderSearch));
     });
     var nav = $('#apBuilderCategoryNav');
     if (nav) nav.querySelectorAll('.ss-builder-category-tab').forEach(function (button) {
@@ -1136,7 +1158,7 @@
       button.className = 'ss-builder-category-tab' + (category.id === activeCategory ? ' is-active' : '');
       button.setAttribute('data-category', category.id);
       button.setAttribute('aria-pressed', category.id === activeCategory ? 'true' : 'false');
-      button.textContent = category.label;
+      button.textContent = category.id==='youth'&&!ssap().isBoothDemo?'Kids / Youth':category.label;
       button.addEventListener('click', function () {
         activeCategory = category.id;
         applyCategoryFilter();
@@ -1144,6 +1166,7 @@
       nav.appendChild(button);
     });
     container.parentNode.insertBefore(nav, container);
+    if(!ssap().isBoothDemo&&!$('#apBuilderSearch')){var search=document.createElement('input');search.type='search';search.id='apBuilderSearch';search.className='ss-builder-search';search.placeholder='Find a garment…';search.setAttribute('aria-label','Find a garment');search.value=builderSearch;search.addEventListener('input',function(){builderSearch=search.value.trim().toLowerCase();applyCategoryFilter()});container.parentNode.insertBefore(search,container)}
   }
 
   /* ─── Styles injection ──────────────────────────────────────────────────── */
