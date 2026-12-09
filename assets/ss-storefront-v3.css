@@ -325,3 +325,23 @@
 @media(prefers-reduced-motion:reduce){
  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-shirt-img{transition:none!important}
 }
+
+/* Leave enough room for the entrance's overshoot while keeping tall marks
+   fully clear of the copy. Light gradients fade completely before their edge. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-art{inset:0}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-v3-art .ps-logo-img{
+  inset:14px!important;width:calc(100% - 28px)!important;height:calc(100% - 28px)!important;
+  max-width:calc(100% - 28px)!important;max-height:calc(100% - 28px)!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="stadium"],[data-theme-v3="night"])) .ps-v3 .ps-logo[data-ink-contrast="dark"]::before{
+  background:radial-gradient(ellipse closest-side,rgba(237,245,249,.9) 0%,rgba(229,240,244,.68) 40%,rgba(218,232,239,.3) 64%,transparent 98%);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="minimal"],[data-theme-v3="heritage"],[data-theme-v3="coastal"])) .ps-v3 .ps-logo[data-ink-contrast="light"]::before{
+  background:radial-gradient(ellipse closest-side,rgba(21,34,48,.9) 0%,rgba(28,44,60,.65) 40%,rgba(34,51,64,.3) 64%,transparent 98%);
+}
+@keyframes ss-v3-velocity{
+ 0%{opacity:0;transform:translateX(16%) scale(.72)}
+ 30%{opacity:1;transform:translateX(-3%) scale(1.025)}
+ 55%{transform:translateX(1%)}
+ 100%{opacity:1;transform:none}
+}
