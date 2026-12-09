@@ -1,18 +1,56 @@
-/* Tiny, noninteractive view of the original print preview, only while the
-   mobile keyboard is covering it. It never participates in form layout. */
-.ss-mobile-pers-mini{
- position:fixed;inset:auto;z-index:1001;box-sizing:border-box;
- padding:5px 6px 6px;border:1px solid #d6c7a7;border-radius:10px;
- background:#fffdf8;color:#152638;box-shadow:0 3px 16px #14263826;
- display:flex;flex-direction:column;align-items:center;gap:3px;
- pointer-events:none;user-select:none;-webkit-user-select:none;
+/* Mobile editing uses the ORIGINAL canvas in an inline, reserved column.
+   The viewport can pan or resize without making a floating preview disappear. */
+.ss-pers-preview-size,.ss-pers-preview-caption{display:none!important}
+@media(max-width:749px){
+ [data-ss-preview-inline] .ss-pers-grid,
+ [data-ss-area-pers][data-ss-preview-inline] .ss-area-preview-grid{
+   display:grid!important;grid-template-columns:minmax(82px,.88fr) minmax(0,1.12fr)!important;
+   gap:10px!important;align-items:start!important;min-width:0;
+ }
+ [data-ss-preview-inline] .ss-pers-mobile-dock{
+   position:sticky;top:var(--ss-pers-visible-top,8px);align-self:start;
+   grid-column:1;grid-row:1;min-width:0;width:100%;max-width:174px;
+   display:flex;flex-direction:column;gap:5px;align-items:center;
+   box-sizing:border-box;padding:5px;border:1px solid #d9cbb0;border-radius:10px;background:#fffdf9;
+ }
+ [data-ss-preview-inline] .ss-pers-mobile-dock .ss-pers-preview{
+   width:100%;max-width:none;margin:0;border-radius:6px;overflow:hidden;background:#f5f1e8;
+ }
+ [data-ss-preview-inline] .ss-pers-mobile-dock canvas{
+   display:block;width:100%;height:auto;aspect-ratio:1;max-width:none;
+   margin:0!important;border-radius:6px;background:#f5f1e8;
+ }
+ [data-ss-preview-inline] .ss-pers-fields,
+ [data-ss-preview-inline] .ss-area-mobile-fields{
+   grid-column:2;grid-row:1;min-width:0;width:100%;
+ }
+ [data-ss-preview-inline] :is(.ss-pers-fields,.ss-area-mobile-fields) input{
+   min-width:0;max-width:100%;box-sizing:border-box;font-size:16px;
+ }
+ [data-ss-preview-inline] .ss-pers-preview-caption{
+   display:block!important;font:750 10px/1.2 system-ui,sans-serif;color:#63522e;text-align:center;
+ }
+ [data-ss-preview-inline] .ss-pers-preview-size:not([hidden]){
+   display:block!important;width:100%;min-height:34px;padding:4px 2px;
+   border:0;border-top:1px solid #e3dbca;border-radius:0;background:transparent;
+   color:#725c2f;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:underline;
+ }
+ [data-ss-preview-inline] .ss-pers-preview-size[hidden]{display:none!important}
+ [data-ss-preview-inline] .ss-pers-addline,
+ [data-ss-preview-inline] .ss-area-addline,
+ [data-ss-preview-inline] .ss-pers-removeline,
+ [data-ss-preview-inline] .ss-area-removeline{
+   min-height:36px;text-align:left;white-space:normal;
+ }
+ [data-ss-preview-inline] .ss-pers-note{margin-top:12px}
+ [data-ss-preview-inline][data-ss-preview-expanded] .ss-pers-grid,
+ [data-ss-area-pers][data-ss-preview-inline][data-ss-preview-expanded] .ss-area-preview-grid{
+   grid-template-columns:minmax(0,1fr)!important;
+ }
+ [data-ss-preview-inline][data-ss-preview-expanded] .ss-pers-mobile-dock{
+   position:relative;top:auto;grid-column:1;grid-row:1;width:100%;max-width:350px;margin:0 auto;
+ }
+ [data-ss-preview-inline][data-ss-preview-expanded] :is(.ss-pers-fields,.ss-area-mobile-fields){
+   grid-column:1;grid-row:2;
+ }
 }
-.ss-mobile-pers-mini[hidden]{display:none!important}
-.ss-mobile-pers-mini>span{
- font:750 10px/15px system-ui,-apple-system,sans-serif;
- letter-spacing:.025em;color:#63522e;white-space:nowrap;
-}
-.ss-mobile-pers-mini>canvas{
- display:block;max-width:100%;border-radius:5px;background:#f5f1e8;
-}
-@media(min-width:750px){.ss-mobile-pers-mini{display:none!important}}
