@@ -149,7 +149,7 @@
             {% if ps_v3 %}<span class="ps-v3-logo-light" aria-hidden="true"></span><span class="ps-v3-logo-ring" aria-hidden="true"></span><span class="ps-v3-logo-ring ps-v3-ring-two" aria-hidden="true"></span><span class="ps-v3-logo-sweep" aria-hidden="true"></span>{% endif %}
             {% if store_logo != blank %}
               {% if ps_v3 %}
-                {{ store_logo | image_url: width: 1000 | image_tag: class: 'ps-logo-img', widths: '400, 600, 800, 1000', sizes: '(max-width: 768px) 220px, 300px', loading: 'eager', alt: store_name }}
+                <div class="ps-v3-art">{{ store_logo | image_url: width: 1000 | image_tag: class: 'ps-logo-img', widths: '400, 600, 800, 1000', sizes: '(max-width: 768px) 220px, 300px', loading: 'eager', alt: store_name }}</div>
               {% else %}
                 {{ store_logo | image_url: width: 520 | image_tag: class: 'ps-logo-img', loading: 'eager', alt: store_name }}
               {% endif %}
