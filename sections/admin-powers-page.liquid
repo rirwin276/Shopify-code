@@ -85,6 +85,7 @@
 
 {{ 'ss-admin-powers.css' | asset_url | stylesheet_tag }}
 {{ 'ss-admin-workspace.css' | asset_url | stylesheet_tag }}
+{{ 'ss-admin-v3.css' | asset_url | stylesheet_tag }}
 {{ 'ss-store-welcome.css' | asset_url | stylesheet_tag }}
 
 
@@ -198,7 +199,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 {%- endif -%}
 
-<div class="ap-wrap ap-workspace{% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %} ap-wrap--prospect-demo{% endif %}{% if is_booth_guest %} ap-wrap--vfw-booth{% endif %}">
+<div class="ap-wrap ap-workspace{% unless is_booth_guest %} ap-workspace-v3{% endunless %}{% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %} ap-wrap--prospect-demo{% endif %}{% if is_booth_guest %} ap-wrap--vfw-booth{% endif %}">
 
   <script>
     window.SSAP = window.SSAP || {};
@@ -704,14 +705,21 @@
     <!-- MAIN PANEL TABS -->
     <div class="ap-main-tabs-wrap">
       <span class="ap-nav-caption">MANAGE YOUR STORE</span>
-      <div class="ap-main-tabs" role="tablist">
+      <div class="ap-main-tabs" role="tablist">{% if is_booth_guest %}
         <button class="ap-main-tab-btn active" id="apTabBtnProducts" data-main-tab="apPanelProducts" role="tab" aria-selected="true" aria-controls="apPanelProducts"><span class="ap-tab-icon">📦</span><span class="ap-tab-label">Products</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnAddProducts" data-main-tab="apPanelAddProducts" role="tab" aria-selected="false" aria-controls="apPanelAddProducts"><span class="ap-tab-icon">✨</span><span class="ap-tab-label">Add Products</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnMessages" data-main-tab="apPanelMessages" role="tab" aria-selected="false" aria-controls="apPanelMessages"><span class="ap-tab-icon" aria-hidden="true">✉</span><span class="ap-tab-label">Messages</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnMembers" data-main-tab="apPanelMembers" role="tab" aria-selected="false" aria-controls="apPanelMembers"><span class="ap-tab-icon">👥</span><span class="ap-tab-label">Members</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnSettings" data-main-tab="apPanelSettings" role="tab" aria-selected="false" aria-controls="apPanelSettings"><span class="ap-tab-icon">⚙️</span><span class="ap-tab-label">Settings</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnDanger" data-main-tab="apPanelDanger" role="tab" aria-selected="false" aria-controls="apPanelDanger"><span class="ap-tab-icon">⚙</span><span class="ap-tab-label">Store controls</span></button>
-      </div>
+      {% else %}
+<button class="ap-main-tab-btn active" id="apTabBtnProducts" data-main-tab="apPanelProducts" role="tab" aria-selected="true" aria-controls="apPanelProducts"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg></span><span class="ap-tab-label">Products</span></button>
+<button class="ap-main-tab-btn" id="apTabBtnAddProducts" data-main-tab="apPanelAddProducts" role="tab" aria-selected="false" aria-controls="apPanelAddProducts"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span class="ap-tab-label">Add Products</span></button>
+<button type="button" class="ap-main-tab-btn" id="apTabBtnAppearance" data-main-tab="apPanelAppearance" role="tab" aria-selected="false" aria-controls="apPanelAppearance"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7c-.7-.5-.8-1.8.5-1.8H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><circle cx="7.8" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="15.5" cy="8" r=".8"/></svg></span><span class="ap-tab-label">Store Appearance</span></button>
+<button class="ap-main-tab-btn" id="apTabBtnMembers" data-main-tab="apPanelMembers" role="tab" aria-selected="false" aria-controls="apPanelMembers"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m0 2a5 5 0 0 1 4 5v2"/></svg></span><span class="ap-tab-label">Members</span></button>
+<button class="ap-main-tab-btn" id="apTabBtnMessages" data-main-tab="apPanelMessages" role="tab" aria-selected="false" aria-controls="apPanelMessages"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span class="ap-tab-label">Messages</span></button>
+<button class="ap-main-tab-btn" id="apTabBtnSettings" data-main-tab="apPanelSettings" role="tab" aria-selected="false" aria-controls="apPanelSettings"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2.1 2.1m9.8 9.8L19 19M5 19l2.1-2.1m9.8-9.8L19 5"/><circle cx="12" cy="12" r="8"/></svg></span><span class="ap-tab-label">Settings</span></button>
+{% endif %}</div>
     </div>
 
     <div id="apPanelMessages" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMessages">
@@ -788,6 +796,13 @@
 
       <div id="apStatusAddProducts" class="ap-status"></div>
     </div><!-- /apPanelAddProducts -->
+
+    {% unless is_booth_guest %}
+    <div id="apPanelAppearance" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnAppearance">
+      <div class="ap-panel-head"><div><span class="ap-panel-kicker">Your brand</span><h2>Store Appearance</h2><p>Customize your storefront without rebuilding products.</p></div></div>
+      {% render 'ss-appearance-v3', shop_handle: shop_handle, shop_meta: shop_meta, store_name: store_name, logo_src: ap_shop_logo_src, store_url: ap_live_store_url, is_outreach: is_outreach_demo, is_prospect: is_prospect_demo_candidate %}
+    </div>
+    {% endunless %}
 
     <!-- MEMBERS PANEL -->
     <div id="apPanelMembers" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMembers">
@@ -872,10 +887,14 @@
       <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary ap-btn-full">Save & Apply Settings</button>
       <div id="apStatusSettings" class="ap-status"></div>
 
+    {% if is_booth_guest %}
     </div><!-- /apPanelSettings -->
+    {% else %}
+      <details class="ap-v3-advanced"><summary>Advanced store controls</summary>
+    {% endif %}
 
     <!-- DANGER PANEL -->
-    <div id="apPanelDanger" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnDanger">
+    <div id="apPanelDanger" class="{% if is_booth_guest %}ap-main-panel{% else %}ap-v3-danger-panel{% endif %}"{% if is_booth_guest %} role="tabpanel" aria-labelledby="apTabBtnDanger"{% endif %}>
 
       <div class="ap-panel-head ap-panel-head--danger">
         <div>
@@ -913,6 +932,7 @@
       </div>
 
     </div><!-- /apPanelDanger -->
+    {% unless is_booth_guest %}</details></div><!-- /apPanelSettings -->{% endunless %}
 
   </div><!-- /.ap-main-card -->
 
