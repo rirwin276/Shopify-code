@@ -34,12 +34,6 @@
         (!/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(text)?'Enter the name you want printed on this area.':''));
     }
     function draw(){
-      try { drawOriginalPreview(); }
-      finally {
-        if (window.SSMobilePersonalizationPreview) window.SSMobilePersonalizationPreview.refresh(canvas);
-      }
-    }
-    function drawOriginalPreview() {
       var ctx=canvas.getContext('2d'),size=canvas.width;ctx.clearRect(0,0,size,size);
       if(!background||!drawHelper||!family)return;
       // A print-area detail view makes a short name readable on mobile. The
