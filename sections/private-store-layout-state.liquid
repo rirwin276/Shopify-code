@@ -155,11 +155,45 @@
 {{ 'storefront-fixed-layouts.css' | asset_url | stylesheet_tag }}
 {{ 'storefront-template-structure.css' | asset_url | stylesheet_tag }}
 
+{% comment %}V3 is presentation only. Keep the booth's exact legacy layout and all stored legacy settings.{% endcomment %}
+{% assign ss_v3 = true %}
+{% assign ss_v3_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first %}
+{% if settings.ss_vfw_booth_enabled and ss_v3_url contains 'booth_view=1' %}{% assign ss_v3 = false %}{% endif %}
+{% assign ss_v3_theme = ss_settings.theme_v3 | default: '' %}
+{% assign ss_v3_known = 'stadium,minimal,heritage,night,coastal' | split: ',' %}
+{% unless ss_v3_known contains ss_v3_theme %}
+  {% case ss_layout %}
+    {% when 'pro' %}{% assign ss_v3_theme = 'night' %}
+    {% when 'heritage' %}{% assign ss_v3_theme = 'heritage' %}
+    {% when 'spray' %}{% assign ss_v3_theme = 'stadium' %}
+    {% when 'split', 'gradient' %}{% assign ss_v3_theme = 'coastal' %}
+    {% else %}{% assign ss_v3_theme = 'minimal' %}
+  {% endcase %}
+{% endunless %}
+{% assign ss_v3_animation = ss_settings.logo_animation | default: 'off' %}
+{% assign ss_v3_heading = ss_settings.heading_style | default: 'theme' %}
+{% assign ss_v3_columns = ss_settings.grid_columns | default: 4 %}
+{% if ss_v3_columns != 2 and ss_v3_columns != 3 and ss_v3_columns != 4 %}{% assign ss_v3_columns = 4 %}{% endif %}
+{% assign ss_v3_benefits = true %}{% if ss_settings.show_benefits == false %}{% assign ss_v3_benefits = false %}{% endif %}
+{% if ss_v3 %}
+  {{ 'ss-storefront-v3.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'ss-storefront-v3.js' | asset_url }}" defer></script>
+{% endif %}
+
+
 <div
   id="ss-private-store-state"
   hidden
   data-enabled="{{ ss_enabled }}"
-  data-layout="{{ ss_layout }}"
+  data-layout="{% if ss_v3 %}v3{% else %}{{ ss_layout }}{% endif %}"
+  data-v3="{{ ss_v3 }}"
+  data-theme-v3="{{ ss_v3_theme | escape }}"
+  data-logo-animation="{{ ss_v3_animation | escape }}"
+  data-heading-style="{{ ss_v3_heading | escape }}"
+  data-grid-columns="{{ ss_v3_columns }}"
+  data-show-benefits="{{ ss_v3_benefits }}"
+  data-primary="{{ ss_primary | escape }}"
+  data-secondary="{{ ss_secondary | escape }}"
   {%- comment -%}
     What the saved record actually held, so a design that fails to apply can
     be diagnosed from the page instead of by guessing at the metaobject.
@@ -179,6 +213,7 @@
     --ss-team-secondary: {{ ss_secondary }};
     --ss-team-primary-text: {{ ss_primary_text }};
     --ss-team-secondary-text: {{ ss_secondary_text }};
+    --ss-v3-columns: {{ ss_v3_columns }};
   }
   #shopify-section-{{ section.id }} {
     height: 0 !important;
@@ -195,7 +230,7 @@
     function installStoreMessage(){
       var state = document.getElementById('ss-private-store-state');
       var copy = document.querySelector('.ps-hero .ps-copy');
-      if (!state || !copy) return;
+      if (!state || !copy || state.dataset.v3 === 'true') return;
 
       var show = state.dataset.showMessage === 'true';
       var text = (state.dataset.message || '').trim();
