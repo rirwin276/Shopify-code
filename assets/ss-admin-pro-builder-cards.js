@@ -318,6 +318,7 @@
     { id: 'hats', label: 'Hats' },
     { id: 'personalized', label: 'Personalized' },
     { id: 'accessories', label: 'Accessories' },
+    { id: 'bottoms', label: 'Bottoms' },
     { id: 'more', label: 'More' }
   ];
   var BUILDER_CATEGORIES = {
@@ -523,6 +524,13 @@
           hint: 'Front, back and both sleeves', sizes: 'S–XL',
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/tee-card.webp'],
           pricing: [{price: '$' + data.tee_price}], builderUrl: route + storeQuery + '&product=tee'
+        });
+        if (data.trunks_price) pilotCards.push({
+          id: 'aop571', name: 'Recycled swim trunks', badge: 'All-over print',
+          categories: ['bottoms'], personalize: false, fixedPrice: true,
+          hint: 'Design each leg and the pocket', sizes: 'S–XL',
+          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/trunks-card.webp'],
+          pricing: [{price: '$' + data.trunks_price}], builderUrl: route + storeQuery + '&product=trunks'
         });
         if (marker.hasAttribute('data-builder-only')) {
           injectStyles();
