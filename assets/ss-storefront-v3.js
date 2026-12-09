@@ -25,14 +25,30 @@
   return s;
  }
  var timers=new WeakMap();
+ var durations={stadium:1950,championship:1800,velocity:1800,clean:550};
  function replay(doc,animation,manual){
   var hero=doc.querySelector(".ps-v3"),state=doc.getElementById("ss-private-store-state");if(!hero||!state)return;
   var selected=ANIM.includes(animation)?animation:state.dataset.logoAnimation;
-  clearTimeout(timers.get(hero));hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");hero.dataset.animation=selected||"off";
+  var prior=timers.get(hero);if(prior&&prior.timer)clearTimeout(prior.timer);
+  var run={timer:null};timers.set(hero,run);
+  hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");hero.dataset.animation=selected||"off";
   if(!selected||selected==="off"||(!manual&&window.matchMedia("(prefers-reduced-motion: reduce)").matches))return;
-  if(manual)hero.classList.add("ss-v3-manual-motion");
-  void hero.offsetWidth;
-  hero.classList.add("ss-v3-playing");timers.set(hero,setTimeout(function(){hero.classList.remove("ss-v3-playing","ss-v3-manual-motion")},2800));
+  var logo=hero.querySelector(".ps-logo-img");
+  function start(){
+   if(timers.get(hero)!==run||!hero.isConnected)return;
+   if(logo&&!logo.naturalWidth)return;
+   if(manual)hero.classList.add("ss-v3-manual-motion");
+   void hero.offsetWidth;
+   hero.classList.add("ss-v3-playing");run.timer=setTimeout(function(){
+     if(timers.get(hero)!==run)return;
+     hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");
+   },(durations[selected]||1950)+80);
+  }
+  // Decode the real image before animating it, including in a freshly loaded
+  // appearance iframe. Superseded decode promises cannot restart an old effect.
+  if(logo&&typeof logo.decode==="function")logo.decode().then(start,function(){if(logo.complete&&logo.naturalWidth)start()});
+  else if(logo&&!logo.complete)logo.addEventListener("load",start,{once:true});
+  else start();
  }
  function swatches(doc){
   doc.querySelectorAll(".ss-private-catalog .ss-card-shell").forEach(function(card){
