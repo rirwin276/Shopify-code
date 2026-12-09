@@ -158,7 +158,11 @@ for(const k of ["primary","accent"])$("#"+k).addEventListener("input",setColors)
   if(!ink||!(w>0&&h>0&&ink.width>0&&ink.height>0&&ink.ratio>0))return null;
   // Reserve room for a small entrance overshoot. Wide artwork uses width;
   // tall artwork uses height. Bound extreme zoom from tiny isolated pixels.
-  var scale=Math.min(w*.89/(ink.width*ink.ratio),h*.87/ink.height,4*w/ink.ratio,4*h);
+  var inkW=ink.width*ink.ratio,inkH=ink.height,theta=2*Math.PI/180;
+  // The 7.5% entrance overshoot and 2 degree rotation must also fit.
+  var animatedW=1.075*(inkW*Math.cos(theta)+inkH*Math.sin(theta));
+  var animatedH=1.075*(inkW*Math.sin(theta)+inkH*Math.cos(theta));
+  var scale=Math.min(w*.89/inkW,h*.87/inkH,w*.979/animatedW,h*.979/animatedH,4*w/ink.ratio,4*h);
   var iw=scale*ink.ratio,ih=scale;
   return {width:100*iw/w,height:100*ih/h,left:100*((w-iw*ink.width)/2-iw*ink.left)/w,top:100*((h-ih*ink.height)/2-ih*ink.top)/h};
  }
