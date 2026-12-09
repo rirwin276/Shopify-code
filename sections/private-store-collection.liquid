@@ -162,6 +162,11 @@
             <div class="ps-eyebrow">
               <span class="ps-live-dot"></span>
               Private Storefront
+              {% if ps_v3 and is_booth_preview == false %}
+                {% if ps_access == 'admin' or ps_access == 'member' %}
+                  <span data-ss-community-count="{{ handle | escape }}" hidden></span>
+                {% endif %}
+              {% endif %}
             </div>
 
             <h1 class="ps-title">{{ store_name | escape }}</h1>
@@ -251,6 +256,11 @@
       {% endif %}
     </div>
   </section>
+  {% if ps_v3 and is_booth_preview == false %}
+    {% if ps_access == 'admin' or ps_access == 'member' %}
+      <script src="{{ 'ss-store-community.js' | asset_url }}" defer></script>
+    {% endif %}
+  {% endif %}
 
   {% if is_admin %}
     <div class="ps-share-overlay" id="psShareOverlay" aria-hidden="true">
