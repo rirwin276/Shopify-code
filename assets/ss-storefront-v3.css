@@ -546,3 +546,6 @@
  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo{height:min(var(--ss-logo-height,128px),clamp(90px,22vh,126px))!important;height:min(var(--ss-logo-height,128px),clamp(90px,22svh,126px))!important}
  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3:not(.ps-v3-has-logo) .ps-logo{height:58px!important}
 }
+
+/* Count-only community indicator uses the existing eyebrow, not another row. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 [data-ss-community-count]:not([hidden]){font:inherit;color:inherit;white-space:nowrap;letter-spacing:.06em}
