@@ -65,6 +65,70 @@
    link.after(row);
   });
  }
+
+ // Logo ink is sampled separately from the stored original. Only the visual
+ // halo changes; product artwork, uploaded files and saved colors are untouched.
+ var inkRequests=new WeakMap();
+ function logoContrast(doc){
+  var stage=doc.querySelector(".ps-v3 .ps-logo"),logo=stage&&stage.querySelector(".ps-logo-img");
+  if(!logo)return;
+  var source=logo.currentSrc||logo.getAttribute("src");
+  if(!source||inkRequests.get(stage)===source)return;
+  inkRequests.set(stage,source);
+  // Clear a legacy frame in case an older cached script already set it.
+  if(stage.dataset.ssContrastApplied==="1"){stage.style.removeProperty("background");stage.style.removeProperty("border-color");stage.classList.remove("ss-logo-frame--dark");delete stage.dataset.ssContrastApplied}
+  try{
+   var u=new URL(source,doc.baseURI);
+   if(u.protocol!=="https:"&&u.origin!==window.location.origin)return;
+   if(u.hostname==="cdn.shopify.com"||u.pathname.includes("/cdn/shop/"))u.searchParams.set("width","96");
+   var probe=new Image();probe.crossOrigin="anonymous";
+   probe.onload=function(){
+    if(inkRequests.get(stage)!==source||!stage.isConnected)return;
+    try{
+     var canvas=doc.createElement("canvas");canvas.width=48;canvas.height=48;
+     var ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return;
+     ctx.drawImage(probe,0,0,48,48);var data=ctx.getImageData(0,0,48,48).data;
+     var sum=0,count=0;for(var i=0;i<data.length;i+=4){if(data[i+3]<190)continue;sum+=.299*data[i]+.587*data[i+1]+.114*data[i+2];count++}
+     if(count<12)return;
+     var mean=sum/count;stage.dataset.inkContrast=mean<76?"dark":mean>183?"light":"balanced";
+    }catch(e){}
+   };
+   probe.src=u.href;
+  }catch(e){}
+ }
+ function navigationBack(win){
+  try{var entry=win.performance.getEntriesByType("navigation")[0];if(entry)return entry.type==="back_forward";return win.performance.navigation&&win.performance.navigation.type===2}catch(e){return false}
+ }
+ function shouldAutoPlay(doc,state){
+  if(navigationBack(window))return false;
+  // Product-to-store links should not replay the entrance even if storage
+  // is unavailable or a browser implements Back as a new navigation.
+  try{var ref=new URL(doc.referrer);if(ref.origin===window.location.origin&&ref.pathname.startsWith("/products/"))return false}catch(e){}
+  var handle=doc.querySelector("[data-ss-store-handle]");
+  var key="ss-v3-entrance-seen:"+String(handle?handle.dataset.ssStoreHandle:window.location.pathname)+":"+(state.dataset.templateSuffix==="outreach"?"demo":"live");
+  try{if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,"1")}catch(e){}
+  return true;
+ }
+ function scrollBranding(doc){
+  var card=doc.querySelector(".ps-v3 .ps-hero-card");
+  if(!card)return;
+  var win=doc.defaultView||window,queued=false,motion=win.matchMedia("(prefers-reduced-motion: reduce)");
+  function reset(){card.style.removeProperty("--ss-v3-hero-opacity");card.style.removeProperty("--ss-v3-hero-offset")}
+  function update(){
+   queued=false;if(motion.matches){reset();return}
+   var rect=card.getBoundingClientRect();
+   // Begin only when the artwork is actually scrolling past the viewport.
+   var progress=Math.max(0,Math.min(1,-rect.top/Math.max(120,rect.height*.65)));
+   card.style.setProperty("--ss-v3-hero-opacity",String(1-.65*progress));
+   card.style.setProperty("--ss-v3-hero-offset",(-8*progress).toFixed(2)+"px");
+  }
+  function schedule(){if(!queued){queued=true;win.requestAnimationFrame(update)}}
+  win.addEventListener("scroll",schedule,{passive:true});
+  win.addEventListener("resize",schedule,{passive:true});
+  win.addEventListener("pageshow",schedule);
+  if(motion.addEventListener)motion.addEventListener("change",schedule);
+  schedule();
+ }
  function demoKey(){return "ss-outreach-appearance-v3-clearwater-sharks-3978"}
  function boot(){
   var state=document.getElementById("ss-private-store-state");if(!state||state.dataset.v3!=="true")return;
@@ -72,10 +136,13 @@
    try{var s=JSON.parse(sessionStorage.getItem(demoKey())||"null");if(s)apply(document,s)}catch(e){}
   }
   var hero=document.querySelector(".ps-v3"),img=hero&&hero.querySelector(".ps-logo-img");
-  var first=function(){replay(document,state.dataset.logoAnimation,false)};
+  var auto=shouldAutoPlay(document,state);
+  var first=function(){logoContrast(document);if(auto)replay(document,state.dataset.logoAnimation,false)};
   if(img&&!img.complete)img.addEventListener("load",first,{once:true});else first();
+  if(img)img.addEventListener("load",function(){logoContrast(document)});
+  scrollBranding(document);
   swatches(document);var catalog=document.querySelector(".ss-private-catalog");if(catalog)new MutationObserver(function(){swatches(document)}).observe(catalog,{childList:true,subtree:true});
  }
- window.SSStorefrontV3={normalize:normalize,apply:apply,replay:replay,swatches:swatches,demoKey:demoKey,contrast:contrast};
+ window.SSStorefrontV3={normalize:normalize,apply:apply,replay:replay,swatches:swatches,demoKey:demoKey,contrast:contrast,logoContrast:logoContrast};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
