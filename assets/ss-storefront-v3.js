@@ -268,9 +268,10 @@
       ctx.drawImage(probe,0,0,canvas.width,canvas.height);
       var ink=measureLogoInk(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
       if(!ink){finish();return}
+      ink.ratio=probe.naturalWidth/probe.naturalHeight;
       if(ink.luma!==null)stage.dataset.inkContrast=ink.luma<76?"dark":ink.luma>183?"light":"balanced";
       function fit(){
-       if(inkRequests.get(stage)!==run||!stage.isConnected)return;
+       if(inkRequests.get(stage)!==run||!stage.isConnected){if(run.observer)run.observer.disconnect();return}
        var f=fitLogoInk(ink,art.clientWidth,art.clientHeight);if(!f)return;
        Object.keys(f).forEach(function(key){art.style.setProperty("--ss-ink-"+key,f[key].toFixed(4)+"%")});
        stage.dataset.inkFit="true";
