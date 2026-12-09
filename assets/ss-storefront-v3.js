@@ -104,7 +104,7 @@
    initializedCards.add(card);
    var media=Array.from(card.querySelectorAll("[data-ss-card-media] [data-ss-media-src]")).map(function(n){return{src:n.dataset.ssMediaSrc,alt:n.dataset.ssMediaAlt||""}});
    // The bag publisher verifies the studio, on-model and rear images in this order.
-   var bagModel=media.length>=2 && media[0].alt==="Drawstring bag, front view" && media[1].alt==="Drawstring bag worn by a model" ? media[1] : null;
+   var bagModel=media.length>=2 && ((media[0].alt==="Drawstring bag, front view" && media[1].alt==="Drawstring bag worn by a model") || (media[0].alt==="All-over T-shirt, front view" && media[1].alt==="All-over T-shirt worn by a model")) ? media[1] : null;
    var pairs=cardPairs(media,doc.baseURI),initialSrc=photo.getAttribute("src")||photo.src;
    var initialInfo=pairs.byImage.get(imageKey(initialSrc,doc.baseURI)),preferred=initialInfo?initialInfo.side:"front";
    var secondary=card.querySelector(".ss-img-secondary"),toggle=doc.createElement("button"),alternate=null,shown=false,holdTimer=null,gesture=null,suppressUntil=0,revision=0,loaded=false,hovered=false,wantsView=false;
