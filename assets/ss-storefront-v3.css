@@ -198,3 +198,83 @@
     min-width:0!important;max-width:100%!important;padding-inline:12px!important;
   }
 }
+
+/* The artwork is the primary identity. A bounded, explicitly sized stage is
+   independent of the PNG's intrinsic dimensions, including tall artwork and
+   Safari's intrinsic grid-item sizing. No animated pixels can paint into copy. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo {
+  display:block!important; position:relative!important; isolation:isolate;
+  overflow:hidden!important; contain:layout paint;
+  padding:0!important; background:transparent!important; border:0!important;
+  min-width:0!important; min-height:0!important; max-width:100%!important;
+  aspect-ratio:auto!important; box-sizing:border-box!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo-img {
+  position:absolute!important; inset:10px!important;
+  width:calc(100% - 20px)!important; height:calc(100% - 20px)!important;
+  min-width:0!important; min-height:0!important; max-width:calc(100% - 20px)!important;
+  max-height:calc(100% - 20px)!important; object-fit:contain!important;
+  object-position:center!important; margin:0!important; padding:0!important;
+  display:block!important; filter:none!important; z-index:3;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo-fallback{
+  position:absolute;inset:0;display:grid;place-items:center;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-copy {
+  position:relative;z-index:4;min-width:0!important;align-self:end;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3-has-logo .ps-title {
+  font:800 clamp(21px,3vw,36px)/1.14 var(--v3-head)!important;
+  letter-spacing:-.025em!important;text-transform:none!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3-has-logo .ps-eyebrow{
+  font-size:9px!important;letter-spacing:.10em!important;margin-bottom:5px!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:50%;
+  background:transparent;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="stadium"],[data-theme-v3="night"])) .ps-v3 .ps-logo[data-ink-contrast="dark"]::before{
+  background:radial-gradient(ellipse at center,rgba(237,245,249,.96) 0%,rgba(229,240,244,.78) 36%,rgba(218,232,239,.44) 56%,transparent 80%);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]:is([data-theme-v3="minimal"],[data-theme-v3="heritage"],[data-theme-v3="coastal"])) .ps-v3 .ps-logo[data-ink-contrast="light"]::before{
+  background:radial-gradient(ellipse at center,rgba(21,34,48,.93) 0%,rgba(28,44,60,.76) 36%,rgba(34,51,64,.38) 58%,transparent 80%);
+}
+/* Native page scrolling stays authoritative. The fading branding never
+   changes layout height, hit targets, or scroll position. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo,
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-copy{
+  opacity:var(--ss-v3-hero-opacity,1);
+  transform:translateY(var(--ss-v3-hero-offset,0px));
+}
+@media(max-width:768px){
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-hero-card{
+   grid-template-areas:"logo" "copy" "actions"!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   grid-template-rows:auto auto auto!important;
+   row-gap:8px!important;
+ }
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo{
+   width:min(100%,258px)!important;
+   height:clamp(150px,23dvh,196px)!important;
+   justify-self:center!important;align-self:center!important;
+ }
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3-has-logo .ps-title{
+   font-size:clamp(18px,5vw,24px)!important;
+   line-height:1.15!important;letter-spacing:-.015em!important;
+   font-style:normal!important;
+ }
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-copy{
+   align-self:center!important;width:100%!important;max-width:100%!important;
+ }
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-copy .ps-sub:not([hidden]){
+   margin:6px auto 0!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo,
+ #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-copy{
+   opacity:1!important;transform:none!important;
+ }
+}
