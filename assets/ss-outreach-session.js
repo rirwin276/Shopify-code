@@ -288,6 +288,7 @@
       if(tabs)new MutationObserver(function(){if(stage()==='manage')renderTour();}).observe(tabs,{attributes:true,attributeFilter:['class']});
       var appearance=document.querySelector('#apPanelAppearance');
       if(appearance)new MutationObserver(function(){if(stage()==='appearance'&&appearance.classList.contains('active'))renderTour();}).observe(appearance,{attributes:true,attributeFilter:['class']});
+      document.querySelector('#apTabBtnAddProducts')?.addEventListener('click',function(){if(stage()==='appearance'||stage()==='appearance_edit'){remember('manage');setTimeout(renderTour,0);}});
       document.addEventListener('ss:outreach-state',function(){if(stage()==='building'){
           var ids=state.products.map(function(p){return [p.id,p.hidden];});
           var signature=JSON.stringify([ids,state.jobs.map(function(j){return [j.id,j.state];})]);
