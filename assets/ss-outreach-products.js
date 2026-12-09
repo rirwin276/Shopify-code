@@ -55,7 +55,14 @@
       card.querySelectorAll('[data-ss-card-media],.ss-side-toggle').forEach(node => node.remove());
       const shell=card.querySelector('.ss-card-shell');
       if(shell)shell.classList.remove('ss-show-other-side','ss-has-alt','ss-swatch-selected');
-      card.querySelector('.ss-image-stage')?.removeAttribute('data-ss-side-ready');
+      card.querySelectorAll('.ss-card-image-hit').forEach(node => node.remove());
+      const stage=card.querySelector('.ss-image-stage'),link=card.querySelector('a.ss-link-wrapper');
+      if(stage){
+        stage.removeAttribute('data-ss-side-ready');
+        stage.removeAttribute('data-ss-image-touch');
+        // Clones need their own links, never the source card's gesture handlers.
+        if(link&&stage.parentElement!==link)link.prepend(stage);
+      }
       card.querySelectorAll('variant-picker,swatches-variant-picker,quick-add-component,script,slideshow-controls,.product-card-badges').forEach(node => node.remove());
       card.querySelectorAll('a').forEach(link => { link.href = demo.productUrl(product); });
       photo(card, await demo.image(product.images[0]), product.title);
