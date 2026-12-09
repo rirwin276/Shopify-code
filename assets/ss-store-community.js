@@ -15,8 +15,9 @@
     list.replaceChildren();
     var term=search.value.trim().toLowerCase();
     var shown=rows.filter(function(r){return (r.name+' '+r.email).toLowerCase().includes(term)});
-    root.querySelector('[data-community-total]').textContent=String(rows.length);
-    root.querySelector('[data-community-admins]').textContent=String(rows.filter(function(r){return r.is_admin}).length);
+    root.querySelector('[data-community-total]').textContent=loaded?String(rows.length):"—";
+    root.querySelector('[data-community-admins]').textContent=loaded?String(rows.filter(function(r){return r.is_admin}).length):"—";
+    if(!loaded)return;
     if(!shown.length){list.appendChild(el('p','ss-community-empty',term?'No matching members.':'No members yet. Share your invite link to get started.'));return}
     shown.forEach(function(row){
      var item=el('article','ss-community-row'),avatar=el('span','ss-community-avatar',row.name.split(/\s+/).slice(0,2).map(function(n){return n.charAt(0).toUpperCase()}).join('')||'M');
@@ -75,7 +76,7 @@
    document.addEventListener('ss-members-changed',function(){if(!s.isProspectDemo)load()});
    if(s.isProspectDemo){
     // Synthetic examples, never query the real example store's customers.
-    rows=[{name:'Sample Coach',email:'',is_admin:true,is_self:true},{name:'Sample Parent',email:'',is_admin:false,is_self:true}];
+    loaded=true;rows=[{name:'Sample Coach',email:'',is_admin:true,is_self:true},{name:'Sample Parent',email:'',is_admin:false,is_self:true}];
     message('Example community. Real members and access controls are available after claiming your own store.');
     root.querySelector('[data-community-refresh]').hidden=true;render();
    }else if(document.getElementById('apPanelMembers')?.classList.contains('active'))load();
