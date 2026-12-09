@@ -45,7 +45,7 @@
   {%- assign sfs_is_prospect_demo = true -%}
 {%- endif -%}
 
-{%- if sfs_allowed -%}
+{%- if sfs_allowed and sfs_is_booth_demo -%}
   {%- assign sfs_shop = shop.metaobjects.custom_shop[sfs_shop_handle] -%}
   {%- assign sfs_store_name = sfs_shop.name.value | default: sfs_shop.name | default: sfs_shop_handle -%}
   {%- assign sfs_collection_handle = sfs_shop.collection_handle.value | default: sfs_shop.collection_handle | default: sfs_shop_handle -%}
