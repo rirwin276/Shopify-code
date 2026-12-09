@@ -11,7 +11,7 @@
   var theme=THEME.includes(s.theme_v3)?s.theme_v3:legacy[s.layout]||(s.style==="dark"?"night":s.pattern==="stripes"?"heritage":s.pattern==="dots"?"stadium":s.pattern==="diagonal"||s.style==="bold"?"coastal":"minimal");
   if(s.enabled===false&&!THEME.includes(s.theme_v3))theme="minimal";
   var primary=color(s.primary_color,"#1f2937"),secondary=color(s.secondary_color,"#d4af37");
-  return {version:3,enabled:true,theme_v3:theme,primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"off",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
+  return {version:3,enabled:true,theme_v3:theme,primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"clean",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
  }
  function apply(doc,input){
   var state=doc.getElementById("ss-private-store-state"),main=doc.getElementById("MainContent");if(!state||state.dataset.v3!=="true"||!main)return;
@@ -42,7 +42,7 @@
    row.dataset.ssInteractiveSwatches="true";
    dots.forEach(function(dot){
     var src=dot.dataset.ssSwatchImage;if(!src)return;
-    var button=doc.createElement("button");button.type="button";button.className="ss-swatch-select";button.setAttribute("aria-label",dot.getAttribute("aria-label")||dot.title||"Color");button.title=dot.title;button.setAttribute("aria-pressed",String(src.split("?")[0]===photo.src.split("?")[0]));dot.removeAttribute("role");dot.removeAttribute("aria-label");dot.removeAttribute("data-ss-swatch-image");dot.replaceWith(button);button.appendChild(dot);
+    var button=doc.createElement("button");button.type="button";button.className="ss-swatch-select";button.setAttribute("aria-label",dot.getAttribute("aria-label")||dot.title||"Color");button.title=dot.title;button.setAttribute("aria-pressed",String(new URL(src,doc.baseURI).href.split("?")[0]===new URL(photo.src,doc.baseURI).href.split("?")[0]));dot.removeAttribute("role");dot.removeAttribute("aria-label");dot.removeAttribute("data-ss-swatch-image");dot.replaceWith(button);button.appendChild(dot);
     button.addEventListener("click",function(e){e.stopPropagation();photo.removeAttribute("srcset");photo.removeAttribute("sizes");photo.src=src;card.classList.add("ss-swatch-selected");row.querySelectorAll(".ss-swatch-select").forEach(function(b){b.setAttribute("aria-pressed",String(b===button))})});
    });
    // Separate the interactive color buttons from the existing product link.
