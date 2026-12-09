@@ -1,0 +1,23 @@
+{% if shop_handle == 'chubby-unicorns-3978' and customer and is_admin_for_shop and is_prospect_demo_candidate == false and is_outreach_demo == false %}
+  <template id="apAllOverPrintPilot">
+    <section class="ap-product-box" aria-labelledby="apAllOverPrintTitle">
+      <div class="ap-product-box-head">
+        <div>
+          <h3 class="ap-product-box-title" id="apAllOverPrintTitle">All-over print</h3>
+          <p class="ap-product-box-sub">Choose one pattern for the bag, then design the front and back.</p>
+        </div>
+      </div>
+      <a class="ap-btn ap-btn--primary" href="/apps/ss/admin/product-lab/all-over-bag/?store={{ shop_handle | url_encode }}">Design a drawstring bag</a>
+    </section>
+  </template>
+  <script>
+    (function () {
+      var card = document.getElementById('apAllOverPrintPilot');
+      fetch('/apps/ss/admin/product-lab/all-over-bag/available?store={{ shop_handle | url_encode }}', {cache:'no-store'})
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          if (data && data.available === true) card.replaceWith(card.content.cloneNode(true));
+        }).catch(function () {});
+    })();
+  </script>
+{% endif %}
