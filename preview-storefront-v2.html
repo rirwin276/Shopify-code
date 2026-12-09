@@ -122,7 +122,7 @@ function filterManage(){
 function toTop(){window.scrollTo({top:0,behavior:"instant"})}
 function tab(id,updateHash=true){
  if(!["products","builder","appearance","members","messages","settings"].includes(id))id="products";
- currentTab=id;$("[data-admin-tab]").forEach(b=>{const active=b.dataset.adminTab===id;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1});$$(".tab-panel").forEach(p=>p.hidden=p.id!=="tab-"+id);
+ currentTab=id;$$("[data-admin-tab]").forEach(b=>{const active=b.dataset.adminTab===id;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1});$$(".tab-panel").forEach(p=>p.hidden=p.id!=="tab-"+id);
  if(id==="appearance"){movePreview("#appearanceMount");apply();replay(false,false)}else if(preview.parentElement?.id==="appearanceMount")movePreview("#storeMount");
  if(updateHash){history.replaceState(null,"","#admin-"+id);toTop()}
 }
@@ -138,7 +138,7 @@ function openDialog(id){const d=$("#"+id);if(d.showModal)d.showModal();else d.se
 function closeDialog(id){const d=$("#"+id);if(d.close)d.close();else d.removeAttribute("open")}
 function info(title,body){$("#infoTitle").textContent=title;$("#infoBody").textContent=body;openDialog("infoDialog")}
 $$("[data-view-link]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.viewLink)));
-$("[data-admin-tab]").forEach((b,i,all)=>{b.addEventListener("click",()=>tab(b.dataset.adminTab));b.addEventListener("keydown",e=>{const offsets={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3};let n=e.key==="Home"?0:e.key==="End"?all.length-1:e.key in offsets?(i+offsets[e.key]+all.length)%all.length:-1;if(n<0)return;e.preventDefault();all[n].focus();tab(all[n].dataset.adminTab)})});
+$$("[data-admin-tab]").forEach((b,i,all)=>{b.addEventListener("click",()=>tab(b.dataset.adminTab));b.addEventListener("keydown",e=>{const offsets={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3};let n=e.key==="Home"?0:e.key==="End"?all.length-1:e.key in offsets?(i+offsets[e.key]+all.length)%all.length:-1;if(n<0)return;e.preventDefault();all[n].focus();tab(all[n].dataset.adminTab)})});
 $$("[data-open-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.openTab)));
 $$("[data-share]").forEach(b=>b.addEventListener("click",()=>{$("#shareLink").value=location.origin+location.pathname+"#store";openDialog("shareDialog")}));
 $$("[data-dialog-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.dialogClose)));
