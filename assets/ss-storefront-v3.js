@@ -103,8 +103,8 @@
   if(navigationBack(window))return false;
   // Product-to-store links should not replay the entrance even if storage
   // is unavailable or a browser implements Back as a new navigation.
-  try{var ref=new URL(doc.referrer);if(ref.origin===window.location.origin&&ref.pathname.startsWith("/products/"))return false}catch(e){}
-  var handle=doc.querySelector("[data-ss-store-handle]");
+  try{var ref=new URL(doc.referrer);if(ref.origin===window.location.origin&&/\/products\//.test(ref.pathname))return false}catch(e){}
+  var handle=doc.querySelector("[data-ss-store-access][data-ss-store-handle]");
   var key="ss-v3-entrance-seen:"+String(handle?handle.dataset.ssStoreHandle:window.location.pathname)+":"+(state.dataset.templateSuffix==="outreach"?"demo":"live");
   try{if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,"1")}catch(e){}
   return true;
@@ -141,6 +141,13 @@
   if(img&&!img.complete)img.addEventListener("load",first,{once:true});else first();
   if(img)img.addEventListener("load",function(){logoContrast(document)});
   scrollBranding(document);
+  // Safari can preserve a page while a CSS animation is still running.
+  // End any pending entrance before the page enters the back/forward cache.
+  window.addEventListener("pagehide",function(){
+   if(!hero)return;
+   var run=timers.get(hero);if(run&&run.timer)clearTimeout(run.timer);
+   timers.delete(hero);hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");
+  });
   swatches(document);var catalog=document.querySelector(".ss-private-catalog");if(catalog)new MutationObserver(function(){swatches(document)}).observe(catalog,{childList:true,subtree:true});
  }
  window.SSStorefrontV3={normalize:normalize,apply:apply,replay:replay,swatches:swatches,demoKey:demoKey,contrast:contrast,logoContrast:logoContrast};
