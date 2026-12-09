@@ -237,8 +237,25 @@
       buttons.forEach(function(button){
         button.addEventListener('click', function(){
           if (button.hidden) return;
-          active = button.dataset.ssCategory || 'all';
+          var next = button.dataset.ssCategory || 'all';
+          if (next === active) return;
+          var state = document.getElementById('ss-private-store-state');
+          var heading = root.querySelector('.ss-v3-catalog-heading');
+          var stickyTop = controls ? parseFloat(getComputedStyle(controls).top) || 0 : 0;
+          // If the shopper is deep in the list, show the beginning of the
+          // selected category under the chips. Near the top, leave scroll alone.
+          var reveal = state && state.dataset.v3 === 'true' && controls && heading &&
+            matchMedia('(max-width:768px)').matches &&
+            !document.documentElement.classList.contains('ss-tour-active') &&
+            getComputedStyle(controls).position === 'sticky' &&
+            controls.getBoundingClientRect().top <= stickyTop + 3 &&
+            heading.getBoundingClientRect().bottom < stickyTop - 20;
+          var destination = reveal ? Math.max(0, window.scrollY + heading.getBoundingClientRect().bottom - stickyTop) : 0;
+          active = next;
           apply();
+          if (reveal) requestAnimationFrame(function(){
+            window.scrollTo({top:destination,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+          });
         });
       });
 
