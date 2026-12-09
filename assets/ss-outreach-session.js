@@ -160,10 +160,10 @@
     if((!step||step==='intro')&&page==='dashboard'){remember('browse');step='browse';}
     if(step==='browse'&&page==='dashboard'){
       title='1 / 6 · Your dashboard';
-      copy='Every store you join or manage lives here.';actionText='Open team store';
+      copy='Every store you join or manage lives here. Open the Clearwater Sharks store to shop.';actionText='Open team store';
       target='a.ss-open-btn[href*="/collections/'+ADMIN+'"]';
     }else if(step==='browse'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
-      title='2 / 6 · Shop as a parent';copy='Your team gear is ready to shop. See what families see.';actionText='Explore this product';
+      title='2 / 6 · Shop as a parent';copy='Browse by garment type, tap color swatches or open a product. Dashboard returns to your stores.';actionText='Explore this product';
       var card='[data-ss-private-catalog] .product-grid__item:not([hidden]) a.ss-link-wrapper';
       var featured=card+'[href*="/products/bella-canvas-unisex-tri-blend-tee-24"]';
       target=visibleTarget(document.querySelector(featured))?featured:card+'[href*="/products/"]';
@@ -173,16 +173,26 @@
       target='variant-picker fieldset, variant-picker select';
       action=function(){location.assign(url('/pages/admin-powers?shop='+ADMIN));};
     }else if(step==='back'&&page==='dashboard'){
-      title='4 / 6 · Design a shirt';copy='Now see what a team store owner can do.';actionText='Open Admin Powers';
+      title='4 / 6 · Manage your store';copy='Open Admin Powers to customize the store and add gear.';actionText='Open Admin Powers';
       target='a.ss-admin-btn[href*="'+ADMIN+'"]';
     }else if(step==='back'&&page==='admin'){
-      remember('manage');return renderTour();
+      remember('appearance');return renderTour();
+    }else if(step==='appearance'&&page==='admin'){
+      if(document.querySelector('#apPanelAppearance.active')){remember('appearance_edit');return renderTour();}
+      title='4 / 6 · Make the store yours';copy='Store Appearance lets you change the theme, colors and logo entrance without rebuilding products.';actionText='Store Appearance';
+      target='#apTabBtnAppearance';
+      if(!document.querySelector(target)){remember('manage');return renderTour();}
+    }else if(step==='appearance_edit'&&page==='admin'){
+      title='4 / 6 · Try your own look';copy='Choose a theme, change colors or replay the logo. Save applies only to this demo.';
+      label='Continue to Add Products';action=function(){remember('manage');document.querySelector('#apTabBtnAddProducts')?.click();renderTour();};
     }else if(step==='manage'&&page==='admin'){
       if(document.querySelector('#apPanelProducts.active')){
-        title='4 / 6 · Design a shirt';copy='Add a new design to your team’s collection.';actionText='Add a product';
+        title='4 / 6 · Add Products';copy='Choose Add Products to design new gear for your store.';actionText='Add Products';
         target='[data-ap-open-tab="apTabBtnAddProducts"]';
       }else if(document.querySelector('#apPanelAddProducts.active')){
-        title='4 / 6 · Design a shirt';copy='Let’s start with a classic Bella + Canvas tee.';actionText='Choose this shirt';
+        title='4 / 6 · Add Products';copy='Browse the garment categories. Let’s start with a Bella + Canvas tee.';actionText='Choose this shirt';
+        var all=document.querySelector('#apBuilderCategoryNav [data-category="all"]');if(all&&all.getAttribute('aria-pressed')!=='true')all.click();
+        var search=document.querySelector('#apBuilderSearch');if(search&&search.value){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));}
         target='.ss-cat[data-ss-builder-id="bc3001"]';
         document.documentElement.classList.add('ss-tour-catalog');
       }else{return offTrack();}
@@ -205,8 +215,8 @@
       }else{return offTrack();}
     }else if(step==='finish'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
       title='Your shirt is ready to share';
-      copy='See how families join your private team store.';
-      label='Share Store';action=function(){remember('sharing');renderTour();};
+      copy='Use Share Store in the subtle administrator toolbar above the logo.';
+      target='#psShareStoreBtn,#psShareStoreBtnMobile';actionText='Share Store';
     }else if(step==='sharing'&&page==='storefront'){
       title='One invite brings the team together';
       copy=shareCopy;
@@ -276,6 +286,8 @@
       var lastBuildState='';
       var tabs=document.querySelector('#apPanelAddProducts');
       if(tabs)new MutationObserver(function(){if(stage()==='manage')renderTour();}).observe(tabs,{attributes:true,attributeFilter:['class']});
+      var appearance=document.querySelector('#apPanelAppearance');
+      if(appearance)new MutationObserver(function(){if(stage()==='appearance'&&appearance.classList.contains('active'))renderTour();}).observe(appearance,{attributes:true,attributeFilter:['class']});
       document.addEventListener('ss:outreach-state',function(){if(stage()==='building'){
           var ids=state.products.map(function(p){return [p.id,p.hidden];});
           var signature=JSON.stringify([ids,state.jobs.map(function(j){return [j.id,j.state];})]);
@@ -327,7 +339,7 @@
       else show('Share your private store',shareCopy);
       return;
     }
-    var denied=node.matches('[data-outreach-restricted],.ss-leave-btn,#apFrLaunchBtn,#apBtnSleepStore,#apBtnWakeStore,#apBtnNukeStore,#apBtnSaveSettings,#apBtnChangeLogo,.ap-edit-placement-btn,[name="add"],[type="submit"],.shopify-payment-button__button')||node.closest('#apPanelMembers,#apPanelSettings,#apPanelDanger')&&!node.matches('.ap-main-tab-btn');
+    var denied=node.matches('[data-outreach-restricted],.ss-leave-btn,#apFrLaunchBtn,#apBtnSleepStore,#apBtnWakeStore,#apBtnNukeStore,#apNukeBtn,#apNukeDestroy,#apBtnSaveSettings,#apBtnChangeLogo,.ap-edit-placement-btn,[name="add"],[type="submit"],.shopify-payment-button__button')||node.closest('#apPanelMembers,#apPanelSettings,#apPanelDanger')&&!node.matches('.ap-main-tab-btn');
     if(denied){e.preventDefault();e.stopImmediatePropagation();restricted();return;}
     if(node.tagName==='A'){
       var target=new URL(node.href,location.origin);
