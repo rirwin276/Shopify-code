@@ -50,7 +50,7 @@
    var doc;try{doc=frame.contentDocument}catch(e){return}
    if(!doc||!doc.getElementById("ss-private-store-state")||doc.body.dataset.a3Ready)return;
    doc.body.dataset.a3Ready="true";frameReady=true;loaded=true;loading=false;$("[data-a3-refresh]").disabled=false;
-   UI.apply(doc,draft);UI.swatches(doc);UI.replay(doc,draft.logo_animation,false);
+   UI.apply(doc,draft);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);UI.replay(doc,draft.logo_animation,false);
    var catalog=doc.querySelector("[data-ss-private-catalog]");
    if(catalog){
     var items=Array.from(catalog.querySelectorAll(".product-grid__item[data-product-id]")),tabs=Array.from(catalog.querySelectorAll("[data-ss-category]")),available=new Set();
