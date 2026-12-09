@@ -86,19 +86,48 @@
     });
   });
   root.querySelectorAll('[data-ap-open-tab]').forEach(function (button) {
-    button.addEventListener('click', function () { var tab = document.getElementById(button.dataset.apOpenTab); if (tab) { tab.click(); tab.focus(); } });
+    button.addEventListener('click', function () { var tab = document.getElementById(button.dataset.apOpenTab); if (tab) { tab.click(); tab.focus({preventScroll:true}); } });
   });
   var tabs = Array.from(root.querySelectorAll('.ap-main-tab-btn'));
+  var nav = root.querySelector('.ap-main-tabs-wrap');
+  var isV3 = root.classList.contains('ap-workspace-v3');
+  var scrollFrame = 0;
   function syncTabs() { tabs.forEach(function (tab) { tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1; }); }
+
+  // Scroll only for an explicit tab selection, not for background product refreshes.
+  // On phones the two-row navigation sticks below the site header. Reserve its
+  // measured height rather than guessing an offset based on one phone.
+  function revealPanel(tab) {
+    if (!isV3 || !nav) return;
+    window.cancelAnimationFrame(scrollFrame);
+    scrollFrame = window.requestAnimationFrame(function () {
+      var panel = document.getElementById(tab.getAttribute('data-main-tab'));
+      if (!panel || !panel.classList.contains('active') || !panel.getClientRects().length) return;
+      var guided = document.documentElement.classList.contains('ss-tour-active');
+      // In the guided Add Products step the tour owns scrolling to the garment,
+      // rather than competing with a smooth scroll to the top of the panel.
+      if (guided && panel.id === 'apPanelAddProducts') return;
+      var style = window.getComputedStyle(nav);
+      var top = Math.max(0, parseFloat(style.top) || 0);
+      var mobile = window.matchMedia('(max-width:850px)').matches;
+      var clearance = top + (mobile ? nav.getBoundingClientRect().height : 0) + 12;
+      var panelTop = panel.getBoundingClientRect().top;
+      // Keep the selected panel in view even when the previous tab was long.
+      if (Math.abs(panelTop - clearance) < 14) return;
+      var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      var destination = Math.max(0, Math.min(maxScroll, window.scrollY + panelTop - clearance));
+      window.scrollTo({top: destination, left: 0, behavior: guided || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    });
+  }
   tabs.forEach(function (tab, index) {
-    tab.addEventListener('click', function () { window.setTimeout(syncTabs, 0); });
+    tab.addEventListener('click', function () { window.setTimeout(syncTabs, 0); revealPanel(tab); });
     tab.addEventListener('keydown', function (event) {
       var next = null;
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index + tabs.length - 1) % tabs.length;
       if (event.key === 'Home') next = 0;
       if (event.key === 'End') next = tabs.length - 1;
-      if (next !== null) { event.preventDefault(); tabs[next].click(); tabs[next].focus(); }
+      if (next !== null) { event.preventDefault(); tabs[next].click(); tabs[next].focus({preventScroll:true}); }
     });
   });
   // Observe only state that the product controller owns. The filter's hidden
