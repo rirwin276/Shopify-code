@@ -520,8 +520,8 @@
         var pilotCards = [bag];
         if (data.blanket_price) pilotCards.push({
           id:'aop711', name:'Sherpa blanket', badge:'All-over print',
-          categories:['accessories'], personalize:false, fixedPrice:true, sizes:'60 × 80 in',
-          hint:'Printed front with a plush tan sherpa back',
+          categories:['accessories'], personalize:false, fixedPrice:false, sizes:'37 × 57, 50 × 60, 60 × 80 in',
+          hint:'Three sizes · printed front and tan sherpa back',
           gallery:['https://files.cdn.printful.com/products/711/17449_1691153819.jpg'],
           pricing:[{price:'$' + data.blanket_price}], builderUrl:route + storeQuery + '&product=blanket'
         });
