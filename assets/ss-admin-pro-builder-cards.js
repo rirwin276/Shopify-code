@@ -518,6 +518,13 @@
           pricing: [{price: '$' + data.price}], builderUrl: route + storeQuery
         };
         var pilotCards = [bag];
+        if (data.hoodie_price) pilotCards.push({
+          id:'aop388', name:'All-over recycled unisex hoodie', badge:'All-over print',
+          categories:['hoodies'], personalize:false, fixedPrice:true, sizes:'S–XL',
+          hint:'Design the body, sleeves, hood and pocket',
+          gallery:[RAILWAY + '/admin/product-lab/all-over-bag/hoodie-card.webp'],
+          pricing:[{price:'$' + data.hoodie_price}], builderUrl:route + storeQuery + '&product=hoodie'
+        });
         if (data.tee_price) pilotCards.push({
           id: 'aop257', name: 'All-over T-shirt', badge: 'All-over print',
           categories: ['shirts'], personalize: false, fixedPrice: true,
@@ -1126,7 +1133,7 @@
 
     var img = document.createElement('img');
     img.src = b.gallery[0];
-    if(/^aop(257|262|571)$/.test(b.id)){
+    if(/^aop(257|262|388|571)$/.test(b.id)){
       img.style.objectFit = 'contain';
       img.style.objectPosition = 'center';
     }
