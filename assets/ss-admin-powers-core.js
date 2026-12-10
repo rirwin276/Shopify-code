@@ -1468,7 +1468,7 @@
 
       var pilot = document.getElementById('apAllOverPrintPilot');
       if(pilot && !SSAP.isProspectDemo && pilot.dataset.store === SSAP.shopHandle){
-        var types = {'model--aop711':'blanket','model--aop388':'hoodie','model--aop571':'trunks','model--aop257':'tee','model--aop262':'bag'};
+        var types = {'model--aop189':'leggings','model--aop322':'kidsleggings','model--aop711':'blanket','model--aop388':'hoodie','model--aop571':'trunks','model--aop257':'tee','model--aop262':'bag'};
         var model = _tagListForProCheck.find(function(t){return Object.prototype.hasOwnProperty.call(types,t);});
         if(model){
           var redesign = document.createElement('button');

@@ -518,6 +518,18 @@
           pricing: [{price: '$' + data.price}], builderUrl: route + storeQuery
         };
         var pilotCards = [bag];
+        [
+          {key:'kidsleggings', id:'aop322', name:'All-over kids leggings', categories:['youth','bottoms'], sizes:'2T, 3T, 4T, 5T, 6, 6X, 7'},
+          {key:'leggings', id:'aop189', name:'All-over adult leggings', categories:['bottoms'], sizes:'XS–XL'}
+        ].forEach(function (item) {
+          var price=data[item.key+'_price'];
+          if (price) pilotCards.push({
+            id:item.id, name:item.name, badge:'All-over print', categories:item.categories,
+            personalize:false, fixedPrice:true, sizes:item.sizes, hint:'Design each leg',
+            gallery:[RAILWAY + '/admin/product-lab/all-over-bag/' + item.key + '-card.webp'],
+            pricing:[{price:'$' + price}], builderUrl:route + storeQuery + '&product=' + item.key
+          });
+        });
         if (data.blanket_price) pilotCards.push({
           id:'aop711', name:'Sherpa blanket', badge:'All-over print',
           categories:['accessories'], personalize:false, fixedPrice:false, sizes:'37 × 57, 50 × 60, 60 × 80 in',
