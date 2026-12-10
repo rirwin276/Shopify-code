@@ -1474,7 +1474,7 @@
           var redesign = document.createElement('button');
           redesign.type = 'button';
           redesign.className = 'ap-edit-placement-btn';
-          redesign.textContent = 'Redesign a copy';
+          redesign.textContent = 'Edit product';
           redesign.dataset.redesign = 'true';
           redesign.addEventListener('click', function(){
             var params = new URLSearchParams({store:pilot.dataset.store, product:types[model], redesign:product.handle});
