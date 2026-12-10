@@ -16,7 +16,7 @@
 {% endcomment %}
 
 {%- assign dashboard_url = '/pages/portal' -%}
-{%- assign join_path = '/pages/join-store' -%}
+
 
 {%- comment %} 1. GET SHOP HANDLE {% endcomment -%}
 {%- assign shop_handle = request.params.shop | default: '' | strip -%}
@@ -184,9 +184,10 @@
 {%- endif -%}
 
 {%- if is_outreach_demo -%}{%- assign join_code = '' -%}{%- assign dashboard_url = '/pages/portal?view=outreach' -%}{%- endif -%}
-{%- assign join_link = shop.url | append: join_path | append: '?shop=' | append: collection_handle -%}
+{%- assign join_link = shop.url | append: '/collections/' | append: collection_handle | append: '?view=invite' -%}
 {%- if join_code != blank -%}
-  {%- assign join_link = join_link | append: '&code=' | append: join_code -%}
+  {%- assign invite_code = join_code | url_encode -%}
+  {%- assign join_link = join_link | append: '&code=' | append: invite_code -%}
 {%- endif -%}
 {%- assign ap_live_store_url = '/collections/' | append: collection_handle -%}
 {%- if is_prospect_demo_candidate -%}

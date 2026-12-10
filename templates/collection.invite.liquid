@@ -1,0 +1,36 @@
+{% layout none %}
+{%- liquid
+  assign team = shop.metaobjects.custom_shop[collection.handle]
+  assign team_name = team.name.value | default: collection.title
+  assign logo = team.logo.value.preview_image | default: team.logo.value | default: collection.image | default: settings.favicon
+  assign destination = routes.root_url | append: '/pages/join-store?shop=' | replace: '//pages', '/pages' | append: collection.handle
+-%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Join {{ team_name | escape }}</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Join {{ team_name | escape }}">
+<meta property="og:description" content="Join the {{ team_name | escape }} team store on Stella &amp; Sage.">
+<meta property="og:url" content="{{ request.origin }}{{ collection.url }}?view=invite">
+{% if logo != blank %}
+  {% assign src = logo | image_url: width: 1200 | split: '//' | last | prepend: 'https://' %}
+  <meta property="og:image" content="{{ src | escape }}">
+  <meta property="og:image:alt" content="{{ team_name | escape }} logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ src | escape }}">
+{% endif %}
+</head>
+<body>
+<a id="join" href="{{ destination | escape }}">Join {{ team_name | escape }}</a>
+<script>
+  const link = document.getElementById('join');
+  const url = new URL(link.href);
+  const code = new URLSearchParams(location.search).get('code');
+  if (code) url.searchParams.set('code', code);
+  link.href = url.href;
+  location.replace(link.href);
+</script>
+</body></html>

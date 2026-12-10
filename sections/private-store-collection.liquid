@@ -283,7 +283,10 @@
         <div class="ps-share-panel active" data-ps-share-panel="link">
           <label class="ps-share-label" for="psJoinLink">Store invite link</label>
           <div class="ps-copy-row">
-            <input id="psJoinLink" class="ps-copy-input" value="{{ join_link | escape }}" readonly>
+            {% assign share_invite = shop.url | append: '/collections/' | append: handle | append: '?view=invite' %}
+          {% if join_code != blank %}{% assign escaped_code = join_code | url_encode %}{% assign share_invite = share_invite | append: '&code=' | append: escaped_code %}{% endif %}
+          {% if join_link == blank %}{% assign share_invite = '' %}{% endif %}
+          <input id="psJoinLink" class="ps-copy-input" value="{{ share_invite | escape }}" readonly>
             <button id="psCopyJoinLink" class="ps-copy-button" type="button">Copy</button>
           </div>
           <p class="ps-share-helper">

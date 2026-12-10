@@ -8,7 +8,7 @@
   var text=root.querySelector('[data-launch-copy]'),status=root.querySelector('[data-launch-status]'),name=String(s.storeName||'Our store');
   var sample=!!s.isProspectDemo;
   var href='';
-  try{var u=new URL(s.joinLink,location.origin);if(u.protocol==='https:'&&(u.origin===location.origin||u.hostname==='stellasageco.com'||u.hostname==='www.stellasageco.com')&&u.pathname==='/pages/join-store'&&u.searchParams.get('shop')===String(s.collectionHandle))href=u.href}catch(e){}
+  try{var u=new URL(s.joinLink,location.origin);if(u.protocol==='https:'&&(u.origin===location.origin||u.hostname==='stellasageco.com'||u.hostname==='www.stellasageco.com')&&((u.pathname==='/pages/join-store'&&u.searchParams.get('shop')===String(s.collectionHandle))||(u.pathname==='/collections/'+encodeURIComponent(s.collectionHandle)&&u.searchParams.get('view')==='invite')))href=u.href}catch(e){}
   var announcement='Our '+name+' store is open! Browse custom gear, choose your size and order directly. No minimums, no order deadlines, and free U.S. shipping. Join our private store: '+(href||'[your store invite link]');
   text.value=announcement;
   function message(t,error){status.textContent=t;status.dataset.error=String(!!error)}

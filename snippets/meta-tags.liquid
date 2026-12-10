@@ -67,35 +67,6 @@
     assign og_title = store_preview_entry.name | append: ' | Private Studio'
   endif
 
-  if request.page_type == 'page' and page.handle == 'join-store'
-    assign invite_handle = request.params.shop
-    if invite_handle == blank and content_for_header contains '"pageurl":"'
-      assign invite_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first | replace: '\u0026', '&'
-      if invite_url contains '?'
-        assign invite_params = invite_url | split: '?' | last | split: '&'
-        for param in invite_params
-          assign pair = param | split: '='
-          if pair.first == 'shop'
-            assign invite_handle = pair[1]
-            break
-          endif
-        endfor
-      endif
-    endif
-    if invite_handle != blank
-      assign invite_handle = invite_handle | url_decode | strip | downcase
-      assign invite_store = shop.metaobjects.custom_shop[invite_handle]
-      if invite_store != blank
-        assign invite_name = invite_store.name.value | default: invite_store.name
-        assign og_title = 'Join ' | append: invite_name
-        assign og_description = 'Join the ' | append: invite_name | append: ' team store on Stella & Sage.'
-        assign invite_key = invite_handle | url_encode
-        assign og_url = canonical_url | split: '?' | first | append: '?shop=' | append: invite_key
-        assign store_preview_image = invite_store.logo.value.preview_image | default: invite_store.logo.value
-      endif
-    endif
-  endif
-
   if request.page_type == 'product'
     assign og_type = 'product'
   elsif request.page_type == 'article'
