@@ -518,6 +518,13 @@
           pricing: [{price: '$' + data.price}], builderUrl: route + storeQuery
         };
         var pilotCards = [bag];
+        if (data.blanket_price) pilotCards.push({
+          id:'aop711', name:'Sherpa blanket', badge:'All-over print',
+          categories:['accessories'], personalize:false, fixedPrice:true, sizes:'60 × 80 in',
+          hint:'Printed front with a plush tan sherpa back',
+          gallery:['https://files.cdn.printful.com/products/711/17449_1691153819.jpg'],
+          pricing:[{price:'$' + data.blanket_price}], builderUrl:route + storeQuery + '&product=blanket'
+        });
         if (data.hoodie_price) pilotCards.push({
           id:'aop388', name:'All-over recycled unisex hoodie', badge:'All-over print',
           categories:['hoodies'], personalize:false, fixedPrice:true, sizes:'S–XL',

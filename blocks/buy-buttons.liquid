@@ -325,7 +325,13 @@
         {%- endif -%}
         {%- unless product.gift_card? -%}
           <p class="ss-print-color-notice" style="font-size:13px;line-height:1.5;margin:12px 0;">
+            {% assign ss_model = product.metafields.custom.model.value | downcase %}
+            {% assign ss_all_over_models = 'aop257,aop262,aop388,aop571,aop711' | split: ',' %}
+            {% if product.metafields.custom.aop_design.value or ss_all_over_models contains ss_model %}
+              <strong>All-over print.</strong> Dye sublimation colors the fabric. Printed colors can vary slightly from the screen. Printing and manufacturing defects are covered by our support policy.
+            {% else %}
             <strong>Print &amp; color note:</strong> Printed colors, especially black, may appear lighter or darker than the mockup. Fabric and garment color affect the finished appearance, and black ink may not match the garment’s black. Printing or manufacturing defects are still covered by our support policy.
+            {% endif %}
           </p>
         {%- endunless -%}
         <div
