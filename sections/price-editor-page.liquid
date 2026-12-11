@@ -725,11 +725,49 @@
     if (!msg) el.classList.add('hidden');
   }
 
+  function addCatalogFields(fields, prices) {
+    var table = document.getElementById('peTable');
+    var groups = new Map();
+    var keys = new Set(Array.from(table.querySelectorAll('[data-module]'), function(el) { return el.dataset.module; }));
+    var rowTemplate = table.querySelector('.ap-price-row');
+    var control = rowTemplate.querySelector('.ap-input-col');
+    fields.forEach(function(field) {
+      if (keys.has(field.key)) return;
+      keys.add(field.key);
+      var row = groups.get(field.model);
+      if (!row) {
+        row = rowTemplate.cloneNode(true);
+        var label = row.querySelector('.ap-price-label');
+        label.textContent = field.name;
+        var model = document.createElement('span');
+        model.textContent = field.scope === 'listing' ? 'Standalone Shopify listing' : field.model;
+        label.appendChild(model);
+        row.querySelector('.ap-inputs-group').replaceChildren();
+        row.querySelector('.ap-inputs-group').style.flexWrap = 'wrap';
+        table.appendChild(row);
+        groups.set(field.model, row);
+      }
+      var col = control.cloneNode(true);
+      col.querySelector('.ap-col-label').textContent = field.label;
+      var input = col.querySelector('input');
+      input.setAttribute('aria-label', field.name + ' — ' + field.label);
+      input.dataset.module = field.key;
+      input.dataset.default = field.default;
+      input.dataset.scope = field.scope;
+      if (field.scope === 'listing') prices[field.key] = field.default;
+      row.querySelector('.ap-inputs-group').appendChild(col);
+    });
+  }
+
   function applyPrices(prices) {
     document.querySelectorAll('.ap-price-input').forEach(function(input) {
       var key = input.getAttribute('data-module');
       var rawValue = prices && prices[key] != null ? Number(prices[key]) : NaN;
       input.value = Number.isFinite(rawValue) ? String(rawValue) : '';
+      if (input.dataset.scope === 'listing') {
+        input.title = 'Current Shopify variant price';
+        return;
+      }
       input.placeholder = 'Default ' + input.getAttribute('data-default');
       input.title = Number.isFinite(rawValue) ? 'Saved global price' : 'Builder default: $' + input.getAttribute('data-default') + '. Enter a value to override it.';
     });
@@ -760,13 +798,13 @@
     document.querySelectorAll('.ap-price-input').forEach(function(inp) {
       var key = inp.getAttribute('data-module');
       var val = parseFloat(inp.value);
-      if (key && Number.isFinite(val) && val > 0) prices[key] = val;
+      if (inp.dataset.scope !== 'listing' && key && Number.isFinite(val) && val > 0) prices[key] = val;
     });
     return prices;
   }
 
   function loadPrices() {
-    fetch(PRICING_URL, {
+    fetch(PRICING_URL + '?catalog=1', {
       method: 'GET',
       headers: headers(),
       cache: 'no-store'
@@ -777,7 +815,8 @@
       })
       .then(function(data) {
         var prices = data && data.prices ? data.prices : data;
-        applyPrices(prices || {});
+        addCatalogFields(data.fields || [], prices);
+        applyPrices(prices);
         setLoadState('Latest prices loaded.', 'ok');
       })
       .catch(function(err) {
@@ -867,7 +906,11 @@
       apply_now: applyExisting && !scheduledTime
     };
     if (scheduledTime) {
-      payload.scheduled_time = scheduledTime;
+      var next = new Date();
+      var clock = scheduledTime.split(':').map(Number);
+      next.setHours(clock[0], clock[1], 0, 0);
+      if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 1);
+      payload.scheduled_at = next.getTime() / 1000;
       payload.apply_to_existing = true;
     }
 
