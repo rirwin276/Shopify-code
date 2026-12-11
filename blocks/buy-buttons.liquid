@@ -326,7 +326,7 @@
         {%- unless product.gift_card? -%}
           <p class="ss-print-color-notice" style="font-size:13px;line-height:1.5;margin:12px 0;">
             {% assign ss_model = product.metafields.custom.model.value | downcase %}
-            {% assign ss_all_over_models = 'aop257,aop262,aop388,aop571,aop711' | split: ',' %}
+            {% assign ss_all_over_models = 'aop257,aop262,aop332,aop388,aop571,aop711' | split: ',' %}
             {% if product.metafields.custom.aop_design.value or ss_all_over_models contains ss_model %}
               <strong>All-over print.</strong> Dye sublimation colors the fabric. Printed colors can vary slightly from the screen. Printing and manufacturing defects are covered by our support policy.
             {% else %}

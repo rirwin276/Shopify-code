@@ -519,6 +519,7 @@
         };
         var pilotCards = [bag];
         [
+          {key:'longshorts', id:'aop332', name:'Unisex athletic long shorts', categories:['bottoms'], sizes:'S–XL'},
           {key:'kidsleggings', id:'aop322', name:'All-over kids leggings', categories:['youth','bottoms'], sizes:'2T, 3T, 4T, 5T, 6, 6X, 7'},
           {key:'leggings', id:'aop189', name:'All-over adult leggings', categories:['bottoms'], sizes:'XS–XL'}
         ].forEach(function (item) {
