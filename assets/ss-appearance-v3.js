@@ -43,6 +43,8 @@
    var meta=out.createElement("meta");meta.name="viewport";meta.content="width=device-width,initial-scale=1";out.head.appendChild(meta);
    parsed.head.querySelectorAll('style,link[rel="stylesheet"]').forEach(function(n){out.head.appendChild(out.importNode(n,true))});
    var style=out.createElement("style");style.textContent="html,body{margin:0!important;overflow:auto!important;scrollbar-width:thin}#MainContent{padding:0!important;margin:0!important;min-height:100vh!important} [hidden]{display:none!important} .ps-hero{scroll-margin-top:0}";out.head.appendChild(style);
+   // The theme defines its responsive grid widths on the storefront body classes.
+   out.body.className=parsed.body.className;
    out.body.appendChild(out.importNode(main,true));
    return "<!doctype html>"+out.documentElement.outerHTML;
   }
