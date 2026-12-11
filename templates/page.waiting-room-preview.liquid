@@ -1,0 +1,7 @@
+{% comment %}Read-only sample of the actual waiting room. It never creates or resumes a build.{% endcomment %}
+{{ 'ss-demo-waiting-room.css' | asset_url | stylesheet_tag }}
+<section class="ss-demo-start" aria-label="Demo store waiting room preview">
+  <div class="ss-demo-start__shell">
+    {% render 'ss-demo-wait-content', sample_build: true %}
+  </div>
+</section>

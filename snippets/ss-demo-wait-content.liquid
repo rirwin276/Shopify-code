@@ -1,7 +1,8 @@
-      <div class="ss-demo-wait" data-demo-wait hidden>
-        <header class="ss-wait-welcome"><span class="ss-wait-brand">STELLA &amp; SAGE</span><span class="ss-wait-live"><i aria-hidden="true"></i><span data-demo-save-label>Your build is saved</span></span></header>
+      <div class="ss-demo-wait" data-demo-wait{% unless sample_build %} hidden{% endunless %}>
+        <header class="ss-wait-welcome"><span class="ss-wait-brand">STELLA &amp; SAGE</span><span class="ss-wait-live"><i aria-hidden="true"></i><span data-demo-save-label>{% if sample_build %}Sample build preview{% else %}Your build is saved{% endif %}</span></span></header>
+        {% render 'ss-wait-film', kind: 'welcome' %}
         <div class="ss-wait-status" role="region" aria-label="Your store build">
-          <div class="ss-wait-identity"><div class="ss-wait-logo"><img data-demo-team-logo alt="Your team logo" hidden width="88" height="88"><span data-demo-team-initials aria-hidden="true">SS</span></div><div><span class="ss-demo-wait__kicker">A STORE OF YOUR OWN</span><p data-demo-team-name>Your team</p></div></div>
+          <div class="ss-wait-identity"><div class="ss-wait-logo"><img data-demo-team-logo alt="Your team logo" hidden width="88" height="88"><span data-demo-team-initials aria-hidden="true">{% if sample_build %}CS{% else %}SS{% endif %}</span></div><div><span class="ss-demo-wait__kicker">A STORE OF YOUR OWN</span><p data-demo-team-name>{% if sample_build %}Clearwater Sharks{% else %}Your team{% endif %}</p></div></div>
           <div class="ss-demo-spinner" data-demo-spinner aria-hidden="true"></div>
           <div class="ss-wait-status__text" role="status" aria-live="polite" aria-atomic="true">
             <span class="ss-demo-wait__kicker" data-demo-phase-label>YOUR LOGO IS IN. WE’LL TAKE IT FROM HERE.</span>
@@ -9,11 +10,11 @@
             <p data-demo-status-copy>This page will update as soon as your real team store is ready to try.</p>
           </div>
           <ol class="ss-demo-progress" data-demo-progress aria-label="Build stages">
-            <li data-step="saved">Request saved</li><li data-step="store">Create your store</li><li data-step="products">Build your gear</li><li data-step="ready">Ready to explore</li>
+            <li data-step="saved">Request saved</li><li data-step="store">Create your store</li><li data-step="products"{% if sample_build %} class="is-active" aria-current="step"{% endif %}>Build your gear</li><li data-step="ready">Ready to explore</li>
           </ol>
           <div class="ss-wait-clock" aria-label="Store build timing">
             <div><span>Usual build time</span><strong>10:00 minutes</strong></div>
-            <div><span>Time waiting</span><strong data-demo-elapsed>00:00</strong></div>
+            <div><span>Time waiting</span><strong data-demo-elapsed>{% if sample_build %}02:15{% else %}00:00{% endif %}</strong></div>
           </div>
           <p class="ss-wait-reassurance" data-demo-timing>You can leave this page open or come back with your private return link.</p>
           <div class="ss-demo-ready-actions" data-demo-ready-actions hidden>
@@ -25,7 +26,9 @@
           <p class="ss-wait-expiry" data-demo-expiry hidden></p>
         </div>
 
-        <div class="ss-demo-return">
+        {% render 'ss-wait-film', kind: 'tutorial' %}
+
+        {% unless sample_build %}<div class="ss-demo-return">
           <strong>Your progress is saved in this browser.</strong>
           <p data-demo-return-copy>You can close this page and return here to continue.</p>
           <label for="ss-demo-private-link">Your private return link</label>
@@ -34,6 +37,7 @@
           <small>Save this link, but don’t share it. Anyone with it can preview the store, and the first person to sign in can claim it as administrator.</small>
         </div>
 
+        {% endunless %}
         <nav class="ss-wait-nav" aria-label="While you wait"><strong>While we build</strong><a href="#ss-wait-gear">Meet the gear</a><a href="#ss-wait-quick-tour">What’s next</a><a href="#ss-wait-faq-title">Quick answers</a></nav>
         <div class="ss-wait-content" data-demo-wait-content>
           <article class="ss-wait-hero" id="ss-wait-gear">
@@ -64,5 +68,5 @@
             <details><summary>Can I come back later?</summary><p>Yes, on this browser. Your preview stays available for at least 48 hours after it’s ready. Unclaimed previews are then removed during overnight cleanup. Activate yours to keep it.</p></details>
           </section>
         </div>
-        <details class="ss-wait-other"><summary>Need a different store?</summary><button class="ss-demo-start-over" type="button" data-demo-start-over>Start a different store</button></details>
+        {% unless sample_build %}<details class="ss-wait-other"><summary>Need a different store?</summary><button class="ss-demo-start-over" type="button" data-demo-start-over>Start a different store</button></details>{% endunless %}
       </div>

@@ -1,0 +1,24 @@
+{%- liquid
+  if kind == 'welcome'
+    assign film_title = 'Welcome to your team store'
+    assign film_length = '0:57'
+    assign film_url = 'https://cdn.shopify.com/videos/c/vp/6f5aee82e41b4e86af1a7cad6f6e2e5d/6f5aee82e41b4e86af1a7cad6f6e2e5d.HD-1080p-2.5Mbps-104742777.mp4'
+    assign film_poster = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/preview_images/6f5aee82e41b4e86af1a7cad6f6e2e5d.thumbnail.0000000000.jpg?v=1796954158'
+  else
+    assign film_title = 'Add a product to your new store'
+    assign film_length = '1:48'
+    assign film_url = 'https://cdn.shopify.com/videos/c/vp/1be09deedc3049a6a1133927b40d859f/1be09deedc3049a6a1133927b40d859f.HD-1080p-2.5Mbps-104742778.mp4'
+    assign film_poster = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/preview_images/1be09deedc3049a6a1133927b40d859f.thumbnail.0000000000.jpg?v=1796954186'
+  endif
+-%}
+<section class="ss-wait-film" aria-labelledby="ss-wait-film-{{ kind }}">
+  <div class="ss-wait-film__heading">
+    <h2 id="ss-wait-film-{{ kind }}">{{ film_title }}</h2>
+    <span>{{ film_length }}</span>
+  </div>
+  {% if kind == 'tutorial' %}<p>Follow along in Pro Builder to add artwork, choose shirt colors, and personalize names and numbers.</p>{% endif %}
+  <video controls playsinline preload="none" width="1920" height="1080" poster="{{ film_poster | escape }}" aria-label="{{ film_title | escape }}">
+    <source src="{{ film_url | escape }}" type="video/mp4">
+    <a href="{{ film_url | escape }}">Watch {{ film_title | downcase }}</a>
+  </video>
+</section>
