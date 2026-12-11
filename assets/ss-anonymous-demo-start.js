@@ -82,15 +82,14 @@
       logoNode.src = logoSource; visible(logoNode, true); visible($('[data-demo-team-initials]'), false);
     }
     var labels = {
-      saved:['REQUEST SAVED', 'Your team store is on its way.', 'Your logo and team name are saved. We’re getting your store started.', 1],
-      store:['CREATING YOUR STORE', 'Making room for ' + name + '.', 'We’re connecting your logo and setting up your team’s store.', 1],
-      products:['YOUR LOGO IS IN. WE’LL TAKE IT FROM HERE.', 'Your team store is taking shape.', 'We’re creating your products and previews. Keep exploring below while we finish.', 2],
-      finishing:['CHECKING YOUR STORE', 'A few finishing touches.', 'We’re checking your preview before you step inside.', 2]
+      saved:['Starting your store build.', 'Your logo and team name are saved.', 1],
+      store:['Setting up your store.', 'We’re connecting your logo and store details.', 1],
+      products:['Your store is building.', 'We’re adding your logo to your starter products.', 2],
+      finishing:['A few finishing touches.', 'We’re checking your preview before you step inside.', 2]
     };
     if (phase === 'ready' || phase === 'claimed') {
       clearInterval(clockTimer); clockTimer = null;
       stage(4);
-      text('[data-demo-phase-label]', phase === 'ready' ? 'READY WHEN YOU ARE' : 'YOUR STORE IS ACTIVATED');
       text('[data-demo-status-title]', name + (phase === 'ready' ? ' is ready to explore.' : ' is yours.'));
       text('[data-demo-status-copy]', phase === 'ready' ? 'Your real store is ready. Explore the products and normal admin tools, then sign in to claim it if you like it.' : 'Your products and saved changes are connected to your account.');
       text('[data-demo-timing]', phase === 'ready' ? 'Purchasing, sharing and inviting members unlock after you claim the store.' : 'Opening your real store now.');
@@ -127,7 +126,6 @@
     }
     if (phase === 'expired' || phase === 'failed') {
       if (spinner) spinner.hidden = true;
-      text('[data-demo-phase-label]', phase === 'expired' ? 'PREVIEW EXPIRED' : 'YOUR BUILD NEEDS A HAND');
       text('[data-demo-status-title]', phase === 'expired' ? 'Ready for a fresh start?' : 'This is taking longer than expected.');
       text('[data-demo-status-copy]', phase === 'expired' ? 'This unclaimed preview has expired. You can create a new store below.' : 'Your request is saved. Check again or contact us for help with your store.');
       text('[data-demo-timing]', 'No payment was taken.');
@@ -136,7 +134,7 @@
       return;
     }
     var entry = labels[state.build_stage] || labels.store;
-    text('[data-demo-phase-label]', entry[0]); text('[data-demo-status-title]', entry[1]); text('[data-demo-status-copy]', entry[2]); stage(entry[3]);
+    text('[data-demo-status-title]', entry[0]); text('[data-demo-status-copy]', entry[1]); stage(entry[2]);
     if (current.createdAt && Date.now() - current.createdAt > 10 * 60 * 1000) {
       text('[data-demo-timing]', 'Still working on your gear. You can leave this tab and return here in this browser.');
     }
@@ -217,7 +215,6 @@
         stop(); current = details; visible(root, true); panel(waitPanel); stage(0); startClock();
         text('[data-demo-team-name]', details.storeName || 'Your team');
         text('[data-demo-save-label]', 'Saving your request');
-        text('[data-demo-phase-label]', 'WELCOME TO YOUR WAITING ROOM');
         text('[data-demo-status-title]', 'Let’s get your store started.');
         text('[data-demo-status-copy]', 'We’re securely saving your logo and team details. Your build will begin as soon as they’re received.');
         text('[data-demo-timing]', 'Keep this page open while we save your request. You can explore the tips below.');
@@ -228,7 +225,7 @@
       accepted: function (details) {
         stop(); save(details);
         history.replaceState(null, '', '/pages/request-storefront-form?view=start-team-store');
-        text('[data-demo-timing]', 'Your request is saved. You can explore the site and return using the link at the top of the homepage.');
+        text('[data-demo-timing]', '');
         status({phase:'queued', build_stage:'saved'}); poll();
       },
       cancel: function () { stop(); current = null; visible(root, false); }

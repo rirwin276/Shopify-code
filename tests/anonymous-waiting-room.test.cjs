@@ -25,7 +25,7 @@ async function setup(response){
 }
 test('building has real stages and keeps all ready actions hidden',async()=>{
  const {dom,w}=await setup({phase:'building',build_stage:'products'});
- assert.match(w.document.querySelector('[data-demo-status-title]').textContent,/taking shape/);
+ assert.match(w.document.querySelector('[data-demo-status-title]').textContent,/store is building/i);
  assert.equal(w.document.querySelector('[data-demo-ready-actions]').hidden,true);
  assert.equal(w.document.querySelector('[data-step="products"]').getAttribute('aria-current'),'step');dom.window.close();
 });
@@ -51,7 +51,7 @@ test('expired clears stale session and keeps the recovery room visible',async()=
  assert.equal(w.document.querySelector('[data-demo-form-panel]').hidden,true);dom.window.close();
 });
 test('claimed removes expiration and points to the dashboard',async()=>{
- const {dom,w}=await setup({phase:'claimed',preview_url:'/collections/test-team'});
+ const {dom,w}=await setup({phase:'claimed',storefront_handle:'test-team',preview_url:'/collections/test-team'});
  assert.equal(w.document.querySelector('[data-open-preview]').pathname,'/collections/test-team');
  assert.equal(w.document.querySelector('[data-open-admin]').hidden,true);
   assert.equal(w.document.querySelector('[data-claim-store]').hidden,true);

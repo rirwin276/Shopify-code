@@ -1,22 +1,29 @@
       <div class="ss-demo-wait" data-demo-wait{% unless sample_build %} hidden{% endunless %}>
-        <header class="ss-wait-welcome"><span class="ss-wait-brand">STELLA &amp; SAGE</span><span class="ss-wait-live"><i aria-hidden="true"></i><span data-demo-save-label>{% if sample_build %}Sample build preview{% else %}Your build is saved{% endif %}</span></span></header>
-        {% render 'ss-wait-film', kind: 'welcome' %}
-        <div class="ss-wait-status" role="region" aria-label="Your store build">
-          <div class="ss-wait-identity"><div class="ss-wait-logo"><img data-demo-team-logo alt="Your team logo" hidden width="88" height="88"><span data-demo-team-initials aria-hidden="true">{% if sample_build %}CS{% else %}SS{% endif %}</span></div><div><span class="ss-demo-wait__kicker">A STORE OF YOUR OWN</span><p data-demo-team-name>{% if sample_build %}Clearwater Sharks{% else %}Your team{% endif %}</p></div></div>
-          <div class="ss-demo-spinner" data-demo-spinner aria-hidden="true"></div>
-          <div class="ss-wait-status__text" role="status" aria-live="polite" aria-atomic="true">
-            <span class="ss-demo-wait__kicker" data-demo-phase-label>YOUR LOGO IS IN. WE’LL TAKE IT FROM HERE.</span>
-            <h2 data-demo-status-title>Your always-free store is building.</h2>
-            <p data-demo-status-copy>This page will update as soon as your real team store is ready to try.</p>
+        <section class="ss-build-summary" aria-label="Your store build">
+          <div class="ss-build-summary__top">
+            <div class="ss-build-summary__team">
+              <div class="ss-build-summary__logo">
+                <img data-demo-team-logo alt="" hidden width="40" height="40">
+                <span data-demo-team-initials aria-hidden="true">{% if sample_build %}CS{% else %}SS{% endif %}</span>
+              </div>
+              <div><strong data-demo-team-name>{% if sample_build %}Clearwater Sharks{% else %}Your team{% endif %}</strong><small data-demo-save-label>{% if sample_build %}Sample build preview{% else %}Your build is saved{% endif %}</small></div>
+            </div>
+            <div class="ss-build-summary__clock" role="group" aria-label="Store build timing">
+              <span>Elapsed <strong data-demo-elapsed>{% if sample_build %}02:15{% else %}00:00{% endif %}</strong></span>
+              <small>Usually 10 min</small>
+            </div>
+          </div>
+          <div class="ss-build-summary__status" role="status" aria-live="polite" aria-atomic="true">
+            <h2><span class="ss-demo-spinner" data-demo-spinner aria-hidden="true"></span><span data-demo-status-title>Your store is building.</span></h2>
+            <p data-demo-status-copy>We’re adding your logo to your starter products.</p>
           </div>
           <ol class="ss-demo-progress" data-demo-progress aria-label="Build stages">
-            <li data-step="saved">Request saved</li><li data-step="store">Create your store</li><li data-step="products"{% if sample_build %} class="is-active" aria-current="step"{% endif %}>Build your gear</li><li data-step="ready">Ready to explore</li>
+            <li data-step="saved"{% if sample_build %} class="is-done"{% endif %}>Saved</li>
+            <li data-step="store"{% if sample_build %} class="is-done"{% endif %}>Store setup</li>
+            <li data-step="products"{% if sample_build %} class="is-active" aria-current="step"{% endif %}>Products</li>
+            <li data-step="ready">Ready</li>
           </ol>
-          <div class="ss-wait-clock" aria-label="Store build timing">
-            <div><span>Usual build time</span><strong>10:00 minutes</strong></div>
-            <div><span>Time waiting</span><strong data-demo-elapsed>{% if sample_build %}02:15{% else %}00:00{% endif %}</strong></div>
-          </div>
-          <p class="ss-wait-reassurance" data-demo-timing>You can leave this page open or come back with your private return link.</p>
+          <p class="ss-wait-reassurance" data-demo-timing></p>
           <div class="ss-demo-ready-actions" data-demo-ready-actions hidden>
             <a class="ss-demo-button ss-demo-button--dark" data-open-preview href="#">Explore my store →</a>
             <a class="ss-demo-button ss-demo-button--light" data-open-admin href="#">Open Admin Powers</a>
@@ -24,8 +31,9 @@
           </div>
           <div data-demo-recovery hidden><button class="ss-demo-button ss-demo-button--light" data-demo-retry type="button">Check again</button><a href="/pages/support">Get help</a></div>
           <p class="ss-wait-expiry" data-demo-expiry hidden></p>
-        </div>
+        </section>
 
+        {% render 'ss-wait-film', kind: 'welcome' %}
         {% render 'ss-wait-film', kind: 'tutorial' %}
 
         {% unless sample_build %}<div class="ss-demo-return">
