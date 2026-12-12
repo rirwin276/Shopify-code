@@ -178,12 +178,44 @@ const teamButtons=stores.map((s,i)=>{
  b.setAttribute('aria-label',s.name+(i>3?' sample store':''));b.innerHTML='<img src="'+badge(s)+'" alt=""><span>'+s.short+'</span>';
  b.onclick=()=>select(i);teams.append(b);return b;
 });
+let logoFile=null,transferring=false;
+const builderPath='/pages/request-storefront-form';
+const build=document.createElement('a');
+build.href=builderPath;build.className='btn gold carry-build';
+build.textContent='Build my store with this logo →';build.hidden=true;
+$('#status').after(build);
+const zoomLink=viewer.querySelector('.desc a'),demoURL=zoomLink.getAttribute('href');
+function updateBuild(){
+ build.hidden=!logoFile;
+ zoomLink.href=logoFile?builderPath:demoURL;
+ zoomLink.textContent=logoFile?'Build with this logo':'Try live demo';
+}
+document.addEventListener('click',async e=>{
+ const a=e.target.closest?.('#ss-guest-nav a,#ss-guest-home a');
+ if(!a||a.pathname!==builderPath||a.search||!logoFile||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+ e.preventDefault();if(transferring)return;
+ const file=logoFile;
+ const old=a.textContent;transferring=true;
+ a.setAttribute('aria-busy','true');a.textContent='Opening form…';
+ try{
+   if(!window.ssCarryLogo)throw Error('Transfer unavailable');
+   const id=await window.ssCarryLogo(file);
+   if(logoFile!==file){
+     if(sessionStorage.getItem('ss:logo-transfer:1')===id)sessionStorage.removeItem('ss:logo-transfer:1');
+     return;
+   }
+ }catch(_){/* The form explains how to reselect when browser storage is blocked. */}
+ finally{a.removeAttribute('aria-busy');a.textContent=old;transferring=false;updateBuild()}
+ if(logoFile===file)location.assign(builderPath+'#with-logo');
+},true);
+
 function catalog(){
+ updateBuild();
  const s=stores[current],names=upload?['Black tee','Sand tee','Trucker hat']:s.names;
  const items=upload?['plain1-00','plain3-07','plain0-09']:s.items;
  $('#kind').textContent=upload?'Your artwork · local preview':s.label+' / Store preview';
  $('#shopname').textContent=upload?'Your collection':s.name;
- $('#status').textContent=upload?'Only visible on this device. This is a visual preview.':'A transparent PNG works best. JPG and WebP work too.';
+ $('#status').textContent=upload?'Previewed on this device. You can remove the background on the next page.':'A transparent PNG works best. JPG and WebP work too.';
  $('#reset').hidden=!upload;$('#try').lastChild.textContent=upload?'Change logo':'Try your logo';
  $('#products').replaceChildren(...items.map((item,i)=>{
   const b=document.createElement('button'),art=sprite(item,upload||badge(s),!upload&&current===3?'soccer':'');b.type='button';b.className='product';
@@ -194,15 +226,15 @@ function catalog(){
 }
 $('.close').onclick=()=>viewer.close();viewer.onclick=e=>{if(e.target===viewer){const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close()}};
 viewer.onclose=()=>$('.enlarge').replaceChildren();
-function clearLogo(){request++;if(upload)URL.revokeObjectURL(upload);upload='';$('#file').value=''}
+function clearLogo(){request++;logoFile=null;if(upload)URL.revokeObjectURL(upload);upload='';$('#file').value=''}
 $('#reset').onclick=()=>{clearLogo();catalog();$('#try').focus()};
 $('#try').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  const stamp=++request;e.target.value='';
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024){$('#status').textContent='Choose a PNG, JPG or WebP up to 15 MB.';return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024){$('#status').textContent='Choose a PNG, JPG or WebP up to 12 MB.';return}
  const url=URL.createObjectURL(file),test=new Image();test.src=url;
- try{await test.decode();if(request!==stamp){URL.revokeObjectURL(url);return}clearLogo();upload=url;catalog()}
+ try{await test.decode();if(request!==stamp){URL.revokeObjectURL(url);return}clearLogo();logoFile=file;upload=url;catalog()}
  catch{URL.revokeObjectURL(url);if(stamp===request)$('#status').textContent='This image could not be read. Try another PNG or JPG.'}
 };
 
