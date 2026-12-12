@@ -136,7 +136,12 @@
     if (jobs.get(img)===src) return;
     if (!src) return reset(img);
     const url = new URL(src,document.baseURI);
-    if (!/front/i.test(url.pathname) || /lifestyle|on.model|_back_/i.test(url.pathname)) return reset(img);
+    const file=url.pathname.split('/').pop();
+    const numbered=/^aop\d+-/i.test(file);
+    const first=/^aop(?:189|257|262|322|332|388|571)-[a-f0-9]{24}-1(?:_[a-f0-9-]+)*\.(?:jpe?g|webp|png|avif)$/i.test(file);
+    const label=(img.alt||'').trim();
+    if (/lifestyle|on.model|_back_/i.test(file) || /lifestyle|\bmodels?\b|\bback view\b/i.test(label)) return reset(img);
+    if (numbered ? !first : !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
     // A swatch keeps the same product and pose. Leave the last mask in place
     // until the replacement is ready, even while the new photo is loading.
     if (!img.complete) {

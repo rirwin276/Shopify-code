@@ -4,6 +4,7 @@
 // Keep the original keyframe coordinates and scale the full sequence, including replay.
 const durationMs=4000;
 const teams = {
+  'champ-snackz-demo-649e9f': ['champ-snackz-demo-649e9f_logo.png','1796574294','Champ’s one-two',chef,'championship'],
   'clearwater-sharks-3978': ['clearwater-sharks-3978_logo.png','1796686495','Shark splash',shark],
   'cashmere-dawgs-1722': ['cashmere-dawgs-1722_logo.png','1795633510','Basketball bounce',basketball],
   'cashmere-youth-football-1722': ['cashmere-youth-football-1722_logo_7114334c-6b7f-433e-86b0-4800359460bc.png','1788502693','Bulldog bark',bulldog]
@@ -36,6 +37,65 @@ function paint(c,img,render,t){
   g.fillStyle=gr;g.fillRect(0,0,900,900);g.restore();
  }
  g.save();render({g,t,raw,pulse,flare,shine,pi});g.restore();
+}
+function chef({g,t,raw,pulse,flare,shine,pi}){
+ // Rotate the original ink around the wrist. Keep the lettering, face and
+ // rest of the badge intact when the glove comes forward.
+ const glove=new Path2D('M539 343 C536 333 549 326 555 320 C543 302 549 267 574 269 C612 233 676 266 671 313 Q667 351 628 366 Q631 373 600 399 L594 398 Q559 382 540 343Z');
+ const coil=pulse(.06,.32,.47)+.92*pulse(.5,.68,.84);
+ const jab=pulse(.32,.445,.61),hit=pulse(.7,.87,1.21);
+ const recoil=pulse(1.02,1.225,1.45),bounce=pulse(0,.14,.3);
+ const lift=8*bounce-14*coil+9*jab+16*hit-4*recoil;
+ const twist=-.056*coil+.022*jab+.04*hit-.014*recoil;
+ const scale=1+.024*bounce-.036*coil+.044*hit;
+ g.translate(440-10*coil+6*hit,540-lift);g.rotate(twist);g.scale(scale,scale);g.translate(-440,-540);
+ raw();
+ const dx=-22*coil+25*jab-12*hit-6*recoil,dy=18*coil-29*jab-23*hit+10*recoil;
+ const size=1-.04*coil+.48*jab+1.02*hit+.04*recoil;
+ const angle=-.24*coil-.08*jab-.31*hit;
+ const fx=607+dx,fy=312+dy;
+ const motion=ease((t-.035)/.09)*(1-ease((t-1.32)/.13));
+ if(motion){
+  g.save();g.globalAlpha=motion;
+  g.save();
+  g.clip(new Path2D('M539 340 Q535 332 552 320 L543 282 L565 251 Q638 233 675 293 Q677 352 632 371 L600 403 L592 399 Q553 379 539 340Z'));
+  const badge=g.createRadialGradient(395,475,262,388,474,321);
+  badge.addColorStop(0,'#fe970d');badge.addColorStop(.025,'#febf1b');
+  badge.addColorStop(.97,'#febf1b');badge.addColorStop(1,'#fefefe');
+  g.fillStyle=badge;g.fillRect(530,222,160,195);
+  g.restore();
+  function impact(start,power){
+   const u=sat((t-start)/.29);
+   if(!u||u===1)return;
+   const fade=Math.sin(pi*Math.pow(u,.66));
+   const r=power*(80+83*Math.sqrt(u));
+   g.save();g.translate(fx,fy);g.globalAlpha=fade;
+   g.beginPath();
+   for(let i=0;i<28;i++){
+    const a=i*pi/14+.12,rad=i%2?r*.69:r*(i%3?1.12:1.38);
+    g.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);
+   }
+   g.closePath();g.lineJoin='round';g.lineWidth=13;g.strokeStyle='#481a0a';g.stroke();
+   g.fillStyle='#ffbb0b';g.fill();g.lineWidth=6;g.strokeStyle='#fff4ac';g.stroke();
+   g.fillStyle='#fffdeb';g.beginPath();g.arc(0,0,r*.77,0,pi*2);g.fill();
+   for(let i=0;i<13;i++){
+    const a=-2.24+i*.31,travel=r+power*48*u,reach=(i%3?39:68)*fade*power;
+    g.save();g.rotate(a);g.translate(travel,0);
+    g.fillStyle=i%2?'#fff9cd':'#ffbd10';g.strokeStyle='#471802';g.lineWidth=3;
+    g.beginPath();g.moveTo(0,0);g.lineTo(reach,-5*fade);g.lineTo(reach+10,4*fade);g.closePath();g.fill();g.stroke();g.restore();
+   }
+   g.restore();
+  }
+  impact(.412,.82);impact(.835,1.04);
+  g.save();g.translate(fx,fy);g.rotate(angle);g.scale(size,size);g.translate(-607,-312);
+  g.clip(glove);raw();g.restore();
+  g.restore();
+ }
+ flare(590-29*coil,273+25*coil,41*pulse(.12,.25,.36),'#ffd126');
+ flare(687,195,85*pulse(.86,.92,1.065),'#ffd027');
+ shine(1.28,1.87,'#fff1b8',.44);
+ flare(428,584,72*pulse(1.49,1.61,1.78),'#ffcb21');
+ flare(718,566,39*pulse(1.7,1.81,1.99),'#ffd329');
 }
 function shark({g,t,raw,pulse,flare,pi}){
  // A small breach with a hinged lower jaw. The lettering is part of the source badge.
@@ -140,8 +200,9 @@ function attach(doc,preview=false){
   hero.removeAttribute('data-team-playing');
  }
  function sync(){
-  active=state.dataset.logoAnimation==='clean'&&match(team,img.src)&&img.naturalWidth>0;
+  active=state.dataset.logoAnimation===(team[4]||'clean')&&match(team,img.src)&&img.naturalWidth>0;
   hero.toggleAttribute('data-team-entry',active);
+  hero.toggleAttribute('data-champ-entry',active&&team[3]===chef);
   if(!active)stop();
  }
  function play(manual=false){
@@ -212,7 +273,7 @@ const admin=document.querySelector('[data-ss-a3]');
 if(admin){
  const team=teams[admin.dataset.handle];
  if(match(team,admin.dataset.logo)){
-  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="clean"]'))option.textContent=team[2]+' · '+(durationMs/1000)+' seconds';
+  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="'+(team[4]||'clean')+'"]'))option.textContent=team[2]+' · '+(durationMs/1000)+' seconds';
   const frame=admin.querySelector('[data-a3-frame]');
   frame?.addEventListener('load',()=>{if(frame.contentDocument)attach(frame.contentDocument,true)});
  }
