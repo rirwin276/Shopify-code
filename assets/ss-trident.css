@@ -1,0 +1,18 @@
+.ps-v3 .ss-tide,.ps-v3 .ss-trident{display:none!important}
+#MainContent .ps-v3[data-ss-gold] .ps-logo>span,#MainContent .ps-v3[data-ss-gold] .ps-logo::before{display:none!important}
+#MainContent .ps-v3[data-ss-gold] .ps-v3-art{visibility:hidden!important;pointer-events:none!important}
+#MainContent .ps-v3[data-ss-gold] .ss-trident{display:flex!important;align-items:center;justify-content:center;border:0!important;box-shadow:none!important;padding:0!important;background:transparent!important;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;z-index:6;pointer-events:auto;touch-action:manipulation}
+#MainContent .ss-trident canvas{width:auto;height:100%;max-width:100%;object-fit:contain}
+#MainContent .ps-v3[data-ss-gold] .ss-tide{display:block!important;position:absolute;inset:0 0 auto;pointer-events:none;width:100%;height:80%;z-index:-1;color:#c2923a}
+#MainContent:has(#ss-private-store-state[data-theme-v3="night"]) .ps-v3[data-ss-gold] .ps-hero-card{background:radial-gradient(ellipse at 50% 43%,#253e58,#071424 76%)!important}
+#MainContent:has(#ss-private-store-state[data-theme-v3="night"]) .ps-v3[data-ss-gold] .ss-tide{color:#edc476}
+#MainContent:has(#ss-private-store-state[data-heading-style="theme"]) .ps-v3[data-ss-gold].ps-v3-has-logo .ps-copy .ps-title{font:400 clamp(26px,3.5vw,51px)/1.1 Georgia,serif!important;letter-spacing:.07em!important;text-transform:uppercase!important}
+@media(max-width:768px){
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3[data-ss-gold].ps-v3-has-logo .ps-hero-card{grid-template-columns:1fr!important;grid-template-areas:"logo" "copy" "actions"!important;grid-template-rows:auto auto auto!important;gap:6px!important;padding:10px 12px 12px!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3[data-ss-gold].ps-v3-has-logo .ps-logo{height:clamp(103px,31vw,139px)!important;pointer-events:auto!important}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3[data-ss-gold].ps-v3-has-logo .ps-copy{padding:0!important;margin:0 0 5px!important}
+#MainContent:has(#ss-private-store-state[data-heading-style="theme"]) .ps-v3[data-ss-gold].ps-v3-has-logo .ps-copy .ps-title{font-size:clamp(21px,6.65vw,31px)!important}
+#MainContent .ps-v3[data-ss-gold] .ps-copy .ps-eyebrow:not(:has([data-ss-community-count]:not([hidden]))){display:none!important}
+#MainContent .ps-v3[data-ss-gold] .ss-tide{height:69%}
+}
+@media(min-width:769px){#MainContent .ps-v3[data-ss-gold] .ss-tide{mask-image:linear-gradient(90deg,transparent 10%,#000 72%);-webkit-mask-image:linear-gradient(90deg,transparent 10%,#000 72%)}}

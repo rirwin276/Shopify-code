@@ -122,6 +122,8 @@
 </script>
 
 {% if collection.id == 471069950202 and template.suffix contains 'private-store' %}
+  {{ 'ss-trident.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'ss-trident.js' | asset_url }}" defer></script>
   {{ 'ss-studio-hero.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'ss-studio-hero.js' | asset_url }}" defer></script>
 {% endif %}
