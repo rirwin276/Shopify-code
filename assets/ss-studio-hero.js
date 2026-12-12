@@ -95,15 +95,31 @@
     }
     if (edge > size*10) return;
     const lightness = sum/count;
+    // Thin straps on pale garments need the existing soft edge. On darker
+    // garments pull the mask inward by two sample pixels (under 1 CSS pixel
+    // on phone cards), then smooth coverage to avoid jagged sleeve edges.
+    const pale = lightness>205;
+    const core = pale ? null : new Uint8Array(total);
+    if (!pale) {
+      for (let i=0; i<count; i++) {
+        const k=queue[i];
+        if (region[k-1]===3 && region[k+1]===3 &&
+            region[k-size]===3 && region[k+size]===3 &&
+            region[k-size-1]===3 && region[k-size+1]===3 &&
+            region[k+size-1]===3 && region[k+size+1]===3) core[k]=1;
+      }
+    }
     pixels.fill(0);
-    // Inset the boundary slightly to suppress the white JPEG fringe.
     for (let i=0; i<count; i++) {
       const k=queue[i];
+      if (!pale && !core[k]) continue;
       let coverage=0;
       for (let row=k-size; row<=k+size; row+=size) {
-        for (let c=row-1; c<=row+1; c++) if (region[c]===3) coverage++;
+        for (let c=row-1; c<=row+1; c++) {
+          if (pale ? region[c]===3 : core[c]) coverage++;
+        }
       }
-      pixels[k*4+3] = (coverage - (lightness>205?5:7))*128;
+      pixels[k*4+3] = pale ? (coverage-5)*128 : (coverage-6)*85;
     }
     ctx.putImageData(frame,0,0);
     return 'url("'+canvas.toDataURL('image/png')+'")';
