@@ -104,6 +104,30 @@
           canvas is an approximation; the print file is rendered server-side
           from the same values at fulfillment.
         {%- endcomment -%}
+        {%- assign aop_text = product.metafields.custom.aop_design.value.back.letter -%}
+        {%- if aop_text.mode == 'name' or aop_text.mode == 'both' -%}
+          <fieldset class="ss-aop-buyer">
+            <legend>Personalize the back · Optional</legend>
+            <label>Back name
+              <input name="properties[Back name]" type="text" maxlength="18" autocomplete="off"
+                placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
+            </label>
+            {% if aop_text.mode == 'both' %}
+              <label>Back number
+                <input name="properties[Back number]" type="text" maxlength="3" inputmode="numeric"
+                  autocomplete="off" placeholder="Example 07" pattern="[0-9]{0,3}" title="Use up to three digits">
+              </label>
+            {% endif %}
+            <p>Check the spelling before adding to your cart. Leave blank to skip personalization. All other artwork stays the same.</p>
+          </fieldset>
+          <style>
+            .ss-aop-buyer{min-width:0;width:100%;padding:14px 16px;margin:12px 0;border:1px solid #b7a36a80;border-radius:14px;background:#b7a36a0d}
+            .ss-aop-buyer legend{font-weight:700;padding:0 6px}
+            .ss-aop-buyer label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+            .ss-aop-buyer input{display:block;width:100%;box-sizing:border-box;font-size:16px;margin-top:5px;padding:10px;border:1px solid #9e9e9e;border-radius:9px;color:#14213a;background:white}
+            .ss-aop-buyer p{font-size:13px;line-height:1.4;margin:0}
+          </style>
+        {%- endif -%}
         {%- assign ss_area_names = product.metafields.custom.area_personalization.value -%}
         {%- if ss_area_names.layers.size > 0 -%}
           <div class="ss-area-names">

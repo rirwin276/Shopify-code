@@ -7,4 +7,17 @@
       </div>
     {% endif %}
   </template>
+{% elsif shop_handle == 'stella-sage-3978' and customer and is_prospect_demo_candidate == false and is_outreach_demo == false %}
+  {% unless limited_entry %}
+    <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}"
+      data-aop711="{{ 'ss-aop-711.webp' | asset_url | escape }}"
+      data-aop262="{{ 'ss-aop-262.webp' | asset_url | escape }}"
+      data-aop388="{{ 'ss-aop-388.webp' | asset_url | escape }}"
+      data-aop322="{{ 'ss-aop-322.webp' | asset_url | escape }}"
+      data-aop189="{{ 'ss-aop-189.webp' | asset_url | escape }}"
+      data-aop332="{{ 'ss-aop-332.webp' | asset_url | escape }}"
+      data-aop257="{{ 'ss-aop-257.webp' | asset_url | escape }}"
+      data-aop571="{{ 'ss-aop-571.webp' | asset_url | escape }}"
+    ></template>
+  {% endunless %}
 {% endif %}

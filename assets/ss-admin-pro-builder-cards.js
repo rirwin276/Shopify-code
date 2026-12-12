@@ -311,6 +311,7 @@
   // or Shirts + Personalized), so filtering never makes a useful item vanish.
   var CATEGORY_ORDER = [
     { id: 'all', label: 'All gear' },
+    { id: 'aop', label: 'All-over print' },
     { id: 'shirts', label: 'Shirts' },
     { id: 'youth', label: 'Youth' },
     { id: 'hoodies', label: 'Hoodies' },
@@ -558,6 +559,17 @@
           hint: 'Design each leg and the pocket', sizes: 'S–XL',
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/trunks-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.trunks_price}], builderUrl: route + storeQuery + '&product=trunks'
+        });
+        pilotCards.forEach(function (item) {
+          var example = marker.getAttribute('data-' + item.id);
+          if (!example) return;
+          item.example = true;
+          item.categories.push('aop');
+          if (item.id === 'aop257' || item.id === 'aop388') item.categories.push('personalized');
+          item.gallery = [example];
+          item.badge = 'Design example';
+          if (item.id === 'aop262') item.hint = 'Design the front and back separately';
+          if (item.id === 'aop257' || item.id === 'aop388') item.hint = 'Mix sleeve patterns · Optional back name or number';
         });
         if (marker.hasAttribute('data-builder-only')) {
           injectStyles();
@@ -1153,12 +1165,16 @@
 
     var img = document.createElement('img');
     img.src = b.gallery[0];
-    if(/^aop(257|262|388|571)$/.test(b.id)){
+    if (b.example) {
+      media.style.background='#fff';
+      img.style.cssText='object-fit:contain;box-sizing:border-box;padding:35px 6px 6px!important;background:white!important';
+      img.alt = b.name + ' design example';
+    } else if(/^aop(257|262|388|571)$/.test(b.id)){
       img.style.objectFit = 'contain';
       img.style.objectPosition = 'center';
     }
     img.addEventListener('error',function(){img.hidden=true;media.classList.add('ss-cat__media--unavailable')},{once:true});
-    img.alt = b.name;
+    if (!b.example) img.alt = b.name;
     img.loading = 'eager';
     img.decoding = 'async';
 
