@@ -105,12 +105,19 @@
           from the same values at fulfillment.
         {%- endcomment -%}
         {%- assign aop_design = product.metafields.custom.aop_design.value -%}
+        {%- assign aop_front = aop_design.front.letter.mode -%}
         {%- assign aop_text = aop_design.back.letter -%}
         {%- assign aop_left = aop_design.left.letter.mode -%}
         {%- assign aop_right = aop_design.right.letter.mode -%}
-        {%- if aop_text.mode == 'name' or aop_text.mode == 'both' or aop_left == 'name' or aop_right == 'name' -%}
+        {%- if aop_text.mode == 'name' or aop_text.mode == 'both' or aop_left == 'name' or aop_right == 'name' or aop_front == 'name' -%}
           <fieldset class="ss-aop-buyer">
-            <legend>{% if aop_left == 'name' or aop_right == 'name' %}Make it yours{% else %}Personalize the back{% endif %} · Optional</legend>
+            <legend>{% if aop_left == 'name' or aop_right == 'name' or aop_front == 'name' %}Make it yours{% else %}Personalize the back{% endif %} · Optional</legend>
+            {% if aop_front == 'name' %}
+              <label>Front name
+                <input name="properties[Front name]" type="text" maxlength="18" autocomplete="off"
+                  placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
+              </label>
+            {% endif %}
             {% if aop_text.mode == 'name' or aop_text.mode == 'both' %}
               <label>Back name
                 <input name="properties[Back name]" type="text" maxlength="18" autocomplete="off"
