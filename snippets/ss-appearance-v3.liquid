@@ -31,4 +31,10 @@
  <div class="ss-a3-footer"><span class="ss-a3-status" data-a3-status role="status" aria-live="polite">Current appearance</span><div><button type="button" class="ss-a3-btn" data-a3-reset>Restore default</button><button type="button" class="ss-a3-btn primary" data-a3-save>Save appearance</button></div></div>
 </div>
 <script src="{{ 'ss-storefront-v3.js' | asset_url }}" defer></script>
+{% if shop_handle == 'stella-sage-3978' and customer and is_outreach != true and is_prospect != true %}
+  {{ 'ss-design-help.css' | asset_url | stylesheet_tag }}
+  <script type="application/json" id="ss-design-library">{{ shop_meta.logo_library.value | json | replace: '<', '\u003c' }}</script>
+  <script src="{{ 'ss-trident.js' | asset_url }}" defer></script>
+  <script src="{{ 'ss-design-help.js' | asset_url }}" defer></script>
+{% endif %}
 <script src="{{ 'ss-appearance-v3.js' | asset_url }}" defer></script>

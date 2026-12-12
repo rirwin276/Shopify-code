@@ -68,7 +68,7 @@
    const isProduct=url=>/(?:^|\/)products\//.test(route(url));
    const key='ss-return:'+location.pathname;
    document.addEventListener('click',e=>{
-    const link=e.target.closest('a[href]');if(!link||link.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey)return;
+    const link=e.target.closest('a[href]')||e.target.closest('.ss-card-image-hit')?.closest('.ss-card-shell')?.querySelector('a.ss-link-wrapper');if(!link||link.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey)return;
     product=isProduct(link.href);
     try{if(product)sessionStorage.setItem(key,route(link.href));else sessionStorage.removeItem(key)}catch{}
    },true);
@@ -76,7 +76,7 @@
    const nav=performance.getEntriesByType('navigation')[0]?.type;
    try{
     const prior=sessionStorage.getItem(key);
-    if(!document.referrer&&prior&&nav==='back_forward')fromProduct=true;
+    if(prior&&nav==='back_forward')fromProduct=true;
     sessionStorage.removeItem(key);
    }catch{}
    const enter=()=>{
@@ -86,6 +86,7 @@
    if(img.complete)enter();else img.addEventListener('load',enter,{once:true});
    window.addEventListener('pageshow',e=>{
     if(!e.persisted)return;
+    try{sessionStorage.removeItem(key)}catch{}
     if(!product)play(false);
     product=false;
    });

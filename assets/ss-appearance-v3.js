@@ -107,7 +107,7 @@
   }
   async function logoColors(reset){
    var button=$("[data-a3-logo-colors]");button.disabled=true;
-   try{var p;try{p=await readPalette(true)}catch(error){if(!palette)throw error;p=palette}if(reset)draft=UI.normalize({theme_v3:"stadium",logo_animation:"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
+   try{var p;try{p=await readPalette(true)}catch(error){if(!palette)throw error;p=palette}if(reset)draft=UI.normalize({theme_v3:"stadium",logo_animation:pilot?draft.logo_animation:"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
    catch(e){status("Could not read the logo colors. Your chosen colors are unchanged.",true)}
    finally{button.disabled=false}
   }
@@ -131,6 +131,28 @@
    }catch(e){dirty=true;status("Could not confirm save: "+e.message,true)}
    finally{busy=false;button.disabled=false;button.textContent="Save appearance"}
   }
+  // The private pilot updates only motion, preserving unsaved palette and layout edits.
+  var pilot=root.dataset.handle==="stella-sage-3978"&&!outreach&&!prospect&&window.SSDesignHelp;
+  if(pilot)pilot(root,async function setMotion(value){
+   if(busy)throw Error("Please wait for the appearance save to finish.");
+   busy=true;var saveBtn=$("[data-a3-save]");saveBtn.disabled=true;
+   async function readCurrent(){
+    var r=await fetch(endpoint(),{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(25000)});
+    var data=await r.json();if(!r.ok||!data.ok||data.settings?.version!==3)throw Error("Could not verify your current appearance. Refresh and try again.");
+    return data.settings;
+   }
+   try{
+    var current=await readCurrent();
+    if(current.logo_animation!==value){
+     var r=await fetch(endpoint(),{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({},current,{logo_animation:value})),signal:AbortSignal.timeout(30000)});
+     if(!r.ok||!(await r.json()).ok)throw Error("Could not save your animation choice. Refresh and try again.");
+     current=await readCurrent();
+    }
+    if(current.logo_animation!==value)throw Error("Animation change not confirmed. Refresh to check.");
+    saved=UI.normalize(current);if(!dirty)draft=Object.assign({},saved);draft.logo_animation=value;
+    render(value!=="off");status(dirty?"Animation saved. Other appearance changes are unsaved.":"Animation saved and verified.");
+   }finally{busy=false;saveBtn.disabled=false}
+  });
   $("[data-a3-save]").addEventListener("click",save);
   window.addEventListener("beforeunload",function(e){if(dirty&&!outreach){e.preventDefault();e.returnValue=""}});
   render(false);if(panel&&panel.classList.contains("active"))loadPreview(false);
