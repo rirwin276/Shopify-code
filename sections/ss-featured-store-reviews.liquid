@@ -1,31 +1,6 @@
 {% if request.page_type == 'index' and customer == nil %}
 {%- assign review_api = section.settings.review_api | default: 'https://social-engine-production-68da.up.railway.app' -%}
-<section class="gh-reviews" id="gh-reviews-{{ section.id }}" data-review-api="{{ review_api | escape }}" data-gh-reviews hidden aria-labelledby="gh-review-title-{{ section.id }}"><div class="gh-wrap gh-reviews-inner"><div class="gh-review-intro"><p class="gh-kicker">{{ section.settings.eyebrow | escape }}</p><h2 id="gh-review-title-{{ section.id }}">{{ section.settings.heading | escape }}</h2><div class="gh-review-controls" hidden><button type="button" data-review-prev aria-label="Previous customer review">←</button><span data-review-count aria-live="polite"></span><button type="button" data-review-next aria-label="Next customer review">→</button></div></div><div class="gh-review-quote"><div data-review-stars class="gh-review-stars" role="img"></div><blockquote data-review-body></blockquote><div class="gh-review-byline"><img data-review-photo width="36" height="36" alt="" hidden><div><strong data-review-name></strong><small data-review-group></small></div></div></div></div></section>
-<script>
-(function(){
-  const root=document.getElementById('gh-reviews-{{ section.id }}');
-  if(!root)return;
-  const slot=document.querySelector('.ss-guest [data-gh-reviews-slot]');if(slot)slot.appendChild(root);
-  const base=(root.dataset.reviewApi||'').replace(/\/$/,'');if(!base)return;
-  const api=base+'/reviews/featured?limit=5';
-  const q=s=>root.querySelector(s), controller=typeof AbortController==='function'?new AbortController():null, timer=controller?setTimeout(()=>controller.abort(),8000):null;
-  let reviews=[],index=0;
-  function render(){
-    const r=reviews[index];if(!r)return;
-    const rating=Number(r.rating),valid=Number.isInteger(rating)&&rating>=1&&rating<=5,stars=q('[data-review-stars]');
-    stars.hidden=!valid;stars.textContent=valid?'★'.repeat(rating)+'☆'.repeat(5-rating):'';stars.setAttribute('aria-label',valid?rating+' out of 5 stars':'');
-    q('[data-review-body]').textContent='“'+String(r.body).trim()+'”';
-    q('[data-review-name]').textContent=r.reviewer_name||'Stella & Sage customer';
-    q('[data-review-group]').textContent=r.group_name||r.store_name||'';
-    const photo=q('[data-review-photo]');photo.hidden=true;photo.removeAttribute('src');if(r.image_url){try{const u=new URL(r.image_url,base+'/');if(u.protocol==='https:'){photo.src=u.href;photo.hidden=false;}}catch(e){}}
-    q('[data-review-count]').textContent=(index+1)+' / '+reviews.length;
-  }
-  q('[data-review-photo]').addEventListener('error',e=>{e.currentTarget.hidden=true;});
-  q('[data-review-prev]').addEventListener('click',()=>{index=(index+reviews.length-1)%reviews.length;render();});
-  q('[data-review-next]').addEventListener('click',()=>{index=(index+1)%reviews.length;render();});
-  fetch(api,{headers:{Accept:'application/json'},signal:controller?controller.signal:undefined}).then(r=>{if(!r.ok)throw Error('Reviews unavailable');return r.json();}).then(data=>{reviews=(Array.isArray(data.reviews)?data.reviews:[]).filter(r=>r&&String(r.body||'').trim());if(!reviews.length)return;render();q('.gh-review-controls').hidden=reviews.length<2;root.hidden=false;}).catch(()=>{}).finally(()=>{if(timer)clearTimeout(timer);});
-})();
-</script>
+<div hidden data-show-review-api="{{ review_api | escape }}"></div>
 {% else %}
 {%- comment -%}
   Stella & Sage — approved store-experience proof.

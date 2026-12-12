@@ -1,4 +1,29 @@
-{% doc %}
-  Guest homepage navigation; all other pages retain the standard site navigation.
-{% enddoc %}
-<div class="ss-guest gh-guest-header"><div class="gh-dark"><header class="gh-wrap gh-nav"><a class="gh-brand" href="/">{% if settings.logo != blank %}{{ settings.logo | image_url: width: 160 | image_tag: width: 54, height: 54, alt: "" }}{% else %}<img src="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/stella-and-sage-company-3978__cc1467y_front__emblem__265b58cfce.png?v=1780099679&width=160" alt="" width="54" height="54">{% endif %}<span>STELLA &amp; SAGE<small>COMPANY</small></span></a><nav aria-label="Main navigation"><a href="/pages/private-storefronts">How it works</a><a href="{{ routes.storefront_login_url }}?return_to={{ '/pages/portal' | url_encode }}">Sign in</a><a href="/pages/about-us">About us</a><a href="/pages/resources">Resources</a></nav><a class="gh-nav-cta" href="/pages/request-storefront-form">Start a store <span>↗</span></a></header></div></div>
+{% doc %}Public homepage navigation and the local type and image resources for the store showcase.{% enddoc %}
+<link rel="preload" as="image" href="{{ 'ss-show-0-02.webp' | asset_url }}">
+<link rel="preload" as="image" href="{{ 'ss-show-shark.webp' | asset_url }}">
+<link rel="preload" as="image" href="{{ 'ss-show-surge.webp' | asset_url }}">
+<style>
+@font-face{font-family:"SS Barlow";font-style:italic;font-weight:900;font-display:swap;src:url("{{ 'ss-show-barlow.woff' | asset_url }}")}
+@font-face{font-family:"SS Graduate";font-weight:400;font-display:swap;src:url("{{ 'ss-show-grad.woff' | asset_url }}")}
+.ss-show{--ss-brand:url("{{ 'ss-show-brand.webp' | asset_url }}")}
+</style>
+{{ 'ss-showcase.css' | asset_url | stylesheet_tag }}
+<div class="ss-show" id="ss-guest-nav">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="ss-ico-truck" viewBox="0 0 24 24"><path d="M5 17H2V5H15V17H9M15 9H20L23 13V17H21M15 17H17"/><circle cx="7" cy="17" r="2.3"/><circle cx="19" cy="17" r="2.3"/></symbol>
+<symbol id="ss-ico-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8L16 12 10 16Z" fill="currentColor" stroke-width="1"/></symbol>
+<symbol id="ss-ico-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21C4 10 20 10 20 21Z"/></symbol>
+<symbol id="ss-ico-box" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5M12 12v10M7 4.5l10 5v4"/></symbol>
+<symbol id="ss-ico-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="ss-ico-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="ss-ico-upload" viewBox="0 0 24 24"><path d="M3 15v6h18v-6M12 16V3M6 9l6-6 6 6"/></symbol>
+<symbol id="ss-ico-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></symbol>
+</defs></svg>
+<header><div class="bound bar">
+<a class="brand" href="{{ routes.root_url }}"><span class="mark"></span><span>STELLA <i>&amp;</i> SAGE<small>COMPANY</small></span></a>
+<nav id="links" aria-label="Main navigation"><a href="#showcase">Store showcase</a><a href="#how">How it works</a><a href="#reviews" hidden>Reviews</a><a href="#faq">FAQ</a></nav>
+<a class="signin" href="/customer_authentication/login?return_to=%2Fpages%2Fportal"><svg><use href="#ss-ico-user"/></svg>Sign in</a>
+<a class="btn gold compact" href="/pages/request-storefront-form">Build my store</a>
+<button type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+</div></header>
+</div>
