@@ -63,10 +63,30 @@
     }
     const area = total-fill(0,0,2);
     if (area < total*.18 || area > total*.82) return;
-    for (let i=0; i<total; i++) if (region[i]===0) region[i]=1;
+    // The NL6733 front also has two enclosed openings between its straps.
+    // Only clear a matching pair above the print, well away from the neck label.
+    let openings=0;
+    if (/__NL6733_front__/i.test(img.src)) {
+      const holes=[];
+      for (const x of [194,286]) {
+        const n=fill(80*size+x,0,4);
+        if (n<250 || n>1400) continue;
+        const patch=queue.slice(0,n);
+        if (patch.every(i=>i>=size*36 && i<size*125 && Math.abs(i%size-x)<28)) {
+          holes.push(patch);
+        }
+      }
+      if (holes.length===2) {
+        for (const hole of holes) {
+          openings+=hole.length;
+          for (const i of hole) region[i]=2;
+        }
+      }
+    }
+    for (let i=0; i<total; i++) if (region[i]===0 || region[i]===4) region[i]=1;
     // Ignore JPEG specks. If the subject is fragmented, leave it alone.
     const count=fill((total+size)/2,1,3);
-    if (count < area*.94) return;
+    if (count < (area-openings)*.94) return;
     let sum=0, edge=0;
     for (let i=0; i<count; i++) {
       const k=queue[i], j=4*k;
@@ -86,8 +106,7 @@
       pixels[k*4+3] = (coverage - (lightness>205?5:7))*128;
     }
     ctx.putImageData(frame,0,0);
-    return {mask:'url("'+canvas.toDataURL('image/png')+'")',
-            tone:lightness<107?'dark':lightness>200?'light':'mid'};
+    return 'url("'+canvas.toDataURL('image/png')+'")';
   }
 
   function reset(img) {
@@ -99,16 +118,23 @@
     if (!img.matches(selector) || !root.contains(img)) return;
     const src=img.src;
     if (jobs.get(img)===src) return;
-    reset(img);
-    if (!img.complete || !img.naturalWidth || !src) return;
+    if (!src) return reset(img);
     const url = new URL(src,document.baseURI);
-    if (!/front/i.test(url.pathname) || /lifestyle|on.model|_back_/i.test(url.pathname)) return;
+    if (!/front/i.test(url.pathname) || /lifestyle|on.model|_back_/i.test(url.pathname)) return reset(img);
+    // A swatch keeps the same product and pose. Leave the last mask in place
+    // until the replacement is ready, even while the new photo is loading.
+    if (!img.complete) {
+      jobs.delete(img);
+      return;
+    }
+    if (!img.naturalWidth) return reset(img);
     jobs.set(img,src);
     function valid() {return jobs.get(img)===src && img.src===src && root.contains(img)}
     function apply(result) {
-      if (!result || !valid()) return;
-      img.style.setProperty('--ss-silhouette',result.mask);
-      img.closest('.ss-image-stage').dataset.ssTone=result.tone;
+      if (!valid()) return;
+      if (!result) return reset(img);
+      img.style.setProperty('--ss-silhouette',result);
+      img.closest('.ss-image-stage').dataset.ssTone='ready';
     }
     if (cache.has(src)) return apply(cache.get(src));
     function process(source) {
@@ -119,7 +145,7 @@
           if (cache.size>=36) cache.delete(cache.keys().next().value);
           cache.set(src,result);
           apply(result);
-        } catch { /* Unreadable photos retain the original tile. */ }
+        } catch { apply(null); }
       };
       if (window.requestIdleCallback) requestIdleCallback(run,{timeout:300});
       else setTimeout(run,0);
@@ -129,9 +155,11 @@
       const probe=new Image();
       probe.crossOrigin='anonymous';
       probe.onload=()=>process(probe);
+      probe.onerror=()=>apply(null);
       probe.src=src;
-    }
+    } else apply(null);
   }
+  root.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement && e.target.matches(selector) && !e.target.naturalWidth) reset(e.target)},true);
   root.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement) prepare(e.target)},true);
   new MutationObserver(records=>{
     for (const record of records) {

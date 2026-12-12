@@ -1,22 +1,21 @@
 /* Keep unmeasured photos, reverse views and on-model photos as supplied. */
 #MainContent:has(#ss-private-store-state) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] {
-  --studio-ink:var(--ss-team-primary,#182c40);
   --studio-trim:var(--ss-team-secondary,#bc9956);
   --studio-paper:var(--v3-paper,#f7f4ec);
-  --studio-center:color-mix(in srgb,var(--studio-paper) 78%,#fffaf1);
-  --studio-edge:color-mix(in srgb,var(--studio-paper) 85%,var(--studio-trim));
+  --studio-center:color-mix(in srgb,var(--studio-paper) 93%,#a6b0ba);
+  --studio-edge:color-mix(in srgb,var(--studio-paper) 85%,#818489);
   --studio-stripe:color-mix(in srgb,var(--studio-trim) 32%,transparent);
   background:
     linear-gradient(132deg,transparent 12%,var(--studio-stripe) 12% 12.35%,transparent 12.35% 13.5%,var(--studio-stripe) 13.5% 13.7%,transparent 13.7% 86.3%,var(--studio-stripe) 86.3% 86.5%,transparent 86.5% 87.65%,var(--studio-stripe) 87.65% 88%,transparent 88%),
     radial-gradient(ellipse at 48% 41%,var(--studio-center) 9%,var(--studio-edge) 98%) !important;
 }
-#MainContent:has(#ss-private-store-state) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone="light"] {
-  --studio-center:color-mix(in srgb,var(--studio-paper) 84%,#627281);
-  --studio-edge:color-mix(in srgb,var(--studio-paper) 79%,var(--studio-ink));
+/* Every product shares the same lighting, including after a color change. */
+#MainContent:has(#ss-private-store-state[data-theme-v3="night"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] {
+  --studio-center:#34495c;
+  --studio-edge:#111e2c;
 }
-#MainContent:has(#ss-private-store-state) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone="dark"] {
-  --studio-center:color-mix(in srgb,var(--studio-paper) 15%,#fffbf3);
-  --studio-edge:color-mix(in srgb,var(--studio-paper) 44%,#c0cbd4);
+#MainContent:has(#ss-private-store-state[data-theme-v3="night"]) [data-ss-studio] .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] .ss-master-box {
+  filter:drop-shadow(0 0 1px #e3f2ff91) drop-shadow(0 0 6px #c3dcf52b) drop-shadow(0 4px 4px #070f1b42);
 }
 #MainContent [data-ss-studio] .ss-image-stage[data-ss-tone] .ss-img-primary {
   -webkit-mask:var(--ss-silhouette) center/contain no-repeat;
@@ -25,12 +24,4 @@
 #MainContent [data-ss-studio] .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] .ss-master-box {
   mix-blend-mode:normal;
   filter:drop-shadow(0 1px 1px #101c2b2e) drop-shadow(0 5px 5px #16233224);
-}
-#MainContent:has(#ss-private-store-state[data-theme-v3="night"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone="mid"] {
-  --studio-center:#293e51;
-  --studio-edge:var(--studio-paper);
-}
-#MainContent:has(#ss-private-store-state[data-theme-v3="night"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone="dark"] {
-  --studio-center:#a5b7c5;
-  --studio-edge:#293f54;
 }
