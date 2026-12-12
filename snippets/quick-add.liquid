@@ -60,9 +60,16 @@
     render 'ss-booth-product-lock', product: product
   endcapture
   assign ss_booth_lock_value = ss_booth_lock_value | strip
+  assign ss_needs_product_page = false
+  if product.tags contains 'stella-sage-3978' and product.tags contains 'model--AOP388'
+    assign ss_print = product.metafields.custom.aop_design.value
+    if ss_print.front.letter.mode == 'name' or ss_print.back.letter.mode == 'name' or ss_print.back.letter.mode == 'both' or ss_print.left.letter.mode == 'name' or ss_print.right.letter.mode == 'name'
+      assign ss_needs_product_page = true
+    endif
+  endif
 %}
 
-{% unless ss_booth_lock_value == 'true' %}
+{% unless ss_booth_lock_value == 'true' or ss_needs_product_page %}
 <quick-add-component
   class="quick-add color-{{ settings.quick_add_color_scheme }} "
   ref="quickAdd"

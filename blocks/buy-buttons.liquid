@@ -111,21 +111,27 @@
         {%- assign aop_right = aop_design.right.letter.mode -%}
         {%- if aop_text.mode == 'name' or aop_text.mode == 'both' or aop_left == 'name' or aop_right == 'name' or aop_front == 'name' -%}
           {%- assign ss_preview_key = '' -%}
+          {%- assign ss_pilot_hoodie = false -%}
+          {%- assign ss_needs_text = false -%}
           {%- if product.tags contains 'stella-sage-3978' and product.tags contains 'model--AOP388' -%}
+            {%- assign ss_pilot_hoodie = true -%}
+            {%- if aop_text.required or aop_design.front.letter.required or aop_design.left.letter.required or aop_design.right.letter.required -%}
+              {%- assign ss_needs_text = true -%}
+            {%- endif -%}
+            <script src="{{ 'ss-aop-preview.js' | asset_url }}" defer></script>
             {%- assign ss_map = product.variants.first.metafields.custom.print_map.value -%}
             {%- if ss_map != blank -%}
               {%- assign ss_preview_key = ss_map | sha256 -%}
-              <script src="{{ 'ss-aop-preview.js' | asset_url }}" defer></script>
             {%- endif -%}
           {%- endif -%}
-          <fieldset class="ss-aop-buyer"{% if ss_preview_key != blank %} data-preview-base="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_preview_key }}/"{% endif %}>
-            <legend>{% if aop_left == 'name' or aop_right == 'name' or aop_front == 'name' %}Make it yours{% else %}Personalize the back{% endif %} · Optional</legend>
+          <fieldset class="ss-aop-buyer"{% if ss_pilot_hoodie %} data-ss-hoodie data-review-needed{% endif %}{% if ss_preview_key != blank %} data-preview-base="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_preview_key }}/"{% endif %}>
+            <legend>{% if aop_left == 'name' or aop_right == 'name' or aop_front == 'name' %}Make it yours{% else %}Personalize the back{% endif %}{% unless ss_needs_text %} · Optional{% endunless %}</legend>
             {% if aop_front == 'name' %}
               {% if ss_preview_key != blank %}
                 <ss-aop-preview data-panel="front" data-letter="{{ aop_design.front.letter | json | escape }}"></ss-aop-preview>
               {% endif %}
-              <label>Front name
-                <input name="properties[Front name]" type="text" maxlength="18" autocomplete="off"
+              <label>Front name{% if ss_pilot_hoodie and aop_design.front.letter.required %} · Required{% endif %}
+                <input name="properties[Front name]"{% if ss_pilot_hoodie and aop_design.front.letter.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
                   placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
               </label>
             {% endif %}
@@ -133,14 +139,14 @@
               {% if ss_preview_key != blank %}
                 <ss-aop-preview data-panel="back" data-letter="{{ aop_text | json | escape }}"></ss-aop-preview>
               {% endif %}
-              <label>Back name
-                <input name="properties[Back name]" type="text" maxlength="18" autocomplete="off"
+              <label>Back name{% if ss_pilot_hoodie and aop_text.required %} · Required{% endif %}
+                <input name="properties[Back name]"{% if ss_pilot_hoodie and aop_text.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
                   placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
               </label>
             {% endif %}
             {% if aop_text.mode == 'both' %}
-              <label>Back number
-                <input name="properties[Back number]" type="text" maxlength="3" inputmode="numeric"
+              <label>Back number{% if ss_pilot_hoodie and aop_text.required %} · Required{% endif %}
+                <input name="properties[Back number]"{% if ss_pilot_hoodie and aop_text.required %} required{% endif %} type="text" maxlength="3" inputmode="numeric"
                   autocomplete="off" placeholder="Example 07" pattern="[0-9]{0,3}" title="Use up to three digits">
               </label>
             {% endif %}
@@ -153,14 +159,15 @@
                   {% if ss_preview_key != blank %}
                     <ss-aop-preview data-panel="{{ aop_side }}" data-letter="{{ aop_design[aop_side].letter | json | escape }}"></ss-aop-preview>
                   {% endif %}
-                  <label>{{ aop_label }}
-                    <input name="properties[{{ aop_label }}]" type="text" maxlength="18" autocomplete="off"
+                  <label>{{ aop_label }}{% if ss_pilot_hoodie and aop_design[aop_side].letter.required %} · Required{% endif %}
+                    <input name="properties[{{ aop_label }}]"{% if ss_pilot_hoodie and aop_design[aop_side].letter.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
                       placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
                   </label>
                 {% endif %}
               {% endfor %}
             {% endif %}
-            <p>{% if ss_preview_key != blank %}Check spelling before adding to cart. Leave blank to skip. Placement is approximate.{% else %}Check the spelling before adding to your cart. Leave blank to skip personalization. All other artwork stays the same.{% endif %}</p>
+            {% if ss_pilot_hoodie %}<ss-hoodie-review></ss-hoodie-review>{% endif %}
+            <p>{% if ss_pilot_hoodie %}Check spelling before adding to cart. {% unless ss_needs_text %}Leave blank to skip. {% endunless %}Placement is approximate.{% else %}Check the spelling before adding to your cart. Leave blank to skip personalization. All other artwork stays the same.{% endif %}</p>
           </fieldset>
           <style>
             .ss-aop-buyer{min-width:0;width:100%;padding:14px 16px;margin:12px 0;border:1px solid #b7a36a80;border-radius:14px;background:#b7a36a0d}
@@ -168,6 +175,21 @@
             .ss-aop-buyer label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
             .ss-aop-buyer input{display:block;width:100%;box-sizing:border-box;font-size:16px;margin-top:5px;padding:10px;border:1px solid #9e9e9e;border-radius:9px;color:#14213a;background:white}
             .ss-aop-buyer p{font-size:13px;line-height:1.4;margin:0}
+            .ss-aop-buyer[data-review-needed] ~ .product-form-buttons .accelerated-checkout-block > :not(.ss-check-pay){display:none!important}
+            .ss-check-pay{display:none!important}
+            .ss-aop-buyer[data-review-needed] ~ .product-form-buttons .accelerated-checkout-block:not([hidden]) > .ss-check-pay{display:block!important;width:100%}
+            .ss-hoodie-tabs{display:flex;gap:4px;padding:4px;width:min(96%,345px);margin:4px auto 10px;border-radius:30px;background:#edf0f3;grid-column:1/-1}
+            .ss-hoodie-tabs button,.ss-hoodie-view,.ss-aop-choice button{line-height:1.25;font-family:inherit;font-size:14px;font-weight:600;padding:10px;border:0;background:transparent;color:#162941;cursor:pointer;border-radius:28px;min-height:42px;flex:1}
+            .ss-hoodie-tabs button[aria-pressed="true"],.ss-aop-choice .ss-fill{background:#162941;color:white}
+            .ss-hoodie-view{display:block;width:100%;margin:10px auto;background:white;border:1px solid #16294135}
+            .ss-aop-choice{border:0;border-radius:22px;background:#fff;color:#162941;width:min(92vw,400px);padding:24px;margin:auto;box-shadow:0 14px 60px #09172949;max-height:90dvh}
+            .ss-aop-choice:not([open]){display:none}
+            .ss-aop-choice::backdrop{background:#09172999}
+            .ss-aop-choice strong{display:block;font-size:21px;line-height:1.22;letter-spacing:-.35px}
+            .ss-aop-choice p{margin:10px 0 16px;font-size:15px}
+            .ss-aop-choice button{width:100%;border:1px solid #16294133;margin-top:8px}
+            .ss-aop-ink{position:absolute!important;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:1}
+            .ss-aop-photo{position:relative}
             ss-aop-preview{display:block;margin:12px 0 6px}
             ss-aop-preview:empty{display:none}
             ss-aop-preview button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}

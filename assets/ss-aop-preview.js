@@ -97,6 +97,230 @@
       for(let i=42;i<58;i+=.45) d.fillRect(i,70,.1,7);
     }
   }
+  // Coordinates for the four square Printful 388 ghost views. The files under
+  // these transparent overlays always remain the original, unpersonalized photos.
+  const views = {
+    'Hoodie, front view': {front:[230,189,5.05,4.8,0],left:[366,245,3.65,4.52,-.025],right:[98,245,3.65,4.52,.025]},
+    'Hoodie, back view': {back:[230,200,4.65,4.65,0],left:[97,245,3.6,4.52,.025],right:[368,245,3.6,4.52,-.025]},
+    'Hoodie, left sleeve profile': {left:[346,231,4.45,4.55,-.045]},
+    'Hoodie, right sleeve profile': {right:[344,232,4.45,4.55,-.035]}
+  };
+  const control=(label,fn)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=label; b.onclick=fn;
+    return b;
+  };
+  function hoodiePhotos(box,inputs,signal) {
+    const section=box.closest('.shopify-section, dialog')||box.closest('main');
+    if(!section) return ()=>{};
+    const layers=Array.from(box.querySelectorAll('ss-aop-preview'),el=>{
+      const side=el.dataset.panel,t=JSON.parse(el.dataset.letter);
+      const input=inputs.find(i=>i.name==='properties['+titles[side]+' name]');
+      const num=side==='back'?inputs.find(i=>i.name==='properties[Back number]'):null;
+      return {side,t,input,num};
+    }).filter(l=>l.input);
+    if(!layers.length) return ()=>{};
+    let gallery,photos=[],mode='sample',lastField,inkReady=false,focusView=false;
+    const hasEntry=()=>inputs.some(i=>i.value.trim());
+    const row=document.createElement('div');
+    row.className='ss-hoodie-tabs';row.role='group';row.setAttribute('aria-label','Hoodie preview');
+    const sample=control('Sample names',()=>{
+      mode=hasEntry()?'typed':'sample';draw();
+      const active=gallery?.slideshow?.current;
+      if(Number.isInteger(active)&&!gallery.querySelectorAll('slideshow-slide')[active]?.querySelector('.ss-aop-ink:not([hidden])')) selectView(lastField);
+    });
+    const plain=control(layers.some(l=>l.num)?'Base hoodie':'Without names',()=>{mode='plain';draw();});
+    row.append(sample,plain);
+    const jump=control('View on hoodie',()=>{
+      mode=hasEntry()?'typed':'sample';
+      draw();
+      selectView(lastField);
+      gallery?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+    jump.className='ss-hoodie-view';
+    function selectView(input){
+      let side=layers.find(l=>input && (l.input===input||l.num===input))?.side;
+      if(mode==='typed'){
+        const filled=layers.filter(l=>l.input.value.trim()||l.num?.value.trim());
+        if(!filled.some(l=>l.side===side))side=filled[0]?.side;
+        if(['left','right'].includes(side)&&filled.filter(l=>['left','right'].includes(l.side)).length===2)side='front';
+      }
+      const photo=photos.find(p=>side?(p.map[side] && (!['left','right'].includes(side)||Object.keys(p.map).length===1)):layers.some(l=>p.map[l.side]));
+      if(!photo) return;
+      const slide=photo.img.closest('slideshow-slide');
+      const index=Array.from(gallery.querySelectorAll('slideshow-slide')).indexOf(slide);
+      if(index>=0) gallery.slideshow?.select?.(index,undefined,{animate:false});
+    }
+    function draw(){
+      const typed=hasEntry();
+      sample.textContent=typed?'Your preview':layers.some(l=>l.num)?'Sample lettering':'Sample names';
+      sample.setAttribute('aria-pressed',String(mode!=='plain'));
+      plain.setAttribute('aria-pressed',String(mode==='plain'));
+      photos.forEach(({c,map,img})=>{
+        const ctx=c.getContext('2d');
+        ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
+        const shown=[];
+        for(const l of layers){
+          const pose=map[l.side];
+          if(!pose||!l.ready||mode==='plain') continue;
+          // Example strings are drawn only, never stored in inputs or order data.
+          const name=mode==='sample'?'SMITH':l.input.value.trim();
+          const number=mode==='sample'&&l.num?'07':l.num?.value.trim()||'';
+          if(!name&&!number) continue;
+          const [x,y,sx,sy,a]=pose;
+          ctx.save();ctx.scale(c.width/460,c.height/460);
+          ctx.translate(x,y);ctx.rotate(a);ctx.scale(sx,sy);
+          ctx.translate(-50,['front','back'].includes(l.side)?-37:-41);
+          ctx.globalAlpha=.97;
+          letter(ctx,l.t,name,number,l.tile);
+          ctx.restore();shown.push(titles[l.side]+' '+[name,number].join(' ').trim());
+        }
+        c.hidden=!shown.length;
+        if(shown.length) c.setAttribute('aria-label',(mode==='sample'?'Sample. ':'')+shown.join(', '));
+      });
+    }
+    function syncGallery(){
+      const next=section.querySelector('media-gallery');
+      if(next===gallery)return;
+      gallery=next;
+      photos=[];
+      if(!gallery)return;
+      gallery.querySelectorAll('.product-media > img.product-media__image').forEach(img=>{
+        const map=views[img.alt];
+        if(!map||!layers.some(l=>map[l.side]))return;
+        const c=canvas(1080,1080);c.className='ss-aop-ink';c.role='img';
+        const fit=getComputedStyle(img);
+        c.style.objectFit=fit.objectFit;c.style.objectPosition=fit.objectPosition;
+        img.parentElement.classList.add('ss-aop-photo');
+        img.after(c);photos.push({img,c,map});
+      });
+      if(!photos.length)return;
+      gallery.prepend(row);
+      box.querySelector('ss-hoodie-review').prepend(jump);
+      row.hidden=jump.hidden=!inkReady;
+      draw();
+      if(!focusView&&layers.length===1&&layers[0].side==='back'){
+        focusView=true;
+        customElements.whenDefined('media-gallery').then(()=>requestAnimationFrame(()=>selectView()));
+      }
+    }
+    syncGallery();
+    const changes=new MutationObserver(syncGallery);
+    changes.observe(section,{childList:true,subtree:true});
+    signal.addEventListener('abort',()=>{
+      changes.disconnect();row.remove();jump.remove();photos.forEach(({c})=>c.remove());
+    },{once:true});
+    layers.forEach(async l=>{
+      try{
+        const camo=l.t.fill==='duck'?1:l.t.fill==='woodland'?6:0;
+        [l.tile]=await Promise.all([camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,font(l.t.font||'anton')]);
+        if(signal.aborted)return;
+        l.ready=inkReady=true;
+        row.hidden=jump.hidden=false;draw();
+      } catch { /* Leave the original photo if the approved font is unavailable. */ }
+    });
+    mode=hasEntry()?'typed':'sample';
+    return input=>{
+      lastField=input;
+      mode=hasEntry()?'typed':'plain';
+      draw();
+    };
+  }
+
+  class HoodieReview extends HTMLElement {
+    connectedCallback(){
+      queueMicrotask(()=>{
+        if(!this.isConnected||this.controller)return;
+        const box=this.closest('fieldset'), form=this.closest('form');
+        if(!box||!form)return;
+        this.controller=new AbortController();
+        const signal=this.controller.signal;
+        const inputs=Array.from(box.querySelectorAll('input[name^="properties["]'));
+        const modal=document.createElement('dialog');
+        modal.className='ss-aop-choice';modal.setAttribute('aria-label','Confirm personalization');
+        const title=document.createElement('strong'),body=document.createElement('p');
+        let resume=null,missing=[],approved='';
+        const fingerprint=()=>JSON.stringify(inputs.map(i=>i.value.trim()));
+        const fill=control('Add personalization',()=>{
+          modal.close();missing[0]?.focus();
+        });
+        fill.className='ss-fill';
+        const skip=control('Continue without',()=>{
+          modal.close();
+          if(missing.some(i=>i.required))return;
+          approved=fingerprint();
+          gate();
+          if(resume)resume();
+        });
+        modal.append(title,body,fill,skip);
+        this.replaceChildren(modal);
+        const missingFields=()=>inputs.filter(i=>!i.value.trim());
+        function gate(){
+          for(const i of inputs) i.setCustomValidity(i.required&&!i.value.trim()?'Please fill in this required field.':'');
+          const held=(missingFields().length>0 && approved!==fingerprint()) || inputs.some(i=>!i.validity.valid);
+          box.toggleAttribute('data-review-needed',held);
+        }
+        function review(next){
+          gate();
+          const bad=inputs.find(i=>!i.validity.valid);
+          if(bad){bad.focus();bad.reportValidity();return false;}
+          missing=missingFields();
+          if(!missing.length||approved===fingerprint())return true;
+          if(modal.open)return false;
+          const names=missing.map(i=>i.name.slice(11,-1).toLowerCase());
+          const everything=missing.length===inputs.length;
+          title.textContent=everything?'Skip personalization?':missing.length===1?'Leave the '+names[0]+' blank?':'Leave these fields blank?';
+          body.textContent=everything?'Your hoodie will have the original artwork. Sample names and numbers won’t print.':
+            (missing.length===1?'':'Blank fields include '+names.join(', ')+'. ')+'Only the details you entered will print with the original artwork.';
+          fill.textContent=missing.length===1?'Add '+names[0]:'Add personalization';
+          skip.textContent=everything?'Continue without personalization':'Keep blank and continue';
+          resume=next;modal.showModal();return false;
+        }
+        function stop(e){e.preventDefault();e.stopImmediatePropagation();}
+        const inForm=e=>e.target===form||form.contains(e.target);
+        // Capture before the theme's delegated Add to cart and accelerated actions.
+        window.addEventListener('submit',e=>{
+          if(e.target!==form)return;
+          const submitter=e.submitter;
+          if(!review(()=>form.requestSubmit(submitter?.form===form?submitter:undefined)))stop(e);
+          else {approved='';queueMicrotask(gate);}
+        },{capture:true,signal});
+        window.addEventListener('click',e=>{
+          if(!inForm(e))return;
+          const submitter=e.target.closest('button[type=submit],input[type=submit]');
+          if(submitter&&!submitter.disabled&&!review(()=>submitter.isConnected?submitter.click():form.requestSubmit()))stop(e);
+        },{capture:true,signal});
+        function payments(){
+          const pay=form.querySelector('.accelerated-checkout-block');
+          if(!pay||pay.querySelector('.ss-check-pay')||!pay.querySelector('.shopify-payment-button, shopify-accelerated-checkout'))return;
+          const b=control('Buy it now',()=>{
+            const reveal=()=>{
+              gate();pay.scrollIntoView({block:'nearest'});
+              pay.querySelector('button:not(.ss-check-pay),shopify-accelerated-checkout')?.focus();
+            };
+            if(review(reveal))reveal();
+          });
+          b.className='button ss-check-pay';
+          pay.append(b);
+        }
+        const watch=new MutationObserver(payments);
+        watch.observe(form,{childList:true,subtree:true});
+        signal.addEventListener('abort',()=>watch.disconnect(),{once:true});
+        gate();payments();
+        const update=hoodiePhotos(box,inputs,signal);
+        for(const i of inputs){
+          const changed=()=>{approved='';gate();update(i);};
+          i.addEventListener('input',changed,{signal});
+          i.addEventListener('change',changed,{signal});
+        }
+        form.addEventListener('reset',()=>requestAnimationFrame(()=>{approved='';gate();update();}),{signal});
+        window.addEventListener('pageshow',()=>{gate();if(inputs.some(i=>i.value))update();},{signal});
+      });
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=null;}
+  }
+  customElements.define('ss-hoodie-review',HoodieReview);
+
   class PanelPreview extends HTMLElement {
     connectedCallback() {
       if(this.mounted) return;
