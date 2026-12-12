@@ -1,0 +1,148 @@
+// Stella & Sage pilot. Only affect the primary image in the private catalog.
+(() => {
+  const root = document.querySelector('[data-ss-private-catalog]');
+  if (!root || !CSS.supports('selector(:has(*))') ||
+      !CSS.supports('color','color-mix(in srgb, black, white)') || root.hasAttribute('data-ss-studio') ||
+      !(CSS.supports('mask-size','contain') || CSS.supports('-webkit-mask-size','contain'))) return;
+  root.setAttribute('data-ss-studio','');
+  const selector = '.ss-card-shell .ss-image-stage img.ss-img-primary';
+  const jobs = new WeakMap();
+  const cache = new Map();
+
+  // Build an alpha mask only. No color blending or changes to the photo.
+  function silhouette(img) {
+    const size = 480, total = size * size;
+    if (!img.naturalWidth || img.naturalWidth !== img.naturalHeight) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    if (!ctx) return;
+    ctx.drawImage(img,0,0,size,size);
+    const frame = ctx.getImageData(0,0,size,size), pixels = frame.data;
+    const region = new Uint8Array(total), queue = new Int32Array(total);
+    // 0 = near white, 1 = possible garment. Require a clean perimeter.
+    for (let i=0; i<total; i++) {
+      const j = 4*i;
+      if (pixels[j+3] < 250) return;
+      region[i] = Math.min(pixels[j],pixels[j+1],pixels[j+2]) < 252 ? 1 : 0;
+      if (region[i] && (i<size || i>=total-size || i%size===0 || i%size===size-1)) return;
+    }
+    // A second, tighter pass on darker garments excludes compression noise.
+    // Estimate fabric tone from the center panel, away from the white field.
+    let sample=0;
+    for (let y=160; y<360; y+=4) {
+      for (let x=160; x<320; x+=4) {
+        const j=4*(y*size+x);
+        sample+=Math.min(pixels[j],pixels[j+1],pixels[j+2]);
+      }
+    }
+    if (sample/2000 < 201) {
+      for (let i=0; i<total; i++) {
+        const j=i*4;
+        if (Math.min(pixels[j],pixels[j+1],pixels[j+2])>234) region[i]=0;
+      }
+    }
+    // Flood only edge-connected white. Keep enclosed prints and highlights.
+    function fill(start, from, to) {
+      let end=0;
+      function add(i) {
+        if (region[i] === from) {
+          region[i] = to;
+          queue[end++] = i;
+        }
+      }
+      add(start);
+      for (let k=0; k<end; k++) {
+        const i=queue[k];
+        if (i%size) add(i-1);
+        if (i%size!==size-1) add(i+1);
+        add(i-size);
+        add(i+size);
+      }
+      return end;
+    }
+    const area = total-fill(0,0,2);
+    if (area < total*.18 || area > total*.82) return;
+    for (let i=0; i<total; i++) if (region[i]===0) region[i]=1;
+    // Ignore JPEG specks. If the subject is fragmented, leave it alone.
+    const count=fill((total+size)/2,1,3);
+    if (count < area*.94) return;
+    let sum=0, edge=0;
+    for (let i=0; i<count; i++) {
+      const k=queue[i], j=4*k;
+      sum += .2126*pixels[j]+.7152*pixels[j+1]+.0722*pixels[j+2];
+      if (region[k-1]!==3 || region[k+1]!==3 || region[k-size]!==3 || region[k+size]!==3) edge++;
+    }
+    if (edge > size*10) return;
+    const lightness = sum/count;
+    pixels.fill(0);
+    // Inset the boundary slightly to suppress the white JPEG fringe.
+    for (let i=0; i<count; i++) {
+      const k=queue[i];
+      let coverage=0;
+      for (let row=k-size; row<=k+size; row+=size) {
+        for (let c=row-1; c<=row+1; c++) if (region[c]===3) coverage++;
+      }
+      pixels[k*4+3] = (coverage - (lightness>205?5:7))*128;
+    }
+    ctx.putImageData(frame,0,0);
+    return {mask:'url("'+canvas.toDataURL('image/png')+'")',
+            tone:lightness<107?'dark':lightness>200?'light':'mid'};
+  }
+
+  function reset(img) {
+    jobs.delete(img);
+    img.style.removeProperty('--ss-silhouette');
+    img.closest('.ss-image-stage')?.removeAttribute('data-ss-tone');
+  }
+  function prepare(img) {
+    if (!img.matches(selector) || !root.contains(img)) return;
+    const src=img.src;
+    if (jobs.get(img)===src) return;
+    reset(img);
+    if (!img.complete || !img.naturalWidth || !src) return;
+    const url = new URL(src,document.baseURI);
+    if (!/front/i.test(url.pathname) || /lifestyle|on.model|_back_/i.test(url.pathname)) return;
+    jobs.set(img,src);
+    function valid() {return jobs.get(img)===src && img.src===src && root.contains(img)}
+    function apply(result) {
+      if (!result || !valid()) return;
+      img.style.setProperty('--ss-silhouette',result.mask);
+      img.closest('.ss-image-stage').dataset.ssTone=result.tone;
+    }
+    if (cache.has(src)) return apply(cache.get(src));
+    function process(source) {
+      const run=()=>{
+        if (!valid()) return;
+        try {
+          const result=silhouette(source);
+          if (cache.size>=36) cache.delete(cache.keys().next().value);
+          cache.set(src,result);
+          apply(result);
+        } catch { /* Unreadable photos retain the original tile. */ }
+      };
+      if (window.requestIdleCallback) requestIdleCallback(run,{timeout:300});
+      else setTimeout(run,0);
+    }
+    if (url.origin===location.origin || img.crossOrigin==='anonymous') process(img);
+    else if (url.hostname==='cdn.shopify.com') {
+      const probe=new Image();
+      probe.crossOrigin='anonymous';
+      probe.onload=()=>process(probe);
+      probe.src=src;
+    }
+  }
+  root.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement) prepare(e.target)},true);
+  new MutationObserver(records=>{
+    for (const record of records) {
+      if (record.type==='attributes') {
+        if (record.target.matches(selector)) prepare(record.target);
+      } else for (const node of record.addedNodes) {
+        if (node.nodeType!==1) continue;
+        if (node.matches(selector)) prepare(node);
+        node.querySelectorAll(selector).forEach(prepare);
+      }
+    }
+  }).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  root.querySelectorAll(selector).forEach(prepare);
+})();
