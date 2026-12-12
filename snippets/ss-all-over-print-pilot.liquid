@@ -8,8 +8,7 @@
     {% endif %}
   </template>
 {% elsif shop_handle == 'stella-sage-3978' and customer and is_prospect_demo_candidate == false and is_outreach_demo == false %}
-  {% unless limited_entry %}
-    <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}"
+    <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}"{% if limited_entry %} data-builder-only{% endif %}
       data-aop711="{{ 'ss-aop-711.webp' | asset_url | escape }}"
       data-aop262="{{ 'ss-aop-262.webp' | asset_url | escape }}"
       data-aop388="{{ 'ss-aop-388.webp' | asset_url | escape }}"
@@ -18,6 +17,14 @@
       data-aop332="{{ 'ss-aop-332.webp' | asset_url | escape }}"
       data-aop257="{{ 'ss-aop-257.webp' | asset_url | escape }}"
       data-aop571="{{ 'ss-aop-571.webp' | asset_url | escape }}"
-    ></template>
-  {% endunless %}
+    >
+      {% if limited_entry %}
+        <div class="ap-auth-card" style="width:min(1080px,100%);max-width:1080px">
+          <h2>Stella &amp; Sage · All-over print</h2>
+          <p>Try the designs here. Your drafts stay in this browser. Only store admins can publish.</p>
+          <div class="ap-product-list ap-product-list--builders" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,44%),1fr));gap:10px"></div>
+          <a href="/pages/portal" class="ap-btn ap-btn--outline">Back to dashboard</a>
+        </div>
+      {% endif %}
+    </template>
 {% endif %}
