@@ -127,3 +127,10 @@
   {{ 'ss-studio-hero.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'ss-studio-hero.js' | asset_url }}" defer></script>
 {% endif %}
+
+{% if template.suffix contains 'private-store' or template.suffix == 'outreach' %}
+  {% if collection.id == 519642022138 or collection.id == 518587777274 or collection.id == 475866726650 %}
+  {{ 'ss-team-entrance.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'ss-team-entrance.js' | asset_url }}" defer></script>
+  {% endif %}
+{% endif %}
