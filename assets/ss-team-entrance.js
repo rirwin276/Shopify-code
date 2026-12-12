@@ -1,6 +1,8 @@
-// Two-second, artwork-specific entrances. Only draw over the current header image.
+// Four-second, artwork-specific entrances. Only draw over the current header image.
 (() => {
 'use strict';
+// Keep the original keyframe coordinates and scale the full sequence, including replay.
+const durationMs=4000;
 const teams = {
   'clearwater-sharks-3978': ['clearwater-sharks-3978_logo.png','1796686495','Shark splash',shark],
   'cashmere-dawgs-1722': ['cashmere-dawgs-1722_logo.png','1795633510','Basketball bounce',basketball],
@@ -58,7 +60,7 @@ function shark({g,t,raw,pulse,flare,pi}){
  flare(558,248,70*pulse(.14,.47,.9),'#ff8136');
  g.restore();
  for(let i=0;i<38;i++){
-  const u=sat((t-.26-(i%7)*.051)/1.32);if(!u||u===1)continue;
+  const u=sat((t-.26-(i%7)*.061)/1.374);if(!u||u===1)continue;
   const sign=i%2?1:-1,x=(sign>0?623:232)+sign*u*(80+i*5),y=437-(68+(i*37%179))*4*u*(1-u)+u*42;
   g.save();g.translate(x,y);g.rotate(sign*(.28+1.9*u));g.fillStyle=i%3?'#e7ffff':'#00dded';
   g.globalAlpha=Math.sin(pi*u);g.beginPath();g.ellipse(0,0,3+i%6,6+i%6*2,0,0,pi*2);g.fill();g.restore()
@@ -88,7 +90,7 @@ function basketball({g,t,raw,pulse,flare,shine,pi}){
   g.save();g.clip(word,'evenodd');raw();g.restore();
  }else raw();
  shine(.89,1.86,'#fffadb',.56);
- flare(713,321,61*pulse(1.36,1.57,1.9),'#ffb64c');
+ flare(713,321,61*pulse(1.36,1.60,2),'#ffb64c');
  for(let i=0;i<14;i++){
   const u=sat((t-.49-i%4*.042)/.69);if(u<=0||u>=1)continue;
   const dir=i%2?-1:1,x=433+dir*(202+u*(105+i*6)),y=304-4*u*(1-u)*(59+(i*29)%104);
@@ -114,7 +116,7 @@ function bulldog({g,t,raw,pulse,flare,shine}){
   }
  }
  flare(512,390,42*pulse(.04,.195,.46),'#ff9626');
- shine(1.21,1.95,'#ffda96',.46);
+ shine(1.21,2.06,'#ffda96',.46);
 }
 
 // Existing art fitting still controls the logo size. A paused or disabled entrance
@@ -148,9 +150,9 @@ function attach(doc,preview=false){
   function tick(now){
    if(!art.isConnected||!active||!img.naturalWidth||(!manual&&reduce.matches)){stop();return}
    start??=now;
-   const t=(now-start)/1000;
-   if(t>=2){stop();return}
-   try{paint(canvas,img,team[3],t)}catch{stop();return}
+   const progress=(now-start)/durationMs;
+   if(progress>=1){stop();return}
+   try{paint(canvas,img,team[3],2*progress)}catch{stop();return}
    hero.setAttribute('data-team-playing','');
    frame=requestAnimationFrame(tick);
   }
@@ -191,7 +193,7 @@ function attach(doc,preview=false){
   await window.SSStorefrontV3?.logoContrast(doc);
   if(current!==visit||!art.isConnected||reduce.matches)return;
   // Start only once visible; a background tab or a late-loading image shouldn't
-  // use up the two seconds. The demo may lay out its toolbar during this time.
+  // use up the entrance. The demo may lay out its toolbar during this time.
   if('IntersectionObserver' in window){
    observer=new IntersectionObserver(entries=>{
     if(current===visit&&entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.45))play();
@@ -210,7 +212,7 @@ const admin=document.querySelector('[data-ss-a3]');
 if(admin){
  const team=teams[admin.dataset.handle];
  if(match(team,admin.dataset.logo)){
-  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="clean"]'))option.textContent=team[2]+' · 2 seconds';
+  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="clean"]'))option.textContent=team[2]+' · '+(durationMs/1000)+' seconds';
   const frame=admin.querySelector('[data-a3-frame]');
   frame?.addEventListener('load',()=>{if(frame.contentDocument)attach(frame.contentDocument,true)});
  }

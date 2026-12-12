@@ -16,7 +16,7 @@ window.SSDesignHelp = function(root,setMotion){
  let on=JSON.parse(root.dataset.settings||'{}')?.logo_animation!=='off';
  const choices=[...root.querySelectorAll('[data-a3-field="logo_animation"]')];
  const old=choices[0].closest('fieldset'),motion=node('div','ssd-box');
- motion.innerHTML='<label class="ssd-check"><input type="checkbox"> Animate my logo</label><p>We’ll animate your store logo for free within 24 hours. The animation plays for about two seconds when someone enters your store.</p><p>Come back here and choose Remove animation to restore your normal storefront.</p><div class="ssd-buttons"></div><div class="ssd-status" role="status"></div>';
+ motion.innerHTML='<label class="ssd-check"><input type="checkbox"> Animate my logo</label><p>We’ll animate your store logo for free within 24 hours. The animation plays for about four seconds when someone enters your store.</p><p>Come back here and choose Remove animation to restore your normal storefront.</p><div class="ssd-buttons"></div><div class="ssd-status" role="status"></div>';
  old.before(motion);old.style.setProperty('display','none','important');
  choices[1].closest('label').style.setProperty('display','none','important');
  const check=q('input',motion),info=q('.ssd-status',motion);

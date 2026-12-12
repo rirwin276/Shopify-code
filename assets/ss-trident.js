@@ -1,6 +1,7 @@
 // Custom entrance for the Stella & Sage trident. Runs in the storefront and its admin preview.
 (() => {
  'use strict';
+ const durationMs=4000;
  const matches = src => {
   try { const u = new URL(src,location.href);
     return u.pathname.endsWith('/stella-sage-3978_logo_5f2c2b4f-a877-44c1-919a-dd76e7497819.png') && u.searchParams.get('v')==='1782973502';
@@ -31,7 +32,7 @@
     const y=865-1080*ease((t-.04)/1.6),shine=g.createLinearGradient(410,y-120,490,y+120);
     for(const [p,a] of [[0,0],[.2,.17],[.48,1],[.53,1],[.69,.53],[1,0]])shine.addColorStop(p,'rgba(255,249,208,'+a+')');
     g.fillStyle=shine;g.fillRect(0,0,900,700);g.globalCompositeOperation='source-over';
-    for(const [x,h,r] of [[636,160,88*pulse(.8,1.03,1.4)],[256,160,90*pulse(.95,1.19,1.6)],[447,60,72*pulse(1.18,1.43,1.96)]]){
+    for(const [x,h,r] of [[636,160,88*pulse(.8,1.03,1.4)],[256,160,90*pulse(.95,1.19,1.6)],[447,60,72*pulse(1.18,1.46,2)]]){
       if(r<.1)continue;
       g.save();g.translate(x,h);const gr=g.createRadialGradient(0,0,0,0,0,r);
       gr.addColorStop(0,'white');gr.addColorStop(.2,'#ffce64cc');gr.addColorStop(1,'#ffbd3100');
@@ -46,7 +47,7 @@
   function play(manual){
    if(!enabled||(!manual&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
    stop();let start;
-   function tick(now){if(!enabled||!stage.isConnected)return;start??=now;const t=(now-start)/1000;draw(t);if(t<2)frame=requestAnimationFrame(tick)}
+   function tick(now){if(!enabled||!stage.isConnected)return;start??=now;const progress=(now-start)/durationMs;draw(2*progress);if(progress<1)frame=requestAnimationFrame(tick)}
    frame=requestAnimationFrame(tick);
   }
   function sync(){
