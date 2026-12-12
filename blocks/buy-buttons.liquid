@@ -104,19 +104,37 @@
           canvas is an approximation; the print file is rendered server-side
           from the same values at fulfillment.
         {%- endcomment -%}
-        {%- assign aop_text = product.metafields.custom.aop_design.value.back.letter -%}
-        {%- if aop_text.mode == 'name' or aop_text.mode == 'both' -%}
+        {%- assign aop_design = product.metafields.custom.aop_design.value -%}
+        {%- assign aop_text = aop_design.back.letter -%}
+        {%- assign aop_left = aop_design.left.letter.mode -%}
+        {%- assign aop_right = aop_design.right.letter.mode -%}
+        {%- if aop_text.mode == 'name' or aop_text.mode == 'both' or aop_left == 'name' or aop_right == 'name' -%}
           <fieldset class="ss-aop-buyer">
-            <legend>Personalize the back · Optional</legend>
-            <label>Back name
-              <input name="properties[Back name]" type="text" maxlength="18" autocomplete="off"
-                placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
-            </label>
+            <legend>{% if aop_left == 'name' or aop_right == 'name' %}Make it yours{% else %}Personalize the back{% endif %} · Optional</legend>
+            {% if aop_text.mode == 'name' or aop_text.mode == 'both' %}
+              <label>Back name
+                <input name="properties[Back name]" type="text" maxlength="18" autocomplete="off"
+                  placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
+              </label>
+            {% endif %}
             {% if aop_text.mode == 'both' %}
               <label>Back number
                 <input name="properties[Back number]" type="text" maxlength="3" inputmode="numeric"
                   autocomplete="off" placeholder="Example 07" pattern="[0-9]{0,3}" title="Use up to three digits">
               </label>
+            {% endif %}
+            {% if aop_left == 'name' or aop_right == 'name' %}
+              <p>Left and right are from the wearer's perspective.</p>
+              {% assign aop_sides = 'left,right' | split: ',' %}
+              {% for aop_side in aop_sides %}
+                {% if aop_design[aop_side].letter.mode == 'name' %}
+                  {% assign aop_label = aop_side | capitalize | append: ' sleeve name' %}
+                  <label>{{ aop_label }}
+                    <input name="properties[{{ aop_label }}]" type="text" maxlength="18" autocomplete="off"
+                      placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
+                  </label>
+                {% endif %}
+              {% endfor %}
             {% endif %}
             <p>Check the spelling before adding to your cart. Leave blank to skip personalization. All other artwork stays the same.</p>
           </fieldset>
