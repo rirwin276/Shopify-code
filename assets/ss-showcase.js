@@ -58,6 +58,52 @@ function shark({g,t,raw,pulse,flare,pi}){
  }
 }
 
+// Trace the original crest's motion streak separately so the lettering stays
+// sharp while the ball spins into its exact printed position.
+const streak=new Path2D('M317 756 L354 677 L592 567 L651 542 L680 527 L729 486 L735 463 L770 423 L876 446 L875 664 L551 750 Z');
+const panel=new Path2D('M709 537 Q711 495 750 481 Q795 460 823 496 Q845 532 815 575 Q784 619 738 601 Q703 587 709 537Z');
+function sapphire({g,t,raw,pulse,flare,shine,pi}){
+ const u=sat((t-.20)/.92),progress=1-(1-u)**1.32;
+ const x=87+684*progress,y=745-205*progress+25*Math.sin(pi*progress);
+ // The trail draws on behind the ball. Finish with the unmodified badge.
+ if(u<1){
+  g.save();
+  const word=new Path2D();word.rect(0,0,900,900);word.addPath(streak);
+  g.clip(word,'evenodd');raw();g.restore();
+  g.save();g.clip(streak);g.beginPath();g.rect(0,0,Math.min(704,x),900);g.clip();raw();g.restore();
+  g.save();g.translate(x,y);g.rotate(-.32);
+  const ribbon=g.createLinearGradient(-333,0,0,0);
+  ribbon.addColorStop(0,'#00beff00');ribbon.addColorStop(.67,'#00f8df');ribbon.addColorStop(1,'#faffff');
+  g.globalAlpha=pulse(.19,.51,1.12);g.fillStyle=ribbon;
+  for(const dy of [-44,0,35]){
+   g.beginPath();g.moveTo(-325+Math.abs(dy)*2,dy+22);g.lineTo(0,dy-10);g.lineTo(0,dy+12);g.fill()
+  }
+  g.restore();
+  g.save();g.translate(x,y);g.rotate(-5.6*(1-progress));
+  const size=1+.26*(1-progress);
+  g.scale(size,size);g.translate(-771,-540);
+  g.fillStyle='#041235';g.beginPath();g.arc(771,540,69,0,pi*2);g.fill();
+  g.clip(panel);raw();g.restore();
+  if(u>.84){
+   g.save();g.clip(streak);g.globalAlpha=ease((u-.84)/.16);raw();g.restore()
+  }
+ }else raw();
+ shine(.39,1.47,'#93fff6',.55);
+ flare(271,241,84*pulse(.08,.36,.78),'#39ffe7');
+ flare(249,499,46*pulse(.28,.61,.89),'#c9fbff');
+ flare(700,209,68*pulse(.68,1.06,1.45),'#61faff');
+ flare(798,404,92*pulse(.96,1.22,1.63),'#71fff6');
+ flare(784,490,48*pulse(1.13,1.39,1.82),'#bbffff');
+ // Small sapphire facets break outward from the leading edge.
+ for(let j=0;j<12;j++){
+  const k=sat((t-1.03-.035*(j%3))/.61);if(!k||k===1)continue;
+  const angle=(j/11-.5)*2.35,r=69+((j*41)%62+38)*k;
+  g.save();g.translate(771+r*Math.cos(angle),540+r*Math.sin(angle));g.rotate(angle+.6*k);
+  g.globalAlpha=Math.sin(k*pi);g.fillStyle=j%2?'#49ffe3':'#ebffff';
+  g.beginPath();g.moveTo(-12,0);g.lineTo(0,-4);g.lineTo(10,0);g.lineTo(0,4);g.fill();g.restore()
+ }
+}
+
 function basketball({g,t,raw,pulse,flare,shine,pi}){
  // The name is a fixed foreground layer. A complete basketball rotates behind it,
  // dropping to the lettering, rebounding once and settling into the original art.
@@ -109,16 +155,16 @@ function bulldog({g,t,raw,pulse,flare,shine}){
  flare(512,390,42*pulse(.04,.195,.46),'#ff9626');
  shine(1.21,1.95,'#ffda96',.46);
 }
-return {shark,basketball,bulldog,paint};})();
+return {shark,basketball,bulldog,sapphire,paint};})();
 
 'use strict';
 const $=s=>home.querySelector(s)||document.getElementById('ss-guest-nav').querySelector(s);
 const media=JSON.parse(home.querySelector('[data-show-assets]').textContent);
 const stores=[
- {name:'Clearwater Sharks',short:'Clearwater<br>Sharks',label:'Swim team',mark:'shark.webp',colors:['#087ba1','#e3f6fa','#bcdde8','#064b69','#61efff'],items:['0-02','0-00','0-09'],names:['Heather gray hoodie','Navy team tee','Trucker hat']},
+ {name:'Clearwater Sharks',short:'Clearwater<br>Sharks',label:'Swim team',mark:'shark.webp',colors:['#087ba1','#e3f6fa','#bcdde8','#064b69','#61efff'],items:['0-02','plain1-00','0-09'],names:['Heather gray hoodie','Black team tee','Trucker hat']},
  {name:'Cashmere Dawgs',short:'Cashmere<br>Dawgs',label:'Basketball',mark:'dawg.webp',colors:['#dc590e','#fff0df','#eadaca','#863008','#ff9330'],items:['1-03','1-05','1-00'],names:['Black pullover hoodie','White logo tee','Black logo tee']},
- {name:'Cashmere Youth Football',short:'Cashmere<br>Football',label:'Youth football',mark:'youth.webp',colors:['#bc5024','#f3f0eb','#d1cbc5','#452718','#ffad55'],items:['2-05','2-01','2-00'],names:['Heather gray hoodie','Football tee','Black hoodie']},
- {name:'Stella & Sage',short:'Stella &<br>Sage',label:'Company gear',mark:'brand.webp',colors:['#b98837','#fff6df','#e2d8be','#17223b','#ffdf85'],items:['c7-2','c6-2','3-07'],names:['Black tri-blend tee','Aqua tank','Tan tri-blend tee']},
+ {name:'Cashmere Youth Football',short:'Cashmere<br>Football',label:'Youth football',mark:'youth.webp',colors:['#bc5024','#f3f0eb','#d1cbc5','#452718','#ffad55'],items:['2-05','2-01','plain0-09'],names:['Heather gray hoodie','Football tee','Trucker hat']},
+ {name:'Sapphire Shooters',short:'Sapphire<br>Shooters',label:'Youth soccer',mark:'sapphire.webp',colors:['#115bbb','#e7f8ff','#b8d7ec','#073c78','#48ffde'],items:['plain1-00','plain3-07','plain0-09'],names:['Black team tee','Sand team tee','Trucker hat']},
  {name:'Pine Ridge Coffee Co.',short:'Pine Ridge<br>Coffee',label:'Small business · sample',mark:'ridge.svg',colors:['#13816b','#e9f3e9','#c8d9cf','#0e4439','#7bffbd'],items:['plain3-07','plain1-00','plain0-09'],names:['Sand café tee','Black café tee','Trucker hat']},
  {name:'Night Watch',short:'Night<br>Watch',label:'47th Rescue · Fictional military unit',mark:'watch.webp',colors:['#7f803d','#f3f1e4','#cecdb9','#333e24','#ffce65'],items:['plain1-00','plain3-07','plain0-09'],names:['Black unit tee','Sand unit tee','Trucker hat']}
 ];
@@ -140,7 +186,7 @@ function catalog(){
  $('#status').textContent=upload?'Only visible on this device. This is a visual preview.':'A transparent PNG works best. JPG and WebP work too.';
  $('#reset').hidden=!upload;$('#try').lastChild.textContent=upload?'Change logo':'Try your logo';
  $('#products').replaceChildren(...items.map((item,i)=>{
-  const b=document.createElement('button'),art=sprite(item,upload||badge(s));b.type='button';b.className='product';
+  const b=document.createElement('button'),art=sprite(item,upload||badge(s),!upload&&current===3?'soccer':'');b.type='button';b.className='product';
   b.innerHTML='<span class="image">'+art+'<svg aria-hidden="true"><use href="#ss-ico-zoom"/></svg></span>'+names[i];
   b.setAttribute('aria-label','Enlarge '+names[i]);
   b.onclick=()=>{$('.enlarge').innerHTML=art;$('.desc h3').textContent=names[i];$('#pd').textContent=upload?'Your artwork on a sample item. Position and size are illustrative.':s.name+' · '+(current>3?'Illustrative sample':'Collection preview');viewer.showModal()};return b;
@@ -200,7 +246,7 @@ function atmosphere(i){
 // Both the large animated mark and the finished print ride the same garment.
 const footprints=[
  [29.63,16.67,40.93], [32.78,17.59,34.81], [34.26,21.85,31.85],
- [30.37,19.63,39.44], [33,21,34], [33,21,34]
+ [30,17.5,40], [33,21,34], [33,21,34]
 ];
 const smooth='cubic-bezier(.42,0,.18,1)';
 function nightWatch({g,raw,pulse,flare,shine}){
@@ -233,12 +279,12 @@ function enter(i,icon,lead,side,third){
   g.translate(450,450);g.rotate(.07*a);g.scale(1+.06*a,1+.06*a);g.translate(-450,-450);
   raw();shine(.18,1.65,stores[i].colors[4],.73)
  };
- const render=[mascots.shark,mascots.basketball,mascots.bulldog,custom,custom,nightWatch][i];
+ const render=[mascots.shark,mascots.basketball,mascots.bulldog,mascots.sapphire,custom,nightWatch][i];
  const move=(el,keys,duration,delay=0,easing=smooth)=>el.animate(keys,{duration,delay,easing,fill:el===arrival?'both':'backwards'});
  // Start with only the emblem visible. Land at precisely the print's size
  // before dissolving into the photographed artwork.
  Object.assign(arrival.style,{left:left+'%',top:top+'%',width:width+'%',visibility:'visible'});
- const targetScale=i===5?69:77;
+ const targetScale=i===5?69:i===3?88:77;
  const initialScale=targetScale/width;
  const center='translate('+((50-left-width/2)*100/width)+'%,'+((48-top-width/2)*100/width)+'%) ';
  const intro=move(arrival,[
@@ -299,6 +345,7 @@ async function run(replay=false){
  cancelMotion();
  lead.append(arrival);
  scene.replaceChildren(side,third,lead);
+ if(i===3)scene.querySelectorAll('.piece').forEach(el=>el.classList.add('soccer'));
  scene.className=s.items[2].endsWith('0-09')?'cap':'';
  scene.setAttribute('aria-label',s.name+' — '+s.names.join(', '));
  $('#now').textContent=s.name;

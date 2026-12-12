@@ -82,6 +82,7 @@ html{scrollbar-gutter:stable;scroll-behavior:smooth;scroll-padding-top:12px}
 .ss-show .piece{aspect-ratio:1;display:block}
 .ss-show .piece img,.ss-show .print{display:block;inset:0;width:100%;height:100%;object-fit:contain}
 .ss-show .piece img.print{inset:var(--pt,21%) auto auto var(--pl,33%);height:var(--pw,34%);width:var(--pw,34%);mix-blend-mode:normal}
+.ss-show .piece.soccer:not(.hat){--pt:17.5%;--pw:40%;--pl:30%}
 .ss-show .piece.hat{--pt:22%;--pw:36%;--pl:32%}
 .ss-show #scene .piece>img:first-child{filter:drop-shadow(2px 15px 13px #0007)}
 .ss-show .lead{width:65%;left:27%;top:2%;transform:rotate(5deg)}
@@ -110,7 +111,7 @@ html{scrollbar-gutter:stable;scroll-behavior:smooth;scroll-padding-top:12px}
 .ss-show h2{font-size:clamp(44px,4.4vw,78px);line-height:1;margin:12px 0 0}
 .ss-show #shopname{color:var(--tone)}
 .ss-show [data-team="2"] #shopname{font:400 clamp(32px,3.3vw,54px)/1 "SS Graduate",serif}
-.ss-show :is([data-team="3"],[data-team="4"]) #shopname{font:600 clamp(36px,3.9vw,66px)/1 Georgia,serif;letter-spacing:-.045em;text-transform:none}
+.ss-show [data-team="4"] #shopname{font:600 clamp(36px,3.9vw,66px)/1 Georgia,serif;letter-spacing:-.045em;text-transform:none}
 .ss-show [data-team="5"] #shopname{font-style:normal;letter-spacing:.015em}
 .ss-show [data-team="5"] #fx{mask-image:radial-gradient(ellipse 50% 50%,#000 66%,transparent)}
 .ss-show .team:last-child img{padding:3px}
