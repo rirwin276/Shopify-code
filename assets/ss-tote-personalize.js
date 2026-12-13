@@ -361,6 +361,17 @@
       var boxW = rawW - inset * 2;
       var boxH = rawH - inset * 2;
 
+      var badge = root.getAttribute('data-player-badge');
+      if(badge){
+        var badgeTop=Math.max(0,TOP_OFFSET_PCT-LIFT_PCT)*boxH;
+        var badgeWidth=Math.min(boxW,(boxH-badgeTop)/.4);
+        ctx.save();
+        ctx.translate(boxLeft+boxW/2,boxTop+(CENTER_ALONE?boxH/2:badgeTop+.2*badgeWidth));
+        setFont(250);
+        SSPlayerBadge.draw(ctx,badge,badgeWidth,SSPlayerBadge.label(lines.join(' '),number),
+          camoTileImg,colorHex,outlineHex,ctx.font);
+        ctx.restore();return;
+      }
       ctx.fillStyle = textPaint(boxW);
       ctx.textBaseline = 'alphabetic';
 

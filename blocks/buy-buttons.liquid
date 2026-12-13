@@ -160,6 +160,7 @@
             {%- if ss_panel_required or aop_text.required or aop_design.front.letter.required or aop_design.left.letter.required or aop_design.right.letter.required -%}
               {%- assign ss_needs_text = true -%}
             {%- endif -%}
+            <script src="{{ 'ss-player-badges.js' | asset_url }}" defer></script>
             <script src="{{ 'ss-aop-preview.js' | asset_url }}" defer></script>
             {%- assign ss_map = product.variants.first.metafields.custom.print_map.value -%}
             {%- if ss_map != blank -%}
@@ -373,6 +374,7 @@
             class="ss-pers"
             data-ss-pers
             data-initial-color="{{ product.selected_or_first_available_variant.option1 | escape }}"
+            data-player-badge="{{ ss_pers.badge | escape }}"
             data-font-family="{{ ss_pers.font_family | escape }}"
             data-font-style="{{ ss_pers.style | default: 'normal' | escape }}"
             data-ink-fit="{{ ss_pers.ink_fit | default: false }}"
@@ -467,6 +469,7 @@
               </div>
             </div>
           </div>
+          {% if ss_pers.badge != blank %}<script src="{{ 'ss-player-badges.js' | asset_url }}" defer></script>{% endif %}
           <script src="{{ 'ss-tote-personalize.js' | asset_url }}" defer></script>
           <style>
             .ss-pers { margin: 16px 0; padding: 16px; border: 1px solid rgba(17,16,14,0.10); border-radius: 16px; background: rgba(183,163,106,0.05); }

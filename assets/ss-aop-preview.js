@@ -100,6 +100,11 @@
     const edge=t.edge && t.edge!=='auto' ? t.edge : r*.299+g*.587+b*.114>145?'#101725':'#fff';
     ctx.save();
     ctx.translate(t.x,t.y);
+    if(t.badge){
+      SSPlayerBadge.draw(ctx,t.badge,size,SSPlayerBadge.label(name,number),tile,t.color,
+        edge==='none'?null:edge,'250px Panel_'+(t.font||'anton'));
+      ctx.restore();return;
+    }
     if(t.direction==='up'||t.direction==='down') ctx.rotate(t.direction==='up'?-Math.PI/2:Math.PI/2);
     const target=ctx;
     function line(text,cy,w,h,header=false,ctx=target,minHeight=0) {
@@ -352,7 +357,7 @@
     },{once:true});
     layers.forEach(async l=>{
       try{
-        const camo=l.t.fill==='duck'?1:l.t.fill==='woodland'?6:0;
+        const camo=l.t.badgeTile||(l.t.fill==='duck'?1:l.t.fill==='woodland'?6:0);
         [l.tile]=await Promise.all([camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,font(l.t.font||'anton'),loadDesign(l.t)]);
         if(signal.aborted)return;
         l.ready=inkReady=true;
@@ -507,7 +512,7 @@
             t=JSON.parse(this.dataset.letter);
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
-            const camo=t.fill==='duck'?1:t.fill==='woodland'?6:0;
+            const camo=t.badgeTile||(t.fill==='duck'?1:t.fill==='woodland'?6:0);
             [art,tile]=await Promise.all([image(box.dataset.previewBase+side+'.jpg?v=1'),
               camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,
               font(t.font||'anton'),loadDesign(t)]);
