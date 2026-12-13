@@ -61,6 +61,7 @@
     localStorage.setItem(tourKey,JSON.stringify(record));
   }
   var targetSelector='', guideFrame=0, lastTarget=null, guideButton=null, guideActionText='', guideTitle='', guideCopy='';
+  var guideRetry=0, guideAttempt=0;
   function visibleTarget(node){
     if(!node||!node.getClientRects().length||node.closest('[hidden],[inert],[aria-hidden="true"]'))return false;
     var style=getComputedStyle(node);
@@ -80,9 +81,16 @@
     var node=resolveTarget();
     if(!node){
       if(guideButton)guideButton.disabled=guideButton.onclick===activateGuide;
+      // A late section reveal can leave the target hidden on the first frame.
+      // Retry briefly without depending on a scroll or click from the visitor.
+      if(guideButton&&guideButton.disabled&&!guideRetry&&guideAttempt<12){
+        guideAttempt++;
+        guideRetry=setTimeout(function(){guideRetry=0;scheduleGuide();},Math.min(500,60*guideAttempt));
+      }
       if(pointed)pointed.classList.remove('ss-guide-point');pointed=null;
       return;
     }
+    clearTimeout(guideRetry);guideRetry=0;guideAttempt=0;
     var inModal=node.matches('.ss-modal__cta');
     var highlight=node.closest('.ss-card-shell')||node;
     if(pointed!==highlight){
@@ -144,6 +152,7 @@
   window.addEventListener('scroll',scheduleGuide,{capture:true,passive:true});
   window.addEventListener('resize',scheduleGuide);
   function clearGuide(){
+    clearTimeout(guideRetry);guideRetry=0;guideAttempt=0;
     cancelAnimationFrame(guideFrame);targetSelector='';lastTarget=null;guideButton=null;
     if(pointer)pointer.remove();pointer=null;
     if(panel)panel.remove();panel=null;
@@ -173,6 +182,9 @@
       title='1 / 6 · Your dashboard';
       copy='Every store you join or manage lives here. Open the Clearwater Sharks store to shop.';actionText='Open team store';
       target='a.ss-open-btn[href*="/collections/'+ADMIN+'"]';
+      // The tour always opens the public demo team, even if dashboard cards
+      // are still fading in. Preserve the private demo view on every visit.
+      action=function(){location.assign(url('/collections/'+ADMIN));};
     }else if(step==='browse'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
       title='2 / 6 · Shop as a parent';copy='Browse by garment type, tap color swatches or open a product. Dashboard returns to your stores.';actionText='Explore this product';
       var card='[data-ss-private-catalog] .product-grid__item:not([hidden]) a.ss-link-wrapper';
@@ -246,7 +258,7 @@
     if(label){var next=element('button',label,'ss-guide-done');next.type='button';next.onclick=action;controls.append(next);}
     var stop=element('button','Skip tour','ss-tour-skip');stop.type='button';
     stop.onclick=function(){remember('done');clearGuide();};if(stage()!=='done')controls.append(stop);
-    document.body.append(panel);scheduleGuide();
+    document.body.append(panel);placePointer();scheduleGuide();
   }
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
   function toolbar(){
