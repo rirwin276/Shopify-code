@@ -1,54 +1,33 @@
-/* Loaded exclusively for the Stella & Sage private collection.
-   Each design has one photo surface independent of the selected color. */
+/* Private Stella & Sage hero and collection layout. */
 #MainContent:has(#ss-private-store-state[data-v3="true"]):has([data-ss-private-catalog]) {
-  --ss-photo:linear-gradient(160deg,#f5f7f9,#e8edf0);
-  --ss-depth:drop-shadow(0 1px 1px #16263929) drop-shadow(0 5px 5px #16263917);
   --ss-logo-paper:#fbf9f1;
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="stadium"]):has([data-ss-private-catalog]) {
-  --ss-photo:linear-gradient(145deg,#f2f7f8,#dbe6ec);
   --v3-page:linear-gradient(160deg,#e5edf1,#f4f7f8 36%);
   --v3-hero:linear-gradient(115deg,transparent 0 55%,#ffffff0c 55% 57%,transparent 57% 59%,#ffffff0e 59% 73%,transparent 73%),linear-gradient(120deg,#0d1b2c,color-mix(in srgb,var(--ss-team-primary) 40%,#2b4762));
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]):has([data-ss-private-catalog]) {
-  --ss-photo:#f2f4f6;
   --v3-hero:#fff;
   --v3-page:#fff;
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]):has([data-ss-private-catalog]) {
-  --ss-photo:linear-gradient(150deg,#fbf7ef,#efe8d9);
   --v3-hero:linear-gradient(125deg,#fffdf5,#efe6cf);
   --v3-page:#f6f1e7;
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="night"]):has([data-ss-private-catalog]) {
-  --ss-photo:radial-gradient(ellipse at 50% 44%,#3a5064,#22364a 85%);
-  --ss-depth:drop-shadow(0 3px 4px #06101b4d);
   --v3-hero:radial-gradient(ellipse at 75% 0%,color-mix(in srgb,var(--ss-team-secondary) 12%,transparent),transparent 65%),linear-gradient(115deg,#0e1b2a,#172c41);
   --v3-card:#142639;
   --v3-line:#32475c;
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="coastal"]):has([data-ss-private-catalog]) {
-  --ss-photo:linear-gradient(164deg,#f1fbfa,#d8edea);
   --v3-hero:linear-gradient(130deg,#f6fffc,color-mix(in srgb,var(--ss-team-primary) 8%,#d1f5ef));
   --v3-page:linear-gradient(180deg,#e0f4f1,#f5fbfa 40%);
   --v3-line:#bcd9da;
   --v3-ink:#12394a;
 }
 #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]):has([data-ss-private-catalog]) {
-  --ss-photo:linear-gradient(135deg,#fbf5e8,#efe6d4);
   --v3-page:#f3eddf;
   --ss-logo-paper:#fff4d9;
-}
-#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] {
-  background:var(--ss-photo)!important;
-}
-#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-image-stage[data-ss-tone] .ss-img-primary {
-  -webkit-mask:var(--ss-silhouette) center/contain no-repeat;
-  mask:var(--ss-silhouette) center/contain no-repeat;
-}
-#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] .ss-master-box {
-  mix-blend-mode:normal;
-  filter:var(--ss-depth);
 }
 
 /* Frame the actual logo and leave the entrance animation intact. */

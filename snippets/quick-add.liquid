@@ -66,7 +66,7 @@
     if ss_print.front.letter.mode == 'name' or ss_print.back.letter.mode == 'name' or ss_print.back.letter.mode == 'both' or ss_print.left.letter.mode == 'name' or ss_print.right.letter.mode == 'name'
       assign ss_needs_product_page = true
     endif
-  elsif product.tags contains 'stella-sage-3978'
+  elsif product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f' and product.tags contains 'model--AOP458'
     assign ss_print = product.metafields.custom.aop_design.value
     if ss_print.panelStudio != blank
       assign ss_panels = 'left,right,front,back,leftSide,rightSide,frontLeft,frontRight,backLeft,backRight' | split: ','

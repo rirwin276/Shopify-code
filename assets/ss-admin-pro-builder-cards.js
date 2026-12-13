@@ -510,7 +510,9 @@
     fetch(route + 'available' + storeQuery, {cache: 'no-store'})
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || data.available !== true || !data.price) return;
+        if (!data || data.available !== true) return;
+        var beanieOnly = marker.hasAttribute('data-beanie-only') || data.beanie_only === true;
+        if (beanieOnly ? !data.beanie_price : !data.price) return;
         var bag = {
           id: 'aop262', name: 'Drawstring bag', badge: 'All-over print',
           categories: ['accessories'], personalize: false, fixedPrice: true,
@@ -567,6 +569,7 @@
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/trunks-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.trunks_price}], builderUrl: route + storeQuery + '&product=trunks'
         });
+        if (beanieOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop458';});
         pilotCards.forEach(function (item) {
           var example = marker.getAttribute('data-' + item.id);
           if (!example) return;

@@ -7,6 +7,12 @@
       </div>
     {% endif %}
   </template>
+{% elsif shop_handle == 'champ-snackz-demo-649e9f' and customer and is_admin_for_shop and is_prospect_demo_candidate == false and is_outreach_demo == false %}
+  {% assign invited_viewer = 'aop:' | append: customer.id | sha256 %}
+  {% if invited_viewer == 'ad87ca852870fb5dc2896a981369df8642bbb9b81d789ce3c8747c12fffe694d' or invited_viewer == '6f4103bb61c2d656acced274f7f85a63c41c85f41c260bdb0260e038a456bb37' %}
+    <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}" data-beanie-only
+      data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"></template>
+  {% endif %}
 {% elsif shop_handle == 'stella-sage-3978' and customer and is_prospect_demo_candidate == false and is_outreach_demo == false %}
     <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}"{% if limited_entry %} data-builder-only{% endif %}
       data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"

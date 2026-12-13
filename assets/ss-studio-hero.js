@@ -1,7 +1,7 @@
-// Stella & Sage pilot. Only affect the primary image in the private catalog.
+// Only style product-only primary photos in private catalogs.
 (() => {
   const root = document.querySelector('[data-ss-private-catalog]');
-  if (!root || !CSS.supports('selector(:has(*))') ||
+  if (!root || !document.querySelector('#ss-private-store-state[data-v3="true"]') || !CSS.supports('selector(:has(*))') ||
       !CSS.supports('color','color-mix(in srgb, black, white)') || root.hasAttribute('data-ss-studio') ||
       !(CSS.supports('mask-size','contain') || CSS.supports('-webkit-mask-size','contain'))) return;
   root.setAttribute('data-ss-studio','');
@@ -19,6 +19,11 @@
     if (!ctx) return;
     ctx.drawImage(img,0,0,size,size);
     const frame = ctx.getImageData(0,0,size,size), pixels = frame.data;
+    // A transparent product PNG already has its own silhouette. Use its
+    // native alpha so white material, shadows and antialiasing stay intact.
+    if ([0,size-1,total-size,total-1].every(i=>pixels[4*i+3]<8)) {
+      return 'none';
+    }
     const region = new Uint8Array(total), queue = new Int32Array(total);
     // 0 = near white, 1 = possible garment. Require a clean perimeter.
     for (let i=0; i<total; i++) {
@@ -133,15 +138,17 @@
   function prepare(img) {
     if (!img.matches(selector) || !root.contains(img)) return;
     const src=img.src;
-    if (jobs.get(img)===src) return;
     if (!src) return reset(img);
     const url = new URL(src,document.baseURI);
     const file=url.pathname.split('/').pop();
     const numbered=/^aop\d+-/i.test(file);
-    const first=/^aop(?:189|257|262|322|332|388|571)-[a-f0-9]{24}-1(?:_[a-f0-9-]+)*\.(?:jpe?g|webp|png|avif)$/i.test(file);
+    // The gallery contract is aop<catalog id>-<design hash>-1. New
+    // catalog IDs get the same checks without adding another product list.
+    const first=/^aop\d+-[a-f0-9]{24}-1(?:_[a-f0-9-]+)*\.(?:jpe?g|webp|png|avif)$/i.test(file);
     const label=(img.alt||'').trim();
     if (/lifestyle|on.model|_back_/i.test(file) || /lifestyle|\bmodels?\b|\bback view\b/i.test(label)) return reset(img);
     if (numbered ? !first : !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
+    if (jobs.get(img)===src) return;
     // A swatch keeps the same product and pose. Leave the last mask in place
     // until the replacement is ready, even while the new photo is loading.
     if (!img.complete) {
@@ -192,6 +199,6 @@
         node.querySelectorAll(selector).forEach(prepare);
       }
     }
-  }).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  }).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['src','alt']});
   root.querySelectorAll(selector).forEach(prepare);
 })();

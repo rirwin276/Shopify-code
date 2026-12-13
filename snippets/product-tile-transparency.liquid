@@ -125,6 +125,10 @@
   {{ 'ss-trident.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'ss-trident.js' | asset_url }}" defer></script>
   {{ 'ss-studio-hero.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{% if template.suffix contains 'private-store' %}
+  {{ 'ss-card-photos.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'ss-studio-hero.js' | asset_url }}" defer></script>
 {% endif %}
 

@@ -1,0 +1,35 @@
+/* Store-specific photo backgrounds shared by private product grids. */
+#MainContent:has(#ss-private-store-state[data-v3="true"]):has([data-ss-private-catalog]) {
+  --ss-photo:linear-gradient(160deg,#f5f7f9,#e8edf0);
+  --ss-depth:drop-shadow(0 1px 1px #16263929) drop-shadow(0 5px 5px #16263917);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="stadium"]):has([data-ss-private-catalog]) {
+  --ss-photo:linear-gradient(145deg,#f2f7f8,#dbe6ec);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]):has([data-ss-private-catalog]) {
+  --ss-photo:#f2f4f6;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]):has([data-ss-private-catalog]) {
+  --ss-photo:linear-gradient(150deg,#fbf7ef,#efe8d9);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="night"]):has([data-ss-private-catalog]) {
+  --ss-photo:radial-gradient(ellipse at 50% 44%,#3a5064,#22364a 85%);
+  --ss-depth:drop-shadow(0 3px 4px #06101b4d);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="coastal"]):has([data-ss-private-catalog]) {
+  --ss-photo:linear-gradient(164deg,#f1fbfa,#d8edea);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]):has([data-ss-private-catalog]) {
+  --ss-photo:linear-gradient(135deg,#fbf5e8,#efe6d4);
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] {
+  background:var(--ss-photo)!important;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-image-stage[data-ss-tone] .ss-img-primary {
+  -webkit-mask:var(--ss-silhouette) center/contain no-repeat;
+  mask:var(--ss-silhouette) center/contain no-repeat;
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] .ss-master-box {
+  mix-blend-mode:normal;
+  filter:var(--ss-depth);
+}
