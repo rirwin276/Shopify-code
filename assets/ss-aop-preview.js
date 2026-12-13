@@ -3,6 +3,42 @@
   if (customElements.get('ss-aop-preview')) return;
   const root = '/apps/ss/admin/product-lab/all-over-bag/';
   const fonts = new Map();
+  let designs,loading;
+  async function loadDesign(t){
+    if(!t.finish)return;
+    loading ||= fetch(root+'lettering-v1.json').then(r=>r.json()).catch(e=>{loading=null;throw e;});
+    designs=await loading;
+    if(!designs[t.finish])throw Error('Unavailable lettering design');
+  }
+  // Use the same 1000-unit polygons as the print renderer. One repeat per ink height.
+  function jerseyInk(ctx,t,edge,w,h,spec){
+    const ink={base:t.color,trim:t.detail,edge:edge==='none'?t.detail:edge};
+    const draw=(g,items)=>{
+      for(const [color,points] of items){
+        g.beginPath();
+        for(const [x,y] of points)g.lineTo(x,y);
+        g.closePath();g.fillStyle=ink[color]||color;g.fill();
+      }
+    };
+    if(!w){
+      ctx.save();ctx.translate(-h/2,-h*.09);ctx.scale(h/1000,h/1000);
+      draw(ctx,spec.marks);ctx.restore();return;
+    }
+    const m=ctx.getTransform();
+    const px=Math.min(6000,Math.max(256,Math.ceil(h*Math.hypot(m.c,m.d))));
+    const c=document.createElement('canvas');c.width=c.height=px;
+    const g=c.getContext('2d');g.scale(px/1000,px/1000);
+    if(spec.stops.length){
+      const gradient=g.createLinearGradient(0,0,0,1000);
+      for(const [y,key] of spec.stops)gradient.addColorStop(y/1000,ink[key]||key);
+      g.fillStyle=gradient;
+    }else g.fillStyle=t.color;
+    g.fillRect(0,0,1000,1000);draw(g,spec.shapes);
+    const tile=ctx.createPattern(c,'repeat');
+    tile.setTransform(new DOMMatrix().translate(-w/2,-h/2).scale(h/px));
+    return tile;
+  }
+
   const boxes = { front:[20,10,60,58], back:[20,10,60,72], left:[36,8,28,70], right:[36,8,28,70] };
   const titles = { front:'Front', back:'Back', left:'Left sleeve', right:'Right sleeve' };
   function font(key) {
@@ -31,8 +67,10 @@
     ctx.save();
     ctx.translate(t.x,t.y);
     if(t.direction==='up'||t.direction==='down') ctx.rotate(t.direction==='up'?-Math.PI/2:Math.PI/2);
-    function line(text,cy,w,h) {
+    function line(text,cy,w,h,header=false) {
       if (!text) return;
+      const art=designs?.[t.finish],framed=header&&art?.marks.length;
+      if(framed)w*=.65;
       const face='250px Panel_'+(t.font||'anton');
       ctx.font=face;
       const m=ctx.measureText(text);
@@ -42,6 +80,7 @@
       const x=m.actualBoundingBoxLeft-width/2, y=m.actualBoundingBoxAscent-height/2;
       ctx.save();
       ctx.translate(0,cy);
+      if(framed)jerseyInk(ctx,t,edge,0,size,art);
       if(t.height10 && (t.direction==='up'||t.direction==='down')){
         const stroke=edge==='none'?0:11;
         const high=t.height10/4/Math.max(1,height+stroke);
@@ -58,7 +97,7 @@
         ctx.drawImage(mask,-mask.width/2,-mask.height/2);
       } else {
         if(edge!=='none') {ctx.strokeStyle=edge; ctx.strokeText(text,x,y);}
-        ctx.fillStyle=t.color;
+        ctx.fillStyle=art&&!framed?jerseyInk(ctx,t,edge,width,height,art):t.color;
         if(tile) {
           const pattern=ctx.createPattern(tile,'repeat');
           pattern.setTransform(new DOMMatrix().translate(-width/2-5.5,-height/2-5.5).scale(.4*size/k/tile.width));
@@ -69,7 +108,7 @@
       ctx.restore();
     }
     if(t.mode==='number'){line(number,0,size,size*.8);ctx.restore();return;}
-    line(name,both?-size*.39:0,size,size*.18);
+    line(name,both?-size*.39:0,size,size*.18,both);
     if(both) line(number,size*.12,size*.94,size*.72);
     ctx.restore();
   }
@@ -274,7 +313,7 @@
     layers.forEach(async l=>{
       try{
         const camo=l.t.fill==='duck'?1:l.t.fill==='woodland'?6:0;
-        [l.tile]=await Promise.all([camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,font(l.t.font||'anton')]);
+        [l.tile]=await Promise.all([camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,font(l.t.font||'anton'),loadDesign(l.t)]);
         if(signal.aborted)return;
         l.ready=inkReady=true;
         row.hidden=jump.hidden=false;draw();
@@ -431,7 +470,7 @@
             const camo=t.fill==='duck'?1:t.fill==='woodland'?6:0;
             [art,tile]=await Promise.all([image(box.dataset.previewBase+side+'.jpg?v=1'),
               camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,
-              font(t.font||'anton')]);
+              font(t.font||'anton'),loadDesign(t)]);
             if(panel)button.style.aspectRatio='auto';
             redraw();
             button.innerHTML='<span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg></span>';
