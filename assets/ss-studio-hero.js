@@ -132,7 +132,10 @@
     }
     for (let i=0; i<total; i++) if (region[i]===0 || region[i]===4) region[i]=1;
     // Ignore JPEG specks. If the subject is fragmented, leave it alone.
-    const count=fill((total+size)/2,1,3);
+    const center=(total+size)/2;
+    // The midpoint can be the gap between leggings. Try the waistband in that case.
+    const seed=region[center]===1?center:Math.floor(size*.18)*size+size/2;
+    const count=fill(seed,1,3);
     if (count < (area-openings)*.94) return;
     let sum=0, edge=0;
     for (let i=0; i<count; i++) {
