@@ -105,7 +105,8 @@
   // these transparent overlays always remain the original, unpersonalized photos.
   const views = {
     'Hoodie, front view': {front:[230,189,5.05,4.8,0],left:[366,245,3.65,4.52,-.025],right:[98,245,3.65,4.52,.025]},
-    'Hoodie, back view': {back:[230,200,4.65,4.65,0],left:[97,245,3.6,4.52,.025],right:[368,245,3.6,4.52,-.025]},
+    // Rear artwork registration measured on the 1200 px camera at (50%, 37%).
+    'Hoodie, back view': {back:[232.6,203.7,4.89,4.94,0],left:[97,245,3.6,4.52,.025],right:[368,245,3.6,4.52,-.025]},
     'Hoodie, left sleeve profile': {left:[346,231,4.45,4.55,-.045]},
     'Hoodie, right sleeve profile': {right:[344,232,4.45,4.55,-.035]}
   };
@@ -173,6 +174,13 @@
           if(!name&&!number) continue;
           const [x,y,sx,sy,a]=pose;
           ctx.save();ctx.scale(c.width/460,c.height/460);
+          if(l.side==='back'){
+            // Occlude high lettering under the folded hood on the rear photo.
+            ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(149,0);ctx.lineTo(149,62);
+            ctx.bezierCurveTo(183,81,210,113,230,113);
+            ctx.bezierCurveTo(253,113,278,81,314,62);
+            ctx.lineTo(314,0);ctx.lineTo(460,0);ctx.lineTo(460,460);ctx.lineTo(0,460);ctx.clip();
+          }
           ctx.translate(x,y);ctx.rotate(a);ctx.scale(sx,sy);
           ctx.translate(-50,['front','back'].includes(l.side)?-37:-41);
           ctx.globalAlpha=.97;

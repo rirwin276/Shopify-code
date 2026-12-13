@@ -126,6 +126,7 @@
           {%- endif -%}
           <fieldset class="ss-aop-buyer"{% if ss_pilot_hoodie %} data-ss-hoodie data-review-needed{% endif %}{% if ss_preview_key != blank %} data-preview-base="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_preview_key }}/"{% endif %}>
             <legend>{% if aop_left == 'name' or aop_right == 'name' or aop_front == 'name' %}Make it yours{% else %}Personalize the back{% endif %}{% unless ss_needs_text %} · Optional{% endunless %}</legend>
+            {% if ss_pilot_hoodie %}<p class="ss-aop-included">Personalization is included in the price.</p>{% endif %}
             {% if aop_front == 'name' %}
               {% if ss_preview_key != blank %}
                 <ss-aop-preview data-panel="front" data-letter="{{ aop_design.front.letter | json | escape }}"></ss-aop-preview>
@@ -171,6 +172,7 @@
           </fieldset>
           <style>
             .ss-aop-buyer{min-width:0;width:100%;padding:14px 16px;margin:12px 0;border:1px solid #b7a36a80;border-radius:14px;background:#b7a36a0d}
+            .ss-aop-buyer .ss-aop-included{margin:0 0 10px}
             .ss-aop-buyer legend{font-weight:700;padding:0 6px}
             .ss-aop-buyer label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
             .ss-aop-buyer input{display:block;width:100%;box-sizing:border-box;font-size:16px;margin-top:5px;padding:10px;border:1px solid #9e9e9e;border-radius:9px;color:#14213a;background:white}
