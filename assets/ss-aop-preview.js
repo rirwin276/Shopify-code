@@ -119,7 +119,9 @@
       if(t.height10 && (t.direction==='up'||t.direction==='down')){
         const stroke=edge==='none'?0:11;
         const high=t.height10/4/Math.max(1,height+stroke);
-        ctx.scale(Math.min(w/Math.max(1,width+stroke),high*(t.widthPct||100)/100),high);
+        const scale=Math.min(w/Math.max(1,width+stroke),high*(t.widthPct||100)/100);
+        if(t.top10!=null)ctx.translate((t.direction==='down'?1:-1)*(t.top10/10+(width+stroke)*scale/2-t.y),0);
+        ctx.scale(scale,high);
       }else if(minHeight){
         const [iw,ih,maximum]=[width,height,w];
         const scale=Math.max(k,minHeight*size/Math.max(1,ih));
