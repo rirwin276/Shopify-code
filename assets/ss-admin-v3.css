@@ -83,3 +83,12 @@
 
 .ss-a3-theme[data-theme=heritage_classic] i{background:linear-gradient(90deg,#e9dcc3 0 14%,#19354a 14% 22%,#d8ac67 22% 27%,#f7f0e2 27% 73%,#d8ac67 73% 78%,#19354a 78% 86%,#e9dcc3 86%)}
 .ss-a3-theme[data-theme=minimal] i{background:linear-gradient(180deg,#fff 0 67%,#172a39 67% 73%,#0077b6 73% 79%,#fff 79%);border:1px solid #d5dde0}
+
+/* Notices may arrive after the initial render. Keep the navigation and tab
+   content in their respective tracks whether a notice is present or not. */
+.ap-workspace-v3 .ap-main-card > .ssd-notice[hidden]{display:none!important}
+@media (min-width:851px){
+  .ap-workspace-v3 .ap-main-card > *{grid-column:1/-1;min-width:0}
+  .ap-workspace-v3 .ap-main-card > .ap-main-tabs-wrap{grid-column:1}
+  .ap-workspace-v3 .ap-main-card > .ap-main-panel{grid-column:2}
+}

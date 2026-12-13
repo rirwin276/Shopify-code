@@ -199,7 +199,7 @@
   {%- assign join_link = '/pages/request-storefront-form' -%}
   {%- assign ap_live_store_url = ap_live_store_url | append: '?view=outreach' -%}
 {%- else -%}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 {%- endif -%}
 
 <div class="ap-wrap ap-workspace{% unless is_booth_guest %} ap-workspace-v3{% endunless %}{% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %} ap-wrap--prospect-demo{% endif %}{% if is_booth_guest %} ap-wrap--vfw-booth{% endif %}">

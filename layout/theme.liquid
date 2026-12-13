@@ -249,10 +249,15 @@
     {%- comment -%} STELLA & SAGE CUSTOM ASSETS {%- endcomment -%}
     {% render 'ss-data-layer' %}
     {{ 'ss-premium.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'page' %}
+      {% assign ss_page_prefix = page.handle | split: '-' | first %}
+      {% if page.handle == 'admin-powers' or page.handle == 'private-storefronts' or ss_page_prefix == 'storefront' or ss_page_prefix == 'request' %}
     {{ 'ss-request-form-v2.css' | asset_url | stylesheet_tag }}
     {{ 'ss-request-form-v2-hotfix.css' | asset_url | stylesheet_tag }}
     {{ 'ss-request-form-v2-compact.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
+      {% endif %}
+    {% endif %}
 
     {%- comment -%} SS mobile dashboard onboarding scroll hotfix {%- endcomment -%}
     <style>
@@ -299,9 +304,10 @@
     {%- comment -%}
       Admin / internal page helpers. These self-guard and only run on matching DOM/routes.
     {%- endcomment -%}
-    <script src="{{ 'ss-admin-pro-builder-cards.js' | asset_url }}" defer></script>
-    <script src="{{ 'ss-admin-pro-builder-thumbnail-overrides.js' | asset_url }}" defer></script>
-    <script src="{{ 'ss-pe-ls14003.js' | asset_url }}"></script>
+    {% if page.handle == 'admin-powers' %}
+      <script src="{{ 'ss-admin-pro-builder-cards.js' | asset_url }}" defer></script>
+      <script src="{{ 'ss-admin-pro-builder-thumbnail-overrides.js' | asset_url }}" defer></script>
+    {% endif %}
 
     <script>
       (function () {
@@ -314,9 +320,9 @@
           }
         }
         if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', function () { window.setTimeout(ready, 80); }, { once: true });
+          document.addEventListener('DOMContentLoaded', function () { ready(); }, { once: true });
         } else {
-          window.setTimeout(ready, 80);
+          ready();
         }
       })();
     </script>

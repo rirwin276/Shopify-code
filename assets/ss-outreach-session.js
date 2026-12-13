@@ -258,21 +258,24 @@
     if(onDashboard)home.dataset.outreachExit='true';
     var help=element('button','Restart tour','button button-secondary');help.type='button';help.setAttribute('aria-label','Restart walkthrough');help.addEventListener('click',restart);
     var create=element('a','Build my store','button');create.href=CREATE;create.dataset.outreachExit='true';
-    nav.append(home,help,create);document.body.prepend(nav);return nav;
+    var guide=element('a','How it works','button button-secondary');
+    guide.href='/pages/private-storefronts#the-process';
+    nav.append(home,guide,help,create);document.body.prepend(nav);return nav;
   }
   async function start(){
     // Old shared links may include a fragment. Admission only uses the plain link.
     if(new URLSearchParams(location.hash.slice(1)).has('invite'))history.replaceState(null,'',location.pathname+location.search);
     try{auth=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){auth=null;}
     if(auth&&auth.expires*1000<=Date.now()){auth=null;localStorage.removeItem(KEY);}
-    await domReady;
     if(!auth){
       var r=await fetch(BASE+'/outreach/theme/session',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{}'});
       var data=await r.json();if(!r.ok)throw Error(data.detail||'The demo could not be opened. Please try again.');
       auth=data;localStorage.setItem(KEY,JSON.stringify(auth));
     }
     if(!auth)throw Error('Please reopen the demo link.');
-    await refresh();catalog=await api('catalog');demo.catalog=catalog;
+    // Both reads use the session credential and can run during HTML parsing.
+    var initial=await Promise.all([refresh(),api('catalog')]);
+    catalog=initial[1];demo.catalog=catalog;
     await domReady;toolbar();
     document.documentElement.classList.remove('ss-outreach-pending');
     // The public homepage is the welcome screen. The booth keeps its own cover.
@@ -355,7 +358,7 @@
     if(denied){e.preventDefault();e.stopImmediatePropagation();restricted();return;}
     if(node.tagName==='A'){
       var target=new URL(node.href,location.origin);
-      if(node.dataset.outreachExit||target.origin===location.origin&&target.pathname===CREATE)return;
+      if(node.dataset.outreachExit||target.origin===location.origin&&(target.pathname===CREATE||target.pathname==='/pages/private-storefronts'))return;
       if(target.origin!==location.origin){e.preventDefault();e.stopImmediatePropagation();restricted();return;}
       if(target.pathname==='/pages/portal'||target.pathname==='/pages/admin-powers'||target.pathname.indexOf('/collections/')===0||target.pathname.indexOf('/products/')===0){
         target.searchParams.set('view','outreach');node.href=target.pathname+target.search+target.hash;

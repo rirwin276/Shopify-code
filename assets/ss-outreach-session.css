@@ -88,3 +88,11 @@ html.ss-outreach [data-outreach-options] label:has(input:disabled){opacity:.45;c
 
 /* Public outreach starts directly on the dashboard; the booth kiosk is separate. */
 .ss-outreach-opening{display:none}html.ss-outreach-pending .ss-outreach-opening{display:grid;gap:9px;justify-items:start;max-width:min(600px,calc(100% - 36px));margin:40px auto;padding:28px;background:#faf9f5;color:#142238;border:1px solid #d9d2c4;border-radius:13px}html.ss-outreach-pending .ss-outreach-opening strong{font-size:21px}html.ss-outreach-pending .ss-outreach-opening p{margin:0;color:#56677a}html.ss-outreach-pending .ss-outreach-opening a{color:#142238;text-decoration:underline;font-weight:700;min-height:35px}.ss-outreach-opening [hidden]{display:none!important}
+
+@media(min-width:760px){
+  html.ss-outreach .ss-outreach-toolbar .button{font-size:15px!important;min-height:44px;padding-inline:16px!important}
+}
+@media(max-width:520px){
+  html.ss-outreach .ss-outreach-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-inline:5px}
+  html.ss-outreach .ss-outreach-toolbar .button{white-space:normal!important;text-align:center;min-height:44px;padding:4px!important}
+}
