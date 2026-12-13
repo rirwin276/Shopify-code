@@ -109,13 +109,49 @@
         {%- assign aop_text = aop_design.back.letter -%}
         {%- assign aop_left = aop_design.left.letter.mode -%}
         {%- assign aop_right = aop_design.right.letter.mode -%}
-        {%- if aop_text.mode == 'name' or aop_text.mode == 'both' or aop_left == 'name' or aop_right == 'name' or aop_front == 'name' -%}
+        {%- liquid
+          assign ss_panel_model = aop_design.panelStudio
+          assign ss_panel_tag = 'model--' | append: ss_panel_model
+          assign ss_panel_form = false
+          assign ss_panel_required = false
+          assign ss_leg_form = false
+          if ss_panel_model != blank and product.tags contains 'stella-sage-3978' and product.tags contains ss_panel_tag
+            case ss_panel_model
+              when 'AOP332', 'AOP571'
+                assign ss_fields = 'frontLeft:Front left leg,frontRight:Front right leg,backLeft:Back left leg,backRight:Back right leg'
+                assign ss_leg_form = true
+              when 'AOP189', 'AOP322'
+                assign ss_fields = 'left:Left leg,right:Right leg'
+                assign ss_leg_form = true
+              when 'AOP257'
+                assign ss_fields = 'front:Front,back:Back,left:Left sleeve,right:Right sleeve'
+              when 'AOP262'
+                assign ss_fields = 'front:Front,back:Back'
+              when 'AOP711'
+                assign ss_fields = 'front:Blanket'
+            endcase
+            assign ss_fields = ss_fields | split: ','
+            for entry in ss_fields
+              assign ss_panel = entry | split: ':' | first
+              assign ss_line = aop_design[ss_panel].letter
+              if ss_line.mode == 'name' or ss_line.mode == 'number' or ss_line.mode == 'both'
+                assign ss_panel_form = true
+                if ss_line.required
+                  assign ss_panel_required = true
+                endif
+              endif
+            endfor
+          endif
+        -%}
+        {%- if ss_panel_form or aop_text.mode == 'name' or aop_text.mode == 'both' or aop_left == 'name' or aop_right == 'name' or aop_front == 'name' -%}
           {%- assign ss_preview_key = '' -%}
           {%- assign ss_pilot_hoodie = false -%}
           {%- assign ss_needs_text = false -%}
           {%- if product.tags contains 'stella-sage-3978' and product.tags contains 'model--AOP388' -%}
             {%- assign ss_pilot_hoodie = true -%}
-            {%- if aop_text.required or aop_design.front.letter.required or aop_design.left.letter.required or aop_design.right.letter.required -%}
+          {%- endif -%}
+          {%- if ss_pilot_hoodie or ss_panel_form -%}
+            {%- if ss_panel_required or aop_text.required or aop_design.front.letter.required or aop_design.left.letter.required or aop_design.right.letter.required -%}
               {%- assign ss_needs_text = true -%}
             {%- endif -%}
             <script src="{{ 'ss-aop-preview.js' | asset_url }}" defer></script>
@@ -124,7 +160,41 @@
               {%- assign ss_preview_key = ss_map | sha256 -%}
             {%- endif -%}
           {%- endif -%}
-          <fieldset class="ss-aop-buyer"{% if ss_pilot_hoodie %} data-ss-hoodie data-review-needed{% endif %}{% if ss_preview_key != blank %} data-preview-base="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_preview_key }}/"{% endif %}>
+          <fieldset class="ss-aop-buyer"{% if ss_panel_form %} data-panel-model="{{ ss_panel_model | escape }}" data-review-needed{% elsif ss_pilot_hoodie %} data-ss-hoodie data-review-needed{% endif %}{% if ss_preview_key != blank %} data-preview-base="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_preview_key }}/"{% endif %}>
+            {% if ss_panel_form %}
+              <legend>Make it yours{% unless ss_needs_text %} · Optional{% endunless %}</legend>
+              <p class="ss-aop-included">Personalization is included in the price.{% if ss_leg_form %} Left and right are as worn.{% endif %}</p>
+              <ss-hoodie-review></ss-hoodie-review>
+              {% for entry in ss_fields %}
+                {% assign ss_pair = entry | split: ':' %}
+                {% assign ss_panel = ss_pair | first %}
+                {% assign ss_area = ss_pair | last %}
+                {% assign ss_line = aop_design[ss_panel].letter %}
+                {% if ss_line.mode == 'name' or ss_line.mode == 'number' or ss_line.mode == 'both' %}
+                  <div class="ss-panel-group">
+                    <strong>{{ ss_area | escape }}{% if ss_line.required %} · Required{% elsif ss_needs_text %} · Optional{% endif %}</strong>
+                    {% if ss_preview_key != blank %}
+                      <ss-aop-preview data-panel="{{ ss_panel | escape }}" data-title="{{ ss_area | escape }}" data-letter="{{ ss_line | json | escape }}"></ss-aop-preview>
+                    {% endif %}
+                    <div class="ss-panel-fields">
+                      {% if ss_line.mode != 'number' %}
+                        <label>Name
+                          <input name="properties[{{ ss_area | escape }} name]" aria-label="{{ ss_area | escape }} name"{% if ss_line.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
+                            placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
+                        </label>
+                      {% endif %}
+                      {% if ss_line.mode != 'name' %}
+                        <label>Number
+                          <input name="properties[{{ ss_area | escape }} number]" aria-label="{{ ss_area | escape }} number"{% if ss_line.required %} required{% endif %} type="text" maxlength="3" inputmode="numeric"
+                            autocomplete="off" placeholder="07" pattern="[0-9]{0,3}" title="Use up to three digits">
+                        </label>
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+              <p>Check spelling before adding to cart. Sample text won’t print. Placement is approximate.</p>
+            {% else %}
             <legend>{% if aop_left == 'name' or aop_right == 'name' or aop_front == 'name' %}Make it yours{% else %}Personalize the back{% endif %}{% unless ss_needs_text %} · Optional{% endunless %}</legend>
             {% if ss_pilot_hoodie %}<p class="ss-aop-included">Personalization is included in the price.</p>{% endif %}
             {% if aop_front == 'name' %}
@@ -169,8 +239,15 @@
             {% endif %}
             {% if ss_pilot_hoodie %}<ss-hoodie-review></ss-hoodie-review>{% endif %}
             <p>{% if ss_pilot_hoodie %}Check spelling before adding to cart. {% unless ss_needs_text %}Leave blank to skip. {% endunless %}Placement is approximate.{% else %}Check the spelling before adding to your cart. Leave blank to skip personalization. All other artwork stays the same.{% endif %}</p>
+            {% endif %}
           </fieldset>
           <style>
+            .ss-panel-group{border-top:1px solid #b7a36a55;padding:12px 0 4px}
+            .ss-panel-fields{display:flex;gap:10px}
+            .ss-panel-fields label{flex:auto;min-width:0}
+            .ss-panel-fields label+label{flex:0 0 30%}
+            .ss-panel-fields input{min-width:0}
+            .ss-aop-buyer[data-panel-model] .ss-hoodie-tabs{margin:6px 0 12px}
             .ss-aop-buyer{min-width:0;width:100%;padding:14px 16px;margin:12px 0;border:1px solid #b7a36a80;border-radius:14px;background:#b7a36a0d}
             .ss-aop-buyer .ss-aop-included{margin:0 0 10px}
             .ss-aop-buyer legend{font-weight:700;padding:0 6px}
@@ -429,7 +506,7 @@
         {%- unless product.gift_card? -%}
           <p class="ss-print-color-notice" style="font-size:13px;line-height:1.5;margin:12px 0;">
             {% assign ss_model = product.metafields.custom.model.value | downcase %}
-            {% assign ss_all_over_models = 'aop257,aop262,aop332,aop388,aop571,aop711' | split: ',' %}
+            {% assign ss_all_over_models = 'aop189,aop257,aop262,aop322,aop332,aop388,aop571,aop711' | split: ',' %}
             {% if product.metafields.custom.aop_design.value or ss_all_over_models contains ss_model %}
               <strong>All-over print.</strong> Dye sublimation colors the fabric. Printed colors can vary slightly from the screen. Printing and manufacturing defects are covered by our support policy.
             {% else %}

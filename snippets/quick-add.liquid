@@ -66,6 +66,18 @@
     if ss_print.front.letter.mode == 'name' or ss_print.back.letter.mode == 'name' or ss_print.back.letter.mode == 'both' or ss_print.left.letter.mode == 'name' or ss_print.right.letter.mode == 'name'
       assign ss_needs_product_page = true
     endif
+  elsif product.tags contains 'stella-sage-3978'
+    assign ss_print = product.metafields.custom.aop_design.value
+    if ss_print.panelStudio != blank
+      assign ss_panels = 'left,right,front,back,frontLeft,frontRight,backLeft,backRight' | split: ','
+      for ss_panel in ss_panels
+        assign ss_mode = ss_print[ss_panel].letter.mode
+        if ss_mode == 'name' or ss_mode == 'both' or ss_mode == 'number'
+          assign ss_needs_product_page = true
+          break
+        endif
+      endfor
+    endif
   endif
 %}
 

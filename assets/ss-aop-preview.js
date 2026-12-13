@@ -68,9 +68,44 @@
       }
       ctx.restore();
     }
+    if(t.mode==='number'){line(number,0,size,size*.8);ctx.restore();return;}
     line(name,both?-size*.39:0,size,size*.18);
     if(both) line(number,size*.12,size*.94,size*.72);
     ctx.restore();
+  }
+  // A thumbnail is the approved physical panel, rotated upright by the server.
+  // Use a single scale for glyphs even on tall legs and wide short sleeves.
+  function panelDetail(c,art,t,tile,name,digits,large){
+    const ratio=art.naturalHeight/art.naturalWidth;
+    const layer={...t,y:t.y*ratio};
+    const tall=t.mode!=='name';
+    const w=large?100:Math.min(100,Math.max(22,t.size*(tall?1.64:1.5)));
+    const h=large?100*ratio:Math.min(100*ratio,w*(tall?.83:.42));
+    const center=(v,span,range)=>Math.max(span/2,Math.min(range-span/2,v));
+    const k=(large?1300:720)/Math.max(w,h);
+    c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const d=c.getContext('2d');
+    d.scale(k,k);
+    d.translate(w/2-center(layer.x,w,100),h/2-center(layer.y,h,100*ratio));
+    d.drawImage(art,0,0,100,100*ratio);
+    letter(d,layer,name,digits,tile);
+  }
+  function panelSamples(box,inputs){
+    const redraw=()=>box.querySelectorAll('ss-aop-preview').forEach(p=>p.redraw?.());
+    const row=document.createElement('div');row.className='ss-hoodie-tabs';
+    const sample=control('Sample text',()=>refresh(true));
+    const base=control('No sample',()=>refresh(false));
+    row.append(sample,base);box.querySelector('ss-hoodie-review').prepend(row);
+    function refresh(show){
+      const typed=inputs.some(i=>i.value.trim());
+      row.hidden=typed;
+      box.toggleAttribute('data-examples',show&&!typed);
+      sample.setAttribute('aria-pressed',String(show));
+      base.setAttribute('aria-pressed',String(!show));
+      redraw();
+    }
+    refresh(true);
+    return ()=>refresh(false);
   }
   function paint(c,side,t,art,tile,name,number,large) {
     const d=c.getContext('2d'), [x,y,w,h]=boxes[side];
@@ -282,7 +317,7 @@
           const names=missing.map(i=>i.name.slice(11,-1).toLowerCase());
           const everything=missing.length===inputs.length;
           title.textContent=everything?'Skip personalization?':missing.length===1?'Leave the '+names[0]+' blank?':'Leave these fields blank?';
-          body.textContent=everything?'Your hoodie will have the original artwork. Sample names and numbers won’t print.':
+          body.textContent=everything?(box.dataset.panelModel?'Your item':'Your hoodie')+' will have the original artwork. Sample names and numbers won’t print.':
             (missing.length===1?'':'Blank fields include '+names.join(', ')+'. ')+'Only the details you entered will print with the original artwork.';
           fill.textContent=missing.length===1?'Add '+names[0]:'Add personalization';
           skip.textContent=everything?'Continue without personalization':'Keep blank and continue';
@@ -319,7 +354,7 @@
         watch.observe(form,{childList:true,subtree:true});
         signal.addEventListener('abort',()=>watch.disconnect(),{once:true});
         gate();payments();
-        const update=hoodiePhotos(box,inputs,signal);
+        const update=box.dataset.panelModel?panelSamples(box,inputs):hoodiePhotos(box,inputs,signal);
         for(const i of inputs){
           const changed=()=>{approved='';gate();update(i);};
           i.addEventListener('input',changed,{signal});
@@ -340,11 +375,13 @@
       queueMicrotask(()=>{
         if(!this.isConnected || this.mounted) return;
         const box=this.closest('fieldset'), side=this.dataset.panel;
-        if(!box?.dataset.previewBase || !Object.hasOwn(boxes,side)) return;
-        const key=titles[side], field=box.querySelector('input[name="properties['+key+' name]"]');
-        if(!field) return;
+        const panel=!!box?.dataset.panelModel;
+        if(!box?.dataset.previewBase || (!panel&&!Object.hasOwn(boxes,side))) return;
+        const key=panel?this.dataset.title:titles[side];
+        const field=box.querySelector('input[name="properties['+key+' name]"]');
+        const number=panel||side==='back'?box.querySelector('input[name="properties['+key+' number]"]'):null;
+        if(!field&&!number) return;
         this.mounted=true;
-        const number=side==='back'?box.querySelector('input[name="properties[Back number]"]'):null;
         const button=document.createElement('button');
         button.className='ss-panel-open'; button.type='button';
         button.setAttribute('aria-label','Enlarge '+key.toLowerCase()+' preview');
@@ -361,10 +398,13 @@
         let art,tile,t;
         const redraw=()=>{
           if(!art) return;
-          const name=field.value.trim(), digits=number?.value.trim()||'';
+          const example=panel&&box.hasAttribute('data-examples');
+          const name=example&&field?'SMITH':field?.value.trim()||'';
+          const digits=example&&number?'07':number?.value.trim()||'';
           const words=[name,digits].filter(Boolean).join(' ');
           for(const c of dialog.open?[mini,big]:[mini]) {
-            paint(c,side,t,art,tile,name,digits,c===big);
+            if(panel)panelDetail(c,art,t,tile,name,digits,c===big);
+            else paint(c,side,t,art,tile,name,digits,c===big);
             c.setAttribute('aria-label',key+' preview, '+(words||'no personalization'));
           }
         };
@@ -378,6 +418,7 @@
             [art,tile]=await Promise.all([image(box.dataset.previewBase+side+'.jpg?v=1'),
               camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,
               font(t.font||'anton')]);
+            if(panel)button.style.aspectRatio='auto';
             redraw();
             button.innerHTML='<span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg></span>';
             button.setAttribute('aria-label','Enlarge '+key.toLowerCase()+' preview');
@@ -396,7 +437,8 @@
           input.addEventListener('input',redraw);
           input.addEventListener('change',redraw);
         }
-        field.form?.addEventListener('reset',()=>requestAnimationFrame(redraw));
+        this.redraw=redraw;
+        (field||number).form?.addEventListener('reset',()=>requestAnimationFrame(redraw));
         load();
       });
     }
