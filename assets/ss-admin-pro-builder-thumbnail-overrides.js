@@ -109,7 +109,7 @@
         var img = card.querySelector('.ss-pro-builder-thumb img') || card.querySelector('.ss-catalog-card__img-wrap img') || card.querySelector('.ss-cat__media img');
         if (!img) return;
         if (img.src !== THUMBNAILS[id]) img.src = THUMBNAILS[id];
-        img.loading = 'eager';
+        img.loading = 'lazy';
         img.decoding = 'async';
       });
     });

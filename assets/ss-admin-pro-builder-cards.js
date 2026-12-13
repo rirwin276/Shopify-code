@@ -81,7 +81,7 @@
       personalize: true,
       badge: 'Staple Tee',
       name: 'Bella + Canvas 3001',
-      from: '$24',
+      from: '$23',
       hint: 'Adult sizes \u00b7 Front or front + back',
       route: '/editor/pro-shirt/bc3001',
       // Served from BC3001's own mockup library rather than a hardcoded CDN
@@ -95,7 +95,7 @@
       sizes: 'S \u00b7 M \u00b7 L \u00b7 XL \u00b7 2XL \u00b7 3XL',
       colors: 'Choose up to 3 garment colors per listing',
       pricing: [
-        { label: 'Front print', note: 'Logo or design on front', price: '$24' },
+        { label: 'Front print', note: 'Logo or design on front', price: '$23' },
         { label: 'Front + Back print', note: 'Artwork on both sides', price: '$30' }
       ]
     },
@@ -397,6 +397,19 @@
   };
 
   var livePrices = null;
+  var currentProduct = null;
+  function refreshPrices() {
+    var byId = new Map(BUILDERS.map(function (b) {return [b.id,b];}));
+    document.querySelectorAll('#apCustomBuildersContainer .ss-cat').forEach(function(card){
+      var b=byId.get(card.dataset.ssBuilderId), price=card.querySelector('.ss-cat__price');
+      if (b && price) price.textContent=(b.fixedPrice?'':'From ')+fmtPrice(frontPrice(b));
+    });
+    if(currentProduct && detailEl){
+      detailEl.querySelectorAll('.ss-modal__pv').forEach(function(row,index){
+        row.textContent=fmtPrice(index ? backPrice(currentProduct) : frontPrice(currentProduct));
+      });
+    }
+  }
 
   function parseDollars(s) {
     var n = parseFloat(String(s == null ? '' : s).replace(/[^0-9.]/g, ''));
@@ -457,8 +470,7 @@
         var p = data.prices || data;
         if (p && typeof p === 'object') {
           livePrices = p;
-          var c = $('#apCustomBuildersContainer');
-          if (c) { c.removeAttribute('data-ss-v'); renderCards(true); }
+          refreshPrices();
         }
       })
       .catch(function () { /* keep hardcoded fallbacks */ });
@@ -644,7 +656,7 @@
         if (catalogChanged || pricingChanged) {
           var c = $('#apCustomBuildersContainer');
           if (c) { c.removeAttribute('data-ss-v'); renderCards(true); }
-          if (catalogChanged && !isDemo) fetchLivePrices();
+          if (pricingChanged) refreshPrices();
         }
       })
       .catch(function () { /* a newly installed builder just stays invisible until this succeeds */ });
@@ -1070,6 +1082,7 @@
   }
 
   function populateModal(b) {
+    currentProduct=b;
     currentGallery = b.gallery;
     currentIdx = 0;
     heroImg.src = currentGallery[0];
@@ -1154,6 +1167,7 @@
 
   function closeModal() {
     if (!overlay || !overlay.classList.contains('open')) return;
+    currentProduct=null;
     overlay.classList.remove('open');
     document.body.style.overflow = previousOverflow;
     if (modalOpener && modalOpener.isConnected) modalOpener.focus();
@@ -1175,6 +1189,8 @@
     media.className = 'ss-cat__media';
 
     var img = document.createElement('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
     img.src = b.gallery[0];
     if (b.example) {
       media.style.background='#fff';
@@ -1186,8 +1202,7 @@
     }
     img.addEventListener('error',function(){img.hidden=true;media.classList.add('ss-cat__media--unavailable')},{once:true});
     if (!b.example) img.alt = b.name;
-    img.loading = 'eager';
-    img.decoding = 'async';
+
 
     var badge = document.createElement('span');
     badge.className = 'ss-cat__badge';
@@ -1325,17 +1340,17 @@
     var timer = setInterval(function () {
       if (shouldRun()) {
         renderCards(false);
-        if (!pricesRequested) { pricesRequested = true; if (window.SSOutreach) window.SSOutreach.ready.then(function(){renderCards(true);}).catch(function(){}); else fetchLivePrices(); }
+        if (!pricesRequested) { pricesRequested = true; if (window.SSOutreach) window.SSOutreach.ready.then(refreshPrices).catch(function(){}); else fetchLivePrices(); }
         if (!catalogRequested) { catalogRequested = true; fetchDynamicCatalog(); }
       }
-      if (++tries >= 240) clearInterval(timer);
+      if ($('#apCustomBuildersContainer') || ++tries >= 240) clearInterval(timer);
     }, 125);
 
     var obs = new MutationObserver(function () {
       if (!shouldRun()) return;
       var c = $('#apCustomBuildersContainer');
       if (c && (c.getAttribute('data-ss-v') !== VERSION || c.children.length !== BUILDERS.length)) {
-        setTimeout(function () { renderCards(true); }, 30);
+        setTimeout(function () { renderCards(false); }, 30);
       }
     });
     obs.observe(document.documentElement, {childList: true, subtree: true});

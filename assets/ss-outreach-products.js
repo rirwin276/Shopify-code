@@ -38,6 +38,8 @@
       const count = Number(countBadge.dataset.outreachBaseCount) + products.length;
       countBadge.textContent = count + (count === 1 ? ' item' : ' items');
     }
+    // Start just the two card photos per product together, preserving display order.
+    await Promise.all(products.flatMap(product => product.images.slice(0,2).map(demo.image)));
     const fragment = document.createDocumentFragment();
     for (const product of products) {
       const card = original.cloneNode(true);
@@ -131,6 +133,38 @@
     host.replaceWith(copy);
   }
 
+  function sampleBack(product, picker, selected) {
+    const conf=product.personalization;
+    if(!conf?.enabled || !conf.bbox_pct)return;
+    const samples=demo.catalog?.garments[product.model]?.mockups||[];
+    const photoFor=color=>samples.find(s=>s.color_name===color)?.back_url;
+    const root=document.createElement('section');
+    root.className='ss-outreach-sample';
+    root.setAttribute('data-ss-pers','');
+    root.setAttribute('aria-label','Preview your name and number');
+    const attr=(key,value)=>{if(value!=null)root.setAttribute('data-'+key.replaceAll('_','-'),String(value));};
+    for(const key of ['font_family','font_weight','ink_fit','ink_stroke_ratio','name_stroke_min','name_stroke_cap',
+      'color_hex','outline_color_hex','outline_ratio','color_pattern','top_offset_pct','lift_pct','name_zone_pct',
+      'name2_zone_pct','line_gap_pct','gap_pct','number_min_share'])attr(key,conf[key]);
+    attr('font-style',conf.style);
+    if(conf.color_tile)attr('color-tile',new URL(conf.color_tile,'https://printfulautomation-production.up.railway.app').href);
+    for(const key of ['left','top','width','height'])attr('bbox-'+key,conf.bbox_pct[key]);
+    attr('max-name',conf.max_name_len);attr('max-number',conf.max_number_len);
+    attr('initial-color',selected.color);attr('mockup-image-url',photoFor(selected.color));
+    root.innerHTML='<strong>Try a name and number</strong><p>Preview the back of your shirt. Your sample stays in this demo.</p>'+
+      '<div><label>Name<input type="text" data-ss-pers-name autocomplete="off" placeholder="Name" value="EMMA"></label>'+
+      '<label>Number<input type="text" data-ss-pers-number autocomplete="off" placeholder="07" value="7"></label></div>'+
+      '<canvas data-ss-pers-canvas width="900" height="900" aria-label="Back of shirt with your sample lettering"></canvas>';
+    root.querySelector('[data-ss-pers-name]').maxLength=conf.max_name_len||14;
+    root.querySelector('[data-ss-pers-number]').maxLength=conf.max_number_len||3;
+    picker.after(root);
+    return color=>{
+      const image=photoFor(color);
+      root.hidden=!image;
+      if(image)root.dispatchEvent(new CustomEvent('ss:sample-back',{detail:{image,color}}));
+    };
+  }
+
   function variants(product) {
     const picker = document.querySelector('variant-picker');
     if (!picker) throw Error('The garment options could not be opened.');
@@ -159,6 +193,7 @@
       return group;
     });
     form.replaceChildren(...groups);
+    const changePreview=sampleBack(product,picker,selected);
     function syncSizes() {
       const available = product.variants.filter(v => v.color === selected.color).map(v => v.size);
       if (!available.includes(selected.size)) selected.size = available[0];
@@ -201,6 +236,7 @@
       const price = document.querySelector('product-price .price');
       if (price) price.textContent = variant ? currency.format(variant.price_cents/100) : 'Unavailable';
       if (key === 'color') {
+        if(changePreview)changePreview(selected.color);
         const media = product.gallery.find(item => item.color === selected.color);
         const index = media ? product.images.indexOf(media.image) : -1;
         if (index >= 0) document.querySelector('media-gallery slideshow-component')?.select(index);

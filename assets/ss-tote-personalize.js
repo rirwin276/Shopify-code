@@ -171,6 +171,15 @@
     var currentColor = root.getAttribute('data-initial-color') || '';
     var backMap = {};
     var bgImg = null, bgRequest = 0;
+    if(root.classList.contains('ss-outreach-sample')){
+      root.addEventListener('ss:sample-back',function(e){
+        currentColor=e.detail.color;
+        directMockup=e.detail.image;
+        bgImg=null;
+        draw();
+        loadBg(currentColor);
+      });
+    }
 
     function setFont(size) {
       ctx.font = fontStyle + ' ' + fontWeight + ' ' + size + 'px \'' + fontFamily + '\', sans-serif';

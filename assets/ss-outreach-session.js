@@ -274,7 +274,7 @@
     }
     if(!auth)throw Error('Please reopen the demo link.');
     // Both reads use the session credential and can run during HTML parsing.
-    var initial=await Promise.all([refresh(),api('catalog')]);
+    var initial=await Promise.all([refresh(),currentPage()==='dashboard'?null:api('catalog')]);
     catalog=initial[1];demo.catalog=catalog;
     await domReady;toolbar();
     document.documentElement.classList.remove('ss-outreach-pending');
@@ -309,13 +309,16 @@
           if(signature!==lastBuildState){lastBuildState=signature;renderTour();}
         }});
     }
-    setTimeout(poll,5000);
+    setTimeout(poll,pollDelay());
     return demo;
+  }
+  function pollDelay(){
+    return state.jobs.some(function(job){return job.state==='running'||job.state==='queued';})||stage()==='building'?5000:30000;
   }
   async function poll(){
     try {if(!document.hidden){await refresh();document.dispatchEvent(new CustomEvent('ss:outreach-state',{detail:state}));}}
     catch(error){show('Your demo session',error.message);}
-    finally {if(auth&&auth.expires*1000>Date.now())setTimeout(poll,5000);}
+    finally {if(auth&&auth.expires*1000>Date.now())setTimeout(poll,pollDelay());}
   }
   async function openBuilder(model,logo){
     await demo.ready;
