@@ -92,6 +92,7 @@
             <img src="{{ p.featured_media | image_url: width: 600 }}"
                  class="ss-shirt-img ss-img-primary"
                  {% if p.tags contains 'model--39165' %}data-ss-trucker{% endif %}
+                 {% if p.tags contains 'model--WINDBREAKER' %}data-ss-windbreaker{% endif %}
                  loading="lazy"
                  width="{{ media_width }}"
                  height="{{ media_height }}"

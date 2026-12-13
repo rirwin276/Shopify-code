@@ -2,6 +2,11 @@
   assign full_studio = false
   if shop_handle == 'stella-sage-3978'
     assign full_studio = true
+  elsif shop_handle == 'j-combs-and-company-llc-2906' and customer and is_admin_for_shop
+    assign combs_viewer = 'aop:' | append: customer.id | sha256
+    if combs_viewer == '630392d4cd7db61ecdc0ba05cbbabe57457370f75dffa68ef8ca521df7cb4eb6'
+      assign full_studio = true
+    endif
   elsif shop_handle == 'champ-snackz-demo-649e9f' and customer and is_admin_for_shop
     assign invited_viewer = 'aop:' | append: customer.id | sha256
     if invited_viewer == '084f9ebec7846d10dd4e69fcf4844f902e0deab62b116deb69912179660f7d7d' and customer.tags contains 'super-admin'

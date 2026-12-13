@@ -47,8 +47,38 @@
     return capMask;
   }
 
+  // Product 458 has a soft grey ground shadow attached to the rolled hem.
+  // Keep the detected upper silhouette. Limit only the hem, in the 1000px
+  // front-camera coordinates. Skip other crops and white studio changes.
+  function trimPhoto(ctx,pose,size,pixels){
+    if(!pose)return;
+    const tone=(x,y)=>{
+      const i=4*(Math.floor(y*size/1000)*size+Math.floor(x*size/1000));
+      return Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+    };
+    ctx.save();
+    ctx.scale(size/1000,size/1000);
+    if(pose==='beanie' && tone(85,830)>241 && tone(915,830)>241 &&
+       tone(500,952)>241 && tone(500,900)<248 &&
+       tone(157,814)<248 && tone(840,814)<248){
+      ctx.globalCompositeOperation='destination-in';
+      ctx.fill(new Path2D('M0 0H1000V783H865 L865 805 Q874 836 868 849 '+
+        'C860 880 766 907 696 913 C606 920 375 920 303 915 '+
+        'C224 908 140 883 123 851 Q116 838 134 805 V783H0Z'));
+    }
+    // The narrow white slit can close during 600px resampling, leaving
+    // background pixels trapped between the sleeve and jacket. Only punch
+    // through when the lower opening and fabric on both sides match.
+    if(pose==='jacket' && tone(267,866)>185 && tone(242,820)<176 && tone(307,820)<176){
+      ctx.globalCompositeOperation='destination-out';
+      ctx.fill(new Path2D('M284 747 Q281 747 280 758 L278 786 Q276 806 265 837 '+
+        'L278 837 Q286 804 285 784 L288 759 Q288 747 284 747Z'));
+    }
+    ctx.restore();
+  }
+
   // Build an alpha mask only. No color blending or changes to the photo.
-  function silhouette(img,trucker) {
+  function silhouette(img,trucker,pose) {
     const size = 480, total = size * size;
     if (!img.naturalWidth || img.naturalWidth !== img.naturalHeight) return;
     const canvas = document.createElement('canvas');
@@ -159,6 +189,7 @@
             region[k+size-1]===3 && region[k+size+1]===3) core[k]=1;
       }
     }
+    const original=pose?pixels.slice():null;
     pixels.fill(0);
     for (let i=0; i<count; i++) {
       const k=queue[i];
@@ -172,6 +203,7 @@
       pixels[k*4+3] = pale ? (coverage-5)*128 : (coverage-6)*85;
     }
     ctx.putImageData(frame,0,0);
+    trimPhoto(ctx,pose,size,original);
     return 'url("'+canvas.toDataURL('image/png')+'")';
   }
 
@@ -210,14 +242,16 @@
       img.style.setProperty('--ss-silhouette',result);
       img.closest('.ss-image-stage').dataset.ssTone='ready';
     }
-    if (cache.has(src)) return apply(cache.get(src));
+    const pose=first&&/^aop458-/i.test(file)?'beanie':img.hasAttribute('data-ss-windbreaker')?'jacket':'';
+    const key=pose+'|'+src;
+    if (cache.has(key)) return apply(cache.get(key));
     function process(source) {
       const run=()=>{
         if (!valid()) return;
         try {
-          const result=silhouette(source,trucker);
+          const result=silhouette(source,trucker,pose);
           if (cache.size>=36) cache.delete(cache.keys().next().value);
-          cache.set(src,result);
+          cache.set(key,result);
           apply(result);
         } catch { apply(null); }
       };
