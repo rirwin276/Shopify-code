@@ -144,7 +144,7 @@
     root.setAttribute('aria-label','Preview your name and number');
     const attr=(key,value)=>{if(value!=null)root.setAttribute('data-'+key.replaceAll('_','-'),String(value));};
     for(const key of ['font_family','font_weight','ink_fit','ink_stroke_ratio','name_stroke_min','name_stroke_cap',
-      'color_hex','outline_color_hex','outline_ratio','color_pattern','top_offset_pct','lift_pct','name_zone_pct',
+      'color_hex','outline_color_hex','outline_ratio','color_pattern','camo_repeats','top_offset_pct','lift_pct','name_zone_pct',
       'name2_zone_pct','line_gap_pct','gap_pct','number_min_share'])attr(key,conf[key]);
     attr('font-style',conf.style);
     if(conf.color_tile)attr('color-tile',new URL(conf.color_tile,'https://printfulautomation-production.up.railway.app').href);

@@ -114,6 +114,8 @@
     // unsupported), the representative hex draws as a fallback.
     var colorPattern = root.getAttribute('data-color-pattern') || '';
     var colorTilePath = root.getAttribute('data-color-tile') || '';
+    // Existing listings retain their original scale, including legacy demos.
+    var camoRepeats = Number(root.getAttribute('data-camo-repeats')) === 2 ? 2 : 4.5;
     var camoTileImg = null;
     var camoRevision = 0;
 
@@ -154,13 +156,16 @@
 
     if (colorPattern && colorTilePath) setCamoTile(colorTilePath);
 
-    function textPaint(boxW) {
+    function textPaint(boxW, originX, originY) {
       if (camoTileImg) {
         try {
           var pat = ctx.createPattern(camoTileImg, 'repeat');
           if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined') {
-            var sc = (boxW / 4.5) / camoTileImg.width;
-            pat.setTransform(new DOMMatrix().scale(sc, sc));
+            var sc = (boxW / camoRepeats) / camoTileImg.width;
+            // Start the repeat at the actual print canvas, not the photo.
+            var matrix = new DOMMatrix();
+            if (camoRepeats === 2) matrix = matrix.translate(originX, originY);
+            pat.setTransform(matrix.scale(sc, sc));
             return pat;
           }
         } catch (_e) { /* fallback below */ }
@@ -370,7 +375,7 @@
       var boxW = rawW - inset * 2;
       var boxH = rawH - inset * 2;
 
-      ctx.fillStyle = textPaint(boxW);
+      ctx.fillStyle = textPaint(boxW, boxLeft-inset, boxTop-inset);
       ctx.textBaseline = 'alphabetic';
 
       // Jersey geometry, allocated by the shared layout (matches the server
