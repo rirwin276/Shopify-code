@@ -133,8 +133,11 @@
 {% endif %}
 
 {% if template.suffix contains 'private-store' or template.suffix == 'outreach' %}
-  {% if collection.id == 519642022138 or collection.id == 518587777274 or collection.id == 475866726650 or collection.id == 519519633658 %}
+  {% if collection.id == 519642022138 or collection.id == 518587777274 or collection.id == 475866726650 or collection.id == 519519633658 or collection.id == 467871596794 %}
   {{ 'ss-team-entrance.css' | asset_url | stylesheet_tag }}
+  {% if collection.id == 467871596794 %}
+  <script src="{{ 'ss-combs-workshop.js' | asset_url }}" data-bench="{{ 'ss-combs-bench.webp' | asset_url }}" data-die="{{ 'ss-combs-die.webp' | asset_url }}" defer></script>
+  {% endif %}
   <script src="{{ 'ss-team-entrance.js' | asset_url }}" defer></script>
   {% endif %}
 {% endif %}

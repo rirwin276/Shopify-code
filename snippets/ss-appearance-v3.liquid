@@ -37,7 +37,10 @@
   <script src="{{ 'ss-trident.js' | asset_url }}" defer></script>
   <script src="{{ 'ss-design-help.js' | asset_url }}" defer></script>
 {% endif %}
-{% if shop_handle == 'clearwater-sharks-3978' or shop_handle == 'cashmere-dawgs-1722' or shop_handle == 'cashmere-youth-football-1722' or shop_handle == 'champ-snackz-demo-649e9f' %}
+{% if shop_handle == 'clearwater-sharks-3978' or shop_handle == 'cashmere-dawgs-1722' or shop_handle == 'cashmere-youth-football-1722' or shop_handle == 'champ-snackz-demo-649e9f' or shop_handle == 'j-combs-and-company-llc-2906' %}
+  {% if shop_handle == 'j-combs-and-company-llc-2906' %}
+  <script src="{{ 'ss-combs-workshop.js' | asset_url }}" data-bench="{{ 'ss-combs-bench.webp' | asset_url }}" data-die="{{ 'ss-combs-die.webp' | asset_url }}" defer></script>
+  {% endif %}
   <script src="{{ 'ss-team-entrance.js' | asset_url }}" defer></script>
 {% endif %}
 <script src="{{ 'ss-appearance-v3.js' | asset_url }}" defer></script>

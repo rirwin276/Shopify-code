@@ -1,9 +1,10 @@
-// Four-second, artwork-specific entrances. Only draw over the current header image.
+// Artwork-specific storefront entrances. Only draw over the current header image.
 (() => {
 'use strict';
 // Keep the original keyframe coordinates and scale the full sequence, including replay.
-const durationMs=4000;
+const durationFor=team=>team[5]||4000;
 const teams = {
+  'j-combs-and-company-llc-2906': ['j-combs-and-company-llc-2906_logo_2e9ea353-1613-493d-ad9c-f62a55a5fd90.png','1786737618','Leather workshop','workshop','clean',5000],
   'champ-snackz-demo-649e9f': ['champ-snackz-demo-649e9f_logo.png','1796574294','Champ’s one-two',chef,'championship'],
   'clearwater-sharks-3978': ['clearwater-sharks-3978_logo.png','1796686495','Shark splash',shark],
   'cashmere-dawgs-1722': ['cashmere-dawgs-1722_logo.png','1795633510','Basketball bounce',basketball],
@@ -341,33 +342,50 @@ function attach(doc,preview=false){
  const team=teams[doc.querySelector('[data-ss-store-handle]')?.dataset.ssStoreHandle];
  const img=hero?.querySelector('img.ps-logo-img'), art=img?.closest('.ps-v3-art');
  if(!art||!team||!state||!match(team,img.src)||art.querySelector('.ss-team-replay'))return;
+ const workshop=team[3]==='workshop';
+ if(workshop&&!window.SSCombsWorkshop)return;
  const replay=doc.createElement('button'),canvas=doc.createElement('canvas');
  replay.type='button';replay.className='ss-team-replay';
  replay.setAttribute('aria-label','Replay logo animation: '+team[2]);
- canvas.width=canvas.height=720;canvas.setAttribute('aria-hidden','true');
+ canvas.width=workshop?1440:720;canvas.height=720;canvas.setAttribute('aria-hidden','true');
  if(!canvas.getContext('2d'))return;
  replay.append(canvas);art.append(replay);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let frame=0,playing=false,active=false,observer;
+ let frame=0,playing=false,active=false,observer,run=0,props;
  function stop(){
-  cancelAnimationFrame(frame);observer?.disconnect();
+  ++run;cancelAnimationFrame(frame);observer?.disconnect();
+  if(workshop)hero.removeAttribute('data-combs-still');
   hero.removeAttribute('data-team-playing');
  }
  function sync(){
   active=state.dataset.logoAnimation===(team[4]||'clean')&&match(team,img.src)&&img.naturalWidth>0;
   hero.toggleAttribute('data-team-entry',active);
   hero.toggleAttribute('data-champ-entry',active&&team[3]===chef);
+  if(workshop)hero.toggleAttribute('data-combs-entry',active);
   if(!active)stop();
  }
- function play(manual=false){
-  stop();sync();if(!active||(!manual&&reduce.matches))return;
+ async function play(manual=false,still=false){
+  stop();sync();if(!active||(!workshop&&!manual&&reduce.matches))return;
+  const ticket=run,duration=durationFor(team);
+  if(workshop&&!props){
+   try{props=await window.SSCombsWorkshop.load(img)}catch{return}
+   if(ticket!==run||!active||!art.isConnected)return;
+  }
   let start;
   function tick(now){
-   if(!art.isConnected||!active||!img.naturalWidth||(!manual&&reduce.matches)){stop();return}
+   if(!art.isConnected||!active||!img.naturalWidth||(!workshop&&!manual&&reduce.matches)){stop();return}
    start??=now;
-   const progress=(now-start)/durationMs;
-   if(progress>=1){stop();return}
-   try{paint(canvas,img,team[3],2*progress)}catch{stop();return}
+   const progress=still||(!manual&&reduce.matches)?1:(now-start)/duration;
+   if(progress>=1&&!workshop){stop();return}
+   try{
+    if(workshop)window.SSCombsWorkshop.draw(canvas,props,Math.min(progress,1)*duration/1000);
+    else paint(canvas,img,team[3],2*progress);
+   }catch{stop();return}
+   if(progress>=1){
+    hero.setAttribute('data-combs-still','');
+    hero.removeAttribute('data-team-playing');
+    return;
+   }
    hero.setAttribute('data-team-playing','');
    frame=requestAnimationFrame(tick);
   }
@@ -406,7 +424,9 @@ function attach(doc,preview=false){
   const current=++visit;
   try{await img.decode()}catch{if(!img.naturalWidth)return}
   await window.SSStorefrontV3?.logoContrast(doc);
-  if(current!==visit||!art.isConnected||reduce.matches)return;
+  if(current!==visit||!art.isConnected)return;
+  if(workshop&&(reduce.matches||(returning&&nav!=='reload'))){play(false,true);return}
+  if(reduce.matches)return;
   // Start only once visible; a background tab or a late-loading image shouldn't
   // use up the entrance. The demo may lay out its toolbar during this time.
   if('IntersectionObserver' in window){
@@ -415,19 +435,19 @@ function attach(doc,preview=false){
    },{threshold:[.45]});observer.observe(art)
   }else play();
  }
- if(nav==='reload'||!returning)enter();
+ if(workshop||nav==='reload'||!returning)enter();
  window.addEventListener('pagehide',()=>{visit++;stop()});
  window.addEventListener('pageshow',e=>{
   if(!e.persisted)return;
   try{sessionStorage.removeItem(key)}catch{}
-  if(!leavingForProduct)enter();leavingForProduct=false;
+  if(!leavingForProduct)enter();else if(workshop)play(false,true);leavingForProduct=false;
  });
 }
 const admin=document.querySelector('[data-ss-a3]');
 if(admin){
  const team=teams[admin.dataset.handle];
  if(match(team,admin.dataset.logo)){
-  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="'+(team[4]||'clean')+'"]'))option.textContent=team[2]+' · '+(durationMs/1000)+' seconds';
+  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="'+(team[4]||'clean')+'"]'))option.textContent=team[2]+' · '+(durationFor(team)/1000)+' seconds';
   const frame=admin.querySelector('[data-a3-frame]');
   frame?.addEventListener('load',()=>{if(frame.contentDocument)attach(frame.contentDocument,true)});
  }
