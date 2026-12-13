@@ -352,44 +352,76 @@ function attach(doc,preview=false){
  replay.append(canvas);art.append(replay);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,playing=false,active=false,observer,run=0,props;
- function stop(){
+ function reveal(){
+  if(hero.dataset.ssIntro==='pending')delete hero.dataset.ssIntro;
+ }
+ // Cancelling a run must not uncover the image between two canvas frames.
+ function cancel(){
   ++run;cancelAnimationFrame(frame);observer?.disconnect();
+ }
+ function stop(){
+  cancel();
   if(workshop)hero.removeAttribute('data-combs-still');
   hero.removeAttribute('data-team-playing');
+  reveal();
  }
  function sync(){
-  active=state.dataset.logoAnimation===(team[4]||'clean')&&match(team,img.src)&&img.naturalWidth>0;
+  const wasActive=active;
+  active=state.dataset.logoAnimation===(team[4]||'clean')&&match(team,img.src);
   hero.toggleAttribute('data-team-entry',active);
   hero.toggleAttribute('data-champ-entry',active&&team[3]===chef);
   if(workshop)hero.toggleAttribute('data-combs-entry',active);
-  if(!active)stop();
+  if(!active&&wasActive)stop();
+  if(preview&&active&&!wasActive&&reduce.matches){
+   if(workshop)play(false,true);else reveal();
+  }
+ }
+ function render(progress){
+  try{
+   if(workshop)window.SSCombsWorkshop.draw(canvas,props,progress*durationFor(team)/1000);
+   else paint(canvas,img,team[3],2*progress);
+  }catch{stop();return false}
+  if(workshop)hero.toggleAttribute('data-combs-still',progress===1);
+  hero.toggleAttribute('data-team-playing',progress<1);
+  reveal();
+  return true;
  }
  async function play(manual=false,still=false){
-  stop();sync();if(!active||(!workshop&&!manual&&reduce.matches))return;
+  sync();if(!active||(!manual&&hero.dataset.ssIntro==='static'))return;
+  cancel();
+  if(!workshop&&!manual&&reduce.matches){stop();return}
   const ticket=run,duration=durationFor(team);
+  const current=()=>ticket===run&&active&&art.isConnected&&(manual||hero.dataset.ssIntro!=='static');
+  // Fetch the ink sample and workshop props in parallel. Neither the CSS
+  // entrance nor a stale decode may expose the flat artwork in the meantime.
+  const fit=window.SSStorefrontV3?.logoContrast(doc);
+  try{await img.decode()}catch{if(!img.naturalWidth){if(current())stop();return}}
+  if(!current())return;
   if(workshop&&!props){
-   try{props=await window.SSCombsWorkshop.load(img)}catch{return}
-   if(ticket!==run||!active||!art.isConnected)return;
+   try{props=await window.SSCombsWorkshop.load(img)}catch{if(current())stop();return}
   }
+  await fit;
+  if(!current())return;
+  if(still||(!manual&&reduce.matches)){if(workshop)render(1);else stop();return}
   let start;
   function tick(now){
-   if(!art.isConnected||!active||!img.naturalWidth||(!workshop&&!manual&&reduce.matches)){stop();return}
+   if(!current())return;
+   if(!img.naturalWidth||(!workshop&&!manual&&reduce.matches)){stop();return}
    start??=now;
-   const progress=still||(!manual&&reduce.matches)?1:(now-start)/duration;
-   if(progress>=1&&!workshop){stop();return}
-   try{
-    if(workshop)window.SSCombsWorkshop.draw(canvas,props,Math.min(progress,1)*duration/1000);
-    else paint(canvas,img,team[3],2*progress);
-   }catch{stop();return}
-   if(progress>=1){
-    hero.setAttribute('data-combs-still','');
-    hero.removeAttribute('data-team-playing');
-    return;
-   }
-   hero.setAttribute('data-team-playing','');
-   frame=requestAnimationFrame(tick);
+   const progress=!manual&&reduce.matches?1:Math.min(1,(now-start)/duration);
+   if(progress===1&&!workshop){stop();return}
+   if(render(progress)&&progress<1)frame=requestAnimationFrame(tick);
   }
-  frame=requestAnimationFrame(tick);
+  // Hold the actual opening frame while offscreen. Only the animation clock
+  // waits for visibility, so a slow scroll never exposes the static original.
+  if(!preview&&!manual&&'IntersectionObserver' in window){
+   if(!render(0))return;
+   observer=new IntersectionObserver(entries=>{
+    if(current()&&entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.45)){
+     observer.disconnect();frame=requestAnimationFrame(tick);
+    }
+   },{threshold:[.45]});observer.observe(art);
+  }else frame=requestAnimationFrame(tick);
  }
  replay.addEventListener('click',()=>play(true));
  img.addEventListener('load',sync);
@@ -419,28 +451,21 @@ function attach(doc,preview=false){
   leavingForProduct=product(link.href);
   try{if(leavingForProduct)sessionStorage.setItem(key,'1');else sessionStorage.removeItem(key)}catch{}
  },true);
- let visit=0;
- async function enter(){
-  const current=++visit;
-  try{await img.decode()}catch{if(!img.naturalWidth)return}
-  await window.SSStorefrontV3?.logoContrast(doc);
-  if(current!==visit||!art.isConnected)return;
-  if(workshop&&(reduce.matches||(returning&&nav!=='reload'))){play(false,true);return}
-  if(reduce.matches)return;
-  // Start only once visible; a background tab or a late-loading image shouldn't
-  // use up the entrance. The demo may lay out its toolbar during this time.
-  if('IntersectionObserver' in window){
-   observer=new IntersectionObserver(entries=>{
-    if(current===visit&&entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.45))play();
-   },{threshold:[.45]});observer.observe(art)
-  }else play();
+ function enter(fromProduct){
+  sync();if(!active)return;
+  if(!workshop&&(reduce.matches||fromProduct)){stop();return}
+  play(false,reduce.matches||fromProduct);
  }
- if(workshop||nav==='reload'||!returning)enter();
- window.addEventListener('pagehide',()=>{visit++;stop()});
+ enter(returning&&nav!=='reload');
+ window.addEventListener('pagehide',()=>{
+  cancel();
+  // Safari can take its page snapshot between any two frames.
+  if(workshop&&active&&props&&hero.hasAttribute('data-team-playing'))render(1);
+ });
  window.addEventListener('pageshow',e=>{
   if(!e.persisted)return;
   try{sessionStorage.removeItem(key)}catch{}
-  if(!leavingForProduct)enter();else if(workshop)play(false,true);leavingForProduct=false;
+  enter(leavingForProduct);leavingForProduct=false;
  });
 }
 const admin=document.querySelector('[data-ss-a3]');

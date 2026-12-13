@@ -382,6 +382,10 @@
  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .ss-card-shell .ss-shirt-img{transition:none!important}
 }
 
+/* Reserve the measured stage, including its glow, until the first frame. */
+#MainContent .ps-v3.ps-v3-has-logo[data-ss-intro="pending"] .ps-logo{
+ opacity:0!important;visibility:hidden!important;transition:none!important;
+}
 /* Adaptive logo fitting: a large, stable stage for all artwork shapes.
    Only the raw raster is repositioned, never the store name or products. */
 #MainContent:has(#ss-private-store-state[data-v3="true"]) .ps-v3 .ps-logo{

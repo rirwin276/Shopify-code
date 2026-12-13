@@ -30,20 +30,33 @@
  }
  var timers=new WeakMap();
  var durations={stadium:2550,championship:2350,velocity:1750,clean:650};
+ // A custom canvas has its own first frame, sometimes after the CSS entrance.
+ function revealLogo(hero){
+  if(hero&&hero.dataset.ssIntro==="pending"&&!hero.matches("[data-team-entry],[data-ss-gold]"))delete hero.dataset.ssIntro;
+ }
  function replay(doc,animation,manual){
   var hero=doc.querySelector(".ps-v3"),state=doc.getElementById("ss-private-store-state");if(!hero||!state)return;
+  if(!manual&&hero.dataset.ssIntro==="static")return;
   var selected=ANIM.includes(animation)?animation:state.dataset.logoAnimation;
   var prior=timers.get(hero);if(prior&&prior.timer)clearTimeout(prior.timer);
   var run={timer:null};timers.set(hero,run);
   hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");hero.dataset.animation=selected||"off";
-  if(!selected||selected==="off"||(!manual&&window.matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+  if(!selected||selected==="off"||(!manual&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){revealLogo(hero);return}
   var logo=hero.querySelector(".ps-logo-img");
+  if(manual&&logo&&!hero.matches("[data-team-playing],[data-combs-still],[data-ss-gold]"))hero.dataset.ssIntro="pending";
+  if(doc!==document&&hero.dataset.ssIntro==="pending"){
+   setTimeout(function(){
+    if(timers.get(hero)===run&&hero.dataset.ssIntro==="pending")hero.dataset.ssIntro="static";
+   },4000);
+  }
   function start(){
-   if(timers.get(hero)!==run||!hero.isConnected)return;
-   if(logo&&!logo.naturalWidth)return;
+   if(timers.get(hero)!==run||!hero.isConnected||hero.dataset.ssIntro==="static")return;
+   if(logo&&!logo.naturalWidth){revealLogo(hero);return}
    if(manual)hero.classList.add("ss-v3-manual-motion");
    void hero.offsetWidth;
-   hero.classList.add("ss-v3-playing");run.timer=setTimeout(function(){
+   hero.classList.add("ss-v3-playing");
+   revealLogo(hero);
+   run.timer=setTimeout(function(){
      if(timers.get(hero)!==run)return;
      hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");
    },(durations[selected]||1950)+80);
@@ -51,8 +64,8 @@
   // Decode the real image before animating it, including in a freshly loaded
   // appearance iframe. Superseded decode promises cannot restart an old effect.
   function fitted(){if(timers.get(hero)!==run)return;Promise.resolve(logoContrast(doc)).then(start,start)}
-  if(logo&&typeof logo.decode==="function")logo.decode().then(fitted,function(){if(logo.complete&&logo.naturalWidth)fitted()});
-  else if(logo&&!logo.complete)logo.addEventListener("load",fitted,{once:true});
+  if(logo&&typeof logo.decode==="function")logo.decode().then(fitted,function(){if(logo.complete&&logo.naturalWidth)fitted();else if(timers.get(hero)===run)revealLogo(hero)});
+  else if(logo&&!logo.complete){logo.addEventListener("load",fitted,{once:true});logo.addEventListener("error",function(){if(timers.get(hero)===run)revealLogo(hero)},{once:true})}
   else fitted();
  }
 
@@ -353,8 +366,17 @@
   }
   var hero=document.querySelector(".ps-v3"),img=hero&&hero.querySelector(".ps-logo-img");
   var auto=shouldAutoPlay(document,state);
-  var first=function(){logoContrast(document);if(auto)replay(document,state.dataset.logoAnimation,false)};
-  if(img&&!img.complete)img.addEventListener("load",first,{once:true});else first();
+  var first=function(){logoContrast(document);if(auto)replay(document,state.dataset.logoAnimation,false);else revealLogo(hero)};
+  function begin(){
+   if(img&&!img.complete){
+    img.addEventListener("load",first,{once:true});
+    img.addEventListener("error",function(){revealLogo(hero)},{once:true});
+   }else first();
+  }
+  // The other deferred scripts can still be loading at readyState "interactive".
+  // Wait for canvas ownership here, without delaying the catalog or demo settings.
+  if(document.readyState==="interactive"&&document.currentScript?.defer)document.addEventListener("DOMContentLoaded",begin,{once:true});
+  else begin();
   if(img)img.addEventListener("load",function(){logoContrast(document)});
   scrollBranding(document);
   // Safari can preserve a page while a CSS animation is still running.
@@ -363,6 +385,7 @@
    if(!hero)return;
    var run=timers.get(hero);if(run&&run.timer)clearTimeout(run.timer);
    timers.delete(hero);hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");
+   revealLogo(hero);
   });
   swatches(document);var catalog=document.querySelector(".ss-private-catalog");if(catalog)new MutationObserver(function(){swatches(document)}).observe(catalog,{childList:true,subtree:true});
  }

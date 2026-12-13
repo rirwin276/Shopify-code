@@ -45,6 +45,10 @@
    var style=out.createElement("style");style.textContent="html,body{margin:0!important;overflow:auto!important;scrollbar-width:thin}#MainContent{padding:0!important;margin:0!important;min-height:100vh!important} [hidden]{display:none!important} .ps-hero{scroll-margin-top:0}";out.head.appendChild(style);
    // The theme defines its responsive grid widths on the storefront body classes.
    out.body.className=parsed.body.className;
+   // The sandbox strips the live page bootstrap. Reserve the same stage
+   // in the snapshot before the iframe can paint a cached logo.
+   var hero=main.querySelector(".ps-v3.ps-v3-has-logo");
+   if(hero&&draft.logo_animation!=="off")hero.dataset.ssIntro="pending";
    out.body.appendChild(out.importNode(main,true));
    return "<!doctype html>"+out.documentElement.outerHTML;
   }
