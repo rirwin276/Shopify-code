@@ -6,6 +6,8 @@
     assign invited_viewer = 'aop:' | append: customer.id | sha256
     if invited_viewer == '084f9ebec7846d10dd4e69fcf4844f902e0deab62b116deb69912179660f7d7d' and customer.tags contains 'super-admin'
       assign full_studio = true
+    elsif invited_viewer == '6f4103bb61c2d656acced274f7f85a63c41c85f41c260bdb0260e038a456bb37'
+      assign full_studio = true
     endif
   endif
 -%}
@@ -19,7 +21,7 @@
     {% endif %}
   </template>
 {% elsif invited_viewer and full_studio == false and is_prospect_demo_candidate == false and is_outreach_demo == false %}
-  {% if invited_viewer == 'ad87ca852870fb5dc2896a981369df8642bbb9b81d789ce3c8747c12fffe694d' or invited_viewer == '6f4103bb61c2d656acced274f7f85a63c41c85f41c260bdb0260e038a456bb37' %}
+  {% if invited_viewer == 'ad87ca852870fb5dc2896a981369df8642bbb9b81d789ce3c8747c12fffe694d' %}
     <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}" data-beanie-only
       data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"></template>
   {% endif %}
