@@ -532,6 +532,13 @@
             pricing:[{price:'$' + price}], builderUrl:route + storeQuery + '&product=' + item.key
           });
         });
+        if (data.beanie_price) pilotCards.push({
+          id:'aop458', name:'All-over print beanie', badge:'All-over print',
+          categories:['hats','accessories','aop'], personalize:false, fixedPrice:true, sizes:'S–L',
+          hint:'Wraparound pattern and front artwork',
+          gallery:[RAILWAY + '/admin/product-lab/all-over-bag/beanie-card.webp'],
+          pricing:[{price:'$' + data.beanie_price}], builderUrl:route + storeQuery + '&product=beanie'
+        });
         if (data.blanket_price) pilotCards.push({
           id:'aop711', name:'Sherpa blanket', badge:'All-over print',
           categories:['accessories'], personalize:false, fixedPrice:false, sizes:'37 × 57, 50 × 60, 60 × 80 in',
@@ -564,7 +571,8 @@
           var example = marker.getAttribute('data-' + item.id);
           if (!example) return;
           item.example = true;
-          item.categories.push('aop');
+          if (!item.categories.includes('aop')) item.categories.push('aop');
+          if (item.id === 'aop458') {item.categories.push('personalized');item.hint='Wraparound pattern · Optional front name';}
           if (item.id === 'aop257' || item.id === 'aop388') item.categories.push('personalized');
           item.gallery = [example];
           item.badge = 'Design example';
@@ -1169,7 +1177,7 @@
       media.style.background='#fff';
       img.style.cssText='object-fit:contain;box-sizing:border-box;padding:35px 6px 6px!important;background:white!important';
       img.alt = b.name + ' design example';
-    } else if(/^aop(257|262|388|571)$/.test(b.id)){
+    } else if(/^aop(257|262|388|458|571)$/.test(b.id)){
       img.style.objectFit = 'contain';
       img.style.objectPosition = 'center';
     }

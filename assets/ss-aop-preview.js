@@ -75,18 +75,20 @@
   }
   // A thumbnail is the approved physical panel, rotated upright by the server.
   // Use a single scale for glyphs even on tall legs and wide short sleeves.
-  function panelDetail(c,art,t,tile,name,digits,large){
+  function panelDetail(c,art,t,tile,name,digits,large,model){
     const ratio=art.naturalHeight/art.naturalWidth;
     const layer={...t,y:t.y*ratio};
     const tall=t.mode!=='name';
-    const w=large?100:Math.min(100,Math.max(22,t.size*(tall?1.64:1.5)));
-    const h=large?100*ratio:Math.min(100*ratio,w*(tall?.83:.42));
+    // The bottom half of 458 folds inside. Frame the approved outside front.
+    const beanie=model==='AOP458';
+    const w=beanie?(large?32:26):large?100:Math.min(100,Math.max(22,t.size*(tall?1.64:1.5)));
+    const h=beanie?(large?24:20):large?100*ratio:Math.min(100*ratio,w*(tall?.83:.42));
     const center=(v,span,range)=>Math.max(span/2,Math.min(range-span/2,v));
     const k=(large?1300:720)/Math.max(w,h);
     c.width=Math.round(w*k);c.height=Math.round(h*k);
     const d=c.getContext('2d');
     d.scale(k,k);
-    d.translate(w/2-center(layer.x,w,100),h/2-center(layer.y,h,100*ratio));
+    d.translate(w/2-(beanie?50:center(layer.x,w,100)),h/2-(beanie?(large?37:38):center(layer.y,h,100*ratio)));
     d.drawImage(art,0,0,100,100*ratio);
     letter(d,layer,name,digits,tile);
   }
@@ -403,7 +405,7 @@
           const digits=example&&number?'07':number?.value.trim()||'';
           const words=[name,digits].filter(Boolean).join(' ');
           for(const c of dialog.open?[mini,big]:[mini]) {
-            if(panel)panelDetail(c,art,t,tile,name,digits,c===big);
+            if(panel)panelDetail(c,art,t,tile,name,digits,c===big,box.dataset.panelModel);
             else paint(c,side,t,art,tile,name,digits,c===big);
             c.setAttribute('aria-label',key+' preview, '+(words||'no personalization'));
           }
@@ -412,7 +414,7 @@
           button.disabled=true; button.textContent='Loading preview…';
           try {
             t=JSON.parse(this.dataset.letter);
-            button.style.aspectRatio=t.mode==='both'?'60 / 72':
+            button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
             const camo=t.fill==='duck'?1:t.fill==='woodland'?6:0;
             [art,tile]=await Promise.all([image(box.dataset.previewBase+side+'.jpg?v=1'),
