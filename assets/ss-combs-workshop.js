@@ -1,4 +1,4 @@
-// A five-second overhead view of the J Combs leather bench. Camera space
+// A five-second overhead view of the J Combs leather patch. Camera space
 // is 1600 x 800. The two rendered props share a 100 unit / inch scale.
 (() => {
  'use strict';
@@ -29,7 +29,7 @@
  }
  // Use the uploaded transparent mark itself as the die cutout. Composite
  // the raised lip and dark impression once, without reading any CDN pixels.
- function impression(img,bench){
+ function impression(img,patch){
   const ink=surface(720,720),edge=surface(720,720);
   ink.imageSmoothingQuality='high';ink.drawImage(img,0,0,720,720);
   function coat(color){
@@ -41,7 +41,7 @@
   coat('#762d08');edge.globalAlpha=1;edge.drawImage(ink.canvas,.54,1.7);
   coat('#160903');edge.drawImage(ink.canvas,0,0);
   ink.globalCompositeOperation='source-atop';ink.globalAlpha=.15;
-  ink.drawImage(bench,-440,-40,1600,800);
+  ink.drawImage(patch,-65,-2.5,850,725);
   edge.drawImage(ink.canvas,2.1,2.3);
   return edge.canvas;
  }
@@ -65,19 +65,19 @@
    path(g,[x,y-1.2,u,v-1.2],'#ffe1a7',3.6);
   }
  }
- function prepare(img,bench,die){
+ function prepare(img,patch,die){
   const stitched=surface(800,680);stitched.translate(400,340);stitch(stitched,seam.length);
   const shadow=surface(1000,800);
   shadow.shadowBlur=52;shadow.shadowColor='#190500';shadow.fillStyle='#190500';
   shadow.beginPath();shadow.roundRect(158,140,684,520,34);shadow.fill();
-  return {bench,die,shadow:shadow.canvas,mark:impression(img,bench),thread:stitched.canvas};
+  return {patch,die,shadow:shadow.canvas,mark:impression(img,patch),thread:stitched.canvas};
  }
  let assets;
  function load(img){
-  if(!assets)assets=Promise.all([urls.bench,urls.die].map(src=>{
+  if(!assets)assets=Promise.all([urls.patch,urls.die].map(src=>{
    const prop=new Image();prop.src=src;return prop.decode().then(()=>prop);
   })).catch(e=>{assets=null;throw e});
-  return assets.then(([bench,die])=>prepare(img,bench,die));
+  return assets.then(([patch,die])=>prepare(img,patch,die));
  }
  function press(g,t,props){
   if(t<.51||t>2.48)return;
@@ -128,18 +128,29 @@
   const g=canvas.getContext('2d'),impact=1.44,dt=Math.max(0,t-impact);
   const vibration=t<impact?0:exp(-13*dt)*sin(72*dt);
   const move=1-ease(t,-.18,1.28),reveal=ease(t,1.72,2.74),settle=ease(t,2.76,4.93);
-  const zoom=1.073+.74*move+.072*reveal-.145*settle-.038*vibration;
+  // The tools belong to the storefront. Leave every pixel outside the
+  // leather transparent except for the moving stamp and impact particles.
+  const zoom=.979-.132*move+.06*reveal-.039*settle-.038*vibration;
+  g.clearRect(0,0,canvas.width,canvas.height);
   g.save();g.setTransform(canvas.width/1600,0,0,canvas.height/800,canvas.width/2,canvas.height/2);
   g.save();g.scale(zoom,zoom);g.rotate(-.103*move+.012*vibration+.023*(reveal-settle));
-  g.translate(325*move,116*move+12*vibration+23*(reveal-settle));
-  g.drawImage(props.bench,-800,-400,1600,800);
+  g.translate(-32*move,21*move+12*vibration+8*(reveal-settle));
+  g.drawImage(props.patch,-425,-362.5,850,725);
   const sewn=ease(t,.02,1.41)*seam.length;
   if(sewn<seam.length){
    stitch(g,Math.floor(sewn));const pt=seam[Math.floor(sewn)];
    sparkle(g,pt[0],pt[1],sin(PI*Math.pow(sewn/seam.length,.62)));
   }else g.drawImage(props.thread,-400,-340);
   if(t>=impact)g.drawImage(props.mark,-360,-360);
+  g.save();
+  g.beginPath();g.roundRect(-402,-342,804,684,68);g.clip();
   beacon(g,t);
+  const shade=g.createRadialGradient(-55,-62,155,0,0,546);
+  shade.addColorStop(0,'#2e0c0300');shade.addColorStop(.68,'#2e0c0312');shade.addColorStop(1,'#210a0266');
+  g.fillStyle=shade;g.fillRect(-405,-345,810,690);
+  g.globalCompositeOperation='screen';
+  glow(g,-300,-310,571,'#ffae59',.1+.26*move);
+  g.restore();
   press(g,t,props);
   if(dt>0&&dt<1.3){
    for(let i=0;i<65;i++){
@@ -148,17 +159,13 @@
     glow(g,d*cos(a),d*sin(a)-45*dt+105*dt*dt,2+i%5,'#ffdf96',(1-dt/1.3)*.88);
    }
   }
-  sparkle(g,-473,-64,sin(PI*ease(t,.01,.58)));
-  sparkle(g,534,-192,sin(PI*ease(t,3.98,4.67))*.84);
+  sparkle(g,-369,-64,sin(PI*ease(t,.01,.58)));
+  sparkle(g,366,-236,sin(PI*ease(t,3.98,4.67))*.84);
   g.restore();
-  const shade=g.createRadialGradient(0,-25,170,0,0,880);
-  shade.addColorStop(0,'#17090300');shade.addColorStop(.54,'#17090329');shade.addColorStop(1,'#100603bd');
-  g.fillStyle=shade;g.fillRect(-800,-400,1600,800);
-  g.globalCompositeOperation='screen';
-  glow(g,-480,-378,742,'#ffa74e',.12+.28*move);
+  g.globalCompositeOperation='source-atop';
   glow(g,0,10,548,'#ffc86e',t>=impact ? .27*exp(-12*dt):0);
   for(let i=0;i<32;i++){
-   const x=741*sin(24*i+.09*t),y=415*cos(7*i+.17*t);
+   const x=395*sin(24*i+.09*t),y=338*cos(7*i+.17*t);
    glow(g,x,y,2+i%5,'#fff1bf',(.16+.17*sin(i*67+t*2))*(1-settle));
   }
   g.restore();

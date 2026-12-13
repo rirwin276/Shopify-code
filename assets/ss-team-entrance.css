@@ -16,13 +16,12 @@
 #MainContent .ps-v3[data-team-playing] .ss-team-replay canvas{visibility:visible}
 #MainContent .ps-v3[data-team-playing] .ps-v3-art .ps-logo-img{opacity:0!important;transition:none!important}
 
-/* Frame the workbench in the existing logo slot. Limit the aspect ratio
-   on short displays so the wordmark and stitches always stay in view. */
+/* Keep the transparent stamp independent of the storefront backdrop. */
 #MainContent .ps-v3[data-team-entry][data-combs-entry] .ps-logo .ss-team-replay{
  inset:0!important;width:auto!important;height:100%!important;aspect-ratio:2/1!important;
- max-width:100%!important;margin:auto!important;overflow:hidden!important;border-radius:14px!important
+ max-width:100%!important;margin:auto!important;overflow:visible!important;border-radius:0!important
 }
-#MainContent .ps-v3[data-combs-entry] .ss-team-replay canvas{object-fit:cover}
+#MainContent .ps-v3[data-combs-entry] .ss-team-replay canvas{object-fit:cover;filter:drop-shadow(0 2px 1px #1609019e) drop-shadow(1px 5px 5px #1207006b)}
 #MainContent .ps-v3[data-combs-still] .ss-team-replay canvas{visibility:visible}
 #MainContent .ps-v3[data-combs-entry]:is([data-team-playing],[data-combs-still]) .ps-v3-art-motion,
 #MainContent .ps-v3[data-combs-entry]:is([data-team-playing],[data-combs-still]) .ps-logo::before,

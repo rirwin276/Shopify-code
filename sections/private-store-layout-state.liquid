@@ -161,6 +161,11 @@
 {% if settings.ss_vfw_booth_enabled and ss_v3_url contains 'booth_view=1' %}{% assign ss_v3 = false %}{% endif %}
 {% assign ss_v3_theme = ss_settings.theme_v3 | default: '' %}
 {% assign ss_v3_known = 'stadium,minimal,heritage,night,coastal,heritage_classic' | split: ',' %}
+{% assign ss_saddle = false %}
+{% if collection.id == 467871596794 and ss_handle == 'j-combs-and-company-llc-2906' %}
+  {% assign ss_saddle = true %}
+  {% assign ss_v3_known = 'stadium,minimal,heritage,night,coastal,heritage_classic,saddle_leather' | split: ',' %}
+{% endif %}
 {% unless ss_v3_known contains ss_v3_theme %}
   {% case ss_layout %}
     {% when 'pro' %}{% assign ss_v3_theme = 'night' %}
@@ -190,6 +195,7 @@
   data-enabled="{{ ss_enabled }}"
   data-layout="{% if ss_v3 %}v3{% else %}{{ ss_layout }}{% endif %}"
   data-v3="{{ ss_v3 }}"
+  {% if ss_saddle %}data-ss-saddle{% endif %}
   data-theme-v3="{{ ss_v3_theme | escape }}"
   data-logo-animation="{{ ss_v3_animation | escape }}"
   data-heading-style="{{ ss_v3_heading | escape }}"
