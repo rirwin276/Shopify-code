@@ -535,8 +535,8 @@
         if (data.beanie_price) pilotCards.push({
           id:'aop458', name:'All-over print beanie', badge:'All-over print',
           categories:['hats','accessories','aop'], personalize:false, fixedPrice:true, sizes:'S–L',
-          hint:'Wraparound pattern and front artwork',
-          gallery:[RAILWAY + '/admin/product-lab/all-over-bag/beanie-card.webp'],
+          hint:'One pattern · Four artwork locations',
+          gallery:[RAILWAY + '/admin/product-lab/all-over-bag/beanie-card.webp?v=charcoal8'],
           pricing:[{price:'$' + data.beanie_price}], builderUrl:route + storeQuery + '&product=beanie'
         });
         if (data.blanket_price) pilotCards.push({
@@ -572,7 +572,7 @@
           if (!example) return;
           item.example = true;
           if (!item.categories.includes('aop')) item.categories.push('aop');
-          if (item.id === 'aop458') {item.categories.push('personalized');item.hint='Wraparound pattern · Optional front name';}
+          if (item.id === 'aop458') {item.categories.push('personalized');item.hint='One pattern · Four artwork locations';}
           if (item.id === 'aop257' || item.id === 'aop388') item.categories.push('personalized');
           item.gallery = [example];
           item.badge = 'Design example';

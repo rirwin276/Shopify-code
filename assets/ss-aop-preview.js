@@ -79,7 +79,7 @@
     const ratio=art.naturalHeight/art.naturalWidth;
     const layer={...t,y:t.y*ratio};
     const tall=t.mode!=='name';
-    // The bottom half of 458 folds inside. Frame the approved outside front.
+    // The bottom half of 458 folds inside. Keep the selected location visible, including the rear join.
     const beanie=model==='AOP458';
     const w=beanie?(large?32:26):large?100:Math.min(100,Math.max(22,t.size*(tall?1.64:1.5)));
     const h=beanie?(large?24:20):large?100*ratio:Math.min(100*ratio,w*(tall?.83:.42));
@@ -88,8 +88,20 @@
     c.width=Math.round(w*k);c.height=Math.round(h*k);
     const d=c.getContext('2d');
     d.scale(k,k);
-    d.translate(w/2-(beanie?50:center(layer.x,w,100)),h/2-(beanie?(large?37:38):center(layer.y,h,100*ratio)));
-    d.drawImage(art,0,0,100,100*ratio);
+    if(beanie){
+      const x=layer.x<19?10:layer.x>81?90:layer.x;
+      d.translate(w/2-x,h/2-(large?37:38));
+      for(const shift of x===10?[0,-90]:x===90?[0,90]:[0]){
+        d.save();d.translate(shift,0);d.beginPath();d.rect(5,0,90,50);d.clip();
+        d.drawImage(art,0,0,100,100);d.restore();
+      }
+      if(x===10||x===90){
+        d.fillStyle='#17203160';d.fillRect(x===10?5:95,0,.16,50);
+      }
+    }else{
+      d.translate(w/2-center(layer.x,w,100),h/2-center(layer.y,h,100*ratio));
+      d.drawImage(art,0,0,100,100*ratio);
+    }
     letter(d,layer,name,digits,tile);
   }
   function panelSamples(box,inputs){
