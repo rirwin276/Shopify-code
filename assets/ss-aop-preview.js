@@ -183,8 +183,120 @@
     }
     letter(d,layer,name,digits,tile);
   }
-  function panelSamples(box,inputs){
-    const redraw=()=>box.querySelectorAll('ss-aop-preview').forEach(p=>p.redraw?.());
+  // Each entry describes a supplier camera on a 400px square: center of
+  // the reference point, pixels per percent of the panel and rotation.
+  // X/Y travel differ on a rectangular sheet. Glyphs always use one scale.
+  const cameraMap={
+    AOP257:{
+      front:['All-over T-shirt, front view',200,210,2.70,3.78,50,55,0],
+      back:['All-over T-shirt, back view',199,200,2.80,3.82,50,50,0],
+      left:['All-over T-shirt, left sleeve profile',200,141,2.3,1.52,50,55,0],
+      right:['All-over T-shirt, right sleeve profile',200,141,2.3,1.52,50,55,0]
+    },
+    AOP332:{
+      frontLeft:['Athletic long shorts, left three-quarter view',201,260,3.46,4.45,53,66,.045],
+      frontRight:['Athletic long shorts, right three-quarter view',199,260,3.46,4.45,47,66,-.045],
+      backLeft:['Athletic long shorts, ghost back',111,205,3.33,4.5,54,52,0],
+      backRight:['Athletic long shorts, ghost back',289,205,3.33,4.5,46,52,0]
+    },
+    AOP571:{
+      frontRight:['Swim trunks, front view',111,210,3.25,3.89,42,55,0],
+      frontLeft:['Swim trunks, front view',289,210,3.25,3.89,58,55,0],
+      backLeft:['Swim trunks, back view',111,210,3.25,3.89,42,55,0],
+      backRight:['Swim trunks, back view',289,210,3.25,3.89,58,55,0]
+    },
+    AOP262:{front:['Drawstring bag, front view',200,204,2.8,3.4,50,50,0],
+            back:['Drawstring bag, back view',200,204,2.8,3.4,50,50,0]},
+    AOP711:{front:['Sherpa blanket, printed face',200,200,2.73,3.62,50,50,0]},
+    AOP458:{front:['All-over beanie, front view',200,232,9.65,9.65,50,36,0],
+            back:['Beanie, back view',200,232,9.65,9.65,5,36,0]}
+  };
+  function cameraFor(model,side,t){
+    if(model==='AOP189'||model==='AOP322'){
+      const kids=model==='AOP322',left=side==='left',sign=left?1:-1;
+      const axis=kids?50:left?47.3:52.7;
+      // A leg is a single wrap. Show the chosen leg as worn, with the
+      // outer seam turned slightly toward the viewer for readability.
+      const rear=(t.x-axis)*sign>8;
+      const signOnPhoto=rear?-sign:sign;
+      const center=200+signOnPhoto*((kids?49:41)+(t.y-32)*.22);
+      const shift=Math.max(-15,Math.min(15,(t.x-axis)*1.45));
+      return [(kids?'Kids leggings':'Leggings')+(rear?', back view':', front view'),
+        center+shift,18+3.65*t.y,kids?2.06:1.88,3.65,t.x,t.y,-signOnPhoto*.055];
+    }
+    const pose=cameraMap[model]?.[side];
+    if(model==='AOP458'&&side==='back'&&t.x>50)return [...pose.slice(0,5),95,36,0];
+    return pose;
+  }
+  function drawOnProduct(ctx,layer){
+    const {pose,t,tile,name,digits}=layer;
+    if(!pose||(!name&&!digits))return;
+    const [,x,y,k,h,ox,oy,angle]=pose;
+    ctx.save();
+    ctx.translate(x+(t.x-ox)*k,y+(t.y-oy)*h);
+    ctx.rotate(angle);ctx.scale(k,k);
+    letter(ctx,{...t,x:0,y:0},name,digits,tile);
+    ctx.restore();
+  }
+  function galleryLayers(box,alt){
+    return Array.from(box.querySelectorAll('ss-aop-preview'),p=>p.photoLayer)
+      .filter(l=>l?.pose?.[0]===alt&&(l.name||l.digits));
+  }
+  function productGallery(box,signal){
+    const section=box.closest('.shopify-section, dialog')||box.closest('main');
+    if(!section)return;
+    const photos=new Map();
+    let frame;
+    const render=()=>{
+      frame=0;
+      const gallery=section.querySelector('media-gallery');
+      for(const [img,c] of photos)if(!gallery?.contains(img)){c.remove();photos.delete(img);}
+      if(!gallery)return;
+      const images=gallery.querySelectorAll('.product-media > img.product-media__image');
+      for(const img of images){
+        const layers=galleryLayers(box,img.alt);
+        let c=photos.get(img);
+        if(!layers.length){if(c)c.hidden=true;continue;}
+        if(!c){
+          c=canvas(1000,1000);c.className='ss-aop-ink';c.role='img';
+          const fit=getComputedStyle(img);
+          c.style.objectFit=fit.objectFit;c.style.objectPosition=fit.objectPosition;
+          img.parentElement.classList.add('ss-aop-photo');img.after(c);photos.set(img,c);
+        }
+        c.hidden=false;
+        c.setAttribute('aria-label',layers.map(l=>l.label).join(', '));
+        const ctx=c.getContext('2d');ctx.setTransform(2.5,0,0,2.5,0,0);ctx.clearRect(0,0,400,400);
+        layers.forEach(l=>drawOnProduct(ctx,l));
+      }
+    };
+    const schedule=()=>{if(!frame&&!signal.aborted)frame=requestAnimationFrame(render);};
+    box.addEventListener('ss-preview-change',schedule,{signal});
+    const watch=new MutationObserver(schedule);
+    watch.observe(section,{childList:true,subtree:true});
+    signal.addEventListener('abort',()=>{
+      watch.disconnect();cancelAnimationFrame(frame);photos.forEach(c=>c.remove());
+    },{once:true});
+    schedule();
+  }
+  // Side photos of a beanie include a model. Use the actual wrap on the
+  // folded outline instead of projecting a name onto a person.
+  function foldedSide(ctx,side,art,layer){
+    ctx.save();
+    ctx.fillStyle='#f4f4f2';ctx.fillRect(0,0,400,400);
+    ctx.clip(new Path2D('M200 24C90 24 50 100 50 208L44 342Q54 386 356 342L350 208C350 100 310 24 200 24Z'));
+    const axis=side==='leftSide'?72:28;
+    ctx.translate(200,230);ctx.scale(9.7,9.7);ctx.translate(-axis,-36);
+    ctx.drawImage(art,0,0,100,100);
+    letter(ctx,layer.t,layer.name,layer.digits,layer.tile);
+    ctx.restore();
+  }
+  function panelSamples(box,inputs,signal){
+    productGallery(box,signal);
+    const redraw=()=>{
+      const previews=box.querySelectorAll('ss-aop-preview');
+      previews.forEach(p=>p.readFields?.());
+      previews.forEach(p=>p.redraw?.());
+    };
     const row=document.createElement('div');row.className='ss-hoodie-tabs';
     const sample=control('Sample text',()=>refresh(true));
     const base=control('No sample',()=>refresh(false));
@@ -192,6 +304,7 @@
     function refresh(show){
       const typed=inputs.some(i=>i.value.trim());
       row.hidden=typed;
+      row.style.display=typed?'none':'';
       box.toggleAttribute('data-examples',show&&!typed);
       sample.setAttribute('aria-pressed',String(show));
       base.setAttribute('aria-pressed',String(!show));
@@ -447,7 +560,7 @@
         watch.observe(form,{childList:true,subtree:true});
         signal.addEventListener('abort',()=>watch.disconnect(),{once:true});
         gate();payments();
-        const update=box.dataset.panelModel?panelSamples(box,inputs):hoodiePhotos(box,inputs,signal);
+        const update=box.dataset.panelModel?panelSamples(box,inputs,signal):hoodiePhotos(box,inputs,signal);
         for(const i of inputs){
           const changed=()=>{approved='';gate();update(i);};
           i.addEventListener('input',changed,{signal});
@@ -488,15 +601,37 @@
         dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
         dialog.querySelector('p').before(big);
         this.replaceChildren(button,dialog);
-        let art,tile,t;
-        const redraw=()=>{
-          if(!art) return;
+        let art,tile,t,pose,photo,folded,detail=false;
+        const toggle=control('Show close-up',()=>{
+          detail=!detail;
+          toggle.textContent=detail?'Show full product':'Show close-up';
+          toggle.setAttribute('aria-pressed',String(detail));redraw();
+        });
+        toggle.className='ss-hoodie-view';
+        toggle.style.cssText='min-height:36px;padding:6px 10px;margin:6px auto 10px;width:auto;font-size:13px';
+        const whole=(c,layer)=>{
+          c.width=c.height=c===big?1200:800;
+          const ctx=c.getContext('2d');ctx.scale(c.width/400,c.width/400);
+          if(folded){foldedSide(ctx,side,art,layer);return;}
+          ctx.drawImage(photo,0,0,400,400);
+          for(const l of galleryLayers(box,pose[0]))drawOnProduct(ctx,l);
+        };
+        const readFields=()=>{
           const example=panel&&box.hasAttribute('data-examples');
           const name=example&&field?'SMITH':field?.value.trim()||'';
           const digits=example&&number?'07':number?.value.trim()||'';
           const words=[name,digits].filter(Boolean).join(' ');
+          return this.photoLayer={pose,t,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
+        };
+        const redraw=()=>{
+          if(!art&&!photo) return;
+          const {name,digits,words}=readFields();
+          if(panel){
+            this.dispatchEvent(new Event('ss-preview-change',{bubbles:true}));
+          }
           for(const c of dialog.open?[mini,big]:[mini]) {
-            if(panel)panelDetail(c,art,t,tile,name,digits,c===big,box.dataset.panelModel);
+            if((photo||folded)&&!detail)whole(c,this.photoLayer);
+            else if(panel)panelDetail(c,art,t,tile,name,digits,c===big,box.dataset.panelModel);
             else paint(c,side,t,art,tile,name,digits,c===big);
             c.setAttribute('aria-label',key+' preview, '+(words||'no personalization'));
           }
@@ -508,10 +643,27 @@
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
             const camo=t.fill==='duck'?1:t.fill==='woodland'?6:0;
-            [art,tile]=await Promise.all([image(box.dataset.previewBase+side+'.jpg?v=1'),
+            pose=panel?cameraFor(box.dataset.panelModel,side,t):null;
+            const section=box.closest('.shopify-section, dialog')||box.closest('main');
+            const img=pose&&Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]).find(i=>i.alt===pose[0]);
+            const url=img?.currentSrc||img?.src;
+            folded=box.dataset.panelModel==='AOP458'&&side.endsWith('Side');
+            // Do not hold up the gallery while the high-resolution print
+            // sheet is being decoded for a close-up.
+            const crop=image(box.dataset.previewBase+side+'.jpg?v=1').catch(()=>null);
+            [tile,photo]=await Promise.all([
               camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,
-              font(t.font||'anton'),loadDesign(t)]);
-            if(panel)button.style.aspectRatio='auto';
+              url?image(url).catch(()=>null):null,font(t.font||'anton'),loadDesign(t)]);
+            if(!photo)art=await crop;
+            if(!photo&&!art)throw Error('Image unavailable');
+            if(photo||folded)crop.then(part=>{
+              if(part&&this.isConnected){art=part;button.after(toggle);}
+            });
+            if(panel){
+              button.style.aspectRatio='auto';
+              // All layers on the same view must update after the last field changes.
+              requestAnimationFrame(()=>box.querySelectorAll('ss-aop-preview').forEach(el=>el.redraw?.()));
+            }
             redraw();
             button.innerHTML='<span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg></span>';
             button.setAttribute('aria-label','Enlarge '+key.toLowerCase()+' preview');
@@ -519,7 +671,7 @@
             button.onclick=()=>{dialog.showModal(); redraw();};
           } catch {
             button.style.aspectRatio='auto';
-            art=null;
+            art=photo=null;toggle.remove();
             button.textContent='Preview unavailable · Tap to retry';
             button.setAttribute('aria-label','Retry '+key.toLowerCase()+' preview');
             button.onclick=load;
@@ -527,10 +679,13 @@
           button.disabled=false;
         };
         for(const input of [field,number].filter(Boolean)) {
-          input.addEventListener('input',redraw);
-          input.addEventListener('change',redraw);
+          if(!panel){
+            input.addEventListener('input',redraw);
+            input.addEventListener('change',redraw);
+          }
         }
         this.redraw=redraw;
+        this.readFields=()=>{if(photo||art)readFields();};
         (field||number).form?.addEventListener('reset',()=>requestAnimationFrame(redraw));
         load();
       });
