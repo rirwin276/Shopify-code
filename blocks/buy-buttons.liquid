@@ -116,9 +116,7 @@
           assign ss_panel_required = false
           assign ss_leg_form = false
           assign ss_panel_store = false
-          if product.tags contains 'stella-sage-3978'
-            assign ss_panel_store = true
-          elsif product.tags contains 'champ-snackz-demo-649e9f' and ss_panel_model == 'AOP458'
+          if product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f'
             assign ss_panel_store = true
           endif
           if ss_panel_model != blank and ss_panel_store and product.tags contains ss_panel_tag
@@ -155,7 +153,7 @@
           {%- assign ss_preview_key = '' -%}
           {%- assign ss_pilot_hoodie = false -%}
           {%- assign ss_needs_text = false -%}
-          {%- if product.tags contains 'stella-sage-3978' and product.tags contains 'model--AOP388' -%}
+          {%- if ss_panel_store and product.tags contains 'model--AOP388' -%}
             {%- assign ss_pilot_hoodie = true -%}
           {%- endif -%}
           {%- if ss_pilot_hoodie or ss_panel_form -%}

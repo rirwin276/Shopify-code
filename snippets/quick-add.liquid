@@ -61,12 +61,16 @@
   endcapture
   assign ss_booth_lock_value = ss_booth_lock_value | strip
   assign ss_needs_product_page = false
-  if product.tags contains 'stella-sage-3978' and product.tags contains 'model--AOP388'
+  assign ss_panel_store = false
+  if product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f'
+    assign ss_panel_store = true
+  endif
+  if ss_panel_store and product.tags contains 'model--AOP388'
     assign ss_print = product.metafields.custom.aop_design.value
     if ss_print.front.letter.mode == 'name' or ss_print.back.letter.mode == 'name' or ss_print.back.letter.mode == 'both' or ss_print.left.letter.mode == 'name' or ss_print.right.letter.mode == 'name'
       assign ss_needs_product_page = true
     endif
-  elsif product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f' and product.tags contains 'model--AOP458'
+  elsif ss_panel_store
     assign ss_print = product.metafields.custom.aop_design.value
     if ss_print.panelStudio != blank
       assign ss_panels = 'left,right,front,back,leftSide,rightSide,frontLeft,frontRight,backLeft,backRight' | split: ','

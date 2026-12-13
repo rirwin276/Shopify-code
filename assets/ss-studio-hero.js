@@ -9,8 +9,46 @@
   const jobs = new WeakMap();
   const cache = new Map();
 
+  // Printful 39165 has a fixed front camera across all colors. The large
+  // gray shadow joins the bill on both sides and can be darker than the
+  // fabric. Trace this pose in 1000px photo coordinates, preserving the
+  // mesh, white panels and enclosed print even on a dark storefront.
+  let capMask;
+  function truckerFront(pixels,size) {
+    const shade=(x,y)=>{
+      const i=4*(Math.round(y*size/1000)*size+Math.round(x*size/1000));
+      return Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+    };
+    // A new camera or crop should go through the regular detector.
+    if (shade(500,80)<248 || shade(500,910)<248 ||
+        shade(90,530)<240 || shade(915,530)<240 ||
+        shade(500,812)>220 || shade(500,117)>249) return;
+    if (!capMask) {
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=1000;
+      const ctx=canvas.getContext('2d');
+      if (!ctx) return;
+      const path=new Path2D(
+        'M471 130 C470 102 524 104 523 130 '+
+        'C606 138 722 157 774 204 Q818 242 838 332 '+
+        'C852 393 865 486 879 553 Q882 565 850 578 '+
+        'C848 636 846 692 839 731 Q829 810 762 814 '+
+        'C708 818 597 786 502 787 C405 788 302 821 231 818 '+
+        'C161 815 151 756 149 658 L147 589 Q120 581 124 565 '+
+        'C148 452 155 377 180 301 C196 245 205 219 241 199 '+
+        'C295 161 392 137 471 130 Z');
+      // Leave the white JPEG fringe outside the mask at card resolution.
+      ctx.translate(500,470);
+      ctx.scale(.991,.991);
+      ctx.translate(-500,-470);
+      ctx.fill(path);
+      capMask='url("'+canvas.toDataURL('image/png')+'")';
+    }
+    return capMask;
+  }
+
   // Build an alpha mask only. No color blending or changes to the photo.
-  function silhouette(img) {
+  function silhouette(img,trucker) {
     const size = 480, total = size * size;
     if (!img.naturalWidth || img.naturalWidth !== img.naturalHeight) return;
     const canvas = document.createElement('canvas');
@@ -31,6 +69,10 @@
       if (pixels[j+3] < 250) return;
       region[i] = Math.min(pixels[j],pixels[j+1],pixels[j+2]) < 252 ? 1 : 0;
       if (region[i] && (i<size || i>=total-size || i%size===0 || i%size===size-1)) return;
+    }
+    if (trucker) {
+      const mask=truckerFront(pixels,size);
+      if (mask) return mask;
     }
     // A second, tighter pass on darker garments excludes compression noise.
     // Estimate fabric tone from the center panel, away from the white field.
@@ -141,13 +183,14 @@
     if (!src) return reset(img);
     const url = new URL(src,document.baseURI);
     const file=url.pathname.split('/').pop();
+    const trucker=img.hasAttribute('data-ss-trucker') || /(?:^|[_-])(?:hat)?39165[_-]front(?:[_-]|\.)/i.test(file);
     const numbered=/^aop\d+-/i.test(file);
     // The gallery contract is aop<catalog id>-<design hash>-1. New
     // catalog IDs get the same checks without adding another product list.
     const first=/^aop\d+-[a-f0-9]{24}-1(?:_[a-f0-9-]+)*\.(?:jpe?g|webp|png|avif)$/i.test(file);
     const label=(img.alt||'').trim();
     if (/lifestyle|on.model|_back_/i.test(file) || /lifestyle|\bmodels?\b|\bback view\b/i.test(label)) return reset(img);
-    if (numbered ? !first : !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
+    if (numbered ? !first : !trucker && !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
     if (jobs.get(img)===src) return;
     // A swatch keeps the same product and pose. Leave the last mask in place
     // until the replacement is ready, even while the new photo is loading.
@@ -169,7 +212,7 @@
       const run=()=>{
         if (!valid()) return;
         try {
-          const result=silhouette(source);
+          const result=silhouette(source,trucker);
           if (cache.size>=36) cache.delete(cache.keys().next().value);
           cache.set(src,result);
           apply(result);

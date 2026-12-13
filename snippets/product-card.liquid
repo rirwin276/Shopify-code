@@ -91,6 +91,7 @@
           {%- if p.featured_media -%}
             <img src="{{ p.featured_media | image_url: width: 600 }}"
                  class="ss-shirt-img ss-img-primary"
+                 {% if p.tags contains 'model--39165' %}data-ss-trucker{% endif %}
                  loading="lazy"
                  width="{{ media_width }}"
                  height="{{ media_height }}"
