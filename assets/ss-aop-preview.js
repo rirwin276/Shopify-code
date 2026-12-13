@@ -256,45 +256,72 @@
     letter(ctx,{...t,x:0,y:0},name,digits,tile);
     ctx.restore();
   }
+  // Use the same calibrated projection for the gallery, form and enlarged view.
+  // The hood covers the top of the back print in the supplier's rear photo.
+  function drawHoodie(ctx,layer,pose){
+    const [x,y,sx,sy,a]=pose;
+    const {side,t,name,digits,tile}=layer;
+    ctx.save();ctx.scale(400/460,400/460);
+    if(side==='back'){
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(149,0);ctx.lineTo(149,62);
+      ctx.bezierCurveTo(183,81,210,113,230,113);
+      ctx.bezierCurveTo(253,113,278,81,314,62);
+      ctx.lineTo(314,0);ctx.lineTo(460,0);ctx.lineTo(460,460);ctx.lineTo(0,460);ctx.clip();
+    }
+    ctx.translate(x,y);ctx.rotate(a);ctx.scale(sx,sy);
+    ctx.translate(-50,['front','back'].includes(side)?-37:-41);
+    ctx.globalAlpha=.97;
+    letter(ctx,t,name,digits,tile);ctx.restore();
+  }
   function galleryLayers(box,alt){
     return Array.from(box.querySelectorAll('ss-aop-preview'),p=>p.photoLayer)
-      .filter(l=>l?.pose?.[0]===alt&&(l.name||l.digits));
+      .filter(l=>l&&(l.name||l.digits)&&(l.hoodie?views[alt]?.[l.side]:l.pose?.[0]===alt));
+  }
+  function drawLayers(ctx,alt,layers){
+    for(const l of layers){
+      if(l.hoodie)drawHoodie(ctx,l,views[alt][l.side]);
+      else drawOnProduct(ctx,l);
+    }
   }
   function productGallery(box,signal){
     const section=box.closest('.shopify-section, dialog')||box.closest('main');
     if(!section)return;
     const photos=new Map();
-    let frame;
     const render=()=>{
-      frame=0;
       const gallery=section.querySelector('media-gallery');
       for(const [img,c] of photos)if(!gallery?.contains(img)){c.remove();photos.delete(img);}
       if(!gallery)return;
-      const images=gallery.querySelectorAll('.product-media > img.product-media__image');
-      for(const img of images){
+      for(const img of gallery.querySelectorAll('.product-media > img.product-media__image')){
         const layers=galleryLayers(box,img.alt);
         let c=photos.get(img);
-        if(!layers.length){if(c)c.hidden=true;continue;}
+        if(!layers.length){
+          if(c){c.hidden=true;c.removeAttribute('aria-label');}
+          continue;
+        }
+        const label=layers.map(l=>l.label).join(', ');
+        if(c&&!c.hidden&&c.getAttribute('aria-label')===label)continue;
         if(!c){
-          c=canvas(1000,1000);c.className='ss-aop-ink';c.role='img';
+          const size=layers[0].hoodie?1080:1000;
+          c=canvas(size,size);c.className='ss-aop-ink';c.role='img';
           const fit=getComputedStyle(img);
           c.style.objectFit=fit.objectFit;c.style.objectPosition=fit.objectPosition;
           img.parentElement.classList.add('ss-aop-photo');img.after(c);photos.set(img,c);
         }
-        c.hidden=false;
-        c.setAttribute('aria-label',layers.map(l=>l.label).join(', '));
-        const ctx=c.getContext('2d');ctx.setTransform(2.5,0,0,2.5,0,0);ctx.clearRect(0,0,400,400);
-        layers.forEach(l=>drawOnProduct(ctx,l));
+        const ctx=c.getContext('2d'),scale=c.width/400;
+        ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,400,400);
+        drawLayers(ctx,img.alt,layers);
+        c.hidden=false;c.setAttribute('aria-label',label);
       }
     };
-    const schedule=()=>{if(!frame&&!signal.aborted)frame=requestAnimationFrame(render);};
-    box.addEventListener('ss-preview-change',schedule,{signal});
-    const watch=new MutationObserver(schedule);
+    // Redraw in the input event, before the next paint. Restrict the observer
+    // to replaced photos so changing labels cannot cause another drawing pass.
+    const watch=new MutationObserver(changes=>{
+      if(changes.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>
+          n.matches?.('media-gallery,img')||n.querySelector?.('media-gallery,img'))))render();
+    });
     watch.observe(section,{childList:true,subtree:true});
-    signal.addEventListener('abort',()=>{
-      watch.disconnect();cancelAnimationFrame(frame);photos.forEach(c=>c.remove());
-    },{once:true});
-    schedule();
+    signal.addEventListener('abort',()=>{watch.disconnect();photos.forEach(c=>c.remove());},{once:true});
+    return render;
   }
   // Side photos of a beanie include a model. Use the actual wrap on the
   // folded outline instead of projecting a name onto a person.
@@ -308,28 +335,59 @@
     letter(ctx,layer.t,layer.name,layer.digits,layer.tile);
     ctx.restore();
   }
-  function panelSamples(box,inputs,signal){
-    productGallery(box,signal);
-    const redraw=()=>{
-      const previews=box.querySelectorAll('ss-aop-preview');
-      previews.forEach(p=>p.readFields?.());
-      previews.forEach(p=>p.redraw?.());
-    };
-    const row=document.createElement('div');row.className='ss-hoodie-tabs';
+  function previewControls(box,inputs,signal){
+    const items=Array.from(box.querySelectorAll('ss-aop-preview'));
+    if(!items.length)return ()=>{};
+    const gallery=productGallery(box,signal);
+    const row=document.createElement('div');
+    row.className='ss-hoodie-tabs';row.role='group';row.setAttribute('aria-label','Personalization preview');
     const sample=control('Sample text',()=>refresh(true));
     const base=control('No sample',()=>refresh(false));
-    row.append(sample,base);box.querySelector('ss-hoodie-review').prepend(row);
+    row.append(sample,base);
+    items[0].before(row);
+    let last,focused=false;
+    function redraw(){
+      items.forEach(p=>p.readFields?.());
+      gallery?.();
+      items.forEach(p=>p.redraw?.());
+    }
     function refresh(show){
       const typed=inputs.some(i=>i.value.trim());
-      row.hidden=typed;
-      row.style.display=typed?'none':'';
+      row.hidden=typed;row.style.display=typed?'none':'';
       box.toggleAttribute('data-examples',show&&!typed);
       sample.setAttribute('aria-pressed',String(show));
       base.setAttribute('aria-pressed',String(!show));
       redraw();
     }
-    refresh(true);
-    return ()=>refresh(false);
+    box.addEventListener('ss-show-photo',e=>{
+      select(e.target);
+      e.target.productImage?.()?.closest('media-gallery')?.scrollIntoView({
+        block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+      });
+    },{signal});
+    function select(p){
+      const media=p?.productImage?.()?.closest('media-gallery');
+      const slide=p?.productImage?.()?.closest('slideshow-slide');
+      if(!media||!slide)return;
+      const index=Array.from(media.querySelectorAll('slideshow-slide')).indexOf(slide);
+      if(index>=0&&media.slideshow?.current!==index)media.slideshow?.select?.(index,undefined,{animate:false});
+    }
+    box.addEventListener('ss-preview-ready',()=>{
+      redraw();
+      if(!focused&&items.length===1){
+        focused=true;
+        customElements.whenDefined('media-gallery').then(()=>requestAnimationFrame(()=>{
+          if(!signal.aborted&&!last)select(items[0]);
+        }));
+      }
+    },{signal});
+    signal.addEventListener('abort',()=>row.remove(),{once:true});
+    refresh(!inputs.some(i=>i.value.trim()));
+    return input=>{
+      const next=items.find(p=>p.owns?.(input));
+      if(next&&next!==last)select(next);
+      last=next;refresh(false);
+    };
   }
   function paint(c,side,t,art,tile,name,number,large) {
     const d=c.getContext('2d'), [x,y,w,h]=boxes[side];
@@ -374,130 +432,6 @@
     b.type='button'; b.textContent=label; b.onclick=fn;
     return b;
   };
-  function hoodiePhotos(box,inputs,signal) {
-    const section=box.closest('.shopify-section, dialog')||box.closest('main');
-    if(!section) return ()=>{};
-    const layers=Array.from(box.querySelectorAll('ss-aop-preview'),el=>{
-      const side=el.dataset.panel,t=JSON.parse(el.dataset.letter);
-      const input=inputs.find(i=>i.name==='properties['+titles[side]+' name]');
-      const num=side==='back'?inputs.find(i=>i.name==='properties[Back number]'):null;
-      return {side,t,input,num};
-    }).filter(l=>l.input);
-    if(!layers.length) return ()=>{};
-    let gallery,photos=[],mode='sample',lastField,inkReady=false,focusView=false;
-    const hasEntry=()=>inputs.some(i=>i.value.trim());
-    const row=document.createElement('div');
-    row.className='ss-hoodie-tabs';row.role='group';row.setAttribute('aria-label','Hoodie preview');
-    const sample=control('Sample names',()=>{
-      mode=hasEntry()?'typed':'sample';draw();
-      const active=gallery?.slideshow?.current;
-      if(Number.isInteger(active)&&!gallery.querySelectorAll('slideshow-slide')[active]?.querySelector('.ss-aop-ink:not([hidden])')) selectView(lastField);
-    });
-    const plain=control(layers.some(l=>l.num)?'Base hoodie':'Without names',()=>{mode='plain';draw();});
-    row.append(sample,plain);
-    const jump=control('View on hoodie',()=>{
-      mode=hasEntry()?'typed':'sample';
-      draw();
-      selectView(lastField);
-      gallery?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    });
-    jump.className='ss-hoodie-view';
-    function selectView(input){
-      let side=layers.find(l=>input && (l.input===input||l.num===input))?.side;
-      if(mode==='typed'){
-        const filled=layers.filter(l=>l.input.value.trim()||l.num?.value.trim());
-        if(!filled.some(l=>l.side===side))side=filled[0]?.side;
-        if(['left','right'].includes(side)&&filled.filter(l=>['left','right'].includes(l.side)).length===2)side='front';
-      }
-      const photo=photos.find(p=>side?(p.map[side] && (!['left','right'].includes(side)||Object.keys(p.map).length===1)):layers.some(l=>p.map[l.side]));
-      if(!photo) return;
-      const slide=photo.img.closest('slideshow-slide');
-      const index=Array.from(gallery.querySelectorAll('slideshow-slide')).indexOf(slide);
-      if(index>=0) gallery.slideshow?.select?.(index,undefined,{animate:false});
-    }
-    function draw(){
-      const typed=hasEntry();
-      sample.textContent=typed?'Your preview':layers.some(l=>l.num)?'Sample lettering':'Sample names';
-      sample.setAttribute('aria-pressed',String(mode!=='plain'));
-      plain.setAttribute('aria-pressed',String(mode==='plain'));
-      photos.forEach(({c,map,img})=>{
-        const ctx=c.getContext('2d');
-        ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
-        const shown=[];
-        for(const l of layers){
-          const pose=map[l.side];
-          if(!pose||!l.ready||mode==='plain') continue;
-          // Example strings are drawn only, never stored in inputs or order data.
-          const name=mode==='sample'?'SMITH':l.input.value.trim();
-          const number=mode==='sample'&&l.num?'07':l.num?.value.trim()||'';
-          if(!name&&!number) continue;
-          const [x,y,sx,sy,a]=pose;
-          ctx.save();ctx.scale(c.width/460,c.height/460);
-          if(l.side==='back'){
-            // Occlude high lettering under the folded hood on the rear photo.
-            ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(149,0);ctx.lineTo(149,62);
-            ctx.bezierCurveTo(183,81,210,113,230,113);
-            ctx.bezierCurveTo(253,113,278,81,314,62);
-            ctx.lineTo(314,0);ctx.lineTo(460,0);ctx.lineTo(460,460);ctx.lineTo(0,460);ctx.clip();
-          }
-          ctx.translate(x,y);ctx.rotate(a);ctx.scale(sx,sy);
-          ctx.translate(-50,['front','back'].includes(l.side)?-37:-41);
-          ctx.globalAlpha=.97;
-          letter(ctx,l.t,name,number,l.tile);
-          ctx.restore();shown.push(titles[l.side]+' '+[name,number].join(' ').trim());
-        }
-        c.hidden=!shown.length;
-        if(shown.length) c.setAttribute('aria-label',(mode==='sample'?'Sample. ':'')+shown.join(', '));
-      });
-    }
-    function syncGallery(){
-      const next=section.querySelector('media-gallery');
-      if(next===gallery)return;
-      gallery=next;
-      photos=[];
-      if(!gallery)return;
-      gallery.querySelectorAll('.product-media > img.product-media__image').forEach(img=>{
-        const map=views[img.alt];
-        if(!map||!layers.some(l=>map[l.side]))return;
-        const c=canvas(1080,1080);c.className='ss-aop-ink';c.role='img';
-        const fit=getComputedStyle(img);
-        c.style.objectFit=fit.objectFit;c.style.objectPosition=fit.objectPosition;
-        img.parentElement.classList.add('ss-aop-photo');
-        img.after(c);photos.push({img,c,map});
-      });
-      if(!photos.length)return;
-      gallery.prepend(row);
-      box.querySelector('ss-hoodie-review').prepend(jump);
-      row.hidden=jump.hidden=!inkReady;
-      draw();
-      if(!focusView&&layers.length===1&&layers[0].side==='back'){
-        focusView=true;
-        customElements.whenDefined('media-gallery').then(()=>requestAnimationFrame(()=>selectView()));
-      }
-    }
-    syncGallery();
-    const changes=new MutationObserver(syncGallery);
-    changes.observe(section,{childList:true,subtree:true});
-    signal.addEventListener('abort',()=>{
-      changes.disconnect();row.remove();jump.remove();photos.forEach(({c})=>c.remove());
-    },{once:true});
-    layers.forEach(async l=>{
-      try{
-        const camo=l.t.fill==='duck'?1:l.t.fill==='woodland'?6:0;
-        [l.tile]=await Promise.all([camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,font(l.t.font||'anton'),loadDesign(l.t)]);
-        if(signal.aborted)return;
-        l.ready=inkReady=true;
-        row.hidden=jump.hidden=false;draw();
-      } catch { /* Leave the original photo if the approved font is unavailable. */ }
-    });
-    mode=hasEntry()?'typed':'sample';
-    return input=>{
-      lastField=input;
-      mode=hasEntry()?'typed':'plain';
-      draw();
-    };
-  }
-
   class HoodieReview extends HTMLElement {
     connectedCallback(){
       queueMicrotask(()=>{
@@ -578,7 +512,7 @@
         watch.observe(form,{childList:true,subtree:true});
         signal.addEventListener('abort',()=>watch.disconnect(),{once:true});
         gate();payments();
-        const update=box.dataset.panelModel?panelSamples(box,inputs,signal):hoodiePhotos(box,inputs,signal);
+        const update=previewControls(box,inputs,signal);
         for(const i of inputs){
           const changed=()=>{approved='';gate();update(i);};
           i.addEventListener('input',changed,{signal});
@@ -600,12 +534,14 @@
         if(!this.isConnected || this.mounted) return;
         const box=this.closest('fieldset'), side=this.dataset.panel;
         const panel=!!box?.dataset.panelModel;
+        const hoodie=box?.hasAttribute('data-ss-hoodie');
         if(!box?.dataset.previewBase || (!panel&&!Object.hasOwn(boxes,side))) return;
         const key=panel?this.dataset.title:titles[side];
         const field=box.querySelector('input[name="properties['+key+' name]"]');
         const number=panel||side==='back'?box.querySelector('input[name="properties['+key+' number]"]'):null;
         if(!field&&!number) return;
         this.mounted=true;
+        this.owns=input=>!!input&&(input===field||input===number);
         const button=document.createElement('button');
         button.className='ss-panel-open'; button.type='button';
         button.setAttribute('aria-label','Enlarge '+key.toLowerCase()+' preview');
@@ -618,35 +554,40 @@
         dialog.querySelector('button').onclick=()=>dialog.close();
         dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
         dialog.querySelector('p').before(big);
+        const galleryLink=control('View in gallery',()=>{
+          dialog.close();
+          this.dispatchEvent(new Event('ss-show-photo',{bubbles:true}));
+        });
+        galleryLink.className='ss-hoodie-view';
         this.replaceChildren(button,dialog);
-        let art,tile,t,pose,photo,folded,detail=false;
+        let art,tile,t,pose,photo,folded,detail=false,ready=false;
+        const section=box.closest('.shopify-section, dialog')||box.closest('main');
+        this.productImage=()=>pose&&Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]).find(i=>i.alt===pose[0]);
         const toggle=control('Show close-up',()=>{
           detail=!detail;
           toggle.textContent=detail?'Show full product':'Show close-up';
           toggle.setAttribute('aria-pressed',String(detail));redraw();
         });
-        toggle.className='ss-hoodie-view';
-        toggle.style.cssText='min-height:36px;padding:6px 10px;margin:6px auto 10px;width:auto;font-size:13px';
+        toggle.className='ss-hoodie-view';toggle.setAttribute('aria-pressed','false');
+        toggle.style.cssText='min-height:44px;padding:6px 10px;margin:6px auto 10px;width:auto;font-size:13px';
         const whole=(c,layer)=>{
-          c.width=c.height=c===big?1200:800;
-          const ctx=c.getContext('2d');ctx.scale(c.width/400,c.width/400);
+          const size=c===big?1200:800;
+          if(c.width!==size||c.height!==size)c.width=c.height=size;
+          const ctx=c.getContext('2d');ctx.setTransform(size/400,0,0,size/400,0,0);ctx.clearRect(0,0,400,400);
           if(folded){foldedSide(ctx,side,art,layer);return;}
           ctx.drawImage(photo,0,0,400,400);
-          for(const l of galleryLayers(box,pose[0]))drawOnProduct(ctx,l);
+          drawLayers(ctx,pose[0],galleryLayers(box,pose[0]));
         };
         const readFields=()=>{
-          const example=panel&&box.hasAttribute('data-examples');
+          const example=box.hasAttribute('data-examples');
           const name=example&&field?'SMITH':field?.value.trim()||'';
           const digits=example&&number?'07':number?.value.trim()||'';
           const words=[name,digits].filter(Boolean).join(' ');
-          return this.photoLayer={pose,t,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
+          return this.photoLayer={pose,side,hoodie,t,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
         };
         const redraw=()=>{
-          if(!art&&!photo) return;
-          const {name,digits,words}=readFields();
-          if(panel){
-            this.dispatchEvent(new Event('ss-preview-change',{bubbles:true}));
-          }
+          if(!ready)return;
+          const {name,digits,words}=this.photoLayer;
           for(const c of dialog.open?[mini,big]:[mini]) {
             if((photo||folded)&&!detail)whole(c,this.photoLayer);
             else if(panel)panelDetail(c,art,t,tile,name,digits,c===big,box.dataset.panelModel);
@@ -662,8 +603,13 @@
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
             const camo=t.fill==='duck'?1:t.fill==='woodland'?6:0;
             pose=panel?cameraFor(box.dataset.panelModel,side,t):null;
-            const section=box.closest('.shopify-section, dialog')||box.closest('main');
-            const img=pose&&Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]).find(i=>i.alt===pose[0]);
+            if(hoodie){
+              const candidates=Object.keys(views).filter(alt=>views[alt][side]);
+              const images=Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]);
+              const alt=candidates.reverse().find(key=>images.some(i=>i.alt===key));
+              if(alt)pose=[alt];
+            }
+            const img=this.productImage();
             const url=img?.currentSrc||img?.src;
             folded=box.dataset.panelModel==='AOP458'&&side.endsWith('Side');
             // Do not hold up the gallery while the high-resolution print
@@ -673,38 +619,31 @@
               camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,
               url?image(url).catch(()=>null):null,font(t.font||'anton'),loadDesign(t)]);
             if(!photo)art=await crop;
+            if(photo)dialog.append(galleryLink);
             if(!photo&&!art)throw Error('Image unavailable');
             if(photo||folded)crop.then(part=>{
               if(part&&this.isConnected){art=part;button.after(toggle);}
             });
-            if(panel){
-              button.style.aspectRatio='auto';
-              // All layers on the same view must update after the last field changes.
-              requestAnimationFrame(()=>box.querySelectorAll('ss-aop-preview').forEach(el=>el.redraw?.()));
-            }
-            redraw();
+            button.style.aspectRatio='auto';
+            ready=true;
+            readFields();
+            if(box.querySelector('ss-hoodie-review'))this.dispatchEvent(new Event('ss-preview-ready',{bubbles:true}));
+            else redraw();
             button.innerHTML='<span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg></span>';
             button.setAttribute('aria-label','Enlarge '+key.toLowerCase()+' preview');
             button.prepend(mini);
             button.onclick=()=>{dialog.showModal(); redraw();};
           } catch {
             button.style.aspectRatio='auto';
-            art=photo=null;toggle.remove();
+            ready=false;this.photoLayer=null;art=photo=null;toggle.remove();
             button.textContent='Preview unavailable · Tap to retry';
             button.setAttribute('aria-label','Retry '+key.toLowerCase()+' preview');
             button.onclick=load;
           }
           button.disabled=false;
         };
-        for(const input of [field,number].filter(Boolean)) {
-          if(!panel){
-            input.addEventListener('input',redraw);
-            input.addEventListener('change',redraw);
-          }
-        }
         this.redraw=redraw;
-        this.readFields=()=>{if(photo||art)readFields();};
-        (field||number).form?.addEventListener('reset',()=>requestAnimationFrame(redraw));
+        this.readFields=()=>{if(ready)readFields();};
         load();
       });
     }
