@@ -60,6 +60,40 @@
     return c;
   }
   // Same visible glyph bounds, stroke, direction, and name/number slots as lettering.py.
+  // Layout coordinates are fractions of the approved square print area.
+  function jerseyLayout(ctx,t,name,number,size,line){
+    if(t.mode!=='both'||!t.layout)return false;
+    if(!name||!number){
+      line(name||number,0,size,size*(name?.20:.90),!!name);
+    }else if(t.layout==='arch'){
+      const scale=ctx.getTransform();
+      const px=Math.min(2048,Math.max(256,Math.ceil(size*Math.hypot(scale.a,scale.b))));
+      const surface=canvas(px,Math.ceil(.24*px)),g=surface.getContext('2d');
+      g.translate(px/2,surface.height/2);g.scale(px/size,px/size);
+      line(name,0,size,size*.15,true,g);
+      const arch=canvas(px,surface.height+Math.ceil(.11*px)),d=arch.getContext('2d');
+      for(let i=0;i<px;i++){
+        const u=2*(i+.5)/px-1;
+        d.drawImage(surface,i,0,1,surface.height,i,Math.round(.10*px*u*u+.005*px),1,surface.height);
+      }
+      const h=arch.height*size/px;
+      ctx.drawImage(arch,-size/2,-size*.35-h/2,size,h);
+      line(number,size*.14,size*.94,size*.66);
+    }else if(t.layout==='big'){
+      line(name,-size*.405,size,size*.105,true);
+      line(number,size*.088,size,size*.805,false,ctx,.775);
+    }else if(t.layout==='rail'){
+      ctx.save();ctx.translate(-size*.39,0);ctx.rotate(-Math.PI/2);
+      line(name,0,size*.94,size*.17);ctx.restore();
+      ctx.save();ctx.translate(size*.11,0);line(number,0,size*.74,size*.94,false,ctx,.82);ctx.restore();
+    }else if(t.layout==='split'){
+      ctx.save();ctx.beginPath();
+      for(const y of [-.5,.115])ctx.rect(-size/2,y*size,size,size*.385);
+      ctx.clip();line(number,0,size,size*.94,false,ctx,.79);ctx.restore();
+      line(name,0,size,size*.17,true);
+    }else return false;
+    return true;
+  }
   function letter(ctx,t,name,number,tile) {
     const size=t.size, both=t.mode==='both';
     const [r,g,b]=t.color.slice(1).match(/../g).map(v=>parseInt(v,16));
@@ -67,7 +101,8 @@
     ctx.save();
     ctx.translate(t.x,t.y);
     if(t.direction==='up'||t.direction==='down') ctx.rotate(t.direction==='up'?-Math.PI/2:Math.PI/2);
-    function line(text,cy,w,h,header=false) {
+    const target=ctx;
+    function line(text,cy,w,h,header=false,ctx=target,minHeight=0) {
       if (!text) return;
       const art=designs?.[t.finish],framed=header&&art?.marks.length;
       if(framed)w*=.65;
@@ -85,6 +120,10 @@
         const stroke=edge==='none'?0:11;
         const high=t.height10/4/Math.max(1,height+stroke);
         ctx.scale(Math.min(w/Math.max(1,width+stroke),high*(t.widthPct||100)/100),high);
+      }else if(minHeight){
+        const [iw,ih,maximum]=[width,height,w];
+        const scale=Math.max(k,minHeight*size/Math.max(1,ih));
+        ctx.scale(Math.min(scale,.96*maximum/Math.max(1,iw+(edge==='none'?0:11))),scale);
       }else ctx.scale(k,k);
       ctx.lineJoin='round'; ctx.lineWidth=11;
       if(t.fill==='none') {
@@ -107,6 +146,7 @@
       }
       ctx.restore();
     }
+    if(jerseyLayout(ctx,t,name,number,size,line)){ctx.restore();return;}
     if(t.mode==='number'){line(number,0,size,size*.8);ctx.restore();return;}
     line(name,both?-size*.39:0,size,size*.18,both);
     if(both) line(number,size*.12,size*.94,size*.72);

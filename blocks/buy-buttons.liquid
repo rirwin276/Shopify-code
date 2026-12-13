@@ -184,8 +184,8 @@
                     {% endif %}
                     <div class="ss-panel-fields">
                       {% if ss_line.mode != 'number' %}
-                        <label>Name
-                          <input name="properties[{{ ss_area | escape }} name]" aria-label="{{ ss_area | escape }} name"{% if ss_line.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
+                        <label>{% if ss_area contains 'sleeve' %}Name or player number{% else %}Name{% endif %}
+                          <input name="properties[{{ ss_area | escape }} name]" aria-label="{{ ss_area | escape }} name{% if ss_area contains 'sleeve' %} or player number{% endif %}"{% if ss_line.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
                             placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
                         </label>
                       {% endif %}
@@ -228,7 +228,7 @@
               </label>
             {% endif %}
             {% if aop_left == 'name' or aop_right == 'name' %}
-              <p>{% if ss_preview_key != blank %}Left and right as worn. Tap a sleeve to enlarge.{% else %}Left and right are from the wearer's perspective.{% endif %}</p>
+              <p>{% if ss_preview_key != blank %}Enter a name or number on each sleeve, like #12 and #27. Left and right are as worn.{% else %}Left and right are from the wearer's perspective.{% endif %}</p>
               {% assign aop_sides = 'left,right' | split: ',' %}
               {% for aop_side in aop_sides %}
                 {% if aop_design[aop_side].letter.mode == 'name' %}
@@ -236,7 +236,7 @@
                   {% if ss_preview_key != blank %}
                     <ss-aop-preview data-panel="{{ aop_side }}" data-letter="{{ aop_design[aop_side].letter | json | escape }}"></ss-aop-preview>
                   {% endif %}
-                  <label>{{ aop_label }}{% if ss_pilot_hoodie and aop_design[aop_side].letter.required %} · Required{% endif %}
+                  <label>{{ aop_label }} or player number{% if ss_pilot_hoodie and aop_design[aop_side].letter.required %} · Required{% endif %}
                     <input name="properties[{{ aop_label }}]"{% if ss_pilot_hoodie and aop_design[aop_side].letter.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
                       placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers and basic punctuation">
                   </label>
