@@ -213,16 +213,34 @@
   };
   function cameraFor(model,side,t){
     if(model==='AOP189'||model==='AOP322'){
-      const kids=model==='AOP322',left=side==='left',sign=left?1:-1;
-      const axis=kids?50:left?47.3:52.7;
-      // A leg is a single wrap. Show the chosen leg as worn, with the
-      // outer seam turned slightly toward the viewer for readability.
-      const rear=(t.x-axis)*sign>8;
-      const signOnPhoto=rear?-sign:sign;
-      const center=200+signOnPhoto*((kids?49:41)+(t.y-32)*.22);
-      const shift=Math.max(-15,Math.min(15,(t.x-axis)*1.45));
+      // Measured on 400px Printful front/back views with a grid on both
+      // production wraps. Normalize to the leg at the left of each photo.
+      const kids=model==='AOP322',left=side==='left';
+      const frontX=left?100-t.x:t.x;
+      const rear=frontX<54;
+      const mirrored=left!==rear;
+      const u=rear?100-frontX:frontX;
+      const rows=[20,33,45,60,75,86];
+      const reference=rear?50:66;
+      const xs=rear?(kids?[122.7,119.7,115.8,110.4,107.7,106.3]:[144.9,137.7,134.8,134.8,134.8,134.8])
+        :(kids?[149.2,146,142.4,139.5,137.3,136.3]:[149.8,149.5,148.2,149.7,152.5,154.7]);
+      const ys=rear?(kids?[57,117,170.2,235.6,301.6,349.9]:[59.5,116.9,169.8,234.2,298.8,346.2])
+        :(kids?[56,113.7,167.5,234.2,301,349.8]:[56.2,112.3,165.2,231.4,297.7,346.5]);
+      let i=0;
+      while(i<rows.length-2&&t.y>rows[i+1])i++;
+      const lerp=a=>a[i]+(a[i+1]-a[i])*(t.y-rows[i])/(rows[i+1]-rows[i]);
+      const k=kids?2.61:2.5;
+      const x=lerp(xs)+(u-reference)*k;
+      const y=lerp(ys);
+      // A wide design can wrap around the outer seam. Keep it readable
+      // in the photo and offer the complete flat print in the close-up.
+      const center=lerp(xs)+(rear?(kids?12:8):1)*k;
+      const span=Math.max(0,(kids?43:38)-Math.max(0,t.y-39)*.4);
+      const scale=Math.min(k,2*span/t.size);
+      const travel=Math.max(0,span-t.size*scale/2);
+      const shown=Math.max(center-travel,Math.min(center+travel,x));
       return [(kids?'Kids leggings':'Leggings')+(rear?', back view':', front view'),
-        center+shift,18+3.65*t.y,kids?2.06:1.88,3.65,t.x,t.y,-signOnPhoto*.055];
+        mirrored?400-shown:shown,y,scale,4.4,t.x,t.y,0];
     }
     const pose=cameraMap[model]?.[side];
     if(model==='AOP458'&&side==='back'&&t.x>50)return [...pose.slice(0,5),95,36,0];
