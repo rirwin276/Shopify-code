@@ -252,11 +252,14 @@
     {% if request.page_type == 'page' %}
       {% assign ss_page_prefix = page.handle | split: '-' | first %}
       {% if page.handle == 'admin-powers' or page.handle == 'private-storefronts' or ss_page_prefix == 'storefront' or ss_page_prefix == 'request' %}
-    {{ 'ss-request-form-v2.css' | asset_url | stylesheet_tag }}
-    {{ 'ss-request-form-v2-hotfix.css' | asset_url | stylesheet_tag }}
-    {{ 'ss-request-form-v2-compact.css' | asset_url | stylesheet_tag }}
-    <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
+        {{ 'ss-request-form-v2.css' | asset_url | stylesheet_tag }}
+        {{ 'ss-request-form-v2-hotfix.css' | asset_url | stylesheet_tag }}
+        {{ 'ss-request-form-v2-compact.css' | asset_url | stylesheet_tag }}
+        <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
       {% endif %}
+    {% elsif request.page_type == 'index' and customer == nil %}
+      {% comment %}Guest showcase uses the same-tab logo transfer helper bundled here.{% endcomment %}
+      <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
     {% endif %}
 
     {%- comment -%} SS mobile dashboard onboarding scroll hotfix {%- endcomment -%}
