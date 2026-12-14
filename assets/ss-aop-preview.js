@@ -249,14 +249,29 @@
       const lerp=a=>a[i]+(a[i+1]-a[i])*(t.y-rows[i])/(rows[i+1]-rows[i]);
       const k=kids?2.61:2.5;
       const x=lerp(xs)+(u-reference)*k;
-      const y=lerp(ys);
-      // A wide design can wrap around the outer seam. Keep it readable
-      // in the photo and offer the complete flat print in the close-up.
-      const center=lerp(xs)+(rear?(kids?12:8):1)*k;
-      const span=Math.max(0,(kids?43:38)-Math.max(0,t.y-39)*.4);
-      const scale=Math.min(k,2*span/t.size);
-      const travel=Math.max(0,span-t.size*scale/2);
-      const shown=Math.max(center-travel,Math.min(center+travel,x));
+      // This is the projection on the 400-unit ghost photo only. The
+      // flat preview and the order must retain the original coordinates.
+      // Conservative outer and inner edges across both leg silhouettes
+      // at waist, hip, thigh, knee, calf and hem, including the outline.
+      const rowsPx=[20,60,125,155,210,270,330,375];
+      const outer=kids?[130,124,119,118,114,113,110,109]:[136,130,126,126,126,126,129,131];
+      const inner=kids?[197,197,197,197,190,178,170,165]:[197,197,197,194,182,171,162,158];
+      const edgeAt=(edge,py)=>{
+        let n=0;
+        while(n<rowsPx.length-2&&py>rowsPx[n+1])n++;
+        const f=(py-rowsPx[n])/(rowsPx[n+1]-rowsPx[n]);
+        return edge[n]+f*(edge[n+1]-edge[n]);
+      };
+      // Bound the complete ink box, not only its center. Both edges of
+      // a tapered leg can move within a single name-and-number block.
+      const height=t.mode==='name'?.22:t.mode==='number'?.84:1.1;
+      const half=Math.min(40,t.size*k*.5)*height;
+      const y=Math.max(20+half,Math.min(375-half,lerp(ys)));
+      const lo=Math.max(edgeAt(outer,y-half),edgeAt(outer,y+half));
+      const hi=edgeAt(inner,y+half);
+      const scale=Math.min(k,(hi-lo)/t.size);
+      const radius=t.size*scale/2;
+      const shown=Math.max(lo+radius,Math.min(hi-radius,x));
       return [(kids?'Kids leggings':'Leggings')+(rear?', back view':', front view'),
         mirrored?400-shown:shown,y,scale,4.4,t.x,t.y,0];
     }
