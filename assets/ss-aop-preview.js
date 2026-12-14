@@ -189,6 +189,12 @@
   // the reference point, pixels per percent of the panel and rotation.
   // X/Y travel differ on a rectangular sheet. Glyphs always use one scale.
   const cameraMap={
+    AOP261:{
+      front:["Women's all-over T-shirt, front view",202,194,3.23,3.91,50,50,0],
+      back:["Women's all-over T-shirt, back view",202,194,3.15,3.90,50,50,0],
+      left:["Women's all-over T-shirt, left sleeve profile",289,108,1.63,1.34,50,50,-.14],
+      right:["Women's all-over T-shirt, right sleeve profile",110,116,1.94,1.46,50,50,.06]
+    },
     AOP257:{
       front:['All-over T-shirt, front view',200,210,2.70,3.78,50,55,0],
       back:['All-over T-shirt, back view',199,200,2.80,3.82,50,50,0],
@@ -245,6 +251,11 @@
         mirrored?400-shown:shown,y,scale,4.4,t.x,t.y,0];
     }
     const pose=cameraMap[model]?.[side];
+    if(model==='AOP261'&&(side==='left'||side==='right')){
+      // Travel along the same angled axes as the sleeve in the cropped photo.
+      const [label,x,y,k,h,ox,oy,a]=pose,dx=(t.x-ox)*k,dy=(t.y-oy)*h;
+      return [label,x+dx*Math.cos(a)-dy*Math.sin(a),y+dx*Math.sin(a)+dy*Math.cos(a),k,h,t.x,t.y,a];
+    }
     if(model==='AOP458'&&side==='back'&&t.x>50)return [...pose.slice(0,5),95,36,0];
     return pose;
   }

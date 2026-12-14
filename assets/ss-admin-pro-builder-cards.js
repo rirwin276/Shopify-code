@@ -568,11 +568,18 @@
           pricing:[{price:'$' + data.hoodie_price}], builderUrl:route + storeQuery + '&product=hoodie'
         });
         if (data.tee_price) pilotCards.push({
-          id: 'aop257', name: 'All-over T-shirt', badge: 'All-over print',
+          id: 'aop257', name: 'Men’s all-over T-shirt', badge: 'All-over print',
           categories: ['shirts'], personalize: false, fixedPrice: true,
           hint: 'Front, back and both sleeves', sizes: 'S–XL',
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/tee-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.tee_price}], builderUrl: route + storeQuery + '&product=tee'
+        });
+        if (data.womenstee_price) pilotCards.push({
+          id: 'aop261', name: 'Women’s all-over T-shirt', badge: 'All-over print',
+          categories: ['shirts'], personalize: false, fixedPrice: true,
+          hint: 'Front, back and both sleeves', sizes: 'XS–2XL',
+          gallery: [RAILWAY + '/admin/product-lab/all-over-bag/womenstee-card.webp'],
+          pricing: [{price: '$' + data.womenstee_price}], builderUrl: route + storeQuery + '&product=womenstee'
         });
         if (data.trunks_price) pilotCards.push({
           id: 'aop571', name: 'Recycled swim trunks', badge: 'All-over print',
@@ -588,11 +595,11 @@
           item.example = true;
           if (!item.categories.includes('aop')) item.categories.push('aop');
           if (item.id === 'aop458') {item.categories.push('personalized');item.hint='One pattern · Four artwork locations';}
-          if (item.id === 'aop257' || item.id === 'aop388') item.categories.push('personalized');
+          if (item.id === 'aop257' || item.id === 'aop261' || item.id === 'aop388') item.categories.push('personalized');
           item.gallery = [example];
           item.badge = 'Design example';
           if (item.id === 'aop262') item.hint = 'Design the front and back separately';
-          if (item.id === 'aop257' || item.id === 'aop388') item.hint = 'Mix sleeve patterns · Optional back name or number';
+          if (item.id === 'aop257' || item.id === 'aop261' || item.id === 'aop388') item.hint = 'Mix sleeve patterns · Optional back name or number';
         });
         if (marker.hasAttribute('data-builder-only')) {
           injectStyles();
@@ -1196,7 +1203,7 @@
       media.style.background='#fff';
       img.style.cssText='object-fit:contain;box-sizing:border-box;padding:35px 6px 6px!important;background:white!important';
       img.alt = b.name + ' design example';
-    } else if(/^aop(257|262|388|458|571)$/.test(b.id)){
+    } else if(/^aop(257|261|262|388|458|571)$/.test(b.id)){
       img.style.objectFit = 'contain';
       img.style.objectPosition = 'center';
     }
