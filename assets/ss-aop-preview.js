@@ -94,6 +94,16 @@
     }else return false;
     return true;
   }
+  function letteringTile(fill){
+    const root='/apps/ss/pro-builder-assets/';
+    if(fill==='duck'||fill==='woodland')return root+'designs/file/camo_duck_'+(fill==='duck'?1:6)+'.png';
+    const match=/^camo_(regular|blue|pink|snow|duck_[1-8]|frozen_tree)(?:@(bold|drip|double))?$/.exec(fill);
+    if(!match)return null;
+    const [,name,style]=match;
+    if(style==='drip'||style==='double')return root+'common/camo/'+style+'/'+name+'.png';
+    if(name==='frozen_tree')return root+'common/camo/plain/frozen_tree.png';
+    return root+'designs/file/camo_'+name+'.png';
+  }
   function letter(ctx,t,name,number,tile) {
     const size=t.size, both=t.mode==='both';
     const [r,g,b]=t.color.slice(1).match(/../g).map(v=>parseInt(v,16));
@@ -141,7 +151,7 @@
         ctx.fillStyle=art&&!framed?jerseyInk(ctx,t,edge,width,height,art):t.color;
         if(tile) {
           const pattern=ctx.createPattern(tile,'repeat');
-          pattern.setTransform(new DOMMatrix().translate(-width/2-5.5,-height/2-5.5).scale(.4*size/k/tile.width));
+          pattern.setTransform(new DOMMatrix().translate(-width/2-5.5,-height/2-5.5).scale((t.fill?.startsWith('camo_')?(t.fill.includes('@')?.5:1/4.5):.4)*size/k/tile.width));
           ctx.fillStyle=pattern;
         }
         ctx.fillText(text,x,y);
@@ -614,7 +624,7 @@
             t=JSON.parse(this.dataset.letter);
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
-            const camo=t.fill==='duck'?1:t.fill==='woodland'?6:0;
+            const camo=letteringTile(t.fill);
             pose=panel?cameraFor(box.dataset.panelModel,side,t):null;
             if(hoodie){
               const candidates=Object.keys(views).filter(alt=>views[alt][side]);
@@ -629,7 +639,7 @@
             // sheet is being decoded for a close-up.
             const crop=image(box.dataset.previewBase+side+'.jpg?v=1').catch(()=>null);
             [tile,photo]=await Promise.all([
-              camo?image('/apps/ss/pro-builder-assets/designs/file/camo_duck_'+camo+'.png'):null,
+              camo?image(camo):null,
               url?image(url).catch(()=>null):null,font(t.font||'anton'),loadDesign(t)]);
             if(!photo)art=await crop;
             if(photo)dialog.append(galleryLink);

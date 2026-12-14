@@ -219,6 +219,32 @@
     if (data.state === 'ready' || data.state === 'problem') apRevealEditor();
   });
 
+  // The active editor uses the same signed, store-scoped route as All-Over Print.
+  window.addEventListener('message', async function(event) {
+    var data=event.data, port=event.ports[0];
+    if(!port || !data || data.type!=='pb:lettering-preset' || !apEditorIframe ||
+       event.source!==apEditorIframe.contentWindow || !_apEditorOpenId ||
+       event.origin!==_apEditorSrcOrigin || event.origin!=='https://printfulautomation-production.up.railway.app') return;
+    try {
+      if(!SSAP.shopHandle || data.store!==SSAP.shopHandle || SSAP.isProspectDemo ||
+         SSAP.isOutreachDemo || SSAP.isBoothDemo || !/^\/editor\//.test(new URL(apEditorIframe.src).pathname)){
+        port.postMessage({status:403});return;
+      }
+      var change=data.change, options={cache:'no-store',signal:AbortSignal.timeout?.(10000)};
+      if(change!==undefined){
+        if(!change?.pro || typeof change.pro.font!=='string' || typeof change.pro.color!=='string'){
+          port.postMessage({status:422});return;
+        }
+        options.method='POST';options.headers={'Content-Type':'application/json'};
+        options.body=JSON.stringify({rev:change.rev,pro:{font:change.pro.font,color:change.pro.color}});
+      }
+      var response=await fetch('/apps/ss/admin/product-lab/all-over-bag/lettering-preset?store='+
+        encodeURIComponent(SSAP.shopHandle),options);
+      port.postMessage({status:response.status,value:response.ok?await response.json():null});
+    }catch(_){port.postMessage({status:503});}
+    finally{port.close();}
+  });
+
   function apOpenEditorModal(url) {
     if (!apEditorOverlay || !apEditorIframe) {
       // Modal DOM missing — fall back to new tab so the user isn't stuck
