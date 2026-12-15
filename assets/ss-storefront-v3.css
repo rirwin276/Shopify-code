@@ -83,37 +83,22 @@
  #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-card-shell .ss-swatch-select{width:28px;height:28px;padding:2px}
 }
 
-/* The mark itself remains sharp. Light moves behind the image; no blur,
-   brightness filters or scaling a low-resolution intermediate bitmap. */
-/* Animation is applied to a separate motion layer. The logo's fitted
-   geometry stays constant throughout every entrance. */
+/* The Arena sequence uses a transparent, transient canvas inside the same
+   fitted stage as the source logo. Motion-only fallback for canvas failures. */
 @keyframes ss-v3-arena {
-  0% { transform:none; animation-timing-function:cubic-bezier(.28,0,.45,1) }
-  9% { transform:translate(-1.2%,1%) scale(.924) rotate(-1.3deg); animation-timing-function:cubic-bezier(.22,.08,.16,1) }
-  23% { transform:scale(1.068); animation-timing-function:cubic-bezier(.27,0,.23,1) }
-  47% { transform:scale(1.019); animation-timing-function:ease-out }
-  100% { transform:none }
+  0%, 100% {transform:none}
+  12% {transform:scale(.78) rotate(-6deg)}
+  28% {transform:scale(1.055) rotate(1deg)}
+  45% {transform:scale(.92)}
+  68% {transform:scale(1.03)}
 }
-/* The two tapered jersey stripes open behind the mark on the forward beat.
-   Scale from the center so the tips stay within the logo stage on phones. */
-@keyframes ss-v3-arena-wing {
-  0%, 9% { opacity:0; transform:scaleX(calc(var(--ss-wing) * .28)) }
-  19% { opacity:.9; transform:scaleX(calc(var(--ss-wing) * .94)) }
-  31% { opacity:.72; transform:scaleX(var(--ss-wing)) }
-  56%, 100% { opacity:0; transform:translateX(calc(var(--ss-wing) * 6%)) scaleX(calc(var(--ss-wing) * .94)) }
+.ps-v3 .ss-arena-stage,.ps-v3 .ss-arena-replay{
+ position:absolute!important;display:block;box-sizing:border-box;left:0;top:0;width:100%!important;height:100%!important;
+ border:0;margin:0;padding:0;box-shadow:none;background:none;pointer-events:none;z-index:4;
 }
-@keyframes ss-v3-arena-rim {
-  0%, 10% { opacity:0; transform:scale(.78) }
-  23% { opacity:1; transform:scale(1.03) }
-  58%, 100% { opacity:0; transform:scale(1.15) }
-}
-@keyframes ss-v3-arena-beam {
-  0% { opacity:0; transform:translateX(-36%) }
-  16% { opacity:.32 }
-  46% { opacity:.49 }
-  78% { opacity:.28 }
-  100% { opacity:0; transform:translateX(36%) }
-}
+.ps-v3 .ss-arena-replay{display:none;cursor:pointer;z-index:5;color:inherit;border-radius:6px;touch-action:manipulation}
+.ps-v3 .ss-arena-replay:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.ps-v3 .ss-arena-replay::before,.ps-v3 .ss-arena-replay::after{display:none!important}
 @keyframes ss-v3-studio {
   0%, 100% { transform:none }
   38% { transform:translateY(-1.35%) scale(1.035) }
@@ -127,28 +112,8 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-art-motion { animation:ss-v3-arena 4s linear both }
-  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-sweep {
-    inset:0!important;
-    background:linear-gradient(117deg,transparent 27%,var(--ss-entrance-glow) 48%,var(--ss-entrance-accent) 49%,transparent 63%)!important;
-    animation:ss-v3-arena-beam 4s cubic-bezier(.32,0,.26,1) both;
-  }
-  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-pulse { animation:ss-v3-pulse 2.8s .2s ease-out both }
-  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-ring:not(.ps-v3-ring-two)::before {
-    content:""; position:absolute; top:-1px; right:-1px; bottom:-1px; left:-1px; border:2px solid var(--ss-team-secondary);
-    border-radius:50%; box-shadow:0 0 12px var(--ss-entrance-accent),inset 0 0 12px var(--ss-entrance-accent);
-    -webkit-mask-image:linear-gradient(90deg,#000,transparent 28% 72%,#000);
-    mask-image:linear-gradient(90deg,#000,transparent 28% 72%,#000);
-    animation:ss-v3-arena-rim 4s cubic-bezier(.2,.52,.25,1) both;
-  }
-  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-sparks::before,
-  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-sparks::after {
-    content:""; --ss-wing:1; position:absolute; top:37%; left:50%; width:48%; height:19%;
-    background:linear-gradient(90deg,transparent 12%,var(--ss-entrance-accent) 65%,var(--ss-team-secondary));
-    clip-path:polygon(0 45%,100% 0,94% 25%,0 59%,91% 37%,85% 58%,0 70%);
-    transform-origin:left center;
-    animation:ss-v3-arena-wing 4s cubic-bezier(.24,.35,.18,1) both;
-  }
-  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-sparks::before { --ss-wing:-1 }
+  .ps-v3[data-ss-arena="playing"] .ps-v3-art-motion { animation:none!important;opacity:0 }
+  .ps-v3[data-animation="arena"] .ss-arena-replay { display:block;pointer-events:auto }
   .ps-v3.ss-v3-playing[data-animation="studio"] .ps-v3-art-motion { animation:ss-v3-studio 4s ease-in-out both }
   .ps-v3.ss-v3-playing[data-animation="studio"] .ps-v3-logo-pulse { animation:ss-v3-studio-light 4s ease-in-out both }
 }
