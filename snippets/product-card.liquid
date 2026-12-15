@@ -93,6 +93,9 @@
                  class="ss-shirt-img ss-img-primary"
                  {% if p.tags contains 'model--39165' %}data-ss-trucker{% endif %}
                  {% if p.tags contains 'model--WINDBREAKER' %}data-ss-windbreaker{% endif %}
+                 {% if p.tags contains 'model--UNDERARMOUR' %}data-ss-cut="polo"
+                 {% elsif p.tags contains 'model--EC8000' %}data-ss-cut="tote"
+                 {% elsif p.tags contains 'model--CCSB0' %}data-ss-cut="sling"{% endif %}
                  loading="lazy"
                  width="{{ media_width }}"
                  height="{{ media_height }}"

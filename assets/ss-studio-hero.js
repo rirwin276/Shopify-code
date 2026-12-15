@@ -77,6 +77,44 @@
     ctx.restore();
   }
 
+  // Fixed Printful front poses in 600px card coordinates. Check for
+  // fabric and empty space on both sides of the contour before using it.
+  // White polo highlights and the sling's cast shadow defeat color keying.
+  function catalogFront(ctx,pose,size,pixels) {
+    const tone=(x,y)=>{
+      const i=4*(Math.floor(y*size/600)*size+Math.floor(x*size/600));
+      return Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+    };
+    let path;
+    if (pose==='sling' && tone(297,95)<248 && tone(302,210)<248 &&
+        tone(467,290)<249 && tone(230,435)<248 && tone(409,310)>245 &&
+        tone(170,390)>250 && tone(270,90)>250 && tone(394,493)<239) {
+      path='M285 54 Q287 44 293 43 L339 36 Q345 35 349 48 L424 177 L423 181 '+
+        'L450 226 L496 285 L488 292 C506 334 527 377 521 426 '+
+        'Q516 457 492 482 Q460 515 377 497 Q375 521 352 528 '+
+        'Q340 539 303 536 L305 560 Q299 564 294 560 L295 545 L287 536 '+
+        'Q210 527 204 470 Q197 383 205 313 Q208 260 277 256 '+
+        'L278 237 L275 232 L282 215 L276 210 L273 168 L276 160 L281 157 '+
+        'Q279 88 285 54 Z M325 107 L326 155 Q336 192 325 212 L331 222 '+
+        'L331 238 L325 253 Q374 261 379 282 Q387 305 379 470 '+
+        'C414 492 468 503 481 484 Q513 426 484 370 '+
+        'L384 199 L381 199 L370 178 Z';
+    } else if (pose==='polo' && tone(300,53)<245 && tone(300,12)>251 &&
+        tone(139,221)<250 && tone(476,211)<250 && tone(188,530)<250 &&
+        tone(140,423)>251 && tone(451,435)>251 && tone(300,588)>251) {
+      path='M256 25 Q302 19 347 24 L370 57 L461 98 Q473 104 484 131 '+
+        'L548 251 L474 292 L455 293 Q446 278 431 267 '+
+        'C432 370 428 381 431 450 Q435 509 431 579 L161 578 '+
+        'L166 389 L168 270 Q148 284 143 294 L53 249 L119 123 '+
+        'Q129 103 145 96 L231 58 Z';
+    }
+    if (!path) return;
+    ctx.clearRect(0,0,size,size);
+    ctx.scale(size/600,size/600);
+    ctx.fill(new Path2D(path),'evenodd');
+    return 'url("'+ctx.canvas.toDataURL('image/png')+'")';
+  }
+
   // Build an alpha mask only. No color blending or changes to the photo.
   function silhouette(img,trucker,pose) {
     const size = 480, total = size * size;
@@ -99,6 +137,10 @@
       if (pixels[j+3] < 250) return;
       region[i] = Math.min(pixels[j],pixels[j+1],pixels[j+2]) < 252 ? 1 : 0;
       if (region[i] && (i<size || i>=total-size || i%size===0 || i%size===size-1)) return;
+    }
+    if (pose==='sling' || pose==='polo') {
+      const mask=catalogFront(ctx,pose,size,pixels);
+      if (mask) return mask;
     }
     if (trucker) {
       const mask=truckerFront(pixels,size);
@@ -143,6 +185,15 @@
     // The NL6733 front also has two enclosed openings between its straps.
     // Only clear a matching pair above the print, well away from the neck label.
     let openings=0;
+    // Clear only the enclosed handle opening above the EC8000 print.
+    if (pose==='tote') {
+      const n=fill(100*size+240,0,4);
+      if (n>12000 && n<20000 && queue.subarray(0,n).every(i=>
+          i>=32*size && i<180*size && Math.abs(i%size-240)<69)) {
+        openings+=n;
+        for (let i=0;i<n;i++) region[queue[i]]=2;
+      }
+    }
     if (/__NL6733_front__/i.test(img.src)) {
       const holes=[];
       for (const x of [194,286]) {
@@ -219,13 +270,15 @@
     const url = new URL(src,document.baseURI);
     const file=url.pathname.split('/').pop();
     const trucker=img.hasAttribute('data-ss-trucker') || /(?:^|[_-])(?:hat)?39165[_-]front(?:[_-]|\.)/i.test(file);
+    const cut=img.getAttribute('data-ss-cut');
+    const chest=cut==='polo' && /_chest_left_dtf_/i.test(file);
     const numbered=/^aop\d+-/i.test(file);
     // The gallery contract is aop<catalog id>-<design hash>-1. New
     // catalog IDs get the same checks without adding another product list.
     const first=/^aop\d+-[a-f0-9]{24}-1(?:_[a-f0-9-]+)*\.(?:jpe?g|webp|png|avif)$/i.test(file);
     const label=(img.alt||'').trim();
     if (/lifestyle|on.model|_back_/i.test(file) || /lifestyle|\bmodels?\b|\bback view\b/i.test(label)) return reset(img);
-    if (numbered ? !first : !trucker && !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
+    if (numbered ? !first : !trucker && !chest && !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
     if (jobs.get(img)===src) return;
     // A swatch keeps the same product and pose. Leave the last mask in place
     // until the replacement is ready, even while the new photo is loading.
@@ -242,7 +295,7 @@
       img.style.setProperty('--ss-silhouette',result);
       img.closest('.ss-image-stage').dataset.ssTone='ready';
     }
-    const pose=first&&/^aop458-/i.test(file)?'beanie':img.hasAttribute('data-ss-windbreaker')?'jacket':'';
+    const pose=first&&/^aop458-/i.test(file)?'beanie':img.hasAttribute('data-ss-windbreaker')?'jacket':cut||'';
     const key=pose+'|'+src;
     if (cache.has(key)) return apply(cache.get(key));
     function process(source) {
