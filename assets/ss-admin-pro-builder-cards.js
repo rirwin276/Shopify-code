@@ -553,6 +553,13 @@
           gallery:[RAILWAY + '/admin/product-lab/all-over-bag/beanie-card.webp?v=charcoal8'],
           pricing:[{price:'$' + data.beanie_price}], builderUrl:route + storeQuery + '&product=beanie'
         });
+        if (data.headband_price) pilotCards.push({
+          id:'aop545', name:'All-over print headband', badge:'All-over print',
+          categories:['accessories','aop'], personalize:false, fixedPrice:true, sizes:'M, L',
+          hint:'One wrap · Sizes M and L',
+          gallery:['https://files.cdn.printful.com/o/upload/product-catalog-img/e2/e27e7c277d9e21d1c66bca5be286bada_l'],
+          pricing:[{price:'$' + data.headband_price}], builderUrl:route + storeQuery + '&product=headband'
+        });
         if (data.blanket_price) pilotCards.push({
           id:'aop711', name:'Sherpa blanket', badge:'All-over print',
           categories:['accessories'], personalize:false, fixedPrice:false, sizes:'37 × 57, 50 × 60, 60 × 80 in',
@@ -590,10 +597,10 @@
         });
         if (beanieOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop458';});
         pilotCards.forEach(function (item) {
+          if (!item.categories.includes('aop')) item.categories.push('aop');
           var example = marker.getAttribute('data-' + item.id);
           if (!example) return;
           item.example = true;
-          if (!item.categories.includes('aop')) item.categories.push('aop');
           if (item.id === 'aop458') {item.categories.push('personalized');item.hint='One pattern · Four artwork locations';}
           if (item.id === 'aop257' || item.id === 'aop261' || item.id === 'aop388') item.categories.push('personalized');
           item.gallery = [example];
@@ -1203,7 +1210,7 @@
       media.style.background='#fff';
       img.style.cssText='object-fit:contain;box-sizing:border-box;padding:35px 6px 6px!important;background:white!important';
       img.alt = b.name + ' design example';
-    } else if(/^aop(257|261|262|388|458|571)$/.test(b.id)){
+    } else if(/^aop(257|261|262|388|458|545|571)$/.test(b.id)){
       img.style.objectFit = 'contain';
       img.style.objectPosition = 'center';
     }
