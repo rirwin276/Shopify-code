@@ -1,6 +1,6 @@
 {%- comment -%}
-  JSON only. This is a bounded set of shortcuts, never a replacement for the
-  dashboard or the access checks on collection, product and admin pages.
+  One preview per live store for the signed-in home. Never send management URLs,
+  pending stores or unrelated products from smart collections to this view.
   Use only explicit store tags. No platform-wide, invitation or demo access.
 {%- endcomment -%}
 {%- liquid
@@ -49,7 +49,6 @@
 
   assign handles = admins | append: members | split: '|' | uniq
   assign live = ''
-  assign waiting = ''
   assign lookups = 0
   assign feeds = 0
 -%}
@@ -58,7 +57,7 @@
     if key == blank
       continue
     endif
-    if lookups >= 20
+    if lookups >= 20 or feeds >= 10
       break
     endif
     assign lookups = lookups | plus: 1
@@ -97,6 +96,9 @@
     if entry.locked.value == true or labels contains 'status:locked'
       assign status = 'locked'
     endif
+    if status != 'live'
+      continue
+    endif
     assign token = '|' | append: key | append: '|'
     assign role = 'member'
     if admins contains token
@@ -106,108 +108,63 @@
     if store_collection.handle != blank and store_collection.handle != key
       continue
     endif
-    if status == 'live' and store_collection == blank
+    if store_collection == blank
       continue
     endif
     assign name = entry.name.value | default: entry.name | default: store_collection.title | strip
     if name == blank
       assign name = key | replace: '-', ' ' | capitalize
     endif
-    assign logo = ''
-    assign mark = entry.logo.value | default: entry.logo
-    if mark.width or mark.preview_image.width
-      assign logo = mark | image_url: width: 420
-    else
-      assign fallback = entry.logo_url.value | default: entry.logo_url | strip
-      assign host = fallback | split: '/' | slice: 0, 3 | join: '/'
-      if host == 'https://cdn.shopify.com' or host == '//cdn.shopify.com'
-        assign logo = fallback
-      endif
-    endif
-
-    assign url = ''
-    assign admin_url = ''
     assign pilot = ''
-    assign count = nil
-    assign art = ''
-    assign items = ''
-    if status == 'live'
-      assign url = routes.collections_url | append: '/' | append: key
-      assign count = store_collection.products_count
-      if role == 'admin'
-        assign admin_url = '/pages/admin-powers?shop=' | append: key
-        capture access
-          render 'ss-all-over-print-pilot', shop_handle: key, is_admin_for_shop: true, is_prospect_demo_candidate: false, is_outreach_demo: false
-        endcapture
-        if access contains 'data-beanie-only'
-          assign pilot = 'beanie'
-        elsif access contains 'apAllOverPrintPilot'
-          assign pilot = 'full'
-        endif
+    if role == 'admin'
+      capture access
+        render 'ss-all-over-print-pilot', shop_handle: key, is_admin_for_shop: true, is_prospect_demo_candidate: false, is_outreach_demo: false
+      endcapture
+      if access contains 'data-beanie-only'
+        assign pilot = 'beanie'
+      elsif access contains 'apAllOverPrintPilot'
+        assign pilot = 'full'
       endif
     endif
+    assign count = store_collection.products_count
+    assign feeds = feeds | plus: 1
   -%}
-  {%- if status == 'live' and feeds < 6 -%}
-    {%- assign feeds = feeds | plus: 1 -%}
-    {%- comment -%}
-      Smart collections can also contain generic sports apparel. Only show this
-      store's published, tagged products. Keep the small collection path cheap.
-    {%- endcomment -%}
-    {%- if count > 50 -%}
-      {%- paginate store_collection.products by 250 -%}
-        {%- assign newest = store_collection.products | sort: 'published_at' | reverse -%}
-      {%- endpaginate -%}
-    {%- else -%}
+  {%- if count > 50 -%}
+    {%- paginate store_collection.products by 250 -%}
       {%- assign newest = store_collection.products | sort: 'published_at' | reverse -%}
-    {%- endif -%}
-    {%- assign item_count = 0 -%}
-    {%- capture items -%}
-      {%- for item in newest -%}
-        {%- liquid
-          unless item.available and item.published_at and item.featured_image.width and item.tags contains key
-            continue
-          endunless
-          if item.tags contains 'ss-preview-hidden' or item.tags contains 'ss-incomplete-mockups' or item.tags contains 'hidden'
-            continue
-          endif
-          if item.url == blank or item.title == blank
-            continue
-          endif
-          assign published = item.published_at | date: '%s' | plus: 0
-          if published <= 0
-            continue
-          endif
-          assign image = item.featured_image | image_url: width: 600
-          if art == blank
-            assign art = image
-          endif
-          assign item_url = item.url | split: '?' | first | append: '?shop=' | append: key
-          if item_count > 0
-            echo ','
-          endif
-        -%}
-        {"title":{{ item.title | json }},"url":{{ item_url | json }},"image":{{ image | json }},"published":{{ published }},"price":{{ item.price | money | strip_html | json }}}
-        {%- assign item_count = item_count | plus: 1 -%}
-        {%- if item_count >= 4 -%}{%- break -%}{%- endif -%}
-      {%- endfor -%}
-    {%- endcapture -%}
-    {%- if art == blank and store_collection.image.width -%}
-      {%- assign art = store_collection.image | image_url: width: 600 -%}
-    {%- endif -%}
+    {%- endpaginate -%}
+  {%- else -%}
+    {%- assign newest = store_collection.products | sort: 'published_at' | reverse -%}
   {%- endif -%}
-  {%- capture row -%}
-    {"handle":{{ key | json }},"name":{{ name | json }},"logo":{{ logo | json }},"role":{{ role | json }},"status":{{ status | json }},"count":{{ count | json }},"url":{{ url | json }},"adminUrl":{{ admin_url | json }},"pilot":{{ pilot | json }},"art":{{ art | json }},"items":[{{ items }}]}
+  {%- capture items -%}
+    {%- for item in newest -%}
+      {%- liquid
+        unless item.available and item.published_at and item.featured_image.width and item.tags contains key
+          continue
+        endunless
+        if item.tags contains 'ss-preview-hidden' or item.tags contains 'ss-incomplete-mockups' or item.tags contains 'hidden'
+          continue
+        endif
+        if item.url == blank or item.title == blank
+          continue
+        endif
+        assign published = item.published_at | date: '%s' | plus: 0
+        if published <= 0
+          continue
+        endif
+        assign image = item.featured_image | image_url: width: 192
+      -%}
+      {"title":{{ item.title | json }},"image":{{ image | json }},"published":{{ published }}}
+      {%- break -%}
+    {%- endfor -%}
   {%- endcapture -%}
-  {%- liquid
-    if status == 'live'
-      assign live = live | append: row | append: ','
-    else
-      assign waiting = waiting | append: row | append: ','
-    endif
-  -%}
+  {%- capture row -%}
+    {"handle":{{ key | json }},"name":{{ name | json }},"role":{{ role | json }},"status":"live","pilot":{{ pilot | json }},"items":[{{ items }}]}
+  {%- endcapture -%}
+  {%- assign live = live | append: row | append: ',' -%}
 {%- endfor -%}
 {%- liquid
-  assign records = live | append: waiting
+  assign records = live
   assign length = records.size | minus: 1
   if length > 0
     assign records = records | slice: 0, length

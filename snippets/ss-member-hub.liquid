@@ -7,102 +7,37 @@
     assign dashboard = section.settings.dashboard_url | default: '/pages/portal'
     assign start = section.settings.request_url | default: '/pages/request-storefront-form'
     assign first = customer.first_name | strip
-    capture shortcuts
-      render 'ss-member-stores'
-    endcapture
-    assign shortcuts = shortcuts | strip
   -%}
   {{ 'ss-member-hub.css' | asset_url | stylesheet_tag }}
   <section class="smh" data-member-hub aria-labelledby="smh-heading">
-    <svg width="0" height="0" aria-hidden="true" focusable="false" class="smh-symbols" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="smh-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-      <symbol id="smh-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
-      <symbol id="smh-next" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
-      <symbol id="smh-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
-      <symbol id="smh-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.2 2.2c-1.2.8-1.6 1.2-1.6 2.5M12 17v.1"/></symbol>
-      <symbol id="smh-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-    </svg>
     <div class="smh-bound">
       <header class="smh-top">
         <h1 id="smh-heading">Welcome back{% if first != blank %}, {{ first | escape }}{% endif %}.</h1>
-        <nav class="smh-primary" aria-label="Store shortcuts">
-          <a data-dashboard class="smh-btn smh-gold" href="{{ dashboard | escape }}" data-ss-do-not-rewrite-auth="true">
-            <svg aria-hidden="true"><use href="#smh-grid"/></svg>My dashboard
+        <nav aria-label="Store shortcuts">
+          <a data-dashboard href="{{ dashboard | escape }}" data-ss-do-not-rewrite-auth="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            Dashboard
           </a>
-          <a data-start class="smh-btn" href="{{ start | escape }}">
-            <svg aria-hidden="true"><use href="#smh-plus"/></svg>Start a new store
+          <a data-start href="{{ start | escape }}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path d="M4 12h16M12 4v16"/></svg>
+            Build a store
           </a>
         </nav>
       </header>
-      <div data-switcher class="smh-tabs" role="group" aria-label="Choose a store" hidden></div>
-      <div data-spot class="smh-spot" hidden>
-        <div class="smh-identity">
-          <p class="smh-eyebrow" data-role></p>
-          <h2 data-name></h2>
-          <p class="smh-state" data-state hidden></p>
-          <div class="smh-actions" data-actions></div>
-        </div>
-        <div class="smh-art" data-art aria-hidden="true"></div>
-      </div>
-      <div data-empty class="smh-spot smh-first"{% unless shortcuts == '[]' %} hidden{% endunless %}>
-        <div class="smh-identity">
-          <p class="smh-eyebrow">Your first store</p>
-          <h2>Start with<br>your logo.</h2>
-          <p class="smh-state">We build the store. Your group picks their gear and orders directly.</p>
-          <div class="smh-actions">
-            <a class="smh-btn smh-gold" href="/pages/private-storefronts">See how it works <svg aria-hidden="true"><use href="#smh-next"/></svg></a>
-          </div>
-        </div>
-        <div class="smh-art" aria-hidden="true">
-          <img class="smh-sample" src="{{ 'ss-show-0-02.webp' | asset_url }}" width="440" height="520" loading="lazy" alt="">
-          <img class="smh-hat" src="{{ 'ss-show-0-09.webp' | asset_url }}" width="230" height="180" loading="lazy" alt="">
-        </div>
-      </div>
-      <p class="smh-sr" aria-live="polite" data-notice></p>
-      <section data-recent class="smh-section" aria-labelledby="smh-recent-title" hidden>
-        <div class="smh-section-head">
-          <div><p class="smh-kicker" id="smh-store-label"></p><h2 id="smh-recent-title" data-recency></h2></div>
-          <a data-browse class="smh-link">Shop all <svg aria-hidden="true"><use href="#smh-next"/></svg></a>
-        </div>
-        <div class="smh-gear" data-products></div>
-      </section>
-      <section data-catalog class="smh-section" aria-labelledby="smh-catalog-title" hidden>
-        <div class="smh-section-head">
-          <div><p class="smh-kicker" data-kicker>Stella &amp; Sage</p><h2 id="smh-catalog-title">From the catalog</h2></div>
-          <a class="smh-link" data-all hidden>All products <svg aria-hidden="true"><use href="#smh-next"/></svg></a>
-        </div>
-        <div data-suggestions class="smh-suggestions"></div>
-      </section>
-      <nav class="smh-utility" aria-label="Account and support">
-        <a class="smh-link" href="{{ routes.account_url | escape }}"><svg aria-hidden="true"><use href="#smh-box"/></svg>My orders</a>
-        <a class="smh-link" href="/pages/private-storefronts">How it works</a>
-        <a class="smh-link" href="/pages/support"><svg aria-hidden="true"><use href="#smh-help"/></svg>Support</a>
-      </nav>
+      <h2 id="smh-news">What’s new</h2>
+      <ul data-updates aria-live="polite" aria-labelledby="smh-news" role="list"></ul>
+      <p data-empty hidden>You’re all caught up. New products will appear here.</p>
+      <noscript><p>Open your dashboard to see your stores.</p></noscript>
     </div>
-    <dialog data-ask aria-labelledby="smh-ask-title">
-      <div class="smh-dialog-body">
-        <button type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#smh-close"/></svg></button>
-        <p class="smh-kicker">Product request</p>
-        <h2 id="smh-ask-title">Ask your admin</h2>
-        <p>Edit this message, then share it with the person who runs your store.</p>
-        <textarea rows="4" data-draft aria-label="Message to your store admin"></textarea>
-        <div class="smh-actions">
-          <button data-copy class="smh-btn" type="button">Copy message</button>
-          <button data-share class="smh-btn smh-gold" type="button" hidden>Share</button>
-        </div>
-        <p data-copy-result role="status"></p>
-      </div>
-    </dialog>
-    <script data-stores type="application/json">{{ shortcuts }}</script>
-    {%- comment -%}Versioned public and invitation-only releases. Use the real publication date, never a catalog request timestamp.{%- endcomment -%}
+    <script data-stores type="application/json">{% render 'ss-member-stores' %}</script>
     <script data-releases type="application/json">
       [
         {"id":"aop545","name":"All-over print headband","image":"https://files.cdn.printful.com/o/upload/product-catalog-img/e2/e27e7c277d9e21d1c66bca5be286bada_l","date":"2026-12-15T05:23:16Z","gate":"headband_price"},
         {"id":"aop261","name":"Women’s all-over T-shirt","image":{{ 'ss-aop-261.webp' | asset_url | json }},"date":"2026-12-14T06:50:46Z","gate":"womenstee_price"},
-        {"id":"aop458","name":"All-over print beanie","image":{{ 'ss-aop-458.webp' | asset_url | json }},"date":"2026-12-13T04:41:13Z","gate":"beanie_price"},
-        {"id":"underarmour","type":"Team polo","backup":"https://files.cdn.printful.com/upload/product-catalog-img/fc/fcb1355ef3ceb9a670a9072e5a3c4b96_l","name":"Under Armour performance polo","image":"https://printfulautomation-production.up.railway.app/editor/pro-shirt/underarmour/card-image","date":"2026-09-06"},
-        {"id":"hat39165","type":"Headwear","name":"Foam trucker hat","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/hat39165-front-dtf-hat-black.jpg?v=1783838485"},
-        {"id":"g3719","type":"Sweatshirts","name":"Bella + Canvas pullover hoodie","image":"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/3719_front_editor_background_style22528.png?v=1785820275"}
+        {"id":"aop458","name":"All-over print beanie","image":{{ 'ss-aop-458.webp' | asset_url | json }},"date":"2026-12-13T04:41:13Z","gate":"beanie_price"}
       ]
     </script>
   </section>
