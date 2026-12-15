@@ -60,7 +60,6 @@ body.ap-workspace-page .ss-overlay {
 }
 
 /* Keep the strongest action distinct from navigation, disabled and destructive controls. */
-#MainContent .ss-member-enhanced .ss-command-primary,
 #MainContent .ss-portal .ss-btn-cta:not(.ss-disabled),
 #MainContent .ss-portal .ss-empty-state .ss-btn-primary:not(.ss-disabled),
 #MainContent .ap-workspace-v3 .ap-hero #apBtnShareStore:not(:disabled),
@@ -74,7 +73,6 @@ body.ap-workspace-page .ss-overlay .ss-modal__cta:not(:disabled) {
   font-family: var(--account-type);
   font-weight: 700 !important;
 }
-#MainContent .ss-member-enhanced .ss-command-primary:hover,
 #MainContent .ss-portal .ss-btn-cta:not(.ss-disabled):hover,
 #MainContent .ss-portal .ss-empty-state .ss-btn-primary:not(.ss-disabled):hover,
 #MainContent .ap-workspace-v3 .ap-hero #apBtnShareStore:not(:disabled):hover,
@@ -88,6 +86,27 @@ body.ap-workspace-page .ss-overlay .ss-modal__cta:not(:disabled):hover {
 body.ap-workspace-page .ss-overlay :focus-visible {
   outline: 3px solid #15759c !important;
   outline-offset: 3px !important;
+}
+
+/* The dashboard's original soft gold and navy, shared with signed-in home. */
+#MainContent .ss-member-enhanced .ss-command-primary,
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled) {
+  background: #eddec2 !important;
+  color: #142238 !important;
+  border: 1px solid #ddc18c !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+#MainContent .ss-member-enhanced .ss-command-primary:hover,
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled):hover {
+  background: #e5ce9f !important;
+}
+#MainContent .ss-portal .ss-paged-card .ss-col-controls a.ss-open-btn:not(.ss-disabled) {
+  background: #142238 !important;
+  border-color: #142238 !important;
+  color: white !important;
+  border-radius: 10px !important;
 }
 
 /* Member home. Keep the account actions together without nesting more cards. */
@@ -115,15 +134,25 @@ body.ap-workspace-page .ss-overlay :focus-visible {
 }
 #MainContent .ss-member-enhanced .ss-command-primary {
   max-width: 440px;
+  min-height: 44px;
   gap: 10px;
   grid-template-columns: minmax(0,1fr) auto;
-  padding: 14px 20px;
+  padding: 14px 14px 14px 18px;
   margin-top: 22px;
 }
 #MainContent .ss-member-enhanced .ss-command-primary__icon,
 #MainContent .ss-member-enhanced .ss-command-primary small { display: none !important; }
-#MainContent .ss-member-enhanced .ss-command-primary em { color: #293441; margin-top: 2px; font-size: 13px; font-weight: 400; }
-#MainContent .ss-member-enhanced .ss-command-primary__arrow,
+#MainContent .ss-member-enhanced .ss-command-primary em { color: #26364c; margin-top: 2px; font-size: 13px; font-weight: 400; }
+#MainContent .ss-member-enhanced .ss-command-primary__arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: #142238;
+  color: #eddec2;
+  line-height: 1;
+}
 #MainContent .ss-member-enhanced .ss-command-tile__arrow { color: var(--account-ink); }
 #MainContent .ss-member-enhanced .ss-command-quick {
   padding: 32px 0 32px 24px;
@@ -183,7 +212,7 @@ body.ap-workspace-page .ss-overlay :focus-visible {
   padding: 0 !important;
 }
 #MainContent .ss-portal .ss-paged-card .ss-status-finished { background: none !important; border: 0 !important; }
-#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-open-btn:not(.ss-disabled),
+#MainContent .ss-portal .ss-paged-card .ss-col-controls button.ss-open-btn:not(.ss-disabled),
 #MainContent .ap-workspace-v3 .ap-main-tab-btn.active,
 #MainContent .ap-workspace-v3 .ss-builder-category-tab.is-active {
   color: white !important;
@@ -191,21 +220,15 @@ body.ap-workspace-page .ss-overlay :focus-visible {
   border-color: var(--account-navy) !important;
 }
 
-#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled) {
-  background: var(--account-paper) !important;
-  border-color: #b7b9bc !important;
-}
-
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled) { min-height: 46px !important; }
 #MainContent .ss-portal .ss-store-grid { display: grid; grid-template-columns: minmax(0,1fr); }
 #MainContent .ss-portal .ss-btn-secondary,
 #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-leave-btn,
-#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled),
 #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-open-btn {
   border-radius: 8px !important;
   min-height: 46px !important;
   box-shadow: none !important;
 }
-#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled),
 #MainContent .ss-portal .ss-btn-secondary { color: var(--account-ink) !important; }
 #MainContent .ss-portal .ss-hero-left,
 #MainContent .ss-portal .ss-hero-right,
