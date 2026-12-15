@@ -1,8 +1,10 @@
-/* Signed-in home. Match the storefront's cream canvas and dashboard buttons. */
+/* Signed-in storefront. The two destinations stay in view above a short list of updates. */
 .smh {
   --navy:#142238;
-  --line:#dedcd3;
-  --muted:#4b5b6e;
+  --muted:#536173;
+  --line:#e3dfd5;
+  --gold:#f1ce83;
+  --surface-shadow:0 2px 4px rgba(34,39,43,.025),0 10px 30px rgba(34,39,43,.055);
   background:#faf9f5;
   color:var(--navy);
   width:100%;
@@ -17,57 +19,121 @@
   color:inherit;letter-spacing:normal;text-transform:none;text-wrap:wrap;margin:0;padding:0;max-width:none;
   font:inherit;text-decoration:none;text-align:inherit;min-width:0
 }
-.smh .smh-bound {max-width:910px;margin:0 auto;padding:clamp(34px,5vw,66px) 34px clamp(54px,8vw,104px)}
-.smh .smh-top {display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:46px}
-.smh .smh-top h1 {
-  font:italic 900 clamp(38px,5vw,50px)/1 "SS Barlow",Impact,"Arial Narrow",Arial,sans-serif;
-  color:#0b1c32;letter-spacing:-.017em;text-transform:uppercase;overflow-wrap:anywhere;padding-right:.06em
+.smh .smh-bound {max-width:1024px;margin:0 auto;padding:34px 32px 80px}
+.smh .smh-top {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:#09182a;border-radius:18px;
+  box-shadow:0 2px 4px #07132210,0 12px 26px -10px #07132238;
+  padding:36px 5% 38px
 }
-.smh nav {display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.smh .smh-stitch {
+  position:absolute;z-index:-2;top:0;right:0;width:47%;height:100%;
+  background-size:cover;background-position:72% top;background-repeat:no-repeat
+}
+.smh .smh-top::before {
+  content:"";position:absolute;top:0;bottom:0;left:0;right:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#09182a 53%,rgba(9,24,42,.78) 58%,transparent 78%)
+}
+.smh .smh-top h1 {
+  font:italic 900 clamp(48px,6vw,62px)/.99 "SS Barlow",Impact,"Arial Narrow",Arial,sans-serif;
+  color:#fffaf0;letter-spacing:-.016em;text-transform:uppercase;
+  overflow-wrap:anywhere;width:61%;padding:0 .09em 0 0
+}
+.smh .smh-top h1 span {
+  display:block;font:inherit;color:var(--gold);font-size:1.13em;line-height:1;
+  letter-spacing:inherit;text-transform:inherit;overflow-wrap:anywhere
+}
+.smh .smh-top h1 .smh-long {font-size:.78em;line-height:1.05;margin-top:5px}
+.smh nav {display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:368px;margin-top:24px}
 .smh nav a {
-  display:flex;align-items:center;justify-content:center;min-height:48px;
-  padding:10px 18px;font:700 15px/1.18 Arial,Helvetica,sans-serif;text-decoration:none;
-  color:#fff;background:var(--navy);border:1px solid var(--navy);border-radius:9px;
-  touch-action:manipulation;cursor:pointer
+  display:flex;align-items:center;justify-content:center;min-height:50px;
+  padding:10px 12px;font:700 16px/1.2 Arial,Helvetica,sans-serif;text-decoration:none;
+  color:#fff;background:#162a43;border:1px solid #8695a6;border-radius:9px;
+  box-shadow:0 3px 7px #02091633;touch-action:manipulation;cursor:pointer
 }
 .smh nav a:before,.smh nav a:after {content:none}
 .smh nav svg {display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;flex:none;margin-right:9px}
-.smh nav [data-dashboard] {background:#eddec2;color:var(--navy);border-color:#ddc18c}
-.smh nav a:focus-visible {outline:3px solid #11779f;outline-offset:3px}
+.smh nav [data-dashboard] {background:#edcf92;color:var(--navy);border-color:#f5deb1}
+.smh nav a:focus-visible {outline:3px solid white;outline-offset:4px}
+.smh .smh-news {max-width:864px;margin:38px auto 0}
 .smh h2 {
-  display:flex;align-items:center;font-size:15px;line-height:1.3;font-weight:700;
-  text-transform:uppercase;letter-spacing:.105em;padding-bottom:15px;border-bottom:1px solid var(--line)
+  display:flex;align-items:center;font-size:26px;line-height:1.2;font-weight:750;
+  letter-spacing:-.036em;margin-bottom:18px
 }
-.smh h2:before {content:"";width:25px;height:4px;background:#ebbd5e;transform:skew(-24deg);margin-right:11px}
+.smh h2:before {
+  content:"";width:6px;height:.83em;background:#e6b354;
+  transform:skewX(-19deg);box-shadow:9px 0 #e6b354;margin:0 25px 0 4px
+}
+.smh h2:after {content:"";height:1px;flex:1;background:#dedbd1;margin-left:19px}
 .smh ul {list-style:none}
-.smh li {display:flex;align-items:center;list-style:none;--gutter:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.smh ul:not(:empty),.smh [data-empty] {
+  padding:0 24px;background:#fff;border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--surface-shadow)
+}
+.smh li {display:flex;align-items:center;list-style:none;--gutter:20px;padding:17px 0}
+.smh li+li {border-top:1px solid #eae8e1}
 .smh li:before,.smh li:after {content:none}
-.smh li img {display:block;flex:none;margin-right:var(--gutter);width:64px;height:64px;background:white;object-fit:contain;border-radius:7px}
+.smh li img {
+  display:block;flex:none;margin-right:var(--gutter);width:80px;height:80px;
+  background:#fff;object-fit:contain;border-radius:9px;border:1px solid #ebeae6
+}
 .smh li div {min-width:0;flex:1;overflow-wrap:anywhere}
-.smh li strong {display:block;font-weight:700;font-size:18px;line-height:1.3}
+.smh strong {display:block;font-weight:700;font-size:18px;line-height:1.28;letter-spacing:-.018em}
 .smh p {color:var(--muted);font-size:16px;line-height:1.4;margin-top:4px}
 .smh li time {color:var(--muted);margin-left:var(--gutter);flex:none;font-size:14px;white-space:nowrap}
-.smh [data-empty] {margin:24px 0 0}
+.smh [data-empty] {display:flex;align-items:center;padding:27px 24px}
+.smh [data-empty] svg {flex:none;margin-right:17px;color:#846027}
 @media (hover:hover) {
-  .smh nav a:hover {background:#263b57}
-  .smh nav [data-dashboard]:hover {background:#e5ce9f}
+  .smh nav a:hover {background:#243d5b;border-color:#ced6df}
+  .smh nav [data-dashboard]:hover {background:#f8dda4;border-color:#ffe5b1}
 }
 @media (max-width:800px) {
-  .smh .smh-bound {max-width:620px;padding:30px 20px 60px}
-  .smh .smh-top {display:block;margin-bottom:34px}
-  .smh .smh-top h1 {font-size:clamp(34px,10.5vw,47px);margin-bottom:20px}
-  .smh nav a {font-size:clamp(13px,3.75vw,16px);padding:10px 4px}
+  .smh .smh-bound {padding:22px 22px 60px}
+  .smh .smh-top {padding:30px 4.8%}
+  .smh .smh-top h1 {font-size:6.3vw}
+  .smh nav {max-width:330px;gap:10px;margin-top:21px}
+  .smh nav a {font-size:15px;min-height:48px;padding:10px 4px}
   .smh nav svg {margin-right:7px}
-  .smh h2 {font-size:13px;padding-bottom:13px}
-  .smh li {--gutter:12px;padding:15px 0}
-  .smh li img {width:58px;height:58px}
-  .smh li strong {font-size:16px}
+  .smh .smh-news {margin-top:30px}
+  .smh h2 {font-size:23px;margin-bottom:15px}
+  .smh li {--gutter:16px;padding:16px 0}
+  .smh li img {width:72px;height:72px}
+  .smh strong {font-size:17px}
+  .smh p {font-size:15px}
+}
+@media (max-width:600px) {
+  .smh .smh-bound {padding:0 0 54px}
+  .smh .smh-top {border-radius:0;padding:27px 5% 24px}
+  .smh .smh-stitch {
+    width:64%;height:calc(100% - 63px);max-height:42vw;
+    background-size:auto 100%;background-position:100% 0;
+    -webkit-mask-image:linear-gradient(#000 82%,transparent);
+    mask-image:linear-gradient(#000 82%,transparent)
+  }
+  .smh .smh-top::before {
+    background:linear-gradient(90deg,#09182a 53%,rgba(9,24,42,.8) 58%,transparent 75%)
+  }
+  .smh .smh-top h1 {font-size:9.65vw;width:71%}
+  .smh .smh-top h1 span {font-size:1.26em}
+  .smh .smh-top h1 .smh-long {font-size:.81em}
+  .smh nav {max-width:370px}
+  .smh nav a {font-size:clamp(13px,3.75vw,16px)}
+  .smh .smh-news {margin:28px 4.5% 0}
+  .smh h2 {font-size:22px;margin-bottom:14px}
+  .smh h2:before {width:5px;box-shadow:8px 0 #e6b354;margin-right:21px}
+  .smh ul:not(:empty) {padding:0 14px;border-radius:14px}
+  .smh li {--gutter:12px;padding:14px 0}
+  .smh li img {width:66px;height:66px}
+  .smh strong {font-size:16px}
   .smh p {font-size:14px}
   .smh li time {font-size:12px}
+  .smh [data-empty] {padding:22px 16px}
+  .smh [data-empty] svg {margin-right:12px;width:28px}
 }
 @media (max-width:360px) {
-  .smh .smh-bound {padding-inline:14px}
   .smh nav {gap:8px}
   .smh li {--gutter:9px}
-  .smh li img {width:50px;height:50px}
+  .smh ul:not(:empty) {padding:0 11px}
+  .smh li img {width:54px;height:54px}
+  .smh strong {font-size:15px}
 }
