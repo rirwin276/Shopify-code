@@ -87,6 +87,32 @@
    brightness filters or scaling a low-resolution intermediate bitmap. */
 /* Animation is applied to a separate motion layer. The logo's fitted
    geometry stays constant throughout every entrance. */
+@keyframes ss-v3-arena {
+  0%, 100% { transform:none }
+  11% { transform:scale(.945) rotate(-1.4deg) }
+  30% { transform:scale(1.053) rotate(.75deg) }
+  51% { transform:scale(.993) }
+  74% { transform:scale(1.014) }
+}
+@keyframes ss-v3-studio {
+  0%, 100% { transform:none }
+  38% { transform:translateY(-1.35%) scale(1.035) }
+  70% { transform:translateY(-.45%) scale(1.016) }
+}
+@keyframes ss-v3-studio-light {
+  0% { opacity:0; transform:translateX(-32%) scale(.75) }
+  36% { opacity:.76; transform:translateX(-7%) scale(1.06) }
+  72% { opacity:.4; transform:translateX(19%) scale(.95) }
+  100% { opacity:0; transform:translateX(32%) scale(.75) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-art-motion { animation:ss-v3-arena 4s cubic-bezier(.32,0,.23,1) both }
+  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-sweep { animation:ss-v3-sweep 3.6s .15s cubic-bezier(.22,.52,.24,1) both }
+  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-pulse { animation:ss-v3-pulse 2s .56s ease-out both }
+  .ps-v3.ss-v3-playing[data-animation="arena"] .ps-v3-logo-sparks i { animation:ss-v3-spark 1.65s calc(.81s + var(--spark-delay,0s)) ease-out both }
+  .ps-v3.ss-v3-playing[data-animation="studio"] .ps-v3-art-motion { animation:ss-v3-studio 4s ease-in-out both }
+  .ps-v3.ss-v3-playing[data-animation="studio"] .ps-v3-logo-pulse { animation:ss-v3-studio-light 4s ease-in-out both }
+}
 @keyframes ss-v3-stadium{
  0%{opacity:0;transform:translate(-9%,10%) scale(.42) rotate(-16deg)}
  18%{opacity:1;transform:translate(0,-1%) scale(.83) rotate(-5deg)}

@@ -177,6 +177,25 @@
 {% endunless %}
 {% assign ss_v3_animation = ss_settings.logo_animation | default: 'clean' %}
 {% if template.suffix == 'outreach' and ss_handle == 'clearwater-sharks-3978' and ss_settings.logo_animation == blank %}{% assign ss_v3_animation = 'stadium' %}{% endif %}
+{% liquid
+  assign ss_launch_intro = ''
+  assign ss_launch_job = collection.metafields.custom.ss_intro_v1.value
+  if ss_v3 and ss_launch_job != blank
+    if ss_settings == blank or ss_settings.initial_look_v1 == true
+      if ss_settings.logo_animation == blank or ss_settings.logo_animation == 'stadium'
+        assign ss_v3_animation = 'off'
+        assign ss_launch_intro = 'static'
+        assign ss_launch_prefix = ss_launch_job | slice: 0, 8
+        assign ss_launch_style = collection.metafields.custom.ss_intro_style_v1.value
+        if ss_launch_prefix == 'pending:' and ss_launch_job.size == 40
+          if ss_launch_style == 'arena' or ss_launch_style == 'studio'
+            assign ss_launch_intro = ss_launch_style
+          endif
+        endif
+      endif
+    endif
+  endif
+%}
 {% assign ss_v3_heading = ss_settings.heading_style | default: 'theme' %}
 {% assign ss_v3_columns = ss_settings.grid_columns | default: 4 %}
 {% if ss_v3_columns != 2 and ss_v3_columns != 3 and ss_v3_columns != 4 %}{% assign ss_v3_columns = 4 %}{% endif %}
@@ -198,6 +217,7 @@
   {% if ss_saddle %}data-ss-saddle{% endif %}
   data-theme-v3="{{ ss_v3_theme | escape }}"
   data-logo-animation="{{ ss_v3_animation | escape }}"
+  {% if ss_launch_intro != blank %}data-ss-launch-intro="{{ ss_launch_intro | escape }}"{% endif %}
   data-heading-style="{{ ss_v3_heading | escape }}"
   data-grid-columns="{{ ss_v3_columns }}"
   data-show-benefits="{{ ss_v3_benefits }}"

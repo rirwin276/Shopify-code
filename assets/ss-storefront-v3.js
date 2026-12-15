@@ -19,6 +19,7 @@
   var state=doc.getElementById("ss-private-store-state"),main=doc.getElementById("MainContent");if(!state||state.dataset.v3!=="true"||!main)return;
   var s=normalize(input);
   if(s.theme_v3==="saddle_leather"&&!state.hasAttribute("data-ss-saddle"))s.theme_v3="night";
+  delete state.dataset.ssLaunchIntro;
   state.dataset.themeV3=s.theme_v3;state.dataset.logoAnimation=s.logo_animation;state.dataset.headingStyle=s.heading_style;state.dataset.gridColumns=String(s.grid_columns);
   main.style.setProperty("--ss-team-primary",s.primary_color);main.style.setProperty("--ss-team-secondary",s.secondary_color);main.style.setProperty("--ss-team-primary-text",contrast(s.primary_color));main.style.setProperty("--ss-team-secondary-text",contrast(s.secondary_color));main.style.setProperty("--ss-v3-columns",String(s.grid_columns));
   var welcome=doc.querySelector(".ps-v3 .ps-sub"),benefits=doc.querySelector(".ps-v3-benefits"),announcement=doc.querySelector("[data-ss-v3-announcement]");
@@ -29,7 +30,7 @@
   return s;
  }
  var timers=new WeakMap();
- var durations={stadium:2550,championship:2350,velocity:1750,clean:650};
+ var durations={stadium:2550,championship:2350,velocity:1750,clean:650,arena:4000,studio:4000};
  // A custom canvas has its own first frame, sometimes after the CSS entrance.
  function revealLogo(hero){
   if(hero&&hero.dataset.ssIntro==="pending"&&!hero.matches("[data-team-entry],[data-ss-gold]"))delete hero.dataset.ssIntro;
@@ -37,7 +38,9 @@
  function replay(doc,animation,manual){
   var hero=doc.querySelector(".ps-v3"),state=doc.getElementById("ss-private-store-state");if(!hero||!state)return;
   if(!manual&&hero.dataset.ssIntro==="static")return;
-  var selected=ANIM.includes(animation)?animation:state.dataset.logoAnimation;
+  var launch=!manual&&state.dataset.logoAnimation==="off"&&state.dataset.ssLaunchIntro;
+  if(launch&&launch!=="arena"&&launch!=="studio")return;
+  var selected=launch||(ANIM.includes(animation)?animation:state.dataset.logoAnimation);
   var prior=timers.get(hero);if(prior&&prior.timer)clearTimeout(prior.timer);
   var run={timer:null};timers.set(hero,run);
   hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");hero.dataset.animation=selected||"off";
@@ -51,6 +54,7 @@
   }
   function start(){
    if(timers.get(hero)!==run||!hero.isConnected||hero.dataset.ssIntro==="static")return;
+   if(launch&&(!logo||doc.hidden||state.dataset.ssLaunchIntro!==launch||hero.matches("[data-team-entry],[data-ss-gold]")))return;
    if(logo&&!logo.naturalWidth){revealLogo(hero);return}
    if(manual)hero.classList.add("ss-v3-manual-motion");
    void hero.offsetWidth;
@@ -335,7 +339,7 @@
   try{var ref=new URL(doc.referrer);if(ref.origin===window.location.origin&&/\/products\//.test(ref.pathname))return false}catch(e){}
   var handle=doc.querySelector("[data-ss-store-access][data-ss-store-handle]");
   var key="ss-v3-entrance-seen:"+String(handle?handle.dataset.ssStoreHandle:window.location.pathname)+":"+(state.dataset.templateSuffix==="outreach"?"demo":"live");
-  try{if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,"1")}catch(e){}
+  try{if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,"1")}catch(e){if(state.dataset.ssLaunchIntro)return false}
   return true;
  }
  function scrollBranding(doc){
@@ -365,7 +369,8 @@
    try{var s=JSON.parse(sessionStorage.getItem(demoKey())||"null");if(s)apply(document,s)}catch(e){}
   }
   var hero=document.querySelector(".ps-v3"),img=hero&&hero.querySelector(".ps-logo-img");
-  var auto=shouldAutoPlay(document,state);
+  var launch=state.dataset.ssLaunchIntro;
+  var auto=(!launch||(img&&(launch==="arena"||launch==="studio")))&&shouldAutoPlay(document,state);
   var first=function(){logoContrast(document);if(auto)replay(document,state.dataset.logoAnimation,false);else revealLogo(hero)};
   function begin(){
    if(img&&!img.complete){
