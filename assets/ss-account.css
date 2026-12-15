@@ -1,0 +1,334 @@
+/* Shared presentation for member home, dashboard and Admin Powers.
+   The public showcase supplies the type and navy/gold. The working surface stays warm.
+   The ID scopes these rules ahead of the section-specific styles loaded later. */
+#MainContent .ss-member-enhanced,
+#MainContent .ss-portal[data-ss-portal],
+#MainContent .ap-workspace-v3,
+body.ap-workspace-page .ss-overlay {
+  --account-ink: #0b1c32;
+  --account-navy: #071524;
+  --account-muted: #48586b;
+  --account-paper: #faf9f5;
+  --account-rule: #e2dfd5;
+  --account-gold: #ffca53;
+  --account-type: Arial, Helvetica, sans-serif;
+  --account-display: "SS Barlow", Impact, "Arial Narrow", sans-serif;
+  color: var(--account-ink);
+  font-family: var(--account-type);
+}
+#MainContent .ss-portal[data-ss-portal] .ss-bg,
+#MainContent .ss-home.ss-member-enhanced {
+  background: var(--account-paper) !important;
+}
+#MainContent .ss-member-enhanced .ss-command-title,
+#MainContent .ss-portal[data-ss-portal] .ss-h1,
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-info h1 {
+  color: var(--account-ink) !important;
+  font: italic 900 clamp(44px,5vw,68px)/.99 var(--account-display) !important;
+  letter-spacing: -.022em !important;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  padding-right: .09em;
+}
+#MainContent .ss-member-enhanced .ss-command-sub,
+#MainContent .ss-portal .ss-sub,
+#MainContent .ap-workspace-v3 .ap-panel-head p {
+  font: 400 clamp(15px,1.4vw,17px)/1.5 var(--account-type) !important;
+  color: var(--account-muted) !important;
+}
+#MainContent .ss-member-enhanced .ss-command-kicker,
+#MainContent .ss-member-enhanced .ss-command-quick__label,
+#MainContent .ss-portal .ss-grid-label,
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-badge,
+#MainContent .ap-workspace-v3 .ap-panel-kicker {
+  color: var(--account-muted) !important;
+  font: 700 11px/1.4 var(--account-type) !important;
+  text-transform: uppercase;
+  letter-spacing: .13em !important;
+}
+#MainContent .ss-member-enhanced .ss-command-main .ss-command-kicker::before,
+#MainContent .ss-portal .ss-grid-label::before,
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-badge::before {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 3px;
+  margin-right: 10px;
+  vertical-align: .24em;
+  background: var(--account-gold);
+  transform: skew(-25deg);
+}
+
+/* Keep the strongest action distinct from navigation, disabled and destructive controls. */
+#MainContent .ss-member-enhanced .ss-command-primary,
+#MainContent .ss-portal .ss-btn-cta:not(.ss-disabled),
+#MainContent .ss-portal .ss-empty-state .ss-btn-primary:not(.ss-disabled),
+#MainContent .ap-workspace-v3 .ap-hero #apBtnShareStore:not(:disabled),
+body.ap-workspace-page .ss-overlay .ss-modal__cta:not(:disabled) {
+  background: linear-gradient(105deg,#ffcf64,#ffc246) !important;
+  color: #081624 !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  min-height: 44px !important;
+  font-family: var(--account-type);
+  font-weight: 700 !important;
+}
+#MainContent .ss-member-enhanced .ss-command-primary:hover,
+#MainContent .ss-portal .ss-btn-cta:not(.ss-disabled):hover,
+#MainContent .ss-portal .ss-empty-state .ss-btn-primary:not(.ss-disabled):hover,
+#MainContent .ap-workspace-v3 .ap-hero #apBtnShareStore:not(:disabled):hover,
+body.ap-workspace-page .ss-overlay .ss-modal__cta:not(:disabled):hover {
+  background: #ffda82 !important;
+  transform: none !important;
+}
+#MainContent .ss-member-enhanced a:focus-visible,
+#MainContent .ss-portal[data-ss-portal] :focus-visible,
+#MainContent .ap-workspace-v3 :focus-visible,
+body.ap-workspace-page .ss-overlay :focus-visible {
+  outline: 3px solid #15759c !important;
+  outline-offset: 3px !important;
+}
+
+/* Member home. Keep the account actions together without nesting more cards. */
+#MainContent .ss-member-enhanced .ss-member-hero .ss-wrap {
+  width: min(1180px,100%);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 0 clamp(16px,3.5vw,24px) !important;
+}
+#MainContent .ss-member-enhanced .ss-member-shell {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+#MainContent .ss-member-enhanced .ss-command-topbar {
+  background: transparent;
+  padding: 0 0 16px;
+}
+#MainContent .ss-member-enhanced .ss-command-brand__dot { background: var(--account-gold); }
+#MainContent .ss-member-enhanced .ss-command-status { background: none; padding: 0; }
+#MainContent .ss-member-enhanced .ss-command-main {
+  background: transparent;
+  padding: clamp(26px,4vw,54px) clamp(18px,4vw,56px) clamp(24px,4vw,48px) 0;
+}
+#MainContent .ss-member-enhanced .ss-command-primary {
+  max-width: 440px;
+  gap: 10px;
+  grid-template-columns: minmax(0,1fr) auto;
+  padding: 14px 20px;
+  margin-top: 22px;
+}
+#MainContent .ss-member-enhanced .ss-command-primary__icon,
+#MainContent .ss-member-enhanced .ss-command-primary small { display: none !important; }
+#MainContent .ss-member-enhanced .ss-command-primary em { color: #293441; margin-top: 2px; font-size: 13px; font-weight: 400; }
+#MainContent .ss-member-enhanced .ss-command-primary__arrow,
+#MainContent .ss-member-enhanced .ss-command-tile__arrow { color: var(--account-ink); }
+#MainContent .ss-member-enhanced .ss-command-quick {
+  padding: 32px 0 32px 24px;
+  border: 0;
+  background: none;
+  gap: 0;
+}
+#MainContent .ss-member-enhanced .ss-command-tile {
+  padding: 18px 2px;
+  grid-template-columns: 28px minmax(0,1fr) auto;
+  color: var(--account-ink);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#MainContent .ss-member-enhanced .ss-command-tile + .ss-command-tile { border-top: 1px solid var(--account-rule); }
+#MainContent .ss-member-enhanced .ss-command-tile:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+#MainContent .ss-member-enhanced .ss-command-tile__icon { width: 26px; background: none; }
+#MainContent .ss-member-enhanced .ss-command-tile__icon::before { filter: brightness(.28) saturate(.4); }
+#MainContent .ss-member-enhanced .ss-command-tile small,
+#MainContent .ss-member-enhanced .ss-command-guide__grid p { color: var(--account-muted); font-size: 14px; }
+#MainContent .ss-member-enhanced .ss-command-guide { padding-left: 0; padding-right: 0; }
+#MainContent .ss-member-enhanced .ss-command-guide h2,
+#MainContent .ap-workspace-v3 .ap-main-panel .ap-panel-head h2 {
+  font: 700 clamp(23px,2.4vw,30px)/1.14 var(--account-type) !important;
+  letter-spacing: -.03em !important;
+  color: var(--account-ink) !important;
+}
+#MainContent .ss-member-enhanced .ss-command-foot { padding-left: 0; padding-right: 0; background: none; }
+@media (max-width:860px) {
+  #MainContent .ss-member-enhanced .ss-command-main { padding-right: 0; }
+  #MainContent .ss-member-enhanced .ss-command-quick { grid-template-columns: 1fr; padding: 6px 0 12px; }
+  #MainContent .ss-member-enhanced .ss-command-tile { padding-top: 14px; padding-bottom: 14px; }
+  #MainContent .ss-member-enhanced .ss-command-primary { max-width: none; }
+}
+
+/* Dashboard. Status and privileges still come from the store controller. */
+#MainContent .ss-portal[data-ss-portal] .ss-store-card,
+#MainContent .ss-portal[data-ss-portal] .ss-card {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  border-color: var(--account-rule) !important;
+}
+#MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-clickrow:hover {
+  transform: none !important;
+  border-color: #8491a0 !important;
+}
+#MainContent .ss-portal .ss-user-pill { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+#MainContent .ss-portal .ss-avatar { background: var(--account-navy) !important; color: white; box-shadow: none !important; }
+#MainContent .ss-portal .ss-paged-card .ss-logo-frame { border-radius: 8px !important; }
+#MainContent .ss-portal .ss-paged-card .ss-card-title { color: var(--account-ink) !important; font-family: var(--account-type); }
+#MainContent .ss-portal .ss-paged-card .ss-card-subtitle {
+  background: none !important;
+  border: 0 !important;
+  color: var(--account-muted) !important;
+  padding: 0 !important;
+}
+#MainContent .ss-portal .ss-paged-card .ss-status-finished { background: none !important; border: 0 !important; }
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-open-btn:not(.ss-disabled),
+#MainContent .ap-workspace-v3 .ap-main-tab-btn.active,
+#MainContent .ap-workspace-v3 .ss-builder-category-tab.is-active {
+  color: white !important;
+  background: var(--account-navy) !important;
+  border-color: var(--account-navy) !important;
+}
+
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled) {
+  background: var(--account-paper) !important;
+  border-color: #b7b9bc !important;
+}
+
+#MainContent .ss-portal .ss-store-grid { display: grid; grid-template-columns: minmax(0,1fr); }
+#MainContent .ss-portal .ss-btn-secondary,
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-leave-btn,
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled),
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-open-btn {
+  border-radius: 8px !important;
+  min-height: 46px !important;
+  box-shadow: none !important;
+}
+#MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled),
+#MainContent .ss-portal .ss-btn-secondary { color: var(--account-ink) !important; }
+#MainContent .ss-portal .ss-hero-left,
+#MainContent .ss-portal .ss-hero-right,
+#MainContent .ss-portal .ss-insights-card,
+#MainContent .ss-portal .ss-stat {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+#MainContent .ss-portal .ss-hero { margin-top: 24px; border-top: 1px solid var(--account-rule); }
+#MainContent .ss-portal .ss-hero-left,
+#MainContent .ss-portal .ss-hero-right { padding: 26px 0 !important; }
+#MainContent .ss-portal .ss-hero-kicker {
+  background: none !important;
+  border: 0 !important;
+  color: var(--account-muted) !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+#MainContent .ss-portal .ss-hero-title {
+  font: 700 clamp(22px,2.3vw,30px)/1.16 var(--account-type) !important;
+  color: var(--account-ink) !important;
+  letter-spacing: -.03em !important;
+}
+#MainContent .ss-portal .ss-hero-sub,
+#MainContent .ss-portal .ss-stat-label { color: var(--account-muted) !important; }
+#MainContent .ss-portal .ss-stat { padding: 8px 0 !important; }
+#MainContent .ss-portal .ss-stat-value { color: var(--account-ink) !important; font: 700 24px/1.2 var(--account-type) !important; }
+#MainContent .ss-portal .ss-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+@media (max-width:900px) {
+  #MainContent .ss-portal .ss-paged-card .ss-col-controls > .ss-open-btn:first-child { grid-column: 1 / -1; }
+  #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-leave-btn {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: var(--account-muted) !important;
+    font-weight: 400 !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #MainContent .ss-portal .ss-block-stores { display: flex; flex-direction: column; }
+  #MainContent .ss-portal .ss-mobile-cta { display: grid !important; grid-template-columns: minmax(0,1fr); gap: 6px; padding: 0; }
+  #MainContent .ss-portal .ss-mobile-cta .ss-btn-secondary { border: 0 !important; background: transparent !important; }
+  #MainContent .ss-portal .ss-mobile-insights { order: 1; border-top: 1px solid var(--account-rule); }
+  #MainContent .ss-portal .ss-insights-card { padding: 16px 0 0 !important; }
+  #MainContent .ss-portal .ss-insights-title { color: var(--account-muted); }
+}
+
+/* Admin Powers. Leave custom appearance controls, artwork and live previews alone. */
+#MainContent .ap-workspace-v3 .ss-welcome-entry {
+  background: transparent;
+  border: 0;
+  padding: 4px 6px;
+  font: 14px/1.45 var(--account-type);
+  color: var(--account-ink);
+}
+#MainContent .ap-workspace-v3 .ss-welcome-entry > span > span { color: var(--account-muted); }
+#MainContent .ap-workspace-v3 .ss-welcome-entry-link { font: 700 12px/1.4 var(--account-type); text-decoration: underline; text-underline-offset: 3px; }
+#MainContent .ap-workspace-v3 .ap-hero-actions .ap-btn { font-family: Arial, Helvetica, "Segoe UI Symbol", "DejaVu Sans", sans-serif !important; }
+#MainContent .ap-workspace-v3 .ap-hero-actions .ap-share-help { grid-column: auto !important; }
+#MainContent .ap-workspace-v3 .ap-product-box--builder {
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+#MainContent .ap-workspace-v3 .ap-product-box--builder .ap-product-box-head { padding: 0 !important; margin-bottom: 10px !important; border: 0 !important; }
+#MainContent .ap-workspace-v3 .ap-product-box--builder .ap-product-box-title { font: 700 17px/1.3 var(--account-type) !important; letter-spacing: -.015em; }
+#MainContent .ap-workspace-v3 .ss-builder-category-tab,
+#MainContent .ap-workspace-v3 .ss-builder-search { min-height: 44px; border-radius: 8px; }
+#MainContent .ap-workspace-v3 .ss-builder-search { font-size: 16px; }
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-info h1 {
+  font-size: clamp(29px,3.1vw,43px) !important;
+  margin-bottom: 6px !important;
+}
+#MainContent .ap-workspace-v3 .ap-hero,
+#MainContent .ap-workspace-v3 .ap-main-panel,
+#MainContent .ap-workspace-v3 .ap-main-tabs-wrap {
+  background: white !important;
+  border-color: var(--account-rule) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-badge { margin-bottom: 5px !important; }
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-actions .ap-btn--glass,
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-actions .ap-btn--share-primary {
+  min-height: 44px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  white-space: normal !important;
+  line-height: 1.2 !important;
+}
+#MainContent .ap-workspace-v3 .ap-main-tab-btn:not(.active) { background: white !important; }
+#MainContent .ap-workspace-v3 .ap-main-tab-btn:not(.active):hover { background: var(--account-paper) !important; }
+#MainContent .ap-workspace-v3 .ap-main-tab-btn.active .ap-tab-icon { color: var(--account-gold) !important; }
+#MainContent .ap-workspace-v3 .ss-cat { border-radius: 10px !important; background: white; }
+#MainContent .ap-workspace-v3 .ss-cat:hover { border-color: #8491a0 !important; box-shadow: none !important; transform: none; }
+#MainContent .ap-workspace-v3 .ss-cat .ss-cat__media { background: var(--account-paper) !important; }
+#MainContent .ap-workspace-v3 .ss-cat .ss-cat__badge,
+#MainContent .ap-workspace-v3 .ss-cat .ss-cat__pers {
+  line-height: 1.25;
+  letter-spacing: .03em;
+  color: var(--account-ink);
+  border: 1px solid var(--account-rule);
+}
+#MainContent .ap-workspace-v3 .ss-cat .ss-cat__badge { font-size: 9px !important; }
+#MainContent .ap-workspace-v3 .ss-cat .ss-cat__pers { background: #fff2ce; }
+#MainContent .ap-workspace-v3 .ss-cat .ss-cat__pers::after { font-size: 9px !important; }
+#MainContent .ap-workspace-v3 .ss-cat__name { font: 700 14px/1.32 var(--account-type) !important; color: var(--account-ink); }
+#MainContent .ap-workspace-v3 .ss-cat__hint { font-size: 12px !important; line-height: 1.4 !important; color: var(--account-muted); }
+body.ap-workspace-page .ss-overlay .ss-modal { border-radius: 16px; font-family: var(--account-type); }
+body.ap-workspace-page .ss-overlay .ss-modal__img { background: var(--account-paper); }
+body.ap-workspace-page .ss-overlay .ss-modal__x { width: 44px; height: 44px; border-radius: 50%; }
+@media (max-width:720px) {
+  #MainContent .ap-workspace-v3 .ss-welcome-entry { margin-bottom: 12px; }
+  #MainContent .ap-workspace-v3 #apPanelAddProducts .ap-panel-head {
+    margin: 0 0 12px !important;
+    padding: 0 0 10px !important;
+  }
+  #MainContent .ap-workspace-v3 .ap-product-box--builder .ap-custom-builders-section { margin-top: 0 !important; }
+}
+@media (max-width:480px) {
+  #MainContent .ss-member-enhanced .ss-command-title,
+  #MainContent .ss-portal[data-ss-portal] .ss-h1 { font-size: clamp(36px,11.2vw,44px) !important; }
+  #MainContent .ap-workspace-v3 .ap-hero .ap-hero-actions .ap-btn { font-size: 12px !important; padding-left: 4px !important; padding-right: 4px !important; }
+}

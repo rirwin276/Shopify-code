@@ -249,6 +249,28 @@
     {%- comment -%} STELLA & SAGE CUSTOM ASSETS {%- endcomment -%}
     {% render 'ss-data-layer' %}
     {{ 'ss-premium.css' | asset_url | stylesheet_tag }}
+    {%- liquid
+      assign ss_account_surface = false
+      if request.page_type == 'index' and customer
+        assign ss_account_surface = true
+      elsif request.page_type == 'page'
+        if page.handle == 'portal' or page.handle == 'admin-powers'
+          assign ss_account_surface = true
+        endif
+      endif
+    -%}
+    {%- if ss_account_surface and template.suffix != 'outreach' -%}
+      <style>
+        @font-face {
+          font-family: "SS Barlow";
+          font-weight: 900;
+          font-style: italic;
+          font-display: swap;
+          src: url("{{ 'ss-show-barlow.woff' | asset_url }}") format("woff");
+        }
+      </style>
+      {{ 'ss-account.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
     {% if request.page_type == 'page' %}
       {% assign ss_page_prefix = page.handle | split: '-' | first %}
       {% if page.handle == 'admin-powers' or page.handle == 'private-storefronts' or ss_page_prefix == 'storefront' or ss_page_prefix == 'request' %}
