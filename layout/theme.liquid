@@ -332,6 +332,7 @@
     {% if page.handle == 'admin-powers' %}
       <script src="{{ 'ss-admin-pro-builder-cards.js' | asset_url }}" defer></script>
       <script src="{{ 'ss-admin-pro-builder-thumbnail-overrides.js' | asset_url }}" defer></script>
+      {% comment %}Member-home suggestions open the existing Add Products panel after its controller loads.{% endcomment %}
       {%- if customer and template.suffix != 'outreach' -%}
         <script src="{{ 'ss-member-catalog-link.js' | asset_url }}" defer></script>
       {%- endif -%}

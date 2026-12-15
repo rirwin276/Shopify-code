@@ -1,3 +1,4 @@
+{%- comment -%}Use member shortcuts on the signed-in index only. Other landing contexts keep the original hub.{%- endcomment -%}
 {% if customer and request.page_type == 'index' and template.suffix != 'outreach' %}
   {% render 'ss-member-hub', section: section %}
 {% elsif customer %}
