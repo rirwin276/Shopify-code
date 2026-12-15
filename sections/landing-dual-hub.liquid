@@ -1,4 +1,6 @@
-{% if customer %}
+{% if customer and request.page_type == 'index' and template.suffix != 'outreach' %}
+  {% render 'ss-member-hub', section: section %}
+{% elsif customer %}
 {% comment %}
   LANDING — Stella & Sage Premium Front Page (V13 toned gold)
   - Built from existing V11 homepage file.
