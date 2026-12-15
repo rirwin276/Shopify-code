@@ -1,0 +1,216 @@
+{%- comment -%}
+  JSON only. This is a bounded set of shortcuts, never a replacement for the
+  dashboard or the access checks on collection, product and admin pages.
+  Use only explicit store tags. No platform-wide, invitation or demo access.
+{%- endcomment -%}
+{%- liquid
+  assign admins = '|'
+  assign members = '|'
+  if customer and template.suffix != 'outreach'
+    for tag in customer.tags
+      assign normalized = tag | strip | downcase
+      assign current_admin = normalized | slice: 0, 18
+      assign current_member = normalized | slice: 0, 19
+      assign legacy_admin = normalized | slice: 0, 10
+      assign legacy_member = normalized | slice: 0, 4
+      assign managing = false
+      if current_admin == 'storefront-admin--'
+        assign key = normalized | remove_first: 'storefront-admin--'
+        assign managing = true
+      elsif current_member == 'storefront-member--'
+        assign key = normalized | remove_first: 'storefront-member--'
+      elsif legacy_admin == 'b2b-admin-'
+        assign key = normalized | remove_first: 'b2b-admin-'
+        assign managing = true
+      elsif legacy_member == 'b2b-'
+        assign key = normalized | remove_first: 'b2b-'
+      else
+        continue
+      endif
+      # Validate without rewriting the handle. Legacy handles can contain
+      # adjacent hyphens and underscores that handleize would flatten.
+      assign letters = key | remove: '-' | remove: '_'
+      assign canonical = letters | handleize
+      if letters == blank or letters != canonical
+        continue
+      endif
+      assign token = '|' | append: key | append: '|'
+      if managing
+        unless admins contains token
+          assign admins = admins | append: key | append: '|'
+        endunless
+      elsif members contains token or admins contains token
+        continue
+      else
+        assign members = members | append: key | append: '|'
+      endif
+    endfor
+  endif
+
+  assign handles = admins | append: members | split: '|' | uniq
+  assign live = ''
+  assign waiting = ''
+  assign lookups = 0
+  assign feeds = 0
+-%}
+{%- for key in handles -%}
+  {%- liquid
+    if key == blank
+      continue
+    endif
+    if lookups >= 20
+      break
+    endif
+    assign lookups = lookups | plus: 1
+    assign entry = shop.metaobjects.custom_shop[key]
+    unless entry
+      continue
+    endunless
+    assign identity = entry.system.handle | strip | downcase
+    assign collection_key = entry.collection_handle.value | default: entry.collection_handle | default: key | strip | downcase
+    if identity != blank and identity != key
+      continue
+    endif
+    if collection_key != key
+      continue
+    endif
+    assign state = entry.status.value | default: entry.status | strip | downcase
+    assign labels = entry.tags.value | default: entry.tags
+    if labels contains 'status:closed' or labels contains 'status:deleted' or labels contains 'status:hidden' or labels contains 'status:disabled'
+      continue
+    endif
+    if entry.hidden.value == true or entry.deleted.value == true or entry.disabled.value == true
+      continue
+    endif
+    assign ready = entry.is_fully_ready.value | default: entry.is_fully_ready | strip | downcase
+    case state
+      when 'sleeping', 'waking', 'locked', 'building'
+        assign status = state
+      when 'active', 'awake', 'live', 'ready', ''
+        assign status = 'building'
+        if ready == 'true'
+          assign status = 'live'
+        endif
+      else
+        continue
+    endcase
+    if entry.locked.value == true or labels contains 'status:locked'
+      assign status = 'locked'
+    endif
+    assign token = '|' | append: key | append: '|'
+    assign role = 'member'
+    if admins contains token
+      assign role = 'admin'
+    endif
+    assign store_collection = collections[key]
+    if store_collection.handle != blank and store_collection.handle != key
+      continue
+    endif
+    if status == 'live' and store_collection == blank
+      continue
+    endif
+    assign name = entry.name.value | default: entry.name | default: store_collection.title | strip
+    if name == blank
+      assign name = key | replace: '-', ' ' | capitalize
+    endif
+    assign logo = ''
+    assign mark = entry.logo.value | default: entry.logo
+    if mark.width or mark.preview_image.width
+      assign logo = mark | image_url: width: 420
+    else
+      assign fallback = entry.logo_url.value | default: entry.logo_url | strip
+      assign host = fallback | split: '/' | slice: 0, 3 | join: '/'
+      if host == 'https://cdn.shopify.com' or host == '//cdn.shopify.com'
+        assign logo = fallback
+      endif
+    endif
+
+    assign url = ''
+    assign admin_url = ''
+    assign pilot = ''
+    assign count = nil
+    assign art = ''
+    assign items = ''
+    if status == 'live'
+      assign url = routes.collections_url | append: '/' | append: key
+      assign count = store_collection.products_count
+      if role == 'admin'
+        assign admin_url = '/pages/admin-powers?shop=' | append: key
+        capture access
+          render 'ss-all-over-print-pilot', shop_handle: key, is_admin_for_shop: true, is_prospect_demo_candidate: false, is_outreach_demo: false
+        endcapture
+        if access contains 'data-beanie-only'
+          assign pilot = 'beanie'
+        elsif access contains 'apAllOverPrintPilot'
+          assign pilot = 'full'
+        endif
+      endif
+    endif
+  -%}
+  {%- if status == 'live' and feeds < 6 -%}
+    {%- assign feeds = feeds | plus: 1 -%}
+    {%- comment -%}
+      Smart collections can also contain generic sports apparel. Only show this
+      store's published, tagged products. Keep the small collection path cheap.
+    {%- endcomment -%}
+    {%- if count > 50 -%}
+      {%- paginate store_collection.products by 250 -%}
+        {%- assign newest = store_collection.products | sort: 'published_at' | reverse -%}
+      {%- endpaginate -%}
+    {%- else -%}
+      {%- assign newest = store_collection.products | sort: 'published_at' | reverse -%}
+    {%- endif -%}
+    {%- assign item_count = 0 -%}
+    {%- capture items -%}
+      {%- for item in newest -%}
+        {%- liquid
+          unless item.available and item.published_at and item.featured_image.width and item.tags contains key
+            continue
+          endunless
+          if item.tags contains 'ss-preview-hidden' or item.tags contains 'ss-incomplete-mockups' or item.tags contains 'hidden'
+            continue
+          endif
+          if item.url == blank or item.title == blank
+            continue
+          endif
+          assign published = item.published_at | date: '%s' | plus: 0
+          if published <= 0
+            continue
+          endif
+          assign image = item.featured_image | image_url: width: 600
+          if art == blank
+            assign art = image
+          endif
+          assign item_url = item.url | split: '?' | first | append: '?shop=' | append: key
+          if item_count > 0
+            echo ','
+          endif
+        -%}
+        {"title":{{ item.title | json }},"url":{{ item_url | json }},"image":{{ image | json }},"published":{{ published }},"price":{{ item.price | money | strip_html | json }}}
+        {%- assign item_count = item_count | plus: 1 -%}
+        {%- if item_count >= 4 -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if art == blank and store_collection.image.width -%}
+      {%- assign art = store_collection.image | image_url: width: 600 -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- capture row -%}
+    {"handle":{{ key | json }},"name":{{ name | json }},"logo":{{ logo | json }},"role":{{ role | json }},"status":{{ status | json }},"count":{{ count | json }},"url":{{ url | json }},"adminUrl":{{ admin_url | json }},"pilot":{{ pilot | json }},"art":{{ art | json }},"items":[{{ items }}]}
+  {%- endcapture -%}
+  {%- liquid
+    if status == 'live'
+      assign live = live | append: row | append: ','
+    else
+      assign waiting = waiting | append: row | append: ','
+    endif
+  -%}
+{%- endfor -%}
+{%- liquid
+  assign records = live | append: waiting
+  assign length = records.size | minus: 1
+  if length > 0
+    assign records = records | slice: 0, length
+  endif
+-%}
+[{{ records | replace: '<', '\u003c' | replace: '>', '\u003e' | replace: '&', '\u0026' }}]
