@@ -519,12 +519,13 @@
     if (!marker) return;
     var route = '/apps/ss/admin/product-lab/all-over-bag/';
     var storeQuery = '?store=' + encodeURIComponent(marker.dataset.store);
-    fetch(route + 'available' + storeQuery, {cache: 'no-store'})
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
+    marker.ssAvailability = fetch(route + 'available' + storeQuery, {cache: 'no-store', credentials: 'same-origin'})
+      .then(function (r) { return r.ok ? r.json() : null; });
+    marker.ssAvailability.then(function (data) {
         if (!data || data.available !== true) return;
         var beanieOnly = marker.hasAttribute('data-beanie-only') || data.beanie_only === true;
-        if (beanieOnly ? !data.beanie_price : !data.price) return;
+        var quickOnly = marker.hasAttribute('data-quick-only') || data.quick_only === true;
+        if (beanieOnly ? !data.beanie_price : (quickOnly ? !(data.hoodie_price || data.beanie_price) : !data.price)) return;
         var bag = {
           id: 'aop262', name: 'Drawstring bag', badge: 'All-over print',
           categories: ['accessories'], personalize: false, fixedPrice: true,
@@ -595,6 +596,7 @@
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/trunks-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.trunks_price}], builderUrl: route + storeQuery + '&product=trunks'
         });
+        if (quickOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop388' || item.id === 'aop458';});
         if (beanieOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop458';});
         pilotCards.forEach(function (item) {
           if (!item.categories.includes('aop')) item.categories.push('aop');
@@ -701,6 +703,45 @@
       return;
     }
     window.alert(message);
+  }
+
+  // Only the admin workspace can open one of its existing editors. Product,
+  // editor address and logo are fixed here, never read from the deep link.
+  async function openQuickPolo(preset, preview) {
+    var s = ssap();
+    var marker = document.querySelector('[data-ss-quick][data-workspace]');
+    var polo = BUILDERS.find(function (item) {return item.id === 'underarmour';});
+    if (!marker || marker.dataset.handle !== s.shopHandle || !polo || s.isBoothDemo || s.isOutreachDemo ||
+        preview !== (marker.dataset.access !== 'admin') || typeof window.apOpenEditorModal !== 'function') {
+      throw Error('Builder unavailable');
+    }
+    var url;
+    if (!preview) {
+      if (s.isProspectDemo || !s.editorSecret) throw Error('Sign in to continue');
+      url = new URL(editorUrl(polo));
+    } else {
+      var route = '/apps/ss/relay/prospect/' + encodeURIComponent(s.shopHandle);
+      var state = (window.SSProspectDemo || {}).state;
+      if (!state || !state.demo_token || state.handle !== s.shopHandle) {
+        var initial = await fetch(route + '/state', {cache:'no-store',credentials:'same-origin'});
+        state = initial.ok ? await initial.json() : null;
+      }
+      if (!state || state.enabled !== true || state.handle !== s.shopHandle || !state.demo_token ||
+          Number(state.products_remaining) <= 0) throw Error('Preview unavailable');
+      var response = await fetch(route + '/builder-session', {
+        method:'POST', cache:'no-store', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({demo_token:state.demo_token,model:polo.id})
+      });
+      var result = response.ok ? await response.json() : null;
+      if (!result || result.read_only || !result.editor_url) throw Error('Preview unavailable');
+      url = new URL(result.editor_url);
+      if (url.origin !== RAILWAY || url.pathname !== polo.route || url.searchParams.get('shop_handle') !== s.shopHandle) {
+        throw Error('Unexpected editor');
+      }
+      if (s.shopLogoSrc) url.searchParams.set('logo_url', s.shopLogoSrc);
+    }
+    if (preset) url.searchParams.set('quick_add','polo');
+    openEditor(url.href);
   }
 
   function launch(b) {
@@ -1347,6 +1388,7 @@
 
   /* ─── Boot ──────────────────────────────────────────────────────────────── */
   function boot() {
+    if (window.SSAP && document.querySelector('[data-ss-quick][data-workspace]')) window.SSAP.openQuickPolo = openQuickPolo;
     loadBagPilot();
     var tries = 0;
     var pricesRequested = false;

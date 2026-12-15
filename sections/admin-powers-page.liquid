@@ -786,6 +786,12 @@
 
       {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, is_admin_for_shop: is_admin_for_shop, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo %}
 
+      {% unless is_booth_guest or is_outreach_demo %}
+        {% assign quick_role = 'admin' %}
+        {% if is_prospect_demo_candidate %}{% assign quick_role = 'preview' %}{% endif %}
+        {% render 'ss-duck-quick-add', handle: shop_handle, access: quick_role, booth: is_booth_guest, entry: shop_meta, owner: prospect_owner, instance: section.id, workspace: true %}
+      {% endunless %}
+
       <section class="ap-product-box ap-product-box--builder">
         <div class="ap-product-box-head">
           <div>

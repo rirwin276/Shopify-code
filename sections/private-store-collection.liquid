@@ -276,7 +276,7 @@
       {% endif %}
     </div>
   </section>
-  {% if ps_access == 'admin' and ps_v3 and is_booth_preview == false %}
+  {% if ps_v3 and is_booth_preview == false %}
     {% render 'ss-duck-quick-add', handle: handle, access: ps_access, booth: is_booth_preview, entry: entry, owner: prospect_owner, instance: section.id %}
   {% endif %}
   {% if ps_v3 and is_booth_preview == false %}

@@ -1,176 +1,111 @@
 {% doc %}
-  Admin-only shortcuts to editable Duck Camo designs on a private collection.
-  @param {string} handle - Active collection handle.
-  @param {string} access - Result from private-store-access.
-  @param {boolean} booth - Whether this is a booth preview.
-  @param {object} entry - Active custom_shop metaobject.
+  Quick Build in a private shop or its Add Products tab.
+  @param {string} handle - Current private store.
+  @param {string} access - Store access result.
+  @param {boolean} booth - Booth preview.
+  @param {object} entry - Current custom_shop.
   @param {string} owner - Normalized owner marker.
   @param {string} instance - Section ID.
+  @param {boolean} [workspace] - Admin Powers view.
 {% enddoc %}
 {%- liquid
-  assign invited = ''
-  if request.page_type == 'collection' and template.suffix != 'outreach' and customer and access == 'admin' and booth == false and owner != 'unclaimed' and entry and handle != blank and collection.handle == handle
+  assign mode = ''
+  assign host_ok = false
+  if workspace and request.page_type == 'page' and page.handle == 'admin-powers'
+    assign host_ok = true
+  elsif request.page_type == 'collection' and collection.handle == handle
+    assign host_ok = true
+  endif
+  if host_ok and handle != blank and entry and template.suffix != 'outreach' and booth == false
     assign current = 'storefront-admin--' | append: handle
     assign legacy = 'b2b-admin-' | append: handle
-    assign manages = false
-    for tag in customer.tags
-      assign normalized = tag | strip | downcase
-      if normalized == current or normalized == legacy
-        assign manages = true
-        break
-      endif
-    endfor
     assign identity = entry.system.handle | default: handle
-    assign linked = entry.collection_handle.value | default: entry.collection_handle | default: handle | strip | downcase
+    assign linked = entry.collection_handle.value | default: entry.collection_handle | strip | downcase
     assign state = entry.status.value | default: entry.status | strip | downcase
     assign ready = entry.is_fully_ready.value | default: entry.is_fully_ready | strip | downcase
     assign labels = entry.tags.value | default: entry.tags
+    if identity == handle and linked == handle and ready == 'true'
+      if access == 'admin' and customer
+        for tag in customer.tags
+          assign check = tag | strip | downcase
+          if check == 'super-admin' or check == current or check == legacy
+            assign mode = 'admin'
+            break
+          endif
+        endfor
+        if mode == 'admin' and owner == 'unclaimed'
+          assign mode = 'operator'
+        endif
+      elsif access == 'preview' and owner == 'unclaimed'
+        assign mode = 'demo'
+      endif
+    endif
     if entry.hidden.value == true or entry.deleted.value == true or entry.disabled.value == true or entry.locked.value == true
-      assign manages = false
+      assign mode = ''
     endif
     if labels contains 'status:closed' or labels contains 'status:deleted' or labels contains 'status:hidden' or labels contains 'status:disabled' or labels contains 'status:locked' or labels contains 'status:sleeping' or labels contains 'status:building' or labels contains 'status:waking'
-      assign manages = false
+      assign mode = ''
     endif
-    if manages and linked == handle and identity == handle and ready == 'true'
-      case state
-        when 'active', 'awake', 'live', 'ready', ''
-          capture invited
-            render 'ss-all-over-print-pilot', shop_handle: handle, is_admin_for_shop: true, is_prospect_demo_candidate: false, is_outreach_demo: false
-          endcapture
-      endcase
-    endif
+    unless state == 'active' or state == 'awake' or state == 'live' or state == 'ready' or state == ''
+      assign mode = ''
+    endunless
   endif
 -%}
-{%- if invited contains 'apAllOverPrintPilot' -%}
-  {%- assign scope = 'duck-v1:' | append: handle | append: ':' | append: customer.id | sha256 | slice: 0, 20 -%}
-  <style>
-    .ss-duck {--navy:#0c203b;--gold:#f8cc67;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 0;margin:8px auto 14px;width:min(1160px,94%);padding:8px 14px;background:#faf8f1;border:1px solid #e2ddd0;border-radius:12px;font:inherit;font-size:15px;color:var(--navy);box-sizing:border-box}
-    .ss-duck [hidden],.ss-duck[hidden],.ss-duck dialog:not([open]) {display:none!important}
-    .ss-duck button,.ss-duck a {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;min-width:40px;padding:0 10px;font:inherit;font-size:14px;font-weight:700;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:normal;text-decoration:none}
-    .ss-duck button:focus-visible,.ss-duck a:focus-visible {outline:3px solid #2566ac;outline-offset:2px}
-    .ss-duck .ssd-primary {padding:0 16px;background:var(--navy);color:var(--gold);border-radius:8px}
-    .ss-duck .ssd-primary:hover {background:#1d426d}
-    .ss-duck .ssd-head,.ss-duck [data-item] {display:flex;align-items:center;margin:0 12px}
-    .ss-duck .ssd-head {font-weight:750}
-    .ss-duck .ssd-head svg {margin-right:9px}
-    .ss-duck .ssd-head small {margin-left:10px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#586171}
-    .ss-duck [data-item] strong {margin-right:8px}
-    .ss-duck [data-undo] {text-decoration:underline}
-    .ss-duck [data-hide],.ss-duck [data-close] {font-size:22px;font-weight:400;color:#596477}
-    .ss-duck dialog {box-sizing:border-box;width:min(382px,92%);max-height:90vh;position:fixed;inset:0;margin:auto;padding:26px 22px 20px;border:0;border-radius:16px;color:var(--navy);background:#fdfbf5;text-align:left}
-    .ss-duck dialog::backdrop {background:rgba(7,18,35,.57)}
-    .ss-duck [data-close] {position:absolute;right:4px;top:4px}
-    .ss-duck dialog h2 {margin:0 18px 8px 0;font:inherit;font-size:23px;font-weight:800;line-height:1.12;color:inherit;letter-spacing:-.02em}
-    .ss-duck dialog p {font:inherit;line-height:1.48;margin:0 0 18px}
-    .ss-duck dialog a {width:100%;min-height:46px}
-    .ss-duck dialog a:last-child {margin-top:6px;border:1px solid #b9c1c8;border-radius:8px}
-    @media(max-width:760px){
-      .ss-duck {gap:4px;padding:9px 10px}
-      .ss-duck .ssd-head,.ss-duck [data-item] {width:100%;margin:0}
-      .ss-duck .ssd-head small {margin-left:auto}
-      .ss-duck [data-item] strong {margin-right:auto}
-      .ss-duck [data-item] {border-top:1px solid #e2ddd0;padding-top:4px}
-    }
-  </style>
-  <aside class="ss-duck" hidden aria-label="Admin suggestions" data-handle="{{ handle | escape }}" data-scope="{{ scope }}"{% if invited contains 'data-beanie-only' %} data-beanie-only{% endif %}>
-    <div class="ssd-head">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="border-radius:50%">
-        <path fill="#a49d6d" d="M0 0h28v28H0z"/><path fill="#555938" d="M0 0h19c-3 8-8 2-11 8s-6 6-8 5zM28 28H9c1-7 5-3 8-8s6-1 11-6z"/>
-        <path fill="#5d4532" d="M28 0v10c-5 4-6-5-10-3s-4-6 1-7zM0 28V16c8-3 3 6 12 4L6 28z"/><path fill="#e0cd9d" d="M13 9c3-2 3 4 7 3s1 6-4 4-4 4-8 0 3-4 5-7z"/>
-      </svg>
-      Duck Camo <small>Admin only</small>
+{%- if mode != blank -%}
+  {%- assign scope = 'quick-v2:' | append: handle | append: ':' | append: customer.id | sha256 | slice: 0, 20 -%}
+  {{ 'ss-store-quick-build.css' | asset_url | stylesheet_tag }}
+  <aside class="ss-quick" hidden aria-label="Quick Build" data-ss-quick data-handle="{{ handle | escape }}" data-scope="{{ scope }}" data-access="{{ mode }}"{% if workspace %} data-workspace{% endif %}>
+    <div class="ssq-heading">
+      <strong>Quick Build</strong>
+      <small>{% if mode == 'admin' %}Admin only{% else %}Admin preview{% endif %}</small>
     </div>
-    {%- assign options = 'Hoodie,Beanie' | split: ',' -%}
-    {%- for item in options -%}
-      {%- if item == 'Hoodie' and invited contains 'data-beanie-only' -%}{%- continue -%}{%- endif -%}
-      <div data-item="{{ item | downcase }}" hidden>
-        <strong>{{ item }}</strong>
-        <button type="button" class="ssd-primary" data-open aria-haspopup="dialog" aria-label="Quick Add Duck Camo {{ item }}">Quick Add</button>
-        <button type="button" data-hide aria-label="Hide {{ item }} suggestion">&times;</button>
-        <span hidden role="status">Hidden</span>
-        <button hidden type="button" data-undo aria-label="Undo hiding {{ item }}">Undo</button>
-      </div>
-    {%- endfor -%}
-    <dialog aria-labelledby="ssd-title-{{ instance | escape }}" aria-describedby="ssd-note-{{ instance | escape }}">
+    <div class="ssq-options">
+      {%- assign options = 'polo,hoodie,beanie' | split: ',' -%}
+      {%- for item in options -%}
+        <button hidden type="button" class="ssq-choice" data-choice="{{ item }}" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 64 64" width="52" height="52" stroke="#243442" stroke-width="1.2" stroke-linejoin="round" fill="none">
+            {%- if item == 'polo' -%}
+              <path fill="#fff" d="M23 6 10 11 2 29 13 34l4-7-1 30q16 3 32 0l-1-30 4 7 11-5-8-18-13-5z"/>
+              <path fill="#b4bdc6" d="M23 6h18l-9 10z"/><path fill="#f9fafb" d="m23 5-3 11 8-3 4 4 4-4 8 3-3-11-9 11z"/>
+              <path d="M32 16v11M5 26l10 5m44-5-10 5M17 54q15 3 30 0" stroke="#87929d"/>
+              <path fill="#132d4c" d="M38 21h6v4l-3 2-3-2z"/>
+            {%- else -%}
+              <defs>
+                <pattern id="ssq-{{ instance | escape }}-{{ item }}" width="27" height="21" patternUnits="userSpaceOnUse">
+                  <path fill="#a69870" stroke="none" d="M0 0h27v21H0z"/>
+                  <path fill="#575e3f" stroke="none" d="M0 4q2-4 7-1c4 2 11 0 10 5s-11-3-10 4S1 15 0 14zM23 2q2-1 4 2v10c-6 2-7-2-3-4z"/>
+                  <path fill="#563b2e" stroke="none" d="M8 15c1-5 4-4 8-2s7 0 7 4-5 2-8 1-8 3-7-3"/>
+                  <path fill="#e0cf99" stroke="none" d="M3 18c4-3 5 3 1 2zM19 3c1-5 5 1 2 4s-6-3-2-4"/>
+                </pattern>
+              </defs>
+              {%- if item == 'hoodie' -%}
+                <path fill="url(#ssq-{{ instance | escape }}-hoodie)" d="M22 13Q15 2 32 2t10 11l11 4q5 8 9 34l-9 4-7-23 1 27H17l1-27-7 23-9-4q4-26 9-34z"/>
+                <path fill="#423c2a" d="M22 12q10-13 20 0l-10 5z"/>
+                <path d="M28 16v11m8-11v10" stroke="#fffaed" stroke-width="1.6"/>
+                <path d="M22 41h20l3 10H19zM17 55h30M3 47l9 4m40 0 9-4" stroke="#393626"/>
+              {%- else -%}
+                <path fill="url(#ssq-{{ instance | escape }}-beanie)" d="M9 41C9-3 55-3 55 41z"/>
+                <path d="M32 9q-9 5-9 13m9-13q9 5 9 13" stroke="#393626"/>
+                <path fill="url(#ssq-{{ instance | escape }}-beanie)" d="M8 36q24-4 48 0l1 17q-25 5-50 0z"/>
+                <path fill="#e6d9b9" d="M25 39h14v11H25z"/><path d="m28 46 4-4 4 4" stroke="#4f522f"/>
+              {%- endif -%}
+            {%- endif -%}
+          </svg>
+          <span><b>{{ item | capitalize }}</b><small>{% if item == 'polo' %}Under Armour{% else %}Duck Camo{% endif %}</small></span>
+          <i aria-hidden="true">+</i>
+        </button>
+      {%- endfor -%}
+    </div>
+    <div data-notice role="status" hidden><span></span> <button type="button" data-undo>Undo</button></div>
+    <dialog aria-labelledby="ssq-title-{{ instance | escape }}" aria-describedby="ssq-info-{{ instance | escape }}">
       <button type="button" data-close aria-label="Close">&times;</button>
-      <h2 id="ssd-title-{{ instance | escape }}"></h2>
-      <p id="ssd-note-{{ instance | escape }}">Start with olive Duck Camo and your store logo, or choose your own design. You can make changes before adding it to your store.</p>
-      <a data-quick class="ssd-primary">Use my logo</a>
-      <a data-full>Open full builder</a>
+      <div data-illustration aria-hidden="true"></div>
+      <h2 id="ssq-title-{{ instance | escape }}"></h2>
+      <p id="ssq-info-{{ instance | escape }}"></p>
+      <button type="button" data-quick>Use my logo <span aria-hidden="true">→</span></button>
+      <button type="button" data-full>Open full builder</button>
+      <button type="button" data-hide>Hide this suggestion</button>
     </dialog>
   </aside>
-  <script>
-    (() => {
-      const root = document.currentScript.previousElementSibling;
-      const modal = root.querySelector('dialog');
-      const handle = root.dataset.handle;
-      if (!modal.showModal || !/^[a-z0-9_-]+$/.test(handle)) return;
-      const route = '/apps/ss/admin/product-lab/all-over-bag/';
-      const rows = Array.from(root.querySelectorAll('[data-item]'));
-      const key = row => 'ss:duck:' + root.dataset.scope + ':' + row.dataset.item;
-      const show = () => { root.hidden = !rows.some(row => !row.hidden); };
-      const dismissed = row => {
-        try { return localStorage.getItem(key(row)) === '1'; } catch (_) { return false; }
-      };
-      const priced = value => (typeof value === 'number' || typeof value === 'string') &&
-        Number.isFinite(Number(value)) && Number(value) > 0;
-      let revision = 0;
-      async function refresh() {
-        const ticket = ++revision;
-        if (rows.every(dismissed)) return;
-        try {
-          const response = await fetch(route + 'available?' + new URLSearchParams({store:handle}),
-            {credentials:'same-origin', cache:'no-store'});
-          if (!response.ok) return;
-          const info = await response.json();
-          if (!info || info.available !== true || ticket !== revision || !root.isConnected) return;
-          const limited = root.hasAttribute('data-beanie-only') || info.beanie_only;
-          if (!priced(limited ? info.beanie_price : info.price)) return;
-          for (const row of rows) {
-            const product = row.dataset.item;
-            if ((limited && product !== 'beanie') || !priced(info[product + '_price']) || dismissed(row)) continue;
-            row.hidden = false;
-          }
-          show();
-        } catch (_) { /* Unverified items stay hidden. */ }
-      }
-      for (const row of rows) {
-        const open = row.querySelector('[data-open]');
-        const hide = row.querySelector('[data-hide]');
-        const undo = row.querySelector('[data-undo]');
-        let timer;
-        open.onclick = () => {
-          const params = new URLSearchParams({store:handle, product:row.dataset.item});
-          modal.querySelector('h2').textContent = 'Duck Camo ' + row.querySelector('strong').textContent;
-          modal.querySelector('[data-full]').href = route + '?' + params;
-          params.set('quick_add','duck');
-          modal.querySelector('[data-quick]').href = route + '?' + params;
-          modal.showModal();
-        };
-        function toggle(hidden) {
-          try {
-            if (hidden) localStorage.setItem(key(row),'1');
-            else localStorage.removeItem(key(row));
-          } catch (_) { /* Current page only. */ }
-          open.hidden = hide.hidden = hidden;
-          undo.hidden = row.querySelector('span').hidden = !hidden;
-          (hidden ? undo : open).focus({preventScroll:true});
-        }
-        hide.onclick = () => {
-          toggle(true);
-          timer = setTimeout(() => { row.hidden = true; show(); }, 10000);
-        };
-        undo.onclick = () => { clearTimeout(timer); toggle(false); };
-      }
-      modal.querySelector('[data-close]').onclick = () => modal.close();
-      window.addEventListener('pagehide', () => {
-        ++revision;
-        if (modal.open) modal.close();
-        root.hidden = true;
-        rows.forEach(row => { row.hidden = true; });
-      });
-      window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
-      refresh();
-    })();
-  </script>
+  <script src="{{ 'ss-store-quick-build.js' | asset_url }}" defer></script>
 {%- endif -%}
