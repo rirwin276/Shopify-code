@@ -671,7 +671,8 @@
     if(zoom>0){
      g.save();g.globalCompositeOperation='destination-in';g.scale(half,512);
      const vignette=g.createRadialGradient(0,0,.71,0,0,1);
-     vignette.addColorStop(0,'#000');vignette.addColorStop(1,'#00000000');
+     const rim=1-smooth((t-2.29)/.12);
+     vignette.addColorStop(0,'#000');vignette.addColorStop(1,'rgba(0,0,0,'+rim+')');
      bar(-1,-1,2,2,vignette);g.restore();
     }
    }
