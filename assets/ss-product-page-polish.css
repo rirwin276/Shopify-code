@@ -35,6 +35,12 @@ body:has(.ss-pdp) .content-for-layout { background:#fcfbf7; overflow-x:clip; }
 }
 .ss-pdp-nav .ss-backbtn--ghost span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ss-pdp-nav .ss-backbtn img,.ss-pdp-nav svg { object-fit:contain; flex:none; }
+/* The theme stretches images to the parent width, even with size attributes. */
+.ss-pdp-nav.ss-backbar .ss-backbtn > img {
+  width:34px !important; height:34px !important; max-width:34px !important;
+  max-height:34px !important; flex:0 0 34px; aspect-ratio:1;
+}
+.ss-pdp-nav .ss-backbtn > svg { width:19px; height:19px; }
 .ss-pdp-nav .ss-backbtn--solid { flex:none; color:var(--ss-quiet); font-weight:600; }
 .ss-pdp-nav a:hover { text-decoration:underline; text-underline-offset:4px; }
 
