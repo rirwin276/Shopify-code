@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'catalog-v14-aop-previews';
+  var VERSION = 'catalog-v15-filters';
   var RAILWAY = 'https://printfulautomation-production.up.railway.app';
   var CDN = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/';
 
@@ -43,7 +43,7 @@
       // honest option; the test that goes with this file at least makes
       // leaving it out impossible rather than invisible.
       personalize: true,
-      badge: 'Unisex Tee',
+      badge: 'Tri-blend Tee',
       name: 'Bella + Canvas BC3413',
       from: '$24',
       hint: 'Front or front + back printing',
@@ -609,8 +609,8 @@
         var pilotCards = [bag];
         [
           {key:'longshorts', id:'aop332', name:'Unisex athletic long shorts', categories:['bottoms']},
-          {key:'kidsleggings', id:'aop322', name:'All-over kids leggings', categories:['youth','bottoms']},
-          {key:'leggings', id:'aop189', name:'All-over adult leggings', categories:['bottoms']}
+          {key:'kidsleggings', id:'aop322', name:'Kids’ leggings', categories:['youth','bottoms']},
+          {key:'leggings', id:'aop189', name:'Adult leggings', categories:['bottoms']}
         ].forEach(function (item) {
           var price=data[item.key+'_price'];
           if (price) pilotCards.push({
@@ -621,14 +621,14 @@
           });
         });
         if (data.beanie_price) pilotCards.push({
-          id:'aop458', name:'All-over print beanie', badge:'All-over print',
+          id:'aop458', name:'Stretch beanie', badge:'All-over print',
           categories:['hats','accessories','aop'], personalize:false, fixedPrice:true,
           hint:'One pattern · Four artwork locations',
           gallery:[RAILWAY + '/admin/product-lab/all-over-bag/beanie-card.webp?v=charcoal8'],
           pricing:[{price:'$' + data.beanie_price}], builderUrl:route + storeQuery + '&product=beanie'
         });
         if (data.headband_price) pilotCards.push({
-          id:'aop545', name:'All-over print headband', badge:'All-over print',
+          id:'aop545', name:'Stretch headband', badge:'All-over print',
           categories:['accessories','aop'], personalize:false, fixedPrice:true,
           hint:'One wrap · Sizes M and L',
           gallery:['https://files.cdn.printful.com/o/upload/product-catalog-img/e2/e27e7c277d9e21d1c66bca5be286bada_l'],
@@ -642,21 +642,21 @@
           pricing:[{price:'$' + data.blanket_price}], builderUrl:route + storeQuery + '&product=blanket'
         });
         if (data.hoodie_price) pilotCards.push({
-          id:'aop388', name:'All-over recycled unisex hoodie', badge:'All-over print',
+          id:'aop388', name:'Recycled unisex hoodie', badge:'All-over print',
           categories:['hoodies'], personalize:false, fixedPrice:true,
           hint:'Design the body, sleeves, hood and pocket',
           gallery:[RAILWAY + '/admin/product-lab/all-over-bag/hoodie-card.webp'],
           pricing:[{price:'$' + data.hoodie_price}], builderUrl:route + storeQuery + '&product=hoodie'
         });
         if (data.tee_price) pilotCards.push({
-          id: 'aop257', name: 'Men’s all-over T-shirt', badge: 'All-over print',
+          id: 'aop257', name: 'Men’s stretch T-shirt', badge: 'All-over print',
           categories: ['shirts'], personalize: false, fixedPrice: true,
           hint: 'Front, back and both sleeves',
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/tee-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.tee_price}], builderUrl: route + storeQuery + '&product=tee'
         });
         if (data.womenstee_price) pilotCards.push({
-          id: 'aop261', name: 'Women’s all-over T-shirt', badge: 'All-over print',
+          id: 'aop261', name: 'Women’s stretch T-shirt', badge: 'All-over print',
           categories: ['shirts'], personalize: false, fixedPrice: true,
           hint: 'Front, back and both sleeves',
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/womenstee-card.webp'],
@@ -1383,7 +1383,8 @@
     card.setAttribute('role', 'button');
     card.setAttribute('aria-haspopup', 'dialog');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', 'Preview ' + b.name);
+    card.setAttribute('aria-label', 'Preview ' + b.name + ' · ' + b.badge);
+    searchWords.set(card, catalogWords(b));
 
     var media = document.createElement('div');
     media.className = 'ss-cat__media';
@@ -1409,7 +1410,9 @@
     badge.textContent = b.badge;
 
     media.appendChild(img);
-    media.appendChild(badge);
+    var catalog = !!$('#apCatalogFilters');
+    var styleFirst = catalog && b.badge && !/^aop/.test(b.id) && b.badge !== b.name;
+    if (!catalog) media.appendChild(badge);
 
     if (b.personalize) {
       var pers = document.createElement('span');
@@ -1421,8 +1424,10 @@
 
     var info = document.createElement('div');
     info.className = 'ss-cat__info';
+    var subtitle = styleFirst ? b.name : b.badge;
     info.innerHTML =
-      '<div class="ss-cat__name">' + esc(b.name) + '</div>' +
+      '<div class="ss-cat__name">' + esc(styleFirst ? b.badge : b.name) + '</div>' +
+      (catalog && subtitle && subtitle !== (styleFirst ? b.badge : b.name) ? '<div class="ss-cat__model">' + esc(subtitle) + '</div>' : '') +
       '<div class="ss-cat__price">' + (b.fixedPrice ? '' : 'From ') + esc(fmtPrice(frontPrice(b))) + '</div>' +
       '<div class="ss-cat__hint">' + esc(b.hint) + '</div>';
 
@@ -1451,45 +1456,146 @@
     });
   }
 
+  // Keep search independent of visual badges, translations of category labels,
+  // and asynchronously loaded pricing. Each query word can match a different field.
+  var searchWords = new WeakMap();
+  var boundControls = new WeakSet();
+  function normalizeSearch(value) {
+    return String(value || '').toLowerCase().normalize('NFKD')
+      .replace(/[\u0300-\u036f'’]/g, '')
+      .replace(/\ball[ -]*over(?:[ -]*print(?:ed|ing)?)?\b/g, 'aop')
+      .replace(/\b(?:t[ -]?)?shirts?\b|\btees?\b/g, 'shirt')
+      .replace(/\b(?:kids?|child(?:ren)?|youths?)\b/g, 'youth')
+      .replace(/\b(?:hoodies?|hooded)\b/g, 'hoodie')
+      .replace(/\btri[ -]?blend\b/g, 'triblend')
+      .replace(/\b(?:zipper|zip[ -]?up)\b/g, 'zip')
+      .replace(/\b(bag|cap|hat|polo|tank|beanie|headband|blanket|sweatshirt)s\b/g, '$1')
+      .replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+
+  function catalogWords(b) {
+    var cats = builderCategories(b);
+    var fields = [b.id, b.name, b.badge, b.hint, cats.join(' '), b.sizes];
+    // Model numbers also work without their brand prefix (e.g. “3413”).
+    fields.push(b.id.replace(/^[a-z]+(?=\d)/i, ''));
+    if (cats.includes('aop')) fields.push('all over print printed');
+    if (b.personalize || cats.includes('personalized')) fields.push('personalized name number');
+    if (cats.includes('hoodies')) fields.push('sweatshirt');
+    if (/trucker|baseball cap/i.test(b.badge)) fields.push('hat cap');
+    if (b.id === 'bc3413') fields.push('unisex');
+    return normalizeSearch(fields.join(' '));
+  }
+
   function applyCategoryFilter() {
     var container = $('#apCustomBuildersContainer');
     if (!container) return;
-    container.querySelectorAll('.ss-cat').forEach(function (card) {
+    var terms = normalizeSearch(builderSearch), visible = 0;
+    var cards = container.querySelectorAll('.ss-cat');
+    cards.forEach(function (card) {
       var categories = (card.getAttribute('data-ss-builder-categories') || '').split(/\s+/);
-      card.hidden = (activeCategory !== 'all' && categories.indexOf(activeCategory) === -1) || (!!builderSearch && !card.textContent.toLowerCase().includes(builderSearch));
+      var words = searchWords.get(card) || [];
+      var matches = (activeCategory === 'all' || categories.includes(activeCategory)) &&
+        terms.every(function (term) {
+          return words.some(function (word) {return word.indexOf(term) === 0;});
+        });
+      card.hidden = !matches;
+      if (matches) visible++;
     });
     var nav = $('#apBuilderCategoryNav');
     if (nav) nav.querySelectorAll('.ss-builder-category-tab').forEach(function (button) {
       var selected = button.getAttribute('data-category') === activeCategory;
       button.classList.toggle('is-active', selected);
-      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      button.setAttribute('aria-pressed', String(selected));
     });
+    var select = $('#apCatalogCategory'), empty = $('#apCatalogEmpty'), count = $('#apBuilderProductCount');
+    if (select && select.value !== activeCategory) select.value = activeCategory;
+    if (empty) empty.hidden = visible > 0 || !cards.length;
+    if (count) {
+      var label = count.getAttribute('role') === 'status'
+        ? visible + ' of ' + cards.length + ' products' : String(visible);
+      if (count.textContent !== label) count.textContent = label;
+    }
+  }
+
+  function bindCategoryControls(nav) {
+    var search = $('#apBuilderSearch'), select = $('#apCatalogCategory'), reset = $('#apCatalogReset');
+    // Old sections and previews may still rely on the JS-provided search.
+    if (!search && !ssap().isBoothDemo) {
+      search = document.createElement('input');
+      search.type = 'search';
+      search.id = 'apBuilderSearch';
+      search.className = 'ss-builder-search';
+      search.placeholder = 'Search catalog';
+      search.setAttribute('aria-label', 'Search catalog');
+      search.value = builderSearch;
+      nav.parentNode.insertBefore(search, nav);
+    }
+    if (search && !boundControls.has(search)) {
+      boundControls.add(search);
+      builderSearch = search.value;
+      search.addEventListener('input', function () {
+        builderSearch = search.value;
+        applyCategoryFilter();
+      });
+    }
+    if (select && !boundControls.has(select)) {
+      boundControls.add(select);
+      select.addEventListener('change', function () {
+        activeCategory = select.value;
+        applyCategoryFilter();
+      });
+    }
+    if (reset && !boundControls.has(reset)) {
+      boundControls.add(reset);
+      reset.addEventListener('click', function () {
+        activeCategory = 'all';
+        builderSearch = '';
+        if (search) search.value = '';
+        applyCategoryFilter();
+        if (search) search.focus({preventScroll:true});
+      });
+    }
   }
 
   function renderCategoryNav() {
     var container = $('#apCustomBuildersContainer');
     if (!container) return;
-    var existing = $('#apBuilderCategoryNav');
-    if (existing) existing.remove();
-    var nav = document.createElement('div');
-    nav.id = 'apBuilderCategoryNav';
-    nav.className = 'ss-builder-category-nav';
-    nav.setAttribute('aria-label', 'Filter product builders');
-    availableCategories().forEach(function (category) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'ss-builder-category-tab' + (category.id === activeCategory ? ' is-active' : '');
-      button.setAttribute('data-category', category.id);
-      button.setAttribute('aria-pressed', category.id === activeCategory ? 'true' : 'false');
-      button.textContent = category.id==='youth'&&!ssap().isBoothDemo?'Kids / Youth':category.label;
-      button.addEventListener('click', function () {
-        activeCategory = category.id;
-        applyCategoryFilter();
-      });
-      nav.appendChild(button);
+    var nav = $('#apBuilderCategoryNav'), select = $('#apCatalogCategory');
+    if (!nav) {
+      nav = document.createElement('div');
+      nav.id = 'apBuilderCategoryNav';
+      nav.className = 'ss-builder-category-nav';
+      nav.setAttribute('role', 'group');
+      nav.setAttribute('aria-label', 'Filter product builders');
+      container.parentNode.insertBefore(nav, container);
+    }
+    // AOP and Pro products can arrive independently. Insert only new categories,
+    // keeping the search caret, native select, and focused desktop chip intact.
+    var categories = availableCategories();
+    if (!categories.some(function (category) {return category.id === activeCategory;})) activeCategory = 'all';
+    categories.forEach(function (category, index) {
+      var label = category.id === 'youth' && !ssap().isBoothDemo ? 'Kids / Youth' : category.label;
+      if (!nav.querySelector('[data-category="' + category.id + '"]')) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ss-builder-category-tab';
+        button.setAttribute('data-category', category.id);
+        button.setAttribute('aria-controls', container.id);
+        button.textContent = label;
+        button.addEventListener('click', function () {
+          activeCategory = category.id;
+          applyCategoryFilter();
+        });
+        nav.insertBefore(button, nav.children[index] || null);
+      }
+      if (select && !select.querySelector('option[value="' + category.id + '"]')) {
+        var option = document.createElement('option');
+        option.value = category.id;
+        option.textContent = label;
+        select.insertBefore(option, select.children[index] || null);
+      }
     });
-    container.parentNode.insertBefore(nav, container);
-    if(!ssap().isBoothDemo&&!$('#apBuilderSearch')){var search=document.createElement('input');search.type='search';search.id='apBuilderSearch';search.className='ss-builder-search';search.placeholder='Find a garment…';search.setAttribute('aria-label','Find a garment');search.value=builderSearch;search.addEventListener('input',function(){builderSearch=search.value.trim().toLowerCase();applyCategoryFilter()});container.parentNode.insertBefore(search,container)}
+    bindCategoryControls(nav);
   }
 
   /* ─── Styles injection ──────────────────────────────────────────────────── */
@@ -1506,21 +1612,28 @@
     var container = $('#apCustomBuildersContainer');
     var section = $('#apCustomBuildersSection');
     var empty = $('#apCustomBuildersEmpty');
-    var count = $('#apBuilderProductCount');
-
     if (!container) return false;
     if (!force && container.getAttribute('data-ss-v') === VERSION && container.children.length === BUILDERS.length) return true;
 
     injectStyles();
-    container.innerHTML = '';
-    BUILDERS.forEach(function (b) { container.appendChild(makeCard(b)); });
+    // Additions do not require reloading every image or removing a focused card.
+    var existing = new Map();
+    Array.from(container.children).forEach(function (card) {
+      if (searchWords.has(card)) existing.set(card.getAttribute('data-ss-builder-id'), card);
+      else card.remove();
+    });
+    BUILDERS.forEach(function (b, index) {
+      var card = existing.get(b.id) || makeCard(b);
+      if (container.children[index] !== card) container.insertBefore(card, container.children[index] || null);
+      existing.delete(b.id);
+    });
+    existing.forEach(function (card) {card.remove();});
     renderCategoryNav();
     applyCategoryFilter();
     container.setAttribute('data-ss-v', VERSION);
 
     if (section) section.style.display = 'block';
     if (empty) empty.style.display = 'none';
-    if (count) count.textContent = String(BUILDERS.length);
     return true;
   }
 
@@ -1533,6 +1646,7 @@
   /* ─── Boot ──────────────────────────────────────────────────────────────── */
   function boot() {
     if (window.SSAP && document.querySelector('[data-ss-quick][data-workspace]')) window.SSAP.openQuickPolo = openQuickPolo;
+    if (shouldRun()) renderCards(false);
     loadBagPilot();
     var tries = 0;
     var pricesRequested = false;
