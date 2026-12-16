@@ -1500,7 +1500,7 @@
 
       var pilot = document.getElementById('apAllOverPrintPilot');
       if(pilot && !SSAP.isProspectDemo && pilot.dataset.store === SSAP.shopHandle){
-        var types = {'model--aop458':'beanie','model--aop545':'headband','model--aop189':'leggings','model--aop322':'kidsleggings','model--aop711':'blanket','model--aop332':'longshorts','model--aop388':'hoodie','model--aop571':'trunks','model--aop257':'tee','model--aop261':'womenstee','model--aop262':'bag'};
+        var types = {'model--aop458':'beanie','model--aop545':'headband','model--aop189':'leggings','model--aop322':'kidsleggings','model--aop711':'blanket','model--aop332':'longshorts','model--aop388':'hoodie','model--aop571':'trunks','model--aop257':'tee','model--aop261':'womenstee','model--aop384':'kidstee','model--aop385':'youthtee','model--aop262':'bag'};
         if (pilot.hasAttribute('data-quick-only')) types = {'model--aop458':'beanie','model--aop388':'hoodie'};
         if (pilot.hasAttribute('data-beanie-only')) types = {'model--aop458':'beanie'};
         var model = _tagListForProCheck.find(function(t){return Object.prototype.hasOwnProperty.call(types,t);});

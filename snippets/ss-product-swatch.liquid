@@ -1,0 +1,28 @@
+{%- doc -%}
+  Renders the visual part of a color radio. Never substitutes a generic
+  swatch for a color with an unknown or specialized finish.
+  @param {product} item - Product being configured
+  @param {product_option_value} value - The actual option value
+{%- enddoc -%}
+{%- liquid
+  assign name = value.name | default: value
+  assign key = name | downcase | strip
+  assign hex = blank
+  for entry in item.metafields.custom.color_swatches.value
+    assign label = entry.name | downcase | strip
+    if label == key and entry.hex != blank
+      assign hex = entry.hex | color_to_hex
+      break
+    endif
+  endfor
+  assign photo = value.variant.featured_media.preview_image
+-%}
+{%- if value.swatch.image != blank -%}
+  {{ value.swatch.image | image_url: width: 96 | image_tag: class: 'ss-swatch-dot', width: 34, height: 34, alt: '' }}
+{%- elsif hex != blank or value.swatch.color != blank -%}
+  <span class="ss-swatch-dot" style="background-color: {{ hex | default: value.swatch.color | escape }}"></span>
+{%- elsif photo != blank -%}
+  {{ photo | image_url: width: 100 | image_tag: class: 'ss-swatch-photo', width: 40, height: 40, alt: '' }}
+{%- else -%}
+  <span class="ss-swatch-label">{{ name | escape }}</span>
+{%- endif -%}

@@ -9,6 +9,10 @@
 
 {% unless product_resource.has_only_default_variant %}
   {% liquid
+    assign ss_pdp_options = false
+    if template.name == 'product' and product.id == product_resource.id and section.settings.desktop_media_position != blank
+      assign ss_pdp_options = true
+    endif
     assign button_background_brightness = section.settings.color_scheme.settings.foreground | color_brightness
     if button_background_brightness < 105
       assign strikethrough_color_mix = '#000'
@@ -35,6 +39,16 @@
     <form class="variant-picker__form">
       {%- for product_option in product_resource.options_with_values -%}
         {%- liquid
+          assign option_name = product_option.name | downcase | strip
+          assign ss_colors = false
+          assign ss_sizes = false
+          if ss_pdp_options
+            if option_name == 'color' or option_name == 'colour'
+              assign ss_colors = true
+            elsif option_name == 'size' or option_name == 'sizes'
+              assign ss_sizes = true
+            endif
+          endif
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
 
@@ -57,14 +71,22 @@
           {%- assign fieldset_index = forloop.index0 -%}
           <fieldset
             class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
+            {% if ss_colors %}data-ss-colors{% elsif ss_sizes %}data-ss-sizes{% endif %}
             data-fieldset-index="{{ fieldset_index }}"
             ref="fieldsets[]"
             {{ option_id_attribute }}
           >
             <legend>
               {{ product_option.name | escape -}}
-              {%- if variant_style == 'swatch' -%}
-                <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
+              {%- if ss_sizes -%}
+                <button type="button" class="ss-fit-link" aria-haspopup="dialog" data-ss-open-fit>
+                  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <g transform="rotate(-38 11 11)"><rect x="1" y="7" width="20" height="8" rx="1"/><path d="M5 7v4m4-4v3m4-3v4m4-4v3"/></g>
+                  </svg>
+                  {% if product_resource.description contains 'data-stella-size-chart' or product_resource.description contains '<table' %}Size guide{% else %}Size &amp; fit{% endif %}
+                </button>
+              {%- elsif ss_colors or variant_style == 'swatch' -%}
+                <span class="variant-option__swatch-value">{{ product_option.selected_value | escape }}</span>
               {%- endif %}
             </legend>
             {%- for product_option_value in product_option.values -%}
@@ -72,13 +94,14 @@
                 {% assign longest_value = product_option_value.size %}
               {% endif %}
               <label
+                {% if ss_colors %}title="{{ product_option_value.name | escape }}"{% endif %}
                 class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}"
               >
                 <input
                   type="radio"
                   name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
                   value="{{ product_option_value | escape }}"
-                  aria-label="{{ product_option_value.name }}"
+                  aria-label="{{ product_option_value.name | escape }}"
                   {% if product_option_value.available == false %}
                     aria-disabled="true"
                   {% endif %}
@@ -99,7 +122,9 @@
                     data-current-checked="false"
                   {% endif %}
                 >
-                {% if variant_style == 'swatch' %}
+                {% if ss_colors %}
+                  {% render 'ss-product-swatch', item: product_resource, value: product_option_value %}
+                {% elsif variant_style == 'swatch' %}
                   {% liquid
                     assign featured_media = product_option_value.variant.featured_media
 

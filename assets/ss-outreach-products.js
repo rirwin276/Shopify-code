@@ -22,7 +22,7 @@
       (link.querySelector('p,h1,h2,h3') || link).textContent = product.title;
       link.href = demo.productUrl(product);
     });
-    node.querySelectorAll('.ss-title').forEach(title => { title.textContent = product.title; });
+    node.querySelectorAll('.ss-title').forEach(title => { title.textContent = title.title = product.title; });
     node.querySelectorAll('.price:not(.compare-at-price),.ss-price').forEach(price => {
       price.textContent = currency.format(product.price_cents / 100);
     });
@@ -45,6 +45,7 @@
       const card = original.cloneNode(true);
       card.dataset.outreachCard = product.id;
       card.dataset.productId = product.id;
+      card.dataset.ssPrice = product.price_cents;
       card.dataset.ssCategories = product.model === 'm2580' ? 'hoodies' : 'shirts';
       card.toggleAttribute('data-ss-pinned', !!product.pinned);
       card.classList.toggle('ss-pinned', !!product.pinned);
@@ -54,7 +55,7 @@
       card.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
       // This card is a different product. Never inherit the original card's
       // color/side metadata, controls or preview state.
-      card.querySelectorAll('[data-ss-card-media],.ss-side-toggle').forEach(node => node.remove());
+      card.querySelectorAll('[data-ss-card-media],.ss-side-toggle,.ss-includes-badge').forEach(node => node.remove());
       const shell=card.querySelector('.ss-card-shell');
       if(shell)shell.classList.remove('ss-show-other-side','ss-has-alt','ss-swatch-selected');
       card.querySelectorAll('.ss-card-image-hit').forEach(node => node.remove());

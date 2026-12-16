@@ -517,6 +517,8 @@
   // Size measurements are copied from the same Printful guide snapshots used on
   // published AOP listings, limited to the sizes the live builders offer.
   var AOP_SIZE_CHARTS = {
+    aop385: {"guidance": "Measure standing height, then around the fullest part of the chest and the natural waist. Choose the larger size between sizes.", "columns": ["Height", "Chest", "Waist"], "rows": [["8", "52.76", "27.17", "23.62"], ["10", "55.12", "28.35", "24.41"], ["12", "57.48", "29.53", "25.20"], ["14", "59.84", "30.71", "25.98"], ["16", "62.20", "31.89", "26.38"], ["18", "64.57", "33.07", "26.77"], ["20", "66.93", "34.25", "27.17"]]},
+    aop384: {"guidance": "Measure standing height, then around the fullest part of the chest and the natural waist. Choose the larger size between sizes.", "columns": ["Height", "Chest", "Waist"], "rows": [["2T", "36.22", "20.47", "20.08"], ["3T", "38.58", "21.26", "20.67"], ["4T", "40.94", "22.05", "21.26"], ["5T", "43.31", "22.83", "21.65"], ["6", "45.67", "23.62", "22.05"], ["6X", "48.03", "24.80", "22.44"], ["7", "50.39", "25.98", "22.83"]]},
     aop262: {"guidance": "Measurements are taken with the bag laid flat.", "columns": ["Width", "Height", "Handle length"], "rows": [["One size", "14.96", "17.32", "23.62"]]},
     aop257: {"guidance": "Lay a favorite tee flat and measure across the chest from underarm to underarm. Compare that width with the chart.", "columns": ["Chest width", "Length", "Sleeve length"], "rows": [["S", "16.93", "28.74", "9.06"], ["M", "18.50", "29.53", "9.45"], ["L", "20.87", "30.31", "9.84"], ["XL", "23.23", "31.10", "10.24"]]},
     aop261: {"guidance": "Lay a favorite tee flat and measure across the chest from underarm to underarm. Compare that width with the chart.", "columns": ["Chest width", "Length", "Sleeve length"], "rows": [["XS", "15.75", "23.23", "7.09"], ["S", "16.54", "23.62", "7.48"], ["M", "17.32", "24.02", "7.87"], ["L", "18.90", "25.20", "8.27"], ["XL", "20.47", "26.38", "8.66"], ["2XL", "22.05", "27.56", "9.06"]]},
@@ -532,6 +534,8 @@
   // Product and layout guidance for the styles offered by the AOP service.
   // Keep size labels and the detailed table derived from the same chart.
   var AOP_DETAILS = {
+    aop384: ['A crew neck for kids in sizes 2T to 7. Choose one pattern or mix the sleeves and body.', 'Keep artwork centered and clear of the neckline, especially for the smallest sizes.'],
+    aop385: ['An all-over crew neck for youth sizes 8 to 20. Design each of the four panels separately.', 'Keep important details clear of the neckline, side seams and sleeve hems.'],
     aop262: ['A lightweight polyester backpack with twin cotton drawstrings. Holds up to 33 lb.', 'Keep lettering below the drawstring channel so it stays readable when the bag closes.'],
     aop257: ['A regular-fit crew neck in soft, stretchy jersey made from 93% polyester and 7% elastane.', 'Design the front, back and sleeves. Keep lettering inside each panel so it stays clear of the seams.'],
     aop261: ['A women’s crew neck in soft, stretchy jersey made from 93% polyester and 7% elastane.', 'Design the front, back and sleeves. Keep important artwork clear of the shoulder seams.'],
@@ -575,7 +579,7 @@
     var process = b.id === 'aop711'
       ? 'Your colors, pattern and artwork cover the entire smooth face. The sherpa back stays unprinted.'
       : 'Your colors, pattern and artwork cover the fabric before it’s sewn. Patterns may shift slightly at seams.';
-    var customize = b.categories.includes('personalized') && /^(aop257|aop261|aop388)$/.test(b.id)
+    var customize = b.categories.includes('personalized') && /^(aop257|aop261|aop384|aop385|aop388)$/.test(b.id)
       ? '<p>You can also add a name or number to the back.</p>' : '';
     return '<div class="ss-aop-price-line"><span>' + esc(b.badge) + '</span><strong>' +
       (b.fixedPrice ? '' : 'From ') + '<span class="ss-modal__pv">' + esc(fmtPrice(frontPrice(b))) + '</span></strong></div>' +
@@ -654,6 +658,20 @@
           hint: 'Front, back and both sleeves',
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/tee-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.tee_price}], builderUrl: route + storeQuery + '&product=tee'
+        });
+        if (data.youthtee_price) pilotCards.push({
+          id: 'aop385', name: 'Youth all-over crew tee', badge: 'All-over print',
+          categories: ['youth','shirts','personalized'], personalize: false, fixedPrice: true,
+          hint: 'Sizes 8–20 · Optional name and number',
+          gallery: ['https://files.cdn.printful.com/o/upload/product-catalog-img/9c/9cae2a92c633ef6c27528bcdf4522c05_l'],
+          pricing: [{price: '$' + data.youthtee_price}], builderUrl: route + storeQuery + '&product=youthtee'
+        });
+        if (data.kidstee_price) pilotCards.push({
+          id: 'aop384', name: 'Kids’ all-over crew tee', badge: 'All-over print',
+          categories: ['youth','shirts','personalized'], personalize: false, fixedPrice: true,
+          hint: 'Sizes 2T–7 · Optional name and number',
+          gallery: ['https://files.cdn.printful.com/o/upload/product-catalog-img/1c/1c17a67ab90975c4b8181db65b0f3363_l'],
+          pricing: [{price: '$' + data.kidstee_price}], builderUrl: route + storeQuery + '&product=kidstee'
         });
         if (data.womenstee_price) pilotCards.push({
           id: 'aop261', name: 'Women’s stretch T-shirt', badge: 'All-over print',

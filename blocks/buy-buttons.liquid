@@ -127,7 +127,7 @@
               when 'AOP189', 'AOP322'
                 assign ss_fields = 'left:Left leg,right:Right leg'
                 assign ss_leg_form = true
-              when 'AOP257', 'AOP261'
+              when 'AOP257', 'AOP261', 'AOP384', 'AOP385'
                 assign ss_fields = 'front:Front,back:Back,left:Left sleeve,right:Right sleeve'
               when 'AOP262'
                 assign ss_fields = 'front:Front,back:Back'
@@ -511,15 +511,19 @@
           {%- render 'gift-card-recipient-form', product: product, form: form, section: section, block: block -%}
         {%- endif -%}
         {%- unless product.gift_card? -%}
+          {%- if template.name == 'product' and section.settings.desktop_media_position != blank -%}
+            {% render 'ss-order-essentials', item: product %}
+          {%- else -%}
           <p class="ss-print-color-notice" style="font-size:13px;line-height:1.5;margin:12px 0;">
             {% assign ss_model = product.metafields.custom.model.value | downcase %}
-            {% assign ss_all_over_models = 'aop189,aop257,aop261,aop262,aop322,aop332,aop388,aop458,aop571,aop711' | split: ',' %}
+            {% assign ss_all_over_models = 'aop189,aop257,aop261,aop384,aop385,aop262,aop322,aop332,aop388,aop458,aop571,aop711' | split: ',' %}
             {% if product.metafields.custom.aop_design.value or ss_all_over_models contains ss_model %}
               <strong>All-over print.</strong> Dye sublimation colors the fabric. Printed colors can vary slightly from the screen. Printing and manufacturing defects are covered by our support policy.
             {% else %}
             <strong>Print &amp; color note:</strong> Printed colors, especially black, may appear lighter or darker than the mockup. Fabric and garment color affect the finished appearance, and black ink may not match the garment’s black. Printing or manufacturing defects are still covered by our support policy.
             {% endif %}
           </p>
+          {%- endif -%}
         {%- endunless -%}
         <div
           class="product-form-buttons spacing-style{% if block_settings.stacking %} product-form-buttons--stacked{% endif %}"

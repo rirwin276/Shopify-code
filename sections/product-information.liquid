@@ -205,9 +205,48 @@
   {{ closest.product | structured_data }}
 </script>
 
+{% if template.name == 'product' %}
+  {% liquid
+    assign ss_pdp = true
+    assign ss_return_url = routes.root_url
+    assign ss_return_label = 'Back to shop'
+    if has_private_store_access
+      for item in product.collections
+        if item.handle == private_store_handle and item.template_suffix == 'private-store'
+          assign ss_team = item
+          assign ss_profile = shop.metaobjects.custom_shop[item.handle]
+          assign ss_return_label = ss_profile.name.value | default: item.title
+          assign ss_return_url = item.url
+          if template.suffix == 'outreach'
+            assign ss_return_url = item.url | append: '?view=outreach'
+          endif
+          break
+        endif
+      endfor
+    elsif collection and collection.template_suffix != 'private-store'
+      assign ss_return_url = collection.url
+      assign ss_return_label = collection.title
+    endif
+  %}
+  {% if product.tags contains 'model--BC3001Y' %}
+    <script src="{{ 'ss-youth-photo.js' | asset_url }}" defer></script>
+  {% endif %}
+  <script src="{{ 'ss-product-fit.js' | asset_url }}" defer></script>
+  <nav class="ss-backbar ss-pdp-nav" aria-label="Store navigation">
+    <a class="ss-backbtn ss-backbtn--ghost" href="{{ ss_return_url | escape }}">
+      <svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 10H2m7-7-7 7 7 7"/></svg>
+      {% if ss_profile.logo.value != blank %}
+        {{ ss_profile.logo.value | image_url: width: 84 | image_tag: width: 34, height: 34, alt: '' }}
+      {% endif %}
+      <span>{{ ss_return_label | escape }}</span>
+    </a>
+    <a class="ss-backbtn ss-backbtn--solid" href="/pages/portal">Dashboard</a>
+  </nav>
+{% endif %}
+
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <div
-  class="product-information section section--{{ content_width }} spacing-style color-{{ section.settings.color_scheme }} relative"
+  class="product-information section section--{{ content_width }} spacing-style color-{{ section.settings.color_scheme }} relative{% if ss_pdp %} ss-pdp{% endif %}"
   style="{% render 'spacing-style', settings: section.settings %} --gap: {{ section.settings.gap }}px;"
 >
   {% if section.settings.desktop_media_position == 'left' and product_has_media %}
@@ -223,6 +262,7 @@
       <div
         class="product-information__media"
         data-testid="product-information-media"
+        {% if ss_pdp and product.tags contains 'model--BC3001Y' %}data-ss-youth-tee{% endif %}
       >
         {%- content_for 'block',
           type: '_product-media-gallery',
@@ -250,6 +290,11 @@
   </div>
 
   {% content_for 'blocks' %}
+  {% if ss_team and customer and ss_pdp and template.suffix != 'outreach' %}
+    {% if private_store_level == 'admin' or private_store_level == 'member' %}
+      {% render 'ss-team-picks', team: ss_team, current: product %}
+    {% endif %}
+  {% endif %}
 </div>
 {% endif %}
 

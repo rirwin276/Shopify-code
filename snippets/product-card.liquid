@@ -34,15 +34,43 @@
     endif
   endif
 
+  assign ss_private = false
+  if request.page_type == 'collection'
+    if template.suffix contains 'private-store' or template.suffix == 'outreach'
+      assign ss_private = true
+    endif
+  endif
+
   # --- MASTER BOX SETTINGS ---
-  assign pixel_ratio = p.featured_media.aspect_ratio | default: 1.0
-  assign media_width = p.featured_media.width | default: 600
-  assign media_height = p.featured_media.height | default: 600
+  assign ss_cover = p.featured_media
+  assign cover_alt = ss_cover.alt | downcase
+  if ss_private
+    if ss_cover.media_type != 'image' or cover_alt contains 'lifestyle mockup:' or cover_alt contains 'model' or cover_alt contains 'worn by'
+      for shot in p.media
+        assign alt_text = shot.alt | downcase
+        if shot.media_type == 'image'
+          unless alt_text contains 'lifestyle mockup:' or alt_text contains 'model' or alt_text contains 'worn by'
+            assign ss_cover = shot
+            break
+          endunless
+        endif
+      endfor
+    endif
+  endif
+  assign pixel_ratio = ss_cover.aspect_ratio | default: 1.0
+  assign media_width = ss_cover.width | default: 600
+  assign media_height = ss_cover.height | default: 600
 
   # --- SECOND IMAGE ---
   assign second_media = nil
   for candidate_media in p.media
-    unless candidate_media.id == p.featured_media.id or candidate_media.alt contains 'Lifestyle mockup:'
+    assign candidate_alt = candidate_media.alt | downcase
+    if ss_private
+      if candidate_media.media_type != 'image' or candidate_alt contains 'model' or candidate_alt contains 'worn by'
+        continue
+      endif
+    endif
+    unless candidate_media.id == ss_cover.id or candidate_alt contains 'lifestyle mockup:'
       assign second_media = candidate_media
       break
     endunless
@@ -86,11 +114,15 @@
       {%- if pro_extra != blank -%}
         <span class="ss-includes-badge">{{ pro_extra }}</span>
       {%- endif -%}
-      <div class="ss-master-box" style="aspect-ratio: {{ pixel_ratio }};">
-        <div class="ss-image-layers">
-          {%- if p.featured_media -%}
-            <img src="{{ p.featured_media | image_url: width: 600 }}"
+      <div class="ss-master-box" style="aspect-ratio: {{ pixel_ratio }}; --ss-shot-ratio: {{ pixel_ratio }};">
+        <div class="ss-image-layers"{% if p.tags contains 'model--BC3001Y' %} data-ss-youth-tee{% endif %}>
+          {%- if ss_cover -%}
+            <img src="{{ ss_cover | image_url: width: 600 }}"
                  class="ss-shirt-img ss-img-primary"
+                 {% if ss_private %}
+                   srcset="{{ ss_cover | image_url: width: 360 }} 360w, {{ ss_cover | image_url: width: 600 }} 600w, {{ ss_cover | image_url: width: 900 }} 900w"
+                   sizes="auto, (max-width: 989px) 47vw, 320px"
+                 {% endif %}
                  {% if p.tags contains 'model--39165' %}data-ss-trucker{% endif %}
                  {% if p.tags contains 'model--WINDBREAKER' %}data-ss-windbreaker{% endif %}
                  {% if p.tags contains 'model--UNDERARMOUR' %}data-ss-cut="polo"
@@ -99,7 +131,7 @@
                  loading="lazy"
                  width="{{ media_width }}"
                  height="{{ media_height }}"
-                 alt="{{ p.featured_media.alt | escape }}">
+                 alt="{{ ss_cover.alt | default: p.title | escape }}">
 
             {%- if second_media != nil -%}
               <img src="{{ second_media | image_url: width: 600 }}"
@@ -138,7 +170,13 @@
       {%- capture ss_card_title -%}
         {%- render 'pro-listing-title', product: p, badge: pro_extra -%}
       {%- endcapture -%}
-      <h3 class="ss-title">{{ ss_card_title | strip }}</h3>
+      <h3 class="ss-title" title="{{ p.title | escape }}">
+        {%- if ss_private -%}
+          {%- render 'ss-gear-name', product: p, display_title: ss_card_title -%}
+        {%- else -%}
+          {{- ss_card_title | strip | escape -}}
+        {%- endif -%}
+      </h3>
 
       {%- render 'ss-product-card-swatches', product: p -%}
 
@@ -180,8 +218,10 @@
       {%- endfor -%}
 
       <div class="ss-meta-row">
-        <span class="ss-price">{{ p.price | money_without_trailing_zeros }}</span>
-        {%- if ss_size_range != blank -%}
+        <span class="ss-price">{% if ss_private and p.price_varies %}From {% endif %}{{ p.price | money_without_trailing_zeros }}</span>
+        {%- if ss_private and p.available == false -%}
+          <span class="ss-sizes">Sold out</span>
+        {%- elsif ss_size_range != blank -%}
           <span class="ss-sizes">{{ ss_size_range }}</span>
         {%- endif -%}
       </div>
@@ -192,7 +232,8 @@
       <div data-ss-card-media hidden aria-hidden="true">
         {%- for ss_view in p.media limit: 50 -%}
           {%- if ss_view.media_type == 'image' and ss_view.preview_image != blank -%}
-            {%- unless ss_view.alt contains 'Lifestyle mockup:' -%}
+            {%- assign ss_alt = ss_view.alt | downcase -%}
+            {%- unless ss_alt contains 'lifestyle mockup:' or ss_alt contains 'model' or ss_alt contains 'worn by' -%}
               <span data-ss-media-src="{{ ss_view.preview_image | image_url: width: 600 | escape }}" data-ss-media-alt="{{ ss_view.alt | escape }}"></span>
             {%- endunless -%}
           {%- endif -%}

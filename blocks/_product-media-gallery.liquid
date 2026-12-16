@@ -307,6 +307,24 @@
         {% else %}
           {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
         {% endif %}
+        {% if block_settings.zoom and media.media_type == 'image' and template.name == 'product' %}
+          {% liquid
+            assign ss_caption = media.alt | split: ':' | first | strip | downcase
+            case ss_caption
+              when 'front', 'front view', 'front mockup', 'drawstring bag, front view', 'swim trunks, front view'
+                echo '<span class="ss-photo-side">Front</span>'
+              when 'back', 'back view', 'back mockup', 'drawstring bag, back view', 'swim trunks, back view'
+                echo '<span class="ss-photo-side">Back</span>'
+              when 'drawstring bag worn by a model', 'swim trunks worn by a model'
+                echo '<span class="ss-photo-side">On model</span>'
+            endcase
+          %}
+          <button type="button" class="ss-photo-zoom" aria-label="{{ 'actions.zoom' | t | escape }}" aria-haspopup="dialog">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M10 6v8M6 10h8m1 5 6 6"/>
+            </svg>
+          </button>
+        {% endif %}
       {% endcapture %}
       {% capture class %}
         {{ product_media_container_class }} product-media-container--{{ media.media_type }}{% if block.settings.zoom %} product-media-container--zoomable{% endif %}{% if forloop.index0 == lowest_aspect_ratio_index and block.settings.aspect_ratio == 'adapt' %} product-media-container--tallest{% endif %}
@@ -351,6 +369,8 @@
         {%- render 'slideshow-controls',
           class: 'desktop:hidden media-gallery__mobile-controls',
           style: block_settings.slideshow_mobile_controls_style,
+          thumbnails: sorted_media,
+          aspect_ratio: block_settings.aspect_ratio,
           item_count: sorted_media.size,
           controls_on_media: true,
           pagination_position: 'center',
@@ -476,7 +496,6 @@
                       widths: '240, 352, 832, 1200',
                       alt: media.alt,
                       style: focal_point_style
-                    | escape
                   }}
                 </button>
               {%- endfor -%}
@@ -806,6 +825,10 @@
       "id": "slideshow_mobile_controls_style",
       "label": "t:settings.mobile_pagination",
       "options": [
+        {
+          "value": "thumbnails",
+          "label": "t:options.thumbnails"
+        },
         {
           "value": "dots",
           "label": "t:options.dots"
