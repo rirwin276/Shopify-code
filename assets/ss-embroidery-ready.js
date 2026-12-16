@@ -66,14 +66,24 @@
       }
       const data = await response.json();
       const id = typeof data.request_id === 'string' && data.request_id.length <= 128 ? data.request_id : '';
-      const show = data.ready === true && !!id;
-      const hash = show ? await fingerprint(id) : '';
+      const ready = data.ready === true;
+      const attention = data.ready === false && ['review','delivery_failed','delayed'].includes(data.attention)
+        ? data.attention : '';
+      const show = !!id && (ready || !!attention);
+      const hash = show ? await fingerprint(attention ? id + '/' + attention : id) : '';
       if (request !== controller || document.hidden) return;
       active = hash;
       readDismissals();
+      if (show) {
+        notice.querySelector('[role="status"]').textContent = ready ? 'Your three embroidery designs are ready.'
+          : attention === 'review' ? 'Your embroidery artwork needs a closer look.'
+          : attention === 'delayed' ? 'Your embroidery designs are taking longer than usual.'
+          : 'Your embroidery request couldn’t be delivered.';
+        notice.querySelector('a').textContent = ready ? 'View designs' : 'Review request';
+      }
       notice.hidden = !show || seen.has(active);
       // Empty id means idle. Only poll while this requester has work in progress.
-      retry = data.ready === false && !!id;
+      retry = data.ready === false && !!id && (!attention || attention === 'delayed');
     } catch (_) {
       if (request === controller) notice.hidden = true;
     } finally {

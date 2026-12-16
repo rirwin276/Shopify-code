@@ -12,8 +12,8 @@ const idle = {ready:false, request_id:''};
 
 async function open({answers, account, url='/', storage=new Map(), hidden=false}={}) {
   const dom = new EventTarget(), win = new EventTarget();
-  const link = new EventTarget(), button = new EventTarget();
-  const notice = {hidden:true, dataset:{status:endpoint}, querySelector:q=>q==='a'?link:button};
+  const link = new EventTarget(), button = new EventTarget(), status = new EventTarget();
+  const notice = {hidden:true, dataset:{status:endpoint}, querySelector:q=>q==='a'?link:q==='button'?button:status};
   Object.assign(dom, {hidden, getElementById:()=>notice, querySelector:()=>null});
   Object.assign(win, {self:win, top:win, SSAP:account, crypto});
   const timers = new Map(), calls = [];
@@ -29,7 +29,7 @@ async function open({answers, account, url='/', storage=new Map(), hidden=false}
     }
   });
   await run;
-  return {calls, button, link, notice, timers, dom, win, storage};
+  return {calls, button, link, notice, timers, dom, win, storage, status};
 }
 
 test('library and alert use the pilot handle and exact store admin tag', () => {
@@ -68,6 +68,23 @@ test('dismissal is per job, persists across navigation and stores no raw identif
   assert.match([...p.storage.values()][0], /^\["[a-f0-9]{64}"\]$/);
   assert.equal((await open({answers:[ready],storage:p.storage})).notice.hidden,true);
   assert.equal((await open({answers:[{...ready,request_id:'private-job-two'}],storage:p.storage})).notice.hidden,false);
+});
+
+test('a held design prompts for feedback, with no approval or ready claim', async () => {
+  for(const attention of ['review','delivery_failed','delayed']) {
+    const p=await open({answers:[{...ready,ready:false,attention},ready]});
+    assert.equal(p.notice.hidden,false);
+    assert.equal(p.link.textContent,'Review request');
+    assert.doesNotMatch(p.status.textContent,/ready|approve/);
+    assert.equal(p.timers.has(45000),attention==='delayed');
+    p.button.dispatchEvent(new Event('click'));
+    if(attention==='delayed'){
+      await p.timers.get(45000)();
+      assert.equal(p.notice.hidden,false);
+      assert.equal(p.link.textContent,'View designs');
+      assert.match(p.status.textContent,/three embroidery designs are ready/);
+    }
+  }
 });
 
 test('no requests while hidden, in demos or during checkout',async () => {
