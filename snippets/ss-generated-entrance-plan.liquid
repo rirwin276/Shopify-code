@@ -1,0 +1,11 @@
+{% comment %}Persistent generated artwork plan. Selection is stored separately in storefront_settings; never consume this source on save. Only the matching uploaded logo may use it.{% endcomment %}
+{%- liquid
+  assign plan = store_collection.metafields.custom.ss_intro_style_v1.value
+  assign prefix = plan | slice: 0, 6
+  assign parts = plan | split: ':'
+  assign media_id = store_meta.logo.value.id | append: '' | split: '/' | last
+  assign actions = 'roar,biteL,biteR,swimL,swimR,wings,look,hop' | split: ','
+  if prefix == 'live1:' and plan.size <= 144 and parts.size == 8 and media_id != blank and parts[1] == media_id and actions contains parts[3]
+    echo plan
+  endif
+-%}
