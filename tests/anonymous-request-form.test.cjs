@@ -23,6 +23,7 @@ test('the live-looking guest form starts a private build and saves its browser s
   w.Image = class { set src(_) { this.width=100; this.height=100; setImmediate(()=>this.onload()); } };
   w.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){}}); w.HTMLCanvasElement.prototype.toDataURL=()=> 'data:image/png;base64,dGVzdA==';
   w.fetch=async(url,options)=>{if(url.endsWith('/status'))return {ok:true,json:async()=>({phase:'building',build_stage:'products'})};submissions++;request={url,options};return new Promise(resolve=>{acceptRequest=()=>resolve({ok:true,json:async()=>({resume_token:'private-token',storefront_handle:'raptors-demo-a1b2c3'})});});};
+  const milestones=[]; w.ssJourneyEvent=(event)=>milestones.push(event);
   let destination=''; w.__ssAnonymousNavigate=(url)=>{destination=url};
   w.eval(roomScript); w.eval(script);
   const file=new w.File(['logo'],'raptors.png',{type:'image/png'}); Object.defineProperty(w.document.getElementById('MainLogo'),'files',{value:[file]});
@@ -34,7 +35,9 @@ test('the live-looking guest form starts a private build and saves its browser s
   assert.match(w.document.querySelector('[data-demo-save-label]').textContent,/Saving/);
   await w.submitAnonymousPreview(new w.Event('submit'));
   assert.equal(submissions,1);
+  assert.deepEqual(milestones, ['create_submitted']);
   acceptRequest(); await submitting;
+  assert.deepEqual(milestones, ['create_submitted','create_accepted']);
   const saved=JSON.parse(w.localStorage.getItem('ss_anonymous_demo_v1'));
   assert.equal(request.url,'https://preview.example/api/demo/storefront-request');
   assert.equal(destination,''); // Keep this very same waiting room on screen.
@@ -73,5 +76,34 @@ test('an existing guest build resumes in the public waiting room', () => {
   w.__ssAnonymousNavigate=(url)=>{destination=url};
   w.eval(script);
   assert.equal(destination,'/pages/request-storefront-form?view=start-team-store');
+  assert.equal(w.document.getElementById('sf-request-form').dataset.resuming,'true');
   dom.window.close();
+});
+
+test('blocked, unavailable or broken analytics never blocks the guest request',async()=>{
+  const tracker=fs.readFileSync('assets/ss-session-tracker.js','utf8');
+  for(const mode of ['denied','missing','broken']) {
+    const dom=new JSDOM(page(),{url:'https://stellasageco.com/pages/request-storefront-form',runScripts:'outside-only'});
+    const w=dom.window;
+    try {
+      if(mode==='denied') w.Shopify={customerPrivacy:{analyticsProcessingAllowed:()=>false}};
+      w.eval(tracker);
+      if(mode==='broken') w.ssJourneyEvent=()=>{throw Error('unavailable');};
+      let accepted=0;
+      w.SSPreviewWaitingRoom={begin(){},accepted(){accepted++;},cancel(){throw Error('unexpected handoff failure');}};
+      w.URL.createObjectURL=()=> 'blob:test';
+      Object.defineProperty(w.document.getElementById('MainLogo'),'files',{value:[new w.File(['logo'],'untracked.png',{type:'image/png'})]});
+      const routes=[];
+      w.fetch=async url=>{
+        routes.push(url);
+        return {ok:true,json:async()=>({resume_token:'receipt',storefront_handle:'team'})};
+      };
+      w.eval(script);
+      await w.submitAnonymousPreview(new w.Event('submit'));
+      w.dispatchEvent(new w.Event('pagehide'));
+      assert.equal(accepted,1);
+      assert.deepEqual(routes,['https://preview.example/api/demo/storefront-request']);
+      assert.equal(w.localStorage.getItem('ss-site-session-v2'),null);
+    } finally {w.close();}
+  }
 });

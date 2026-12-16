@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'catalog-v15-filters';
+  var VERSION = 'catalog-v16-youth';
   var RAILWAY = 'https://printfulautomation-production.up.railway.app';
   var CDN = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/';
 
@@ -61,19 +61,19 @@
     {
       id: 'bc3001y',
       personalize: true,
-      badge: 'Youth Tee',
+      badge: 'Youth Team Tee',
       name: 'Bella + Canvas BC3001Y',
-      from: '$18',
-      hint: 'Youth sizes · Front or front + back',
+      from: '$20',
+      hint: 'Youth S–XL · Front or front + back',
       route: '/editor/pro-shirt/bc3001y',
       gallery: [IMG.bc3001y],
-      desc: 'The BC3001Y Youth Staple Tee brings the same premium Bella + Canvas quality to youth sizing. Soft, durable, and available in dozens of colors — perfect for team events, schools, or family campaigns. Creates its own separate listing in your store.',
-      specs: ['100% Airlume Combed/Ring-Spun Cotton', 'Lightweight 4.2 oz/yd²', 'Classic fit · Youth XS–XL + Adult S–XL'],
-      sizes: 'YXS · YS · YM · YL · YXL',
-      colors: 'Choose up to 2 garment colors per listing',
+      desc: 'A soft, lightweight youth tee. Keep a single design on the front or add artwork, names or numbers on the back.',
+      specs: ['Airlume combed cotton', 'Lightweight 4.2 oz/yd²', 'Youth S–XL'],
+      sizes: 'YS · YM · YL · YXL',
+      colors: 'Choose up to 3 garment colors per listing',
       pricing: [
-        { label: 'Front print', note: 'Logo or design on front', price: '$18' },
-        { label: 'Front + Back print', note: 'Artwork on both sides', price: '$24' }
+        { label: 'Front print', note: 'Logo or design on front', price: '$20' },
+        { label: 'Front + Back print', note: 'Artwork on both sides', price: '$25' }
       ]
     },
     {
@@ -490,8 +490,9 @@
     var added = false;
     (products || []).forEach(function (p) {
       if (!p || !p.id || BUILDERS.some(function (b) { return b.id === p.id; })) return;
-      BUILDERS.push({
+      var card = {
         id: p.id,
+        stylePreview: p.style_preview || '',
         categories: p.categories || p.category || null,
         badge: p.badge || 'Custom Product',
         personalize: p.personalize === true,
@@ -506,7 +507,11 @@
         sizes: p.sizes || '',
         colors: p.colors || '',
         pricing: Array.isArray(p.pricing) ? p.pricing : [],
-      });
+      };
+      // Place the two youth tees together only once the new route is live.
+      var youthIndex = p.id === 'g5000b' ? BUILDERS.findIndex(function (b) { return b.id === 'bc3001y'; }) : -1;
+      if (youthIndex >= 0) BUILDERS.splice(youthIndex, 0, card);
+      else BUILDERS.push(card);
       var keys = p.price_keys || {};
       if (keys.front) PRICE_KEYS[p.id] = { front: keys.front, back: keys.back || null };
       added = true;
@@ -724,7 +729,7 @@
       fetch(RAILWAY+'/public/catalog',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(data){
         var rows=data&&data.products;if(!Array.isArray(rows))return;
         var added=mergeDynamicCatalog(rows.filter(function(p){return p&&/^[a-z0-9_]+$/.test(p.id)&&p.image&&/^https:\/\//.test(p.image)}).map(function(p){
-          return {id:p.id,badge:p.badge,name:p.name,from:p.from,hint:p.hint,personalize:p.personalizable===true,route:'/editor/pro-shirt/'+p.id,gallery:[p.image],desc:p.description,specs:p.specs,sizes:p.sizes,pricing:p.pricing};
+          return {id:p.id,badge:p.badge,name:p.name,from:p.from,hint:p.hint,personalize:p.personalizable===true,route:'/editor/pro-shirt/'+p.id,gallery:[p.image],style_preview:p.style_preview,desc:p.description,specs:p.specs,sizes:p.sizes,pricing:p.pricing};
         }));
         if(added)renderCards(true);
       }).catch(function(){});
@@ -1410,7 +1415,8 @@
     var img = document.createElement('img');
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.src = b.gallery[0];
+    // Catalog illustrations never enter the detail gallery or the editor.
+    img.src = b.stylePreview || b.gallery[0];
     if (b.example) {
       media.style.background='#fff';
       img.style.cssText='object-fit:contain;box-sizing:border-box;padding:35px 6px 6px!important;background:white!important';
@@ -1419,8 +1425,16 @@
       img.style.objectFit = 'contain';
       img.style.objectPosition = 'center';
     }
-    img.addEventListener('error',function(){img.hidden=true;media.classList.add('ss-cat__media--unavailable')},{once:true});
-    if (!b.example) img.alt = b.name;
+    if (!b.example) img.alt = b.name + (b.stylePreview ? ' style illustration' : '');
+    img.addEventListener('error',function(){
+      if (b.stylePreview && img.getAttribute('src') === b.stylePreview && b.gallery[0] && b.gallery[0] !== b.stylePreview) {
+        img.alt=b.name;
+        img.src=b.gallery[0];
+        return;
+      }
+      img.hidden=true;
+      media.classList.add('ss-cat__media--unavailable');
+    });
 
 
     var badge = document.createElement('span');
@@ -1501,6 +1515,7 @@
     if (cats.includes('hoodies')) fields.push('sweatshirt');
     if (/trucker|baseball cap/i.test(b.badge)) fields.push('hat cap');
     if (b.id === 'bc3413') fields.push('unisex');
+    if (b.id === 'g5000b') fields.push('gildan budget value');
     return normalizeSearch(fields.join(' '));
   }
 

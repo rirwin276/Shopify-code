@@ -84,3 +84,36 @@ test('directory failure leaves navigation and retry available',async()=>{
     assert.deepEqual(errors,[]);
   } finally {dom.window.close();}
 });
+
+test('session report distinguishes preview, signed-in, and shopping activity and labels thin samples', async()=>{
+  const form={create_opened:12,create_started:8,create_submitted:6,create_accepted:5,create_ready:3,no_start:2,no_submit:1,no_receipt:1};
+  const totals={observed:14,inconclusive:5,home:{guest_home:7,sample_clicked:2,build_clicked:4},
+    preview_form:form,account_form:{...form,create_opened:13},
+    shopping:{product_viewed:17,cart_added:4,checkout_clicked:2,no_cart:5,no_checkout_click:1},
+    exit_pages:[['/pages/<img src=private>',1]]};
+  const requests=[];
+  const dom=new JSDOM(fixture(),{url:'https://fixture.example/pages/super-admin',runScripts:'dangerously',
+    beforeParse(w){ w.fetch=async url=>{
+      requests.push(url);
+      return {ok:true,json:async()=>url.includes('/sessions') ? {ok:true,sessions:[],sample_size:22,conversions:totals,
+        truncated:true,coverage:'Latest 1,000 recorded sessions.'} : {ok:true,stores:[],metrics_ready:true}};
+    }; }
+  });
+  const d=dom.window.document;
+  try {
+    await pause(25);
+    d.querySelector('[data-cc-view="sessions"]').click();await pause(15);
+    assert.match(d.querySelector('#ccSessionStatus').textContent,/partial sample/);
+    const text=d.getElementById('ccFunnel').textContent;
+    assert.match(text,/14 visits measured/);assert.match(text,/5 single-page/);
+    assert.match(text,/Opened1213/);assert.match(text,/Clicked Checkout2/);
+    assert.match(text,/Shopify Analytics/);assert.match(text,/inactive for 30 minutes/);
+    assert(!d.getElementById('ccExits').querySelector('img'));
+    totals.observed=0;
+    d.getElementById('ccDays').value='30';
+    d.getElementById('ccDays').dispatchEvent(new dom.window.Event('change'));
+    await pause(20);
+    assert(requests.some(url=>url.includes('/sessions?days=30')));
+    assert(!d.getElementById('ccFunnel').textContent.includes('Clicked Checkout'));
+  } finally { dom.window.close(); }
+});

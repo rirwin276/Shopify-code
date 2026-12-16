@@ -158,12 +158,69 @@ function loadPerformance() {
     .finally(function() { button.disabled = false; });
 }
 
+function ccMilestones(events) {
+  var labels = {
+    guest_home:'Guest homepage', sample_clicked:'Sample link', build_clicked:'Build link',
+    preview_form:'Guest preview', account_form:'Signed-in build', create_opened:'Form opened',
+    create_started:'Form started', create_submitted:'Submitted', create_accepted:'Accepted',
+    create_ready:'Ready screen', create_validation_failed:'Validation error', create_failed:'Request error',
+    product_viewed:'Viewed product', cart_added:'Added to cart', checkout_clicked:'Checkout click',
+    sign_in_clicked:'Sign-in link'
+  };
+  return Object.keys(labels).filter(function(key) { return (events || []).includes(key); })
+    .map(function(key) { return labels[key]; }).join(' · ');
+}
+
+function ccConversions(data) {
+  var counts = data.conversions;
+  var box = document.getElementById('ccFunnel');
+  if (!counts) {
+    // During a staggered deployment the older API can still answer.
+    var labels = {create_opened:'Form opened',create_started:'Form started',create_submitted:'Submitted',create_accepted:'Accepted',create_failed:'Request error'};
+    box.innerHTML = '<div class="gm-kpi-grid">' + Object.keys(labels).map(function(k) {
+      return '<div class="gm-kpi"><span class="gm-kpi-label">' + labels[k] + '</span><strong class="gm-kpi-value">' + (Number(data.funnel[k]) || 0) + '</strong></div>';
+    }).join('') + '</div>';
+    return;
+  }
+  function row(label, a, b) {
+    var cols = b === undefined ? '1fr auto' : 'minmax(0,1fr) 56px 66px';
+    function value(n) { return '<strong style="text-align:right">' + escapeHtml(String(n)) + '</strong>'; }
+    return '<div style="display:grid;align-items:center;grid-template-columns:' + cols + ';gap:5px;padding:6px 0;font-size:13px"><span>' +
+      label + '</span>' + value(a) + (b === undefined ? '' : value(b)) + '</div>';
+  }
+  function group(title, items) {
+    return '<div class="gm-kpi"><h3 class="gm-section-title">' + title + '</h3>' + items + '</div>';
+  }
+  var sample = Number(counts.observed) + ' visits measured since the update in this period. ' +
+    Number(counts.inconclusive) + ' single-page visits with no recorded time or action are listed separately from the totals.';
+  box.innerHTML = '<p class="gm-muted">' + sample +
+    (ccSessionHandle ? ' The filter includes entire sessions that visited this store. Actions can span stores.' : '') + '</p>';
+  if (!counts.observed) return;
+  var home = counts.home, shop = counts.shopping, guest = counts.preview_form, account = counts.account_form;
+  box.insertAdjacentHTML('beforeend',
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin:12px 0">' +
+      group('Guest homepage', row('Viewed homepage', home.guest_home) +
+        row('Clicked sample store or gear', home.sample_clicked) + row('Clicked Build', home.build_clicked)) +
+      group('Store setup', row('Form', 'Guest', 'Signed in') + row('Opened', guest.create_opened, account.create_opened) +
+        row('Started', guest.create_started, account.create_started) + row('Submitted', guest.create_submitted, account.create_submitted) +
+        row('Accepted', guest.create_accepted, account.create_accepted) + row('Saw ready screen', guest.create_ready, account.create_ready)) +
+      group('Shopping', row('Viewed product', shop.product_viewed) + row('Added to cart', shop.cart_added) +
+        row('Clicked Checkout', shop.checkout_clicked)) +
+    '</div><p class="gm-muted">Each visit counts once per action. Guests can return later or skip steps. A build can finish after they leave. Use Shopify Analytics for checkout and purchase totals, including express payments.</p>' +
+    '<details style="margin:14px 0"><summary style="cursor:pointer;font-weight:650">Where visits stopped</summary>' +
+      '<p class="gm-muted">Only visits inactive for 30 minutes. A missing step can also mean tracking stopped.</p>' +
+      row('Store setup', 'Guest', 'Signed in') + row('Opened without starting', guest.no_start, account.no_start) +
+      row('Started without submitting', guest.no_submit, account.no_submit) + row('Sent without a receipt', guest.no_receipt, account.no_receipt) +
+      '<hr style="border:0;border-top:1px solid var(--border)">' + row('Product view without cart or checkout', shop.no_cart) +
+      row('Cart addition without a checkout click', shop.no_checkout_click) + '</details>');
+}
+
 function ccRenderSessions() {
   document.getElementById('ccSessionList').innerHTML = ccSessionRows.slice(0, ccSessionLimit).map(function(row) {
     var account = row.signed_in ? ('Signed in · ' + ((row.store_handles || []).length ? 'Store account' : 'No store membership')) : 'Anonymous · account unknown';
     return '<button type="button" class="gm-session-row" data-session-id="' + escapeHtml(row.id) + '"><strong>' + escapeHtml(formatDate(row.started_at)) + ' · ' + escapeHtml(account) + '</strong>'
       + '<span>' + escapeHtml(row.entry_page) + ' → ' + escapeHtml(row.exit_page) + '</span><span>' + row.page_count + ' pages · ' + (row.duration_seconds ? ccDuration(row.duration_seconds) + ' observed' : 'Duration unknown') + ' · ' + ccDuration(row.active_seconds) + ' active · ' + escapeHtml(row.status)
-      + '</span><span>' + escapeHtml((row.events || []).filter(function(e) { return e.startsWith('create_'); }).join(' · ').replaceAll('_',' ')) + '</span></button>';
+      + '</span><span>' + escapeHtml(ccMilestones(row.events)) + '</span></button>';
   }).join('') || '<p class="gm-muted">No matching sessions recorded yet. New journeys appear after tracking is deployed and permitted by the visitor’s browser.</p>';
   document.getElementById('ccMoreSessions').hidden = ccSessionLimit >= ccSessionRows.length;
 }
@@ -171,14 +228,16 @@ function ccRenderSessions() {
 function loadSessions() {
   var generation = ++ccSessionGeneration;
   document.getElementById('ccSessionStatus').textContent = 'Loading sessions…';
+  ['ccFunnel', 'ccExits', 'ccSessionList'].forEach(function(id) { document.getElementById(id).textContent = ''; });
+  document.getElementById('ccMoreSessions').hidden = true;
   ccRequest('sessions?days=' + document.getElementById('ccDays').value + '&handle=' + encodeURIComponent(ccSessionHandle)).then(function(data) {
     if (generation !== ccSessionGeneration) return;
     ccSessionRows = data.sessions;
     ccSessionLimit = 50;
     document.getElementById('ccSessionStatus').textContent = data.sample_size + ' matching sessions. ' + data.coverage + (data.truncated ? ' Scan limit reached: this is a partial sample.' : '');
-    var labels = {create_opened:'Opened creation page',create_started:'Interacted with form',create_submitted:'Submitted request',create_accepted:'Request accepted',create_failed:'Submission failed'};
-    document.getElementById('ccFunnel').innerHTML = Object.keys(labels).map(function(k) { return '<div class="gm-kpi"><span class="gm-kpi-label">' + labels[k] + '</span><strong class="gm-kpi-value">' + data.funnel[k] + '</strong></div>'; }).join('');
-    document.getElementById('ccExits').innerHTML = '<h3 class="gm-section-title">Last pages before an unfinished request</h3>' + (data.exit_pages.map(function(p) {
+    ccConversions(data);
+    var exits = data.conversions ? data.conversions.exit_pages : data.exit_pages;
+    document.getElementById('ccExits').innerHTML = '<h3 class="gm-section-title">Last pages before an unfinished request</h3>' + (exits.map(function(p) {
       return '<p class="gm-muted">' + escapeHtml(p[0]) + ' · ' + p[1] + ' ended sessions</p>';
     }).join('') || '<p class="gm-muted">No ended creation journeys in this sample.</p>');
     ccRenderSessions();
@@ -198,7 +257,7 @@ function ccOpenSession(id) {
       + '</p><p class="gm-muted">' + (row.signed_in ? 'Signed in · Store memberships: ' + escapeHtml((row.store_handles || []).join(', ') || 'none') : 'Anonymous · Account and store membership unknown')
       + '</p><ol class="gm-journey">' + (row.pages || []).map(function(page) {
         return '<li><strong>' + escapeHtml(page.path) + '</strong><small>' + escapeHtml(formatDate(page.at)) + ' · ' + ccDuration(page.active_seconds) + ' active</small><small>'
-          + escapeHtml((page.events || []).filter(function(e) { return e !== 'page_view'; }).join(' · ').replaceAll('_',' ')) + '</small></li>';
+          + escapeHtml(ccMilestones(page.events)) + '</small></li>';
       }).join('') + '</ol>' + (row.pages_truncated ? '<p class="gm-muted">Only the latest 60 pages are retained for this session.</p>' : '');
   }).catch(function(err) { if (box.dataset.session === id) box.textContent = err.message; });
 }
@@ -227,7 +286,7 @@ function ccSelectView(view) {
   document.getElementById('outreachReviewCard').dataset.ccPanel = 'outreach';
   var sessions = document.createElement('section');
   sessions.className = 'gm-card'; sessions.hidden = true; sessions.dataset.ccPanel = 'sessions';
-  sessions.innerHTML = '<div class="gm-section-head"><div><h2 class="gm-section-title">Visitor sessions</h2><p class="gm-muted">Excludes your remembered browsers and suspected bots. Request acceptance is not proof that a store finished building.</p></div><button class="gm-btn" id="ccSessionsRefresh">Refresh</button></div><div class="gm-toolbar"><label class="gm-sort-label">Period<select class="gm-select" id="ccDays"><option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></label><button class="gm-btn" id="ccAllSessions">All stores</button></div><p class="gm-muted" id="ccSessionFilter"></p><p class="gm-muted" id="ccSessionStatus" role="status"></p><div class="gm-kpi-grid" id="ccFunnel" style="margin:14px 0"></div><div id="ccExits"></div><div id="ccSessionList"></div><button class="gm-btn" id="ccMoreSessions" hidden>Show more sessions</button>';
+  sessions.innerHTML = '<div class="gm-section-head"><div><h2 class="gm-section-title">Visitor sessions</h2><p class="gm-muted">Excludes your remembered browsers and suspected bots. Request acceptance is not proof that a store finished building.</p></div><button class="gm-btn" id="ccSessionsRefresh">Refresh</button></div><div class="gm-toolbar"><label class="gm-sort-label">Period<select class="gm-select" id="ccDays"><option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></label><button class="gm-btn" id="ccAllSessions">All stores</button></div><p class="gm-muted" id="ccSessionFilter"></p><p class="gm-muted" id="ccSessionStatus" role="status"></p><div id="ccFunnel" style="margin:14px 0"></div><div id="ccExits"></div><div id="ccSessionList"></div><button class="gm-btn" id="ccMoreSessions" hidden>Show more sessions</button>';
   toolbar.after(sessions);
   var sheet = document.createElement('section');
   sheet.className = 'gm-sheet'; sheet.id = 'sessionSheet'; sheet.setAttribute('aria-hidden','true');

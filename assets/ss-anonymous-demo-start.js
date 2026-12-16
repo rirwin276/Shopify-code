@@ -13,6 +13,7 @@
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function visible(node, yes) { if (node) node.hidden = !yes; }
   function text(selector, value) { var node = $(selector); if (node && node.textContent !== value) node.textContent = value; }
+  function record(name) { try { window.ssJourneyEvent?.(name); } catch (_) {} }
   function event(name, details) {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push(Object.assign({event:name}, details || {}));
@@ -122,6 +123,7 @@
         text('[data-demo-expiry]', 'Activate to keep this store. Unclaimed previews are scheduled for removal ' + expires.toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles',timeZoneName:'short'}) + '.');
         visible($('[data-demo-expiry]'), true);
       }
+      record('create_ready');
       if (!current.readyReported) { current.readyReported = true; save(current); event('anonymous_demo_ready', {storefront_handle:state.storefront_handle}); }
       return;
     }
@@ -184,15 +186,17 @@
     submit.disabled = true; submit.textContent = 'Saving your logo…';
     try {
       var logoThumb = await thumbnail(logo);
+      record('create_submitted');
       var response = await fetch(api + '/api/demo/storefront-request', {method:'POST', body:new FormData(form)});
       var data = await response.json().catch(function () { return {}; });
       if (!response.ok || !data.resume_token) throw new Error(data.error || 'Unable to save your request. Please try again.');
+      record('create_accepted');
       stop(); save({token:data.resume_token,handle:data.storefront_handle,storeName:form.elements.storefront_name.value,createdAt:Date.now(),readyReported:false,logoThumb:logoThumb,apiBase:api,startUrl:location.pathname+location.search});
       history.replaceState(null, '', location.pathname + location.search); panel(waitPanel); status({phase:'queued',build_stage:'saved'}); poll();
       event('anonymous_demo_started', {storefront_handle:data.storefront_handle});
-    } catch (err) { error(err.message); } finally { submit.disabled = false; submit.textContent = 'Build my free store →'; }
+    } catch (err) { record('create_failed'); error(err.message); } finally { submit.disabled = false; submit.textContent = 'Build my free store →'; }
   });
-  root.querySelectorAll('[data-open-demo-form]').forEach(function (button) { button.addEventListener('click', function () { panel(formPanel); }); });
+  root.querySelectorAll('[data-open-demo-form]').forEach(function (button) { button.addEventListener('click', function () { panel(formPanel); record('create_opened'); }); });
   if ($('[data-back-to-choice]')) $('[data-back-to-choice]').addEventListener('click', function () { panel(choice); });
   $('[data-demo-retry]').addEventListener('click', function () { stop(); poll(); });
   $('[data-demo-start-over]').addEventListener('click', function () {
