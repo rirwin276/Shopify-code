@@ -1,0 +1,13 @@
+{% comment %}
+  Let signed-in organizers open the guest showcase without leaving their account.
+  The normal index keeps the member hub. This view reads the same public samples.
+{% endcomment %}
+{% if customer %}
+  <style>
+    #header-group { display:none !important; }
+    #ss-guest-nav { position:relative; z-index:10; }
+  </style>
+  {% render 'ss-guest-home-nav' %}
+{% endif %}
+{% render 'ss-guest-home' %}
+<div hidden data-show-review-api="https://social-engine-production-68da.up.railway.app/"></div>
