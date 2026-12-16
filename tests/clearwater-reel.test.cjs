@@ -15,8 +15,9 @@ async function setup({reduced=false,absent=-1,bad='',back=true}={}){
  const all_products=Object.fromEntries(handles.map((h,i)=>[h,{tags:[i===absent?'another-store':'clearwater-sharks-3978'],featured_image:'/f'+i+'.jpg',images:[
   {src:'/f'+i+'.jpg',alt:'Hoodie, front view'},
   {src:'/m'+i+'.jpg',alt:'Hoodie on a model, back view'},
+  {src:'/mf'+i+'.jpg',alt:'Hoodie on a model, front view'},
   ...(back?[{src:'/b'+i+'.jpg',alt:'Hoodie, back view'}]:[])
- ],price:[4900,2800,5600,2000,2900,2200][i],url:'/products/'+h}]));
+ ],price:[4900,2800,4600,2000,2900,3900][i],url:'/products/'+h}]));
  const out=await engine.parseAndRender(html,{all_products,routes:{root_url:'/'}});
  const dom=new JSDOM(out,{pretendToBeVisual:true,runScripts:'outside-only',url:'https://stellasageco.com/'}),w=dom.window,d=w.document;
  const $=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s));
@@ -83,6 +84,18 @@ const active='.cw-slide[data-pos="center"]',next='[data-move="1"]',prev='[data-m
  event($('.cw-reel'),'pointerenter',{pointerType:'mouse'});await tick(10000);A.equal(slot(),0);
  event($('.cw-reel'),'pointerleave',{});await tick(5600);A.equal(slot(),1);
  click('.cw-grid .product');A.ok($('#view').open);A.match($('#view .desc a').href,/bella-canvas-youth-staple-tee-15\?sh=clearwater-sharks-3978&view=outreach/);click('.close');
+ click('.cw-grid .product:nth-child(2)');
+ A.equal(all('#view .cw-views button').length,4);
+ A.equal($('#view .enlarge img').getAttribute('src'),'/f0.jpg');
+ click('#view .cw-views button:nth-child(2)');
+ A.equal($('#view .enlarge img').getAttribute('src'),'/m0.jpg');
+ A.equal($('#view .cw-views button[aria-pressed=true]').ariaLabel,'Hoodie on a model, back view');
+ click('#view .cw-views button:nth-child(3)');
+ A.equal($('#view .enlarge img').getAttribute('src'),'/mf0.jpg');
+ A.equal(all('#view .cw-views button[aria-pressed=true]').length,1);
+ event($('#view .enlarge img'),'error',{});A.equal($('#view .enlarge img').getAttribute('src'),'/f0.jpg');
+ click('.close');A.equal(all('#view .cw-views').length,0);
+ console.log('PASS on-model quick preview, error fallback, clean close');
  console.log('PASS manual buttons, pause, manual reverse, keyboard, swipe, play, offscreen stop, product link');
  click('#teams .team:nth-child(2)');await tick(10000);A.ok($('.cw-reel').hidden);click('#teams .team');await tick(1786);A.equal(slot(),0);A.ok(!$('.cw-reel').hidden);
  console.log('PASS team switch and reentry');
