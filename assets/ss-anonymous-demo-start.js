@@ -59,6 +59,7 @@
     } catch (_) { return ''; }
   }
   function status(state) {
+    visible($('[data-build-exit]'), true);
     var phase = String(state.phase || 'building');
     text('[data-demo-save-label]', 'Your build is saved');
     visible(root.querySelector('.ss-demo-return'), true);
@@ -207,6 +208,14 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && current) poll(); });
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', function (e) { if (e.persisted && current) poll(); });
+  if (!embedded) {
+    // Reloading the guest room uses a separate template without the request form.
+    function leaveSavedRoom() {
+      if (history.state?.ssBuildExit) location.replace($('[data-build-exit]')?.href || '/');
+    }
+    window.addEventListener('popstate', leaveSavedRoom);
+    window.addEventListener('pageshow', leaveSavedRoom);
+  }
   if (embedded) {
     // The form and the return URL use this same room. No intermediate screen
     // and no second page load while the upload request is being accepted.
@@ -224,7 +233,9 @@
       },
       accepted: function (details) {
         stop(); save(details);
-        history.replaceState(null, '', '/pages/request-storefront-form?view=start-team-store');
+        var url = '/pages/request-storefront-form?view=start-team-store';
+        if (window.SSRequestWait) window.SSRequestWait.record(url);
+        else history.replaceState(null, '', url);
         text('[data-demo-timing]', '');
         status({phase:'queued', build_stage:'saved'}); poll();
       },

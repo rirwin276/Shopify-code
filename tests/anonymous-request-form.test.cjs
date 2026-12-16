@@ -54,7 +54,8 @@ test('the customer form remains the single shared form in Liquid', () => {
   assert.match(liquid,/submitToStudioUploader\(event\)/);
   assert.match(liquid,/submitAnonymousPreview\(event\)/);
   assert.match(liquid,/Sign in or create account/);
-  assert.match(liquid,/{% if customer %}<div class="sf-provision-actions">/);
+  assert.match(liquid,/account_build: true/);
+  assert.doesNotMatch(liquid,/sfCancelProvisioning|startProvisioning90s/);
 });
 
 test('the legacy auth bridge does not intercept the explicit guest trial form', () => {

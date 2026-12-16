@@ -132,7 +132,7 @@
         var iframe = qs('#sf-uploader-iframe');
         if (!modal || !iframe) return false;
         if (modal.parentNode !== document.body) document.body.appendChild(modal);
-        iframe.src = getUploaderBase() + '/ui?embed=1&return=postmessage&slot=main&mode=request&autopick=1';
+        iframe.contentWindow.location.replace(getUploaderBase() + '/ui?embed=1&return=postmessage&slot=main&mode=request&autopick=1');
         modal.classList.remove('sf-hidden');
         modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';

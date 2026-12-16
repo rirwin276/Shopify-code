@@ -55,9 +55,11 @@
 {% elsif is_admin_for_shop and customer and is_prospect_demo_candidate == false and is_outreach_demo == false and shop_handle != blank %}
   {%- assign active_store = shop.metaobjects.custom_shop[shop_handle] -%}
   {%- assign owner = active_store.owner_customer_id.value | default: active_store.owner_customer_id | strip | downcase -%}
-  {%- if active_store and owner != 'unclaimed' and shop_handle != 'champ-snackz-demo-649e9f' and shop_handle != 'j-combs-and-company-llc-2906' -%}
+  {%- if active_store and shop_handle != 'champ-snackz-demo-649e9f' and shop_handle != 'j-combs-and-company-llc-2906' -%}
+    {%- if owner != 'unclaimed' or quick_creator == 'yes' -%}
     <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}" data-quick-only
       data-aop388="{{ 'ss-aop-388.webp' | asset_url | escape }}"
       data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"></template>
+    {%- endif -%}
   {%- endif -%}
 {% endif %}

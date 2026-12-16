@@ -186,20 +186,6 @@
         </div>
       </form>
 
-      <div id="sf-provision" class="sf-hidden sf-provision">
-        <div class="sf-provision-card">
-          <div class="sf-spinner sf-spinner--big"></div>
-          <div class="sf-provision-kicker">YOUR BUILD HAS STARTED</div>
-          <div class="sf-provision-title">Your always-free store is building.</div>
-          <div class="sf-provision-sub">{% if customer %}Your request is connected to your account. We’re opening the normal build flow now.{% else %}This will update with your real store to try. If you like it, sign in to claim it.{% endif %}</div>
-          <div class="sf-progress"><div id="sf-progress-bar" class="sf-progress-bar"></div></div>
-          <div id="sf-provision-status" class="sf-status">Securing request…</div>
-          <div class="sf-provision-clock"><div><span>Usual build time</span><strong>10:00 minutes</strong></div><div><span>Time waiting</span><strong id="sf-provision-elapsed">00:00</strong></div></div>
-          {% unless customer %}<p class="sf-provision-expiry">Your unclaimed store will be removed after 48 hours during overnight cleanup.</p>{% endunless %}
-          {% if customer %}<div class="sf-provision-actions"><button type="button" class="sf-btn sf-btn--outline" onclick="sfCancelProvisioning()">Back</button></div>{% endif %}
-        </div>
-      </div>
-
       <div id="sf-uploader-modal" class="sf-modal sf-hidden" aria-hidden="true">
         <div class="sf-modal-backdrop" onclick="closeUploaderModal()"></div>
         <div class="sf-modal-card" role="dialog" aria-modal="true" aria-label="Studio Uploader">
@@ -219,11 +205,13 @@
   const SF_ADMIN_EMAIL = "{{ admin_email | escape }}".toLowerCase();
   const SF_USER_EMAIL = ("{{ customer.email | escape }}").toLowerCase();
   const SF_IS_ADMIN = (SF_USER_EMAIL === SF_ADMIN_EMAIL);
-  const SF_PORTAL_URL = "{{ portal_url | escape }}" || "/pages/portal";
+  const SF_PORTAL_URL = {{ portal_url | json }} || "/pages/portal";
+  function sfDailySubmissions() {
+    try { return Number(localStorage.getItem('sf_submissions_' + new Date().toISOString().slice(0, 10))) || 0; }
+    catch (_) { return 0; }
+  }
 
   let sfToastTimer = null;
-  let sfProvisionTimer = null;
-  let sfProvisionStart = 0;
   const sfQualityState = { main: { tier: null, okToSubmit: false, hasFile: false, pending: false } };
 
   document.addEventListener("DOMContentLoaded", function() {
@@ -254,8 +242,7 @@
 
   function checkRateLimit() {
     if (SF_IS_ADMIN) return;
-    const STORAGE_KEY = 'sf_submissions_' + new Date().toISOString().slice(0, 10);
-    const count = parseInt(localStorage.getItem(STORAGE_KEY) || 0);
+    const count = sfDailySubmissions();
     if (count >= 3) {
       const btn = document.getElementById('sf-submit-btn');
       if (btn) { btn.disabled = true; btn.style.opacity = "0.5"; btn.innerText = "Daily Limit Reached"; }
@@ -264,9 +251,7 @@
   }
 
   function incrementRateLimit() {
-    const STORAGE_KEY = 'sf_submissions_' + new Date().toISOString().slice(0, 10);
-    const count = parseInt(localStorage.getItem(STORAGE_KEY) || 0);
-    localStorage.setItem(STORAGE_KEY, count + 1);
+    try { localStorage.setItem('sf_submissions_' + new Date().toISOString().slice(0, 10), sfDailySubmissions() + 1); } catch (_) {}
   }
 
   function toggleConditionals() {
@@ -321,7 +306,7 @@
     if (!SF_UPLOADER_BASE) { alert("Studio Uploader URL not configured in section settings."); return false; }
     if (chip) chip.textContent = "main";
     if (modal.parentNode !== document.body) document.body.appendChild(modal);
-    iframe.src = SF_UPLOADER_BASE + "/ui?embed=1&return=postmessage&slot=main";
+    iframe.contentWindow.location.replace(SF_UPLOADER_BASE + "/ui?embed=1&return=postmessage&slot=main");
     modal.classList.remove("sf-hidden");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -331,7 +316,7 @@
   function closeUploaderModal() {
     const modal = document.getElementById("sf-uploader-modal");
     const iframe = document.getElementById("sf-uploader-iframe");
-    if (iframe) iframe.src = "about:blank";
+    if (iframe) iframe.contentWindow.location.replace("about:blank");
     if (modal) { modal.classList.add("sf-hidden"); modal.setAttribute("aria-hidden", "true"); }
     document.body.style.overflow = "";
   }
@@ -485,70 +470,17 @@
     if (!btn) return;
     const isMainReady = sfQualityState.main.hasFile && !sfQualityState.main.pending && sfQualityState.main.okToSubmit;
     const hasHandle = !!(document.getElementById("HiddenHandle")?.value || "").trim();
-    const STORAGE_KEY = 'sf_submissions_' + new Date().toISOString().slice(0, 10);
-    const limited = (!SF_IS_ADMIN && parseInt(localStorage.getItem(STORAGE_KEY) || 0) >= 3);
-    const enabled = !limited && isMainReady && hasHandle && !window.ssProductBuildingPaused;
+    const limited = !SF_IS_ADMIN && sfDailySubmissions() >= 3;
+    const enabled = !btn.dataset.busy && !limited && isMainReady && hasHandle && !window.ssProductBuildingPaused;
     btn.disabled = !enabled;
     btn.style.opacity = enabled ? "1" : "0.6";
   }
 
-  function buildDashboardRedirectUrl() {
-    const handle = (document.getElementById("HiddenHandle")?.value || "").trim();
-    return SF_PORTAL_URL + (handle ? ("?new_store=1&store_handle=" + encodeURIComponent(handle)) : "?new_store=1");
-  }
-
-  function startProvisioning90s() {
-    const form = document.getElementById('sf-request-form');
-    const provision = document.getElementById('sf-provision');
-    const statusEl = document.getElementById('sf-provision-status');
-    const bar = document.getElementById('sf-progress-bar');
-    const header = document.querySelector('.sf-header');
-    if (header) header.classList.add('sf-hidden');
-    if (form) form.classList.add('sf-hidden');
-    if (provision) provision.classList.remove('sf-hidden');
-    if (bar) bar.style.width = '0%';
-    const steps = [
-      { time: 1500, text: "Securing request…" },
-      { time: 11000, text: "Validating details…" },
-      { time: 24000, text: "Preparing your workspace…" },
-      { time: 40000, text: "Configuring access & admin controls…" },
-      { time: 58000, text: "Uploading assets…" },
-      { time: 72000, text: "Queuing product generation…" },
-      { time: 90000, text: "<b>Success!</b> Redirecting to your dashboard…" }
-    ];
-    steps.forEach((s) => setTimeout(() => { if (statusEl) statusEl.innerHTML = s.text; }, s.time));
-    sfProvisionStart = Date.now();
-    const total = 90000;
-    if (sfProvisionTimer) clearInterval(sfProvisionTimer);
-    sfProvisionTimer = setInterval(() => {
-      const elapsedMs = Date.now() - sfProvisionStart;
-      const pct = Math.min(100, (elapsedMs / total) * 100);
-      const elapsedSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
-      const elapsedEl = document.getElementById('sf-provision-elapsed');
-      if (elapsedEl) elapsedEl.textContent = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0') + ':' + String(elapsedSeconds % 60).padStart(2, '0');
-      if (bar) bar.style.width = pct.toFixed(2) + '%';
-      if (pct >= 100) { clearInterval(sfProvisionTimer); window.location.href = buildDashboardRedirectUrl(); }
-    }, 180);
-  }
-
-  function stopProvisioning() {
-    if (sfProvisionTimer) clearInterval(sfProvisionTimer);
-    sfProvisionTimer = null;
-    hideEl('sf-provision', true);
-    document.querySelector('.sf-header')?.classList.remove('sf-hidden');
-    document.getElementById('sf-request-form')?.classList.remove('sf-hidden');
-  }
-
-  function sfCancelProvisioning() {
-    stopProvisioning();
-    const btn = document.getElementById('sf-submit-btn');
-    if (btn) { btn.disabled = false; btn.style.opacity = "1"; }
-  }
-
   async function submitToStudioUploader(e) {
     e.preventDefault();
-    const STORAGE_KEY = 'sf_submissions_' + new Date().toISOString().slice(0, 10);
-    if (!SF_IS_ADMIN && parseInt(localStorage.getItem(STORAGE_KEY) || 0) >= 3) { sfToastShow("Daily limit reached."); return; }
+    const btn = document.getElementById('sf-submit-btn');
+    if (btn.dataset.busy) return;
+    if (!SF_IS_ADMIN && sfDailySubmissions() >= 3) { sfToastShow("Daily limit reached."); return; }
     if (window.ssProductBuildingPaused) {
       sfToastShow("Store building is paused right now — please try again shortly.");
       updateSubmitEnabled();
@@ -558,10 +490,8 @@
     if (!validateBeforeSubmit()) { window.ssJourneyEvent?.('create_validation_failed'); updateSubmitEnabled(); return; }
     if (!SF_UPLOADER_BASE) { alert("Studio Uploader URL not configured in section settings."); return; }
 
-    const btn = document.getElementById('sf-submit-btn');
-    if (btn) { btn.disabled = true; btn.style.opacity = "0.85"; }
-    startProvisioning90s();
-
+    const room = window.SSRequestWait;
+    if (!room) { sfToastShow("The waiting room is still loading. Please try again in a moment."); return; }
     const endpoint = SF_UPLOADER_BASE + "/api/storefront-request";
     const form = document.getElementById('sf-request-form');
     const formData = new FormData(form);
@@ -585,21 +515,41 @@
     formData.delete("secondary_session_id");
     formData.delete("storefront_logo_secondary");
 
+    btn.dataset.busy = '1';
+    btn.disabled = true;
+    form.setAttribute('aria-busy','true');
+    room.begin(formData);
+    try { window.ssJourneyEvent?.('create_submitted'); } catch (_) {}
+
+    // An interrupted response can mean the request made it into the queue.
+    // Only put a rejected request back in the editable form.
+    let res, data;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
     try {
-      window.ssJourneyEvent?.('create_submitted');
-      const res = await fetch(endpoint, { method: "POST", body: formData });
-      if (!res.ok) { const t = await res.text().catch(() => ""); throw new Error("Uploader returned " + res.status + (t ? (": " + t.slice(0, 240)) : "")); }
-      window.ssJourneyEvent?.('create_accepted');
+      res = await fetch(endpoint, {method:'POST', body:formData, signal:controller.signal});
+      data = await res.json();
+    } catch (_) {
+      // No usable receipt. Show the dashboard link below.
+    } finally {
+      clearTimeout(timeout);
+      form.removeAttribute('aria-busy');
+    }
+    if (res?.ok && data?.status === 'ok' && data.job_id) {
+      room.accepted();
       if (!SF_IS_ADMIN) incrementRateLimit();
-    } catch (err) {
-      window.ssJourneyEvent?.('create_failed');
-      console.error(err);
-      stopProvisioning();
-      if (btn) { btn.disabled = false; btn.style.opacity = "1"; }
-      showInlineError("We couldn't submit your request. Please double-check your details and try again.<br><span style='font-weight:700;'>Reason:</span> " + escapeHtml(err.message || "Unknown error"));
-      sfToastShow("Submit failed — please review and try again.");
-      scrollToInlineError();
+      try { window.ssJourneyEvent?.('create_accepted'); } catch (_) {}
+      return;
+    }
+    try { window.ssJourneyEvent?.('create_failed'); } catch (_) {}
+    if (res && (res.status >= 400 && res.status < 500 || data?.status === 'error' || data?.error && res.status === 502)) {
+      room.cancel();
+      delete btn.dataset.busy;
+      showInlineError(escapeHtml(String(data?.error || 'We couldn’t accept your request. Check your details and try again.').slice(0,240)));
       updateSubmitEnabled();
+      scrollToInlineError();
+    } else {
+      room.unconfirmed();
     }
   }
 
@@ -615,14 +565,21 @@
   function setBadge(id, tier, text) { const el = document.getElementById(id); if (el) { el.className = "sf-badge sf-badge--" + tier; el.innerText = text; } }
 </script>
 
-{% unless customer %}
-  {{ 'ss-demo-waiting-room.css' | asset_url | stylesheet_tag }}
+{{ 'ss-demo-waiting-room.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss-request-wait.js' | asset_url }}" defer></script>
+{% if customer %}
+  <template id="sf-account-wait">
+    <section class="ss-demo-start ss-account-wait" aria-label="Store build">
+      <div class="ss-demo-start__shell">{% render 'ss-demo-wait-content', account_build: true, portal_url: portal_url %}</div>
+    </section>
+  </template>
+{% else %}
   <section class="ss-demo-start" data-ss-demo-start data-embedded="true" data-enabled="true" data-api-base="{{ anonymous_preview_api_base_url | escape }}" data-permanent-url="/pages/request-storefront-form" hidden>
     <div class="ss-demo-start__shell">{% render 'ss-demo-wait-content' %}</div>
   </section>
   <script src="{{ 'ss-anonymous-demo-start.js' | asset_url }}" defer></script>
   <script src="{{ 'ss-anonymous-request-form.js' | asset_url }}" defer></script>
-{% endunless %}
+{% endif %}
 
 <style>
   .sf-container { max-width: 720px; margin: 56px auto; padding: 0 18px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -709,24 +666,7 @@
   .sf-toast--show .sf-toast-inner { opacity: 1; transform: translateY(0); }
   .sf-toast-msg { font-size: 13px; line-height: 1.35; }
   .sf-toast-x { appearance: none; border: none; background: rgba(255,255,255,0.12); color: #fff; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 900; }
-  .sf-provision { padding: 10px 0 0; }
-  .sf-provision-card { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 24px; padding: 36px 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); text-align: center; }
-  .sf-provision-title { font-size: 18px; font-weight: 900; color: #0f172a; margin: 6px 0 6px; letter-spacing: -0.01em; }
-  .sf-provision-kicker { color:#8a7745; font-size:10px; font-weight:900; letter-spacing:.13em; margin:4px 0 7px; }
-  .sf-provision-sub { font-size: 13px; color: #64748b; margin-bottom: 18px; }
-  .sf-progress { width: 100%; height: 8px; border-radius: 999px; background: #eef2f7; overflow: hidden; margin: 18px 0 14px; }
-  .sf-progress-bar { width: 0%; height: 100%; background: #0f172a; border-radius: 999px; transition: width .18s linear; }
-  .sf-status { margin-top: 6px; font-size: 13px; color: #64748b; min-height: 24px; transition: opacity .28s ease; opacity: 1; }
-  .sf-status b { color: #10b981; }
-  .sf-spinner { width: 18px; height: 18px; border: 3px solid rgba(15,23,42,0.18); border-top-color: #0f172a; border-radius: 50%; animation: sfspin 1s linear infinite; display: inline-block; vertical-align: middle; }
-  .sf-spinner--big { width: 44px; height: 44px; border-width: 4px; margin: 0 auto 14px; display: block; }
   @keyframes sfspin { to { transform: rotate(360deg); } }
-  .sf-provision-actions { margin-top: 16px; display: flex; justify-content: center; }
-  .sf-provision-clock { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:15px auto 0; max-width:430px; }
-  .sf-provision-clock>div { display:grid; gap:3px; padding:11px; border:1px solid #e5dfd0; border-radius:12px; background:#fbf8ef; }
-  .sf-provision-clock span { color:#81765d; font-size:9px; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
-  .sf-provision-clock strong { color:#17150f; font-size:16px; font-variant-numeric:tabular-nums; }
-  .sf-provision-expiry { margin:12px auto 0; color:#7b7468; font-size:11px; line-height:1.45; }
   .sf-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; }
   .sf-modal-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(6px); }
   .sf-modal-card { position: relative; width: min(1100px, calc(100% - 24px)); height: min(680px, calc(100vh - 24px)); margin: 12px auto; background: #0b1220; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; overflow: hidden; box-shadow: 0 25px 90px rgba(0,0,0,0.40); display: flex; flex-direction: column; }

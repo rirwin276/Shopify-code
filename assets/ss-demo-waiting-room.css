@@ -68,3 +68,27 @@
   .ss-wait-film>video{margin-top:10px}
   .ss-build-summary__team strong{font-size:15px}
 }
+
+/* The signed-in receipt uses the same films and layout as the guest build. */
+.ss-demo-start[hidden],[data-storefront-request-form][hidden]{display:none!important}
+.ss-account-wait .ss-build-summary .ss-demo-progress{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ss-account-wait .ss-build-summary__status h2:focus{outline:none}
+.ss-account-wait .ss-build-summary__clock{margin-left:auto}
+.ss-account-wait .ss-build-summary__top{gap:8px;align-items:center}
+.ss-build-close{display:grid;place-items:center;flex:0 0 44px;height:44px;border:1px solid #e2dac8;border-radius:50%;font:26px/1 system-ui;background:#fff;color:#172b3b;text-decoration:none}
+.ss-account-wait .ss-demo-ready-actions{display:flex;flex-wrap:wrap;gap:10px}
+.ss-account-wait .ss-demo-button{flex:1 1 200px}
+.ss-account-wait .ss-demo-button--dark{color:#fff;background:#142a3e}
+.ss-wait-exit{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:#172b3b;font-weight:750;font-size:15px;text-underline-offset:4px}
+.ss-build-close:focus-visible,.ss-wait-exit:focus-visible{outline:3px solid #927939;outline-offset:3px}
+.ss-wait-optional{margin-top:14px;padding:14px 18px;border:1px solid #e2dac8;border-radius:18px;background:#fff}
+.ss-wait-optional summary{cursor:pointer;font-weight:700}
+.ss-wait-optional p{font-size:14px;line-height:1.5}
+@media(max-width:420px){.ss-account-wait .ss-build-summary__clock{max-width:70px}.ss-account-wait .ss-build-summary__clock strong{font-size:20px}}
+
+@media(max-width:365px){
+  .ss-account-wait .ss-build-summary__top{flex-wrap:wrap}
+  .ss-account-wait .ss-build-summary__team{flex:1 1 0}
+  .ss-account-wait .ss-build-summary__clock{order:1;display:flex;align-items:center;gap:6px;max-width:none;flex:1 0 100%}
+  .ss-account-wait .ss-build-summary__clock strong{font-size:15px}
+}

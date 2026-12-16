@@ -116,6 +116,9 @@
 {%- else -%}
 
 {%- assign shop_meta = shop.metaobjects.custom_shop[shop_handle] -%}
+{%- if is_super_admin and prospect_owner == 'unclaimed' -%}
+  {%- capture quick_creator -%}{%- render 'ss-quick-creator', handle: shop_handle -%}{%- endcapture -%}
+{%- endif -%}
 {%- assign join_mode = 'secure' -%}
 {%- assign collection_handle = shop_handle -%}
 {%- assign store_name = shop_handle -%}
@@ -784,7 +787,7 @@
 
       {% unless is_outreach_demo %}{% render 'admin-printing-guide' %}{% endunless %}
 
-      {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, is_admin_for_shop: is_admin_for_shop, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo %}
+      {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, is_admin_for_shop: is_admin_for_shop, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo, quick_creator: quick_creator %}
 
       <section class="ap-product-box ap-product-box--builder">
         <div class="ap-product-box-head">
@@ -919,7 +922,8 @@
       <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary ap-btn-full">Save & Apply Settings</button>
       <div id="apStatusSettings" class="ap-status"></div>
       {%- if is_admin_for_shop or is_super_admin -%}
-        {%- unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate or prospect_owner == 'unclaimed' -%}
+        {%- unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate -%}
+          {%- if prospect_owner != 'unclaimed' or quick_creator == 'yes' -%}
           <div class="ap-form-group ssq-settings" data-qb-settings hidden>
             <label for="apHideQuickBuild"><input id="apHideQuickBuild" type="checkbox"
               {% if collections[shop_handle].metafields.stella_sage.hide_quick_build.value == true %}checked{% endif %}>
@@ -927,6 +931,7 @@
             <p class="ap-helper">Applies to all store admins. Quick Build stays available in Add Products. This saves automatically.</p>
             <div role="status" data-qb-result></div>
           </div>
+          {%- endif -%}
         {%- endunless -%}
       {%- endif -%}
 

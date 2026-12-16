@@ -1,0 +1,17 @@
+{% doc %}
+  Identify the signed operator of a store they made for a future owner.
+  The editor verifies both current roles and the claim again on the server.
+  @param {string} handle - Storefront handle.
+{% enddoc %}
+{%- liquid
+  if customer and handle != blank and customer.tags contains 'super-admin'
+    assign direct_admin = 'storefront-admin--' | append: handle
+    assign creator_suffix = customer.id | append: '' | slice: -4, 4 | prepend: '-'
+    assign store_suffix = handle | slice: -5, 5
+    if creator_suffix == store_suffix and customer.tags contains direct_admin
+      if collections[handle].metafields.stella_sage.claim_owner_customer_id == blank
+        echo 'yes'
+      endif
+    endif
+  endif
+-%}

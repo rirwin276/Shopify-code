@@ -1,4 +1,30 @@
-      <div class="ss-demo-wait" data-demo-wait{% unless sample_build %} hidden{% endunless %}>
+      <div class="ss-demo-wait" data-demo-wait{% unless sample_build or account_build %} hidden{% endunless %}>
+        {% if account_build %}
+          <section class="ss-build-summary" aria-label="Your store build">
+            <div class="ss-build-summary__top">
+              <div class="ss-build-summary__team">
+                <div class="ss-build-summary__logo">
+                  <img data-receipt-logo alt="" hidden width="40" height="40">
+                  <span data-receipt-initials aria-hidden="true"></span>
+                </div>
+                <div><strong data-receipt-name></strong><small data-receipt-label>Sending request</small></div>
+              </div>
+              <div class="ss-build-summary__clock" data-usual-time><small>Usual build time</small><strong>10 min</strong></div>
+              <a class="ss-build-close" href="{{ portal_url | escape }}" data-build-exit aria-label="Close and return to dashboard" hidden>×</a>
+            </div>
+            <div class="ss-build-summary__status" role="status" aria-live="polite" aria-atomic="true">
+              <h2 tabindex="-1"><span class="ss-demo-spinner" aria-hidden="true"></span><span data-receipt-title>Sending your store request…</span></h2>
+              <p data-receipt-copy>Keep this page open while we save your logo and store details.</p>
+            </div>
+            <ol class="ss-demo-progress" aria-label="Build stages">
+              <li class="is-active" aria-current="step">Request</li><li>Building</li><li>Ready</li>
+            </ol>
+            <div class="ss-demo-ready-actions">
+              <a class="ss-demo-button ss-demo-button--dark" data-open-built-store hidden>Open my store →</a>
+              <a class="ss-demo-button ss-demo-button--dark" href="{{ portal_url | escape }}" data-build-exit hidden>Back to dashboard</a>
+            </div>
+          </section>
+        {% else %}
         <section class="ss-build-summary" aria-label="Your store build">
           <div class="ss-build-summary__top">
             <div class="ss-build-summary__team">
@@ -24,6 +50,11 @@
             <li data-step="ready">Ready</li>
           </ol>
           <p class="ss-wait-reassurance" data-demo-timing></p>
+          {% unless sample_build %}
+            <a class="ss-wait-exit" data-build-exit href="{% if customer %}/pages/portal{% else %}/{% endif %}" hidden>
+              {% if customer %}Back to dashboard{% else %}Back to homepage{% endif %}
+            </a>
+          {% endunless %}
           <div class="ss-demo-ready-actions" data-demo-ready-actions hidden>
             <a class="ss-demo-button ss-demo-button--dark" data-open-preview href="#">Explore my store →</a>
             <a class="ss-demo-button ss-demo-button--light" data-open-admin href="#">Open Admin Powers</a>
@@ -33,13 +64,22 @@
           <p class="ss-wait-expiry" data-demo-expiry hidden></p>
         </section>
 
+        {% endif %}
         {% render 'ss-wait-film', kind: 'welcome' %}
-        {% render 'ss-wait-film', kind: 'claim' %}
+        {% unless account_build %}{% render 'ss-wait-film', kind: 'claim' %}{% endunless %}
         {% render 'ss-wait-film', kind: 'tutorial' %}
         {% render 'ss-wait-film', kind: 'share' %}
         {% render 'ss-wait-film', kind: 'admin' %}
         {% render 'ss-wait-film', kind: 'appearance' %}
 
+        {% if account_build %}
+          <details class="ss-wait-optional">
+            <summary>Already have a separate preview store?</summary>
+            <p>This new store doesn’t need a claim step. The video below is for a different store you started while signed out.</p>
+            {% render 'ss-wait-film', kind: 'claim' %}
+          </details>
+          <a class="ss-wait-exit" data-build-exit href="{{ portal_url | escape }}" hidden>Back to dashboard</a>
+        {% else %}
         {% unless sample_build %}<div class="ss-demo-return">
           <strong>Your progress is saved in this browser.</strong>
           <p data-demo-return-copy>You can close this page and return here to continue.</p>
@@ -81,4 +121,5 @@
           </section>
         </div>
         {% unless sample_build %}<details class="ss-wait-other"><summary>Need a different store?</summary><button class="ss-demo-start-over" type="button" data-demo-start-over>Start a different store</button></details>{% endunless %}
+        {% endif %}
       </div>

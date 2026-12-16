@@ -21,7 +21,7 @@ test('embedded waiting room is immediate, truthful, and keeps the same page afte
   const markup=fs.readFileSync('snippets/ss-demo-wait-content.liquid','utf8').replace(/{%[\s\S]*?%}/g,'').replace(/{{[\s\S]*?}}/g,'');
   const dom=new JSDOM(`<section data-ss-demo-start data-enabled="true" data-embedded="true" data-api-base="https://preview.example" hidden>${markup}</section>`,{url:'https://stellasageco.com/pages/request-storefront-form',runScripts:'outside-only'});
   const w=dom.window;w.HTMLElement.prototype.scrollIntoView=()=>{};
-  w.fetch=async()=>({ok:true,json:async()=>({phase:'ready',preview_url:'/collections/my-team?preview=code'})});
+  w.fetch=async()=>({ok:true,json:async()=>({phase:'ready',storefront_handle:'my-team',preview_url:'/collections/my-team?preview=code'})});
   w.eval(fs.readFileSync('assets/ss-anonymous-demo-start.js','utf8'));
   assert.equal(w.document.querySelector('section').hidden,true);
   w.SSPreviewWaitingRoom.begin({storeName:'My Team',createdAt:Date.now()-65000});

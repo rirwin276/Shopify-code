@@ -431,6 +431,16 @@
         {% endif %}
       </header>
 
+      {% if ss_dashboard_customer %}
+        <aside class="ss-build-receipt" hidden>
+          <div role="status">
+            <strong>Request received for <bdi></bdi></strong>
+            <p>The store may take a few minutes to appear here. No need to submit again.</p>
+          </div>
+          <a class="ss-btn-primary">View progress</a>
+        </aside>
+      {% endif %}
+
       {% if ss_dashboard_customer.tags contains 'seller' %}
         <div class="ss-seller-alert">
           <div class="ss-seller-content">
@@ -1187,6 +1197,48 @@
         </div>
 
       {% endunless %}
+
+      {% if ss_dashboard_customer %}
+        <script>
+          (function () {
+            // Shopify may still be attaching this store to the dashboard.
+            // This receipt grants no access and never substitutes for a store card.
+            const wrap = document.currentScript.closest('.ss-wrap');
+            const notice = wrap.querySelector('.ss-build-receipt');
+            const key = 'ss:store-build:{{ ss_dashboard_customer.id }}';
+            let expiry;
+            function clearReceipt() {
+              clearTimeout(expiry);
+              notice.hidden = true;
+              notice.querySelector('bdi').textContent = '';
+              notice.querySelector('a').removeAttribute('href');
+            }
+            function showReceipt() {
+              clearReceipt();
+              let receipt;
+              try { receipt = JSON.parse(sessionStorage.getItem(key)); } catch (_) { return; }
+              if (!receipt || !Number.isSafeInteger(receipt.at) ||
+                  typeof receipt.name !== 'string' || !receipt.name.trim() ||
+                  typeof receipt.handle !== 'string' || !/^[a-z0-9][a-z0-9-]{0,254}$/.test(receipt.handle)) return;
+              const age = Date.now() - receipt.at;
+              const lifetime = 30 * 60 * 1000;
+              if (age < 0 || age >= lifetime) return;
+              for (const card of wrap.querySelectorAll('.ss-store-card[data-ss-handle]')) {
+                if (card.dataset.ssHandle === receipt.handle) return;
+              }
+              notice.querySelector('bdi').textContent = receipt.name.trim();
+              notice.querySelector('a').href = {{ storefront_request_url | json }} + '?ss_build=' + receipt.at;
+              notice.hidden = false;
+              expiry = setTimeout(clearReceipt, lifetime - age);
+            }
+            showReceipt();
+            window.addEventListener('pagehide', clearReceipt);
+            window.addEventListener('pageshow', function (event) {
+              if (event.persisted) showReceipt();
+            });
+          })();
+        </script>
+      {% endif %}
     </div>
   </div>
   
@@ -3279,6 +3331,31 @@
 
 .ss-header-text {
   min-width: 0;
+}
+
+.ss-build-receipt[hidden],
+.ss-build-receipt:not([hidden]) ~ .ss-main .ss-block-stores .ss-empty-state {
+  display: none !important;
+}
+.ss-build-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  background: #fffdf7;
+  border: 1px solid #dccda6;
+  border-left: 4px solid #ad9251;
+  border-radius: 18px;
+}
+.ss-build-receipt div { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.ss-build-receipt strong { font-size: 17px; letter-spacing: -.02em; }
+.ss-build-receipt p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #554f42; }
+.ss-build-receipt a { box-sizing: border-box; min-height: 44px; font-size: 14px; }
+@media (max-width: 560px) {
+  .ss-build-receipt { display: block; }
+  .ss-build-receipt a { width: 100%; margin-top: 12px; }
 }
 
 .ss-h1 {

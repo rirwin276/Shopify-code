@@ -34,7 +34,12 @@
           endif
         endfor
         if mode == 'admin' and owner == 'unclaimed'
-          assign mode = 'operator'
+          capture quick_creator
+            render 'ss-quick-creator', handle: handle
+          endcapture
+          unless quick_creator == 'yes'
+            assign mode = 'operator'
+          endunless
         endif
       elsif access == 'preview' and owner == 'unclaimed'
         assign mode = 'demo'
