@@ -304,7 +304,6 @@
         {% if is_prospect_demo_candidate %}Admin preview{% elsif is_super_admin %}Founder workspace{% else %}Store workspace{% endif %}
       </div>
       <h1>{{ store_name | capitalize }}</h1>
-      <p class="ap-hero-description">Your store, thoughtfully managed.</p>
       <div class="ap-hero-meta" aria-label="Store details">
         <span class="ap-hero-pill">{{ shop_handle }}</span>
         <span class="ap-hero-pill ap-hero-pill--status">{{ ap_store_status | capitalize }}</span>
@@ -701,17 +700,12 @@
     </div>
   </div>
 
-  <button type="button" class="ss-welcome-entry" data-ss-welcome-open>
-    <span><strong>A welcome from Ryan</strong><span>A quick hello from the people behind your store.</span></span>
-    <span class="ss-welcome-entry-link">Read welcome →</span>
-  </button>
 
   <!-- MAIN DASHBOARD CARD WITH TABS -->
   <div class="ap-main-card">
 
     <!-- MAIN PANEL TABS -->
     <div class="ap-main-tabs-wrap">
-      <span class="ap-nav-caption">MANAGE YOUR STORE</span>
       <div class="ap-main-tabs" role="tablist">{% if is_booth_guest %}
         <button class="ap-main-tab-btn active" id="apTabBtnProducts" data-main-tab="apPanelProducts" role="tab" aria-selected="true" aria-controls="apPanelProducts"><span class="ap-tab-icon">📦</span><span class="ap-tab-label">Products</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnAddProducts" data-main-tab="apPanelAddProducts" role="tab" aria-selected="false" aria-controls="apPanelAddProducts"><span class="ap-tab-icon">✨</span><span class="ap-tab-label">Add Products</span></button>
@@ -731,7 +725,13 @@
 
     <div id="apPanelMessages" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMessages">
       <div class="ap-panel-head"><div><span class="ap-panel-kicker">A real person, here to help</span><h2>Messages with Stella &amp; Sage</h2></div></div>
-      {% unless is_outreach_demo %}{% render 'ss-store-welcome', is_demo: is_prospect_demo_candidate %}{% endunless %}
+      {% unless is_outreach_demo %}
+  <button type="button" class="ss-welcome-entry" data-ss-welcome-open>
+    <span><strong>A welcome from Ryan</strong><span>A quick hello from the people behind your store.</span></span>
+    <span class="ss-welcome-entry-link">Read welcome →</span>
+  </button>
+        {% render 'ss-store-welcome', is_demo: is_prospect_demo_candidate %}
+      {% endunless %}
       {%- if is_prospect_demo_candidate -%}
         <p class="ss-welcome-claim-note">You can explore your demo at your own pace. Claim your store when you’re ready to keep it and send us a message.</p>
       {%- else -%}
@@ -744,9 +744,7 @@
 
       <div class="ap-panel-head ap-panel-head--products">
         <div>
-          <span class="ap-panel-kicker">Your collection</span>
           <h2>Products</h2>
-          <p>A clear view of your gear. Edit a design, choose what’s visible, or pin your favorites.</p>
         </div>
         <div class="ap-panel-head-right">
           <span class="ap-product-count" id="apAllProductCount">0</span>
@@ -777,27 +775,15 @@
 
     <!-- ADD PRODUCTS PANEL -->
     <div id="apPanelAddProducts" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnAddProducts">
-      <div class="ap-panel-head">
-        <div>
-          <span class="ap-panel-kicker">Build more</span>
-          <h2>Add Products</h2>
-          <p>Choose your next piece. Preview the details and pricing, then make it your own.</p>
-        </div>
+      <div class="ap-catalog-head">
+        <h2>Add Products</h2><span class="ap-product-count" id="apBuilderProductCount" aria-label="Number of products">0</span>
       </div>
-
       {% unless is_outreach_demo %}{% render 'admin-printing-guide' %}{% endunless %}
 
       {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, is_admin_for_shop: is_admin_for_shop, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo, quick_creator: quick_creator %}
 
       <section class="ap-product-box ap-product-box--builder">
-        <div class="ap-product-box-head">
-          <div>
-            <h3 class="ap-product-box-title">The product studio</h3>
-            <p class="ap-product-box-sub">Choose a style → add your artwork → publish to your store.</p>
-          </div>
-          <span class="ap-product-count" id="apBuilderProductCount">0</span>
-        </div>
-        <div id="apCustomBuildersEmpty" class="ap-product-section-empty">Builders are loading. If nothing appears, refresh the page.</div>
+        <div id="apCustomBuildersEmpty" class="ap-product-section-empty" role="status">Loading products…</div>
         <div id="apCustomBuildersSection" class="ap-custom-builders-section" style="display:none;">
           <div id="apCustomBuildersContainer" class="ap-product-list ap-product-list--builders"></div>
         </div>
@@ -886,9 +872,7 @@
 
       <div class="ap-panel-head" style="margin-top:0;">
         <div>
-          <span class="ap-panel-kicker">Store identity</span>
           <h2>Settings</h2>
-          <p>Update the storefront name or main logo. Logo changes rebuild the store.</p>
         </div>
       </div>
 
@@ -896,12 +880,12 @@
       <div class="ap-form-group">
         <label class="ap-label" for="apSettingsName">Store Display Name</label>
         <input id="apSettingsName" class="ap-input" type="text" value="{{ store_name | escape }}" placeholder="Store name" />
-        <p class="ap-helper">Renames the store on the dashboard and storefront. No rebuild needed.</p>
+        <p class="ap-helper">Change the name without affecting your products or members.</p>
       </div>
 
       <!-- Logo section -->
       <div class="ap-form-group">
-        <label class="ap-label">Main Logo / Primary Image</label>
+        <label class="ap-label">Store logo</label>
         <div id="apSettingsLogoPreview" style="margin-bottom:12px;">
           {% if ap_shop_logo_src != '' %}
             <img src="{{ ap_shop_logo_src }}" alt="Current logo" style="max-width:120px;max-height:80px;border-radius:8px;border:1px solid var(--ap-border);padding:4px;background:#fff;display:block;object-fit:contain;" />
@@ -910,17 +894,38 @@
           {% endif %}
         </div>
         <div id="apSettingsLogoStatus" style="font-size:12px;color:var(--ap-gray);margin-bottom:8px;min-height:16px;"></div>
-        <button id="apBtnChangeLogo" class="ap-btn ap-btn--outline ap-btn--sm" type="button">🖼️ Change Logo</button>
-        <p class="ap-helper">Changing the logo rebuilds the full product set with the new artwork (~5–10 min).</p>
+        <button id="apBtnChangeLogo" class="ap-btn ap-btn--outline" type="button">Change logo</button>
+        <p class="ap-helper">Choose a new logo, then decide whether to keep your products or replace the catalog.</p>
       </div>
 
-      <!-- Rebuild warning -->
-      <div id="apSettingsRebuildWarning" style="display:none;margin-bottom:16px;padding:12px 14px;background:#fef9c3;border:1px solid #fde047;border-radius:10px;font-size:13px;color:#713f12;font-weight:600;">
-        ⚠️ Logo changed. Saving will rebuild the current products with the new settings. This usually takes 5–10 minutes.
-      </div>
+      <fieldset id="apSettingsLogoMode" class="ap-settings-choices" hidden>
+        <legend>Apply new logo to</legend>
+        <label class="ap-settings-choice">
+          <input type="radio" name="apLogoMode" value="storefront_only" checked>
+          <span><strong>Storefront only</strong><small>Update your storefront and main logo. Keep every existing product and design.</small></span>
+        </label>
+        <label class="ap-settings-choice ap-settings-choice--danger">
+          <input type="radio" name="apLogoMode" value="rebuild">
+          <span><strong>Replace all products</strong><small>Delete the current catalog, including custom and pinned products, and build a fresh starter collection using the new logo.</small></span>
+        </label>
+        <div id="apSettingsRebuildWarning" class="ap-settings-confirm" hidden>
+          <label for="apConfirmRebuild">To confirm permanent catalog replacement, type the current store name: <strong>{{ store_name | escape }}</strong></label>
+          <input id="apConfirmRebuild" class="ap-input" type="text" autocomplete="off" placeholder="{{ store_name | escape }}">
+          <p>This cannot be undone. Your members and store handle stay the same.</p>
+        </div>
+      </fieldset>
 
-      <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary ap-btn-full">Save & Apply Settings</button>
-      <div id="apStatusSettings" class="ap-status"></div>
+      <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary ap-btn-full" type="button">Save settings</button>
+      <div id="apStatusSettings" class="ap-status" role="status" aria-live="polite"></div>
+
+      {% if is_admin_for_shop or is_super_admin %}
+        {% unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate %}
+          <div class="ap-form-group ap-settings-library">
+            <div><h3>Image library</h3><p class="ap-helper">View, upload and manage the same artwork used in Pro Builder and All-over Print.</p></div>
+            <button id="apBtnOpenLibrary" type="button" class="ap-btn ap-btn--outline">Open library</button>
+          </div>
+        {% endunless %}
+      {% endif %}
       {%- if is_admin_for_shop or is_super_admin -%}
         {%- unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate -%}
           {%- if prospect_owner != 'unclaimed' or quick_creator == 'yes' -%}
@@ -1028,10 +1033,9 @@
       <div class="ap-rebuild-icon">🔨</div>
       <h2 class="ap-rebuild-title" id="apRebuildTitle">Rebuilding Your Store</h2>
       <p class="ap-rebuild-body">
-        We're applying your changes and rebuilding all of your store's products.
-        This process takes about <strong>15–20 minutes</strong> to complete.
-        When it's done, everything will be right back where you left it —
-        all your products, members, and settings fully intact.
+        Your old catalog is being replaced with a fresh starter collection using the new logo.
+        This can take several minutes. Your store membership and handle stay the same.
+        You can follow the build from your dashboard.
       </p>
       <p class="ap-rebuild-sub">Taking you back to your dashboard in a moment…</p>
       <div class="ap-rebuild-bar"><div class="ap-rebuild-bar-fill"></div></div>
