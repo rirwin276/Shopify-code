@@ -54,15 +54,25 @@
 {%- if mode != blank -%}
   {%- assign scope = 'quick-v2:' | append: handle | append: ':' | append: customer.id | sha256 | slice: 0, 20 -%}
   {{ 'ss-store-quick-build.css' | asset_url | stylesheet_tag }}
-  <aside class="ss-quick" hidden aria-label="Quick Build" data-ss-quick data-handle="{{ handle | escape }}" data-scope="{{ scope }}" data-access="{{ mode }}"{% if workspace %} data-workspace{% endif %}>
+  <aside class="ss-quick" hidden aria-label="Quick Build" data-ss-quick data-handle="{{ handle | escape }}" data-scope="{{ scope }}" data-access="{{ mode }}"{% if collections[handle].metafields.stella_sage.hide_quick_build.value == true %} data-muted{% endif %}{% if workspace %} data-workspace{% endif %}>
     <div class="ssq-heading">
-      <strong>Quick Build</strong>
-      <small>{% if mode == 'admin' %}Admin only{% else %}Admin preview{% endif %}</small>
+      <div>
+        <strong>Quick Build</strong>
+        <small>{% if mode != 'admin' %}Admin preview · {% endif %}Only store admins see this.</small>
+      </div>
+      <div class="ssq-controls">
+        <button type="button" data-scroll="-1" aria-label="Previous designs" hidden>‹</button>
+        <button type="button" data-scroll="1" aria-label="More designs" hidden>›</button>
+        {% unless workspace %}<button type="button" data-dismiss aria-label="Hide Quick Build for this session">×</button>{% endunless %}
+      </div>
     </div>
-    <div class="ssq-options">
-      {%- assign options = 'polo,hoodie,beanie' | split: ',' -%}
-      {%- for item in options -%}
-        <button hidden type="button" class="ssq-choice" data-choice="{{ item }}" aria-haspopup="dialog">
+    <div class="ssq-options" role="group" aria-label="Preview a design with your logo">
+      {%- assign options = 'hoodie:duck:Duck Camo,polo:polo:Under Armour,hoodie:strawberry:Strawberry Drip,beanie:team:Team Colors,hoodie:team-drip:Team Drip,beanie:duck:Duck Camo' | split: ',' -%}
+      {%- for option in options -%}
+        {%- assign parts = option | split: ':' -%}
+        {%- assign item = parts[0] -%}
+        {%- assign look = parts[1] -%}
+        <button hidden type="button" class="ssq-choice" data-choice="{{ item }}" data-look="{{ look }}" aria-label="Preview {{ parts[2] }} {{ item }}">
           <svg aria-hidden="true" viewBox="0 0 64 64" width="52" height="52" stroke="#243442" stroke-width="1.2" stroke-linejoin="round" fill="none">
             {%- if item == 'polo' -%}
               <path fill="#fff" d="M23 6 10 11 2 29 13 34l4-7-1 30q16 3 32 0l-1-30 4 7 11-5-8-18-13-5z"/>
@@ -71,41 +81,51 @@
               <path fill="#132d4c" d="M38 21h6v4l-3 2-3-2z"/>
             {%- else -%}
               <defs>
-                <pattern id="ssq-{{ instance | escape }}-{{ item }}" width="27" height="21" patternUnits="userSpaceOnUse">
+                {% if look == 'team' %}
+                  <linearGradient id="ssq-{{ instance | escape }}-beanie-team" x2="0" y2="1">
+                    <stop stop-color="var(--qb-a,#103a62)"/><stop offset="1" stop-color="var(--qb-b,#daac57)"/>
+                  </linearGradient>
+                {% elsif look == 'strawberry' or look == 'team-drip' %}
+                  <pattern id="ssq-{{ instance | escape }}-hoodie-{{ look }}" width="64" height="64" patternUnits="userSpaceOnUse">
+                    <path fill="{% if look == 'strawberry' %}#f5ce98{% else %}var(--qb-b,#e9bd61){% endif %}" stroke="none" d="M0 0h64v64H0z"/>
+                    <path fill="{% if look == 'strawberry' %}#f78d9e{% else %}var(--qb-a,#173561){% endif %}" stroke="none" d="M0 0h64v33q-5-4-6 0v5a3 3 0 0 1-6 0v-7a3 3 0 0 0-6 0v3a3 3 0 0 1-6 0v-1a3 3 0 0 0-6 0v8a3 3 0 0 1-6 0v-7a3 3 0 0 0-6 0a3 3 0 0 1-6 0v-2a3 3 0 0 0-6 0v6a3 3 0 0 1-6 0v-6H0z"/>
+                    {% if look == 'strawberry' %}<path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M16 18l2 2m24 4 2-2M38 11l2-1M22 28l2-1m25-9 1 2M9 25l-1 2"/>{% endif %}
+                  </pattern>
+                {% else %}
+                <pattern id="ssq-{{ instance | escape }}-{{ item }}-{{ look }}" width="27" height="21" patternUnits="userSpaceOnUse">
                   <path fill="#a69870" stroke="none" d="M0 0h27v21H0z"/>
                   <path fill="#575e3f" stroke="none" d="M0 4q2-4 7-1c4 2 11 0 10 5s-11-3-10 4S1 15 0 14zM23 2q2-1 4 2v10c-6 2-7-2-3-4z"/>
                   <path fill="#563b2e" stroke="none" d="M8 15c1-5 4-4 8-2s7 0 7 4-5 2-8 1-8 3-7-3"/>
                   <path fill="#e0cf99" stroke="none" d="M3 18c4-3 5 3 1 2zM19 3c1-5 5 1 2 4s-6-3-2-4"/>
                 </pattern>
+                {% endif %}
               </defs>
               {%- if item == 'hoodie' -%}
-                <path fill="url(#ssq-{{ instance | escape }}-hoodie)" d="M22 13Q15 2 32 2t10 11l11 4q5 8 9 34l-9 4-7-23 1 27H17l1-27-7 23-9-4q4-26 9-34z"/>
+                <path fill="url(#ssq-{{ instance | escape }}-hoodie-{{ look }})" d="M22 13Q15 2 32 2t10 11l11 4q5 8 9 34l-9 4-7-23 1 27H17l1-27-7 23-9-4q4-26 9-34z"/>
                 <path fill="#423c2a" d="M22 12q10-13 20 0l-10 5z"/>
                 <path d="M28 16v11m8-11v10" stroke="#fffaed" stroke-width="1.6"/>
                 <path d="M22 41h20l3 10H19zM17 55h30M3 47l9 4m40 0 9-4" stroke="#393626"/>
               {%- else -%}
-                <path fill="url(#ssq-{{ instance | escape }}-beanie)" d="M9 41C9-3 55-3 55 41z"/>
+                <path fill="url(#ssq-{{ instance | escape }}-beanie-{{ look }})" d="M9 41C9-3 55-3 55 41z"/>
                 <path d="M32 9q-9 5-9 13m9-13q9 5 9 13" stroke="#393626"/>
-                <path fill="url(#ssq-{{ instance | escape }}-beanie)" d="M8 36q24-4 48 0l1 17q-25 5-50 0z"/>
+                <path fill="url(#ssq-{{ instance | escape }}-beanie-{{ look }})" d="M8 36q24-4 48 0l1 17q-25 5-50 0z"/>
                 <path fill="#e6d9b9" d="M25 39h14v11H25z"/><path d="m28 46 4-4 4 4" stroke="#4f522f"/>
               {%- endif -%}
             {%- endif -%}
           </svg>
-          <span><b>{{ item | capitalize }}</b><small>{% if item == 'polo' %}Under Armour{% else %}Duck Camo{% endif %}</small></span>
-          <i aria-hidden="true">+</i>
+          <span><b>{{ parts[2] }}</b><small>{{ item | capitalize }}</small></span>
         </button>
       {%- endfor -%}
     </div>
-    <div data-notice role="status" hidden><span></span> <button type="button" data-undo>Undo</button></div>
-    <dialog aria-labelledby="ssq-title-{{ instance | escape }}" aria-describedby="ssq-info-{{ instance | escape }}">
-      <button type="button" data-close aria-label="Close">&times;</button>
-      <div data-illustration aria-hidden="true"></div>
-      <h2 id="ssq-title-{{ instance | escape }}"></h2>
-      <p id="ssq-info-{{ instance | escape }}"></p>
-      <button type="button" data-quick>Use my logo <span aria-hidden="true">→</span></button>
-      <button type="button" data-full>Open full builder</button>
-      <button type="button" data-hide>Hide this suggestion</button>
-    </dialog>
+    <p data-notice role="status">Pick a design to preview it with your logo.</p>
+    {% unless workspace %}
+      <dialog aria-labelledby="ssq-title-{{ instance | escape }}">
+        <h2 id="ssq-title-{{ instance | escape }}">Hide Quick Build?</h2>
+        <p>Only store admins see this. It’ll be back next session.{% if mode == 'admin' %} To stop showing it for all admins, go to Admin Powers → Settings.{% endif %}</p>
+        <button type="button" data-hide>Hide for this session</button>
+        <button type="button" data-keep>Keep showing</button>
+      </dialog>
+    {% endunless %}
   </aside>
   <script src="{{ 'ss-store-quick-build.js' | asset_url }}" defer></script>
 {%- endif -%}

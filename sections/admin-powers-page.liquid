@@ -786,12 +786,6 @@
 
       {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, is_admin_for_shop: is_admin_for_shop, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo %}
 
-      {% unless is_booth_guest or is_outreach_demo %}
-        {% assign quick_role = 'admin' %}
-        {% if is_prospect_demo_candidate %}{% assign quick_role = 'preview' %}{% endif %}
-        {% render 'ss-duck-quick-add', handle: shop_handle, access: quick_role, booth: is_booth_guest, entry: shop_meta, owner: prospect_owner, instance: section.id, workspace: true %}
-      {% endunless %}
-
       <section class="ap-product-box ap-product-box--builder">
         <div class="ap-product-box-head">
           <div>
@@ -805,6 +799,12 @@
           <div id="apCustomBuildersContainer" class="ap-product-list ap-product-list--builders"></div>
         </div>
       </section>
+
+      {% unless is_booth_guest or is_outreach_demo %}
+        {% assign quick_role = 'admin' %}
+        {% if is_prospect_demo_candidate %}{% assign quick_role = 'preview' %}{% endif %}
+        {% render 'ss-duck-quick-add', handle: shop_handle, access: quick_role, booth: is_booth_guest, entry: shop_meta, owner: prospect_owner, instance: section.id, workspace: true %}
+      {% endunless %}
 
       <div id="apStatusAddProducts" class="ap-status"></div>
     </div><!-- /apPanelAddProducts -->
@@ -918,6 +918,17 @@
 
       <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary ap-btn-full">Save & Apply Settings</button>
       <div id="apStatusSettings" class="ap-status"></div>
+      {%- if is_admin_for_shop or is_super_admin -%}
+        {%- unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate or prospect_owner == 'unclaimed' -%}
+          <div class="ap-form-group ssq-settings" data-qb-settings hidden>
+            <label for="apHideQuickBuild"><input id="apHideQuickBuild" type="checkbox"
+              {% if collections[shop_handle].metafields.stella_sage.hide_quick_build.value == true %}checked{% endif %}>
+              Stop showing Quick Build on this storefront</label>
+            <p class="ap-helper">Applies to all store admins. Quick Build stays available in Add Products. This saves automatically.</p>
+            <div role="status" data-qb-result></div>
+          </div>
+        {%- endunless -%}
+      {%- endif -%}
 
     {% if is_booth_guest %}
     </div><!-- /apPanelSettings -->

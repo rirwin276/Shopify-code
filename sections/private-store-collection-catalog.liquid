@@ -198,6 +198,14 @@
       {% endpaginate %}
     </div>
   </results-list>
+  {%- if private_access == 'admin' or private_access == 'preview' -%}
+    {%- liquid
+      assign qb_shop = shop.metaobjects.custom_shop[private_handle]
+      assign qb_owner = qb_shop.owner_customer_id.value | default: qb_shop.owner_customer_id | default: '' | strip | downcase
+      assign qb_booth = false
+      render 'ss-duck-quick-add', handle: private_handle, access: private_access, booth: qb_booth, entry: qb_shop, owner: qb_owner, instance: section.id
+    -%}
+  {%- endif -%}
 
   <script>
     (function(){

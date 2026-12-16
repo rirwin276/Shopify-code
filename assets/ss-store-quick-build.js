@@ -3,14 +3,8 @@
 (function () {
   'use strict';
   const base = '/apps/ss/admin/product-lab/all-over-bag/';
-  const presets = {
-    polo: ['Under Armour polo', 'Start with your logo on the left chest. Check the color and placement before adding the polo to your store.'],
-    hoodie: ['Duck Camo hoodie', 'We’ll fit your logo to the front and check the contrast. You can add a name and number before you finish.'],
-    beanie: ['Duck Camo beanie', 'We’ll size the pattern for the cuff and fit your logo. Check the placement before adding it to your store.']
-  };
-
   function bind(root) {
-    if (root.dataset.bound || !root.querySelector('dialog').showModal) return;
+    if (root.dataset.bound || new URLSearchParams(location.search).get('booth_view')==='1') return;
     const {handle, access, scope} = root.dataset;
     const workspace = root.hasAttribute('data-workspace');
     const preview = access === 'demo' || access === 'operator';
@@ -20,39 +14,121 @@
     const modal = root.querySelector('dialog');
     const choices = [...root.querySelectorAll('[data-choice]')];
     const status = root.querySelector('[data-notice]');
-    const undo = root.querySelector('[data-undo]');
-    const quick = modal.querySelector('[data-quick]');
-    const full = modal.querySelector('[data-full]');
-    const hide = modal.querySelector('[data-hide]');
     const query = '?store=' + encodeURIComponent(handle);
-    const key = button => 'ss:quick:' + scope + ':' + button.dataset.choice;
-    let active, undoTimer, session, generation = 0, launchId = 0;
-    hide.hidden = workspace;
+    const rail = root.querySelector('.ssq-options');
+    const arrows = [...root.querySelectorAll('[data-scroll]')];
+    const hint = status.textContent;
+    const key = 'ss:qb:' + (preview ? 'preview' : 'admin') + ':closed';
+    const preference = 'ss:qb:changed:' + handle;
+    let session, generation = 0, launchId = 0, launching = false, closedHere = false;
 
-    function dismissed(button) {
-      if (workspace) return false;
-      try { return localStorage.getItem(key(button)) === '1'; } catch (_) { return false; }
+    function closed() {
+      try {
+        const data = JSON.parse(sessionStorage.getItem(key) || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch (_) { return []; }
     }
-    function notice(message, restore) {
-      clearTimeout(undoTimer);
-      status.querySelector('span').textContent = message;
-      status.hidden = false;
-      undo.hidden = !restore;
-      if (restore) {
-        undo.onclick = () => {
-          clearTimeout(undoTimer);
-          try { localStorage.removeItem(key(restore)); } catch (_) {}
-          status.hidden = true;
-          restore.hidden = false;
-          restore.focus();
-        };
-        undo.focus({preventScroll:true});
-        undoTimer = setTimeout(() => {
-          status.hidden = true;
-          root.hidden = choices.every(button => button.hidden);
-        }, 10000);
-      }
+    function dismissed() {
+      return !workspace && (root.hasAttribute('data-muted') || closedHere || closed().includes(scope));
     }
+    function position() {
+      const max = rail.scrollWidth - rail.clientWidth;
+      arrows.forEach(a => {
+        a.hidden = max < 2;
+        a.disabled = a.dataset.scroll === '1' ? rail.scrollLeft >= max-2 : rail.scrollLeft < 2;
+      });
+    }
+    arrows.forEach(a => a.onclick = () => {
+      const first = choices.find(b => !b.hidden);
+      if (!first) return;
+      rail.scrollBy({left:Number(a.dataset.scroll)*(first.offsetWidth+10)*Math.max(1,Math.floor(rail.clientWidth/(first.offsetWidth+10))),
+        behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    });
+    rail.addEventListener('scroll', position, {passive:true});
+    if (window.ResizeObserver) new ResizeObserver(position).observe(rail);
+    else window.addEventListener('resize',position);
+    if (modal) {
+      root.querySelector('[data-dismiss]').onclick = () => modal.showModal();
+      modal.querySelector('[data-keep]').onclick = () => modal.close();
+      modal.querySelector('[data-hide]').onclick = () => {
+        modal.close();
+        ++launchId; ++generation;
+        closedHere = true;
+        try { sessionStorage.setItem(key, JSON.stringify([...new Set([...closed(),scope])])); } catch (_) {}
+        root.hidden = true;
+      };
+    }
+    // A store preference is committed separately from the logo/rebuild form.
+    const settings = workspace && !preview && document.querySelector('[data-qb-settings]');
+    if (settings) {
+      const box = settings.querySelector('input');
+      const result = settings.querySelector('[data-qb-result]');
+      settings.hidden = false;
+      box.onchange = async () => {
+        const hidden = box.checked;
+        box.disabled = true;
+        result.textContent = 'Saving…';
+        try {
+          const r = await fetch(base+'quick-preference'+query, {method:'POST',credentials:'same-origin',
+            redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({hidden})});
+          if (!r.ok || (await r.json()).hidden !== hidden) throw Error();
+          result.textContent = hidden ? 'Hidden on the storefront for all admins.' : 'Shown on the storefront for all admins.';
+          try {
+            if (!hidden) sessionStorage.setItem(key, JSON.stringify(closed().filter(s => s!==scope)));
+            localStorage.setItem(preference, JSON.stringify({hidden,at:Date.now()}));
+          } catch (_) {}
+        } catch (_) {
+          box.checked = !hidden;
+          result.textContent = 'Couldn’t save this change. Please try again.';
+        } finally { box.disabled = false; }
+      };
+    }
+    function applyPreference(value) {
+      if (preview || !value) return;
+      try {
+        const update = JSON.parse(value);
+        if (typeof update.hidden !== 'boolean' || update.at < performance.timeOrigin) return;
+        root.toggleAttribute('data-muted', update.hidden);
+        if (settings) settings.querySelector('input').checked = update.hidden;
+        if (!workspace) {
+          if (update.hidden) root.hidden = true;
+          else { closedHere=false; refresh(); }
+        }
+      } catch (_) {}
+    }
+    window.addEventListener('storage', e => { if (e.key === preference) applyPreference(e.newValue); });
+    // Tints hint at the two team styles. The print editor samples the original art.
+    function tint() {
+      const logo = document.querySelector(workspace ? '#apSettingsLogoPreview img,.ap-hero-logo img' : '.ps-logo-img');
+      const src = logo && (logo.currentSrc || logo.src);
+      if (!src) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width=canvas.height=48;
+          const ctx=canvas.getContext('2d');
+          ctx.drawImage(img,0,0,48,48);
+          const px=ctx.getImageData(0,0,48,48).data, bins=new Map();
+          for (let i=0;i<px.length;i+=4) {
+            if (px[i+3]<160) continue;
+            const rgb=[px[i],px[i+1],px[i+2]];
+            if (Math.max(...rgb)-Math.min(...rgb)<32) continue;
+            const id=rgb.map(x=>x>>5).join('');
+            const bin=bins.get(id)||{rgb,count:0};
+            bin.count++; bins.set(id,bin);
+          }
+          const ranked=[...bins.values()].sort((a,b)=>b.count-a.count);
+          if (!ranked.length) return;
+          const one=ranked[0].rgb, two=ranked.find(b=>Math.hypot(...b.rgb.map((x,i)=>x-one[i]))>115);
+          root.style.setProperty('--qb-a','rgb('+one.join(',')+')');
+          root.style.setProperty('--qb-b',two?'rgb('+two.rgb.join(',')+')':Math.max(...one)>180?'#14283e':'#faf6ed');
+        } catch (_) {}
+      };
+      img.src=src;
+    }
+    let tinted=false;
     async function eligibility() {
       if (!preview) {
         const pilot = workspace && document.getElementById('apAllOverPrintPilot');
@@ -95,10 +171,12 @@
       return (typeof price === 'string' || typeof price === 'number') && Number.isFinite(Number(price)) && Number(price) > 0;
     }
     function reveal(data) {
-      choices.forEach(button => {
-        button.hidden = !permitted(data, button.dataset.choice) || dismissed(button);
-      });
-      root.hidden = choices.every(button => button.hidden);
+      choices.forEach(button => { button.hidden = !permitted(data, button.dataset.choice); });
+      root.hidden = dismissed() || choices.every(button => button.hidden);
+      if (!root.hidden) {
+        position();
+        if (!tinted) { tinted=true; tint(); }
+      }
     }
     function openPolo(preset) {
       if (!workspace) {
@@ -126,9 +204,19 @@
       form.submit();
       form.remove();
     }
-    async function launch(product, preset) {
+    function resetLaunch() {
+      launching=false;
+      root.removeAttribute('aria-busy');
+      choices.forEach(button=>button.disabled=false);
+      status.textContent=hint;
+    }
+    async function launch(product, look) {
+      if (launching) return;
       const ticket = ++launchId;
-      [quick,full,hide].forEach(button => {button.disabled = true;});
+      launching=true;
+      root.setAttribute('aria-busy','true');
+      status.textContent='Opening your '+product+' preview…';
+      choices.forEach(button=>button.disabled=true);
       try {
         let data = session;
         if (preview && (!data || Date.now() - data.at > 30000)) {
@@ -137,54 +225,27 @@
           data = session = response ? {...response,at:Date.now()} : null;
         }
         if (launchId !== ticket || !permitted(data, product)) throw Error('Unavailable');
-        if (modal.open && (!active || active.dataset.choice !== product)) return;
-        modal.close();
-        if (product === 'polo') return await openPolo(preset);
-        const params = new URLSearchParams({store:handle,product});
-        if (preset) params.set('quick_add','duck');
-        const path = base + '?' + params;
-        if (preview) guestLaunch(path, data.access);
-        else window.location.assign(path);
+        if (product === 'polo') {
+          await openPolo(look === 'polo');
+          if (workspace) resetLaunch();
+        } else {
+          const params = new URLSearchParams({store:handle,product,quick_add:look});
+          const path = base + '?' + params;
+          if (preview) guestLaunch(path, data.access);
+          else window.location.assign(path);
+        }
+        // Unlock if navigation was cancelled.
+        setTimeout(()=>{ if (ticket===launchId && launching) resetLaunch(); },8000);
       } catch (_) {
-        modal.close();
-        notice('This builder couldn’t open. Refresh the page and try again.');
-      } finally {
-        [quick,full,hide].forEach(button => {button.disabled = false;});
+        resetLaunch();
+        status.textContent='Couldn’t open this preview. Refresh and try again.';
       }
     }
-    choices.forEach(button => button.onclick = () => {
-      active = button;
-      const [title, info] = presets[button.dataset.choice];
-      const drawing = button.querySelector('svg').cloneNode(true);
-      const pattern = drawing.querySelector('pattern');
-      if (pattern) {
-        const name = pattern.id;
-        pattern.id += '-modal';
-        drawing.querySelectorAll('path').forEach(p => {
-          if (p.getAttribute('fill') === 'url(#' + name + ')') p.setAttribute('fill','url(#' + pattern.id + ')');
-        });
-      }
-      const illustration = modal.querySelector('[data-illustration]');
-      illustration.textContent = '';
-      illustration.appendChild(drawing);
-      modal.querySelector('h2').textContent = title;
-      modal.querySelector('p').textContent = info;
-      modal.showModal();
-    });
-    quick.onclick = () => launch(active.dataset.choice, true);
-    full.onclick = () => launch(active.dataset.choice, false);
-    hide.onclick = () => {
-      modal.close();
-      active.hidden = true;
-      try { localStorage.setItem(key(active), '1'); } catch (_) {}
-      notice(active.querySelector('b').textContent + ' hidden.', active);
-    };
-    modal.querySelector('[data-close]').onclick = () => { ++launchId; modal.close(); };
-    modal.addEventListener('cancel', () => { ++launchId; });
+    choices.forEach(button => button.onclick = () => launch(button.dataset.choice, button.dataset.look));
 
     async function refresh() {
       const ticket = ++generation;
-      if (!workspace && choices.every(dismissed)) return;
+      if (dismissed()) { root.hidden=true; return; }
       let destination;
       if (workspace) {
         const u = new URL(location.href);
@@ -197,28 +258,29 @@
           destination = value;
         }
       }
-      if (!preview) {
-        reveal(null);
-        if (destination) launch('polo', destination === 'polo');
-      }
+      if (!preview && destination) launch('polo', destination);
       let data;
-      try { data = await eligibility(); } catch (_) { return; }
-      if (!root.isConnected || ticket !== generation || !data) return;
+      try { data = await eligibility(); } catch (_) {}
+      if (!root.isConnected || ticket !== generation) return;
+      // Render the complete rail together. A temporary single card changes scroll snap.
+      if (!data) { if (!preview) reveal(null); else root.hidden=true; return; }
       session = {...data,at:Date.now()};
       reveal(session);
-      if (preview && destination) launch('polo', destination === 'polo');
+      if (preview && destination) launch('polo', destination);
     }
     window.addEventListener('pagehide', () => {
       ++generation;
       ++launchId;
       session = null;
-      clearTimeout(undoTimer);
-      if (modal.open) modal.close();
-      status.hidden = true;
-      root.hidden = true;
-      choices.forEach(button => {button.hidden = true;});
+      resetLaunch();
+      if (modal && modal.open) modal.close();
+      if (preview) root.hidden = true;
     });
-    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      try { applyPreference(localStorage.getItem(preference)); } catch (_) {}
+      refresh();
+    });
     refresh();
   }
   function start() { document.querySelectorAll('[data-ss-quick]').forEach(bind); }

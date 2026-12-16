@@ -559,6 +559,12 @@
       {%- endif -%}
     {%- endif -%}
     {%- endunless -%}
+    {%- unless customer -%}
+      <script>
+        // A fresh sign-in starts a new Quick Build session even in the same tab.
+        try { sessionStorage.removeItem('ss:qb:admin:closed'); } catch (_) {}
+      </script>
+    {%- endunless -%}
   </body>
 </html>
 {% comment %}
