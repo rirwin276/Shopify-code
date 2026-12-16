@@ -177,10 +177,21 @@
 {% endunless %}
 {% assign ss_v3_animation = ss_settings.logo_animation | default: 'clean' %}
 {% if template.suffix == 'outreach' and ss_handle == 'clearwater-sharks-3978' and ss_settings.logo_animation == blank %}{% assign ss_v3_animation = 'stadium' %}{% endif %}
+{% capture ss_custom_motion %}{% render 'ss-generated-entrance-plan', store_collection: collection, store_meta: ss_entry %}{% endcapture %}
+{% assign ss_custom_motion = ss_custom_motion | strip %}
 {% liquid
   assign ss_launch_intro = ''
+  if ss_v3 and ss_custom_motion != blank
+    if ss_v3_animation == 'custom' or ss_settings == blank or ss_settings.initial_look_v1 == true and ss_v3_animation == 'stadium'
+      assign ss_v3_animation = 'custom'
+      assign ss_launch_intro = 'mark'
+      assign ss_motion = ss_custom_motion
+    endif
+  elsif ss_v3_animation == 'custom'
+    assign ss_v3_animation = 'off'
+  endif
   assign ss_launch_job = collection.metafields.custom.ss_intro_v1.value
-  if ss_v3 and ss_launch_job != blank
+  if ss_v3 and ss_launch_job != blank and ss_launch_intro == blank
     if ss_settings == blank or ss_settings.initial_look_v1 == true
       if ss_settings.logo_animation == blank or ss_settings.logo_animation == 'stadium'
         assign ss_v3_animation = 'off'
@@ -229,6 +240,7 @@
   data-logo-animation="{{ ss_v3_animation | escape }}"
   {% if ss_launch_intro != blank %}data-ss-launch-intro="{{ ss_launch_intro | escape }}"{% endif %}
   {% if ss_motion != blank %}data-ss-motion="{{ ss_motion | escape }}"{% endif %}
+  {% if ss_custom_motion != blank %}data-ss-custom-motion="{{ ss_custom_motion | escape }}"{% endif %}
   data-heading-style="{{ ss_v3_heading | escape }}"
   data-grid-columns="{{ ss_v3_columns }}"
   data-show-benefits="{{ ss_v3_benefits }}"
