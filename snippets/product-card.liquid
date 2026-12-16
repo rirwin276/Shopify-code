@@ -142,7 +142,7 @@
         <span class="ss-includes-badge">{{ pro_extra }}</span>
       {%- endif -%}
       <div class="ss-master-box" style="aspect-ratio: {{ pixel_ratio }}; --ss-shot-ratio: {{ pixel_ratio }};">
-        <div class="ss-image-layers"{% if p.tags contains 'model--BC3001Y' %} data-ss-youth-tee{% endif %}>
+        <div class="ss-image-layers">
           {%- if ss_cover -%}
             <img src="{{ ss_cover | image_url: width: 600 }}"
                  class="ss-shirt-img ss-img-primary"
