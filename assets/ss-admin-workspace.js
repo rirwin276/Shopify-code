@@ -62,7 +62,7 @@
     var redesign = editor && editor.dataset.redesign === 'true';
     detail.querySelector('[data-ap-edit-help]').textContent = redesign
       ? 'Edit the saved design. Selecting Replace product deletes the current listing and builds its replacement.'
-      : 'Use the editor to adjust artwork, placement, and available colors. Pin and visibility controls stay on the product card.';
+      : 'Use the editor to adjust artwork, placement, and available colors. Find pin and visibility controls under More actions on the product card.';
     detail.querySelector('.ap-detail-edit').disabled = !editor || editor.disabled;
     detail.querySelector('.ap-detail-edit').textContent = (window.SSAP || {}).isProspectDemo ? 'Editing unlocks after claim' : editor ? 'Edit product' : 'Editor unavailable';
     if ((window.SSAP || {}).isProspectDemo) detail.querySelector('[data-ap-detail-state]').textContent = 'Preview product · claim the store to manage it.';
@@ -88,6 +88,12 @@
       root.querySelectorAll('[data-ap-filter]').forEach(function (other) { other.setAttribute('aria-pressed', String(other === button)); });
       filter();
     });
+  });
+  var clear = root.querySelector('[data-ap-clear-products]');
+  if (clear) clear.addEventListener('click', function () {
+    search.value = '';
+    root.querySelector('[data-ap-filter="all"]').click();
+    search.focus();
   });
   root.querySelectorAll('[data-ap-open-tab]').forEach(function (button) {
     button.addEventListener('click', function () { var tab = document.getElementById(button.dataset.apOpenTab); if (tab) { tab.click(); tab.focus({preventScroll:true}); } });
