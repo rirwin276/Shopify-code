@@ -188,7 +188,7 @@
         assign ss_launch_prefix = ss_launch_job | slice: 0, 8
         assign ss_launch_style = collection.metafields.custom.ss_intro_style_v1.value
         if ss_launch_prefix == 'pending:' and ss_launch_job.size == 40
-          if ss_launch_style == 'arena' or ss_launch_style == 'studio'
+          if ss_launch_style == 'arena' or ss_launch_style == 'studio' or ss_launch_style == 'flight' or ss_launch_style == 'pounce' or ss_launch_style == 'tide'
             assign ss_launch_intro = ss_launch_style
           endif
         endif
