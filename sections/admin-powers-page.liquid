@@ -769,8 +769,20 @@
     <!-- ADD PRODUCTS PANEL -->
     <div id="apPanelAddProducts" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnAddProducts">
       <h2 class="ap-visually-hidden">Add Products</h2>
+      {%- assign embroidery_library = '' -%}
+      {%- unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate -%}
+        {%- if shop_handle == 'stella-sage-3978' and ap_customer.tags contains required_admin_tag -%}
+          {%- assign embroidery_library = '/apps/ss/admin/product-lab/embroidery/library?store=' | append: shop_handle -%}
+        {%- endif -%}
+      {%- endunless -%}
       <div class="ap-catalog-tools">
         {% unless is_outreach_demo %}{% render 'admin-printing-guide' %}{% endunless %}
+        {% if embroidery_library != blank %}
+          <a class="ap-print-guide-link" href="{{ embroidery_library | escape }}">
+            <span><strong>Embroidery library</strong><small>Prepare your artwork before choosing a product.</small></span>
+            <span>Open library →</span>
+          </a>
+        {% endif %}
         {% unless is_booth_guest %}
         <div id="apCatalogFilters">
           <label class="ap-product-search" for="apBuilderSearch">
@@ -923,6 +935,12 @@
               <div class="ap-identity-copy"><h3 class="ap-row-title">Image library</h3><p class="ap-helper">Manage artwork shared by Pro Builder and All-over Print.</p></div>
               <button id="apBtnOpenLibrary" type="button" class="ap-btn ap-btn--outline">Open library</button>
             </div>
+            {% if embroidery_library != blank %}
+              <div class="ap-form-group ap-identity-row ap-settings-library">
+                <div class="ap-identity-copy"><h3 class="ap-row-title">Embroidery library</h3><p class="ap-helper">Upload a logo, review your designs and choose which ones to keep.</p></div>
+                <a class="ap-btn ap-btn--outline" href="{{ embroidery_library | escape }}">Open embroidery library</a>
+              </div>
+            {% endif %}
           {% endunless %}
         {% endif %}
       </div>
