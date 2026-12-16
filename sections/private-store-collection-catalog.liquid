@@ -36,17 +36,26 @@
     {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
     <div class="collection-wrapper grid gap-style">
-      <div class="ss-v3-catalog-heading"><span>Your collection</span><h2>Find your gear.</h2><p>Choose your favorite gear.</p></div>
-      <div class="ss-catalog-controls" data-ss-catalog-controls role="tablist" aria-label="Shop by product type">
-        <button type="button" class="ss-category-tab active" data-ss-category="all" role="tab" aria-selected="true">All gear</button>
-        <button type="button" class="ss-category-tab" data-ss-category="shirts" role="tab" aria-selected="false">Shirts</button>
-        <button type="button" class="ss-category-tab" data-ss-category="youth" role="tab" aria-selected="false">Youth</button>
-        <button type="button" class="ss-category-tab" data-ss-category="hoodies" role="tab" aria-selected="false">Hoodies</button>
-        <button type="button" class="ss-category-tab" data-ss-category="tanks" role="tab" aria-selected="false">Tanks</button>
-        <button type="button" class="ss-category-tab" data-ss-category="headwear" role="tab" aria-selected="false">Hats</button>
-        <button type="button" class="ss-category-tab" data-ss-category="personalized" role="tab" aria-selected="false">Personalized</button>
-        <button type="button" class="ss-category-tab" data-ss-category="accessories" role="tab" aria-selected="false">Accessories</button>
-        <button type="button" class="ss-category-tab" data-ss-category="other" role="tab" aria-selected="false">More</button>
+      <div class="ss-v3-catalog-heading">
+        <h2>Shop gear</h2>
+        <output data-ss-count aria-live="polite" aria-atomic="true"></output>
+        <select data-ss-sort aria-label="Sort products" hidden>
+          <option value="featured">Featured</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select>
+      </div>
+      <div class="ss-catalog-controls" data-ss-catalog-controls role="group" aria-label="Filter gear">
+        <button type="button" class="ss-category-tab active" data-ss-category="all" aria-pressed="true">All gear</button>
+        {% assign ss_facets = 'youth:Youth,personalized:Personalized,shirts:Shirts,hoodies:Hoodies,tanks:Tanks,headwear:Hats,bottoms:Bottoms,outerwear:Outerwear,accessories:Accessories,other:More' | split: ',' %}
+        {% for ss_facet in ss_facets %}
+          {% assign ss_pair = ss_facet | split: ':' %}
+          <button type="button" class="ss-category-tab" data-ss-category="{{ ss_pair.first }}" aria-pressed="false" hidden>{{ ss_pair.last }}</button>
+        {% endfor %}
+      </div>
+      <div class="ss-filter-empty" hidden>
+        <p>No gear matches these filters.</p>
+        <button type="button" data-ss-reset>Show all gear</button>
       </div>
 
       {% content_for 'block',
@@ -77,7 +86,59 @@
       {% endif %}
 
       {% paginate collection.products by products_per_page %}
-        {% capture children %}
+        {%- comment -%}
+          Keep the default shop's first row useful for families. Select from
+          existing in-stock items only. Explicit Shopify sorts, admin pins,
+          business shops and later pages retain their own merchandising.
+          Capture once so the same cards, links and tab order reach the
+          live page, its no-script fallback and the appearance preview.
+        {%- endcomment -%}
+        {% liquid
+          assign ss_store = shop.metaobjects.custom_shop[private_handle]
+          assign ss_kind = ss_store.type_of_store.value | downcase
+          assign ss_curate = false
+          assign ss_kids = nil
+          assign ss_hero = nil
+          assign ss_warm = nil
+          assign ss_basic = nil
+          assign ss_soft = nil
+          assign ss_youth_card = ''
+          assign ss_adult_card = ''
+          assign ss_hoodie_card = ''
+          assign ss_player_card = ''
+          if paginate.current_page == 1 and collection.sort_by == blank and section.settings.layout_type == 'grid'
+            unless collection.default_sort_by == 'manual' or collection.default_sort_by contains 'price' or collection.default_sort_by contains 'title' or ss_store.storefront_settings.value.featured_enabled == false or ss_kind contains 'business' or ss_kind contains 'company'
+              assign ss_curate = true
+            endunless
+          endif
+          if ss_curate
+            for candidate in collection.products
+              unless candidate.available
+                continue
+              endunless
+              if candidate.tags contains 'model--BC3001Y'
+                assign ss_kids = ss_kids | default: candidate.id
+              elsif candidate.tags contains 'model--AOP388'
+                assign ss_hero = ss_hero | default: candidate.id
+              elsif candidate.tags contains 'model--CC1467Y'
+                assign ss_warm = ss_warm | default: candidate.id
+              elsif candidate.tags contains 'model--BC3001'
+                assign ss_basic = ss_basic | default: candidate.id
+              elsif candidate.tags contains 'model--BC3413'
+                assign ss_soft = ss_soft | default: candidate.id
+              endif
+            endfor
+            assign ss_hoodie = ss_hero | default: ss_warm
+            assign ss_adult = ss_basic | default: ss_soft
+            if template.suffix == 'outreach'
+              assign ss_adult = ss_soft | default: ss_basic
+            endif
+            if ss_kids == blank or ss_adult == blank
+              assign ss_curate = false
+            endif
+          endif
+        %}
+        {% capture ss_rest %}
           {% for product in collection.products %}
             {%- comment -%}
               One garment type per product, decided by priority.
@@ -95,18 +156,25 @@
               genuinely cross-cut: a youth tee belongs in both.
             {%- endcomment -%}
             {% assign ss_title = product.title | downcase %}
-            {% assign ss_tags_text = product.tags | join: ' ' | downcase %}
+            {% if ss_title contains 'all-over print ' and product.metafields.custom.aop_design.value != blank %}
+              {% assign ss_title = ss_title | split: 'all-over print ' | last %}
+            {% endif %}
+            {% capture ss_includes %}{% render 'pro-listing-includes', product: product %}{% endcapture %}
             {% assign ss_categories = '' %}
 
-            {% if ss_title contains 'hat' or ss_title contains 'cap' or ss_title contains 'beanie' or ss_title contains 'trucker' %}
+            {% if ss_title contains 'hat' or ss_title contains 'cap' or ss_title contains 'headband' or ss_title contains 'beanie' or ss_title contains 'trucker' %}
               {% assign ss_categories = 'headwear' %}
             {% elsif ss_title contains 'tote' or ss_title contains 'bag' or ss_title contains 'mug' or ss_title contains 'bottle' or ss_title contains 'blanket' %}
               {% assign ss_categories = 'accessories' %}
+            {% elsif ss_title contains 'shorts' or ss_title contains 'pants' or ss_title contains 'leggings' or ss_title contains 'trunks' or ss_title contains 'jogger' %}
+              {% assign ss_categories = 'bottoms' %}
+            {% elsif ss_title contains 'jacket' or ss_title contains 'windbreaker' or ss_title contains 'quarter zip' or ss_title contains 'quarter-zip' or ss_title contains '1/4 zip' %}
+              {% assign ss_categories = 'outerwear' %}
             {% elsif ss_title contains 'tank' or ss_title contains 'racerback' %}
               {% assign ss_categories = 'tanks' %}
             {% elsif ss_title contains 'hoodie' or ss_title contains 'sweatshirt' or ss_title contains 'pullover' or ss_title contains 'crewneck' %}
               {% assign ss_categories = 'hoodies' %}
-            {% elsif ss_title contains 'tee' or ss_title contains 't-shirt' or ss_title contains 'shirt' or ss_title contains 'long sleeve' or ss_title contains 'jersey' %}
+            {% elsif ss_title contains 'tee' or ss_title contains 't-shirt' or ss_title contains 'shirt' or ss_title contains 'long sleeve' or ss_title contains 'jersey' or ss_title contains 'polo' %}
               {% assign ss_categories = 'shirts' %}
             {% else %}
               {% assign ss_categories = 'other' %}
@@ -120,7 +188,7 @@
               personalized-back is the tag the publisher writes, so it is the
               authoritative signal rather than hoping the words appear.
             {%- endcomment -%}
-            {% if ss_tags_text contains 'personalized-back' or ss_title contains 'name & number' or ss_title contains 'name and number' or ss_title contains 'personalized' %}
+            {% if ss_includes contains 'Name' or ss_includes contains 'Personalized' or ss_includes contains 'Number' or ss_title contains 'name & number' or ss_title contains 'name and number' or ss_title contains 'personalized' %}
               {% assign ss_categories = ss_categories | append: ' personalized' %}
             {% endif %}
 
@@ -152,41 +220,40 @@
               {% endif %}
             {% endfor %}
 
+            {% capture ss_tile %}
             <li
               id="{{ section.id }}-{{ product.id }}"
               class="product-grid__item product-grid__item--{{ forloop.index0 }}{% if ss_is_pinned %} ss-pinned{% endif %}"
               data-page="{{ paginate.current_page }}"
               data-product-id="{{ product.id }}"
+              data-ss-price="{{ product.price }}"
               data-ss-categories="{{ ss_categories | strip | escape }}"
               {% if ss_is_pinned %}data-ss-pinned="true"{% endif %}
               ref="cards[]"
             >
-              {%- comment -%}
-                No "what this listing includes" badge is drawn here.
-
-                The theme's own card already renders one — product-card-badges
-                calls the same pro-listing-includes rule — so adding a second
-                produced two stacked pills on every personalised and
-                front-and-back product. The shared rule exists precisely so the
-                two cards cannot disagree; the mistake was rendering it twice
-                rather than trusting the card.
-              {%- endcomment -%}
               {% # theme-check-disable %}
               {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
               {% # theme-check-enable %}
-
-              {%- comment -%}
-                No swatch row here either.
-
-                The theme's card block already carries a swatches block, so
-                this drew a second row below the price — visible as a half-cut
-                strip at the bottom edge of every card. Same mistake as the
-                badge: the component was already doing the job, and the honest
-                fix is to delete the copy rather than style around it.
-              {%- endcomment -%}
             </li>
+            {% endcapture %}
+            {% liquid
+              if ss_is_pinned
+                echo ss_tile
+              elsif ss_curate and product.id == ss_kids
+                assign ss_youth_card = ss_tile
+              elsif ss_curate and product.id == ss_hoodie
+                assign ss_hoodie_card = ss_tile
+              elsif ss_curate and product.id == ss_adult
+                assign ss_adult_card = ss_tile
+              elsif ss_curate and product.available and ss_categories contains 'personalized' and ss_player_card == blank
+                assign ss_player_card = ss_tile
+              else
+                echo ss_tile
+              endif
+            %}
           {% endfor %}
         {% endcapture %}
+        {% capture children %}{{ ss_youth_card }}{{ ss_hoodie_card }}{{ ss_adult_card }}{{ ss_player_card }}{{ ss_rest }}{% endcapture %}
 
         {% render 'product-grid',
           section: section,
@@ -209,71 +276,39 @@
 
   <script>
     (function(){
+      // V3 shares its interactive controls with the admin preview. Keep
+      // the compact legacy booth independent of the V3 bundle.
+      if (document.querySelector('#ss-private-store-state[data-v3="true"]')) return;
       var root = document.querySelector('[data-ss-private-catalog]');
-      if (!root || root.dataset.ssCategoryReady === '1') return;
-      root.dataset.ssCategoryReady = '1';
-
-      var controls = root.querySelector('[data-ss-catalog-controls]');
+      if (!root) return;
       var buttons = Array.from(root.querySelectorAll('[data-ss-category]'));
       var active = 'all';
-
-      function items(){
-        return Array.from(root.querySelectorAll('.product-grid__item[data-product-id]'));
-      }
-
       function apply(){
-        var available = {};
-        var productItems = items();
-
-        productItems.forEach(function(item){
-          var categories = (item.dataset.ssCategories || 'other').split(/\s+/).filter(Boolean);
-          categories.forEach(function(category){ available[category] = true; });
-          item.hidden = active !== 'all' && categories.indexOf(active) === -1;
+        var available = new Set(['all']);
+        root.querySelectorAll('.product-grid__item[data-product-id]').forEach(function(item){
+          var categories = (item.dataset.ssCategories || 'other').split(/\s+/);
+          categories.forEach(function(c){available.add(c)});
+          item.hidden = active !== 'all' && !categories.includes(active);
         });
-
         buttons.forEach(function(button){
-          var category = button.dataset.ssCategory || 'all';
-          if (category !== 'all') button.hidden = !available[category];
-          var selected = category === active;
-          button.classList.toggle('active', selected);
-          button.setAttribute('aria-selected', selected ? 'true' : 'false');
+          button.hidden = !available.has(button.dataset.ssCategory);
+          button.classList.toggle('active', button.dataset.ssCategory === active);
+          button.setAttribute('aria-pressed', String(button.dataset.ssCategory === active));
         });
-
-        if (controls) controls.hidden = !productItems.length;
       }
-
       buttons.forEach(function(button){
-        button.addEventListener('click', function(){
-          if (button.hidden) return;
-          var next = button.dataset.ssCategory || 'all';
-          if (next === active) return;
-          var state = document.getElementById('ss-private-store-state');
-          var heading = root.querySelector('.ss-v3-catalog-heading');
-          var stickyTop = controls ? parseFloat(getComputedStyle(controls).top) || 0 : 0;
-          // If the shopper is deep in the list, show the beginning of the
-          // selected category under the chips. Near the top, leave scroll alone.
-          var reveal = state && state.dataset.v3 === 'true' && controls && heading &&
-            matchMedia('(max-width:768px)').matches &&
-            !document.documentElement.classList.contains('ss-tour-active') &&
-            getComputedStyle(controls).position === 'sticky' &&
-            controls.getBoundingClientRect().top <= stickyTop + 3 &&
-            heading.getBoundingClientRect().bottom < stickyTop - 20;
-          var destination = reveal ? Math.max(0, window.scrollY + heading.getBoundingClientRect().bottom - stickyTop) : 0;
-          active = next;
-          apply();
-          if (reveal) requestAnimationFrame(function(){
-            window.scrollTo({top:destination,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-          });
-        });
+        button.addEventListener('click', function(){active = button.dataset.ssCategory; apply()});
       });
-
       apply();
-      new MutationObserver(apply).observe(root, { childList: true, subtree: true });
+      new MutationObserver(apply).observe(root, {childList:true,subtree:true});
     })();
   </script>
 {% endunless %}
 
 {% stylesheet %}
+  .ss-private-catalog :is(.product-grid__item, .ss-category-tab, .ss-filter-empty, [data-ss-sort])[hidden] {
+    display: none !important;
+  }
   .ss-private-catalog .collection-wrapper {
     @media screen and (min-width: 750px) {
       grid-template-columns:

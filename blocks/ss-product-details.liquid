@@ -1,0 +1,40 @@
+{%- assign item = closest.product -%}
+<div class="ss-gear-info" {{ block.shopify_attributes }}>
+  {% if item.description != blank %}
+    <details class="ss-gear-details">
+      <summary>Product details</summary>
+      {% unless item.description contains item.title %}<p><strong>{{ item.title | escape }}</strong></p>{% endunless %}
+      <div class="rte ss-gear-description" data-ss-description>{{ item.description }}</div>
+    </details>
+  {% endif %}
+  {% unless item.gift_card? %}
+    <details class="ss-gear-details">
+      <summary>Shipping &amp; order support</summary>
+      <p>Allow 3–5 business days for production, then up to one week for shipping. Delivery dates are estimates. Leave extra time for events.</p>
+      <p>We make each item to order. We can’t exchange sizes or correct choices made at checkout. We review verified damage, defects, misprints, incorrect or missing items and confirmed lost packages for a replacement or refund.</p>
+      <div class="ss-support-links">
+        <a href="/pages/support#shipping">Shipping</a>
+        <a href="/policies/refund-policy">Refund policy</a>
+        <a href="/pages/support?report=1#report-order-problem">Report an issue</a>
+      </div>
+    </details>
+    <dialog class="ss-fit-dialog" aria-labelledby="FitTitle-{{ section.id }}">
+      <div class="ss-fit-head">
+        <h2 id="FitTitle-{{ section.id }}">Size &amp; fit</h2>
+        <button type="button" data-ss-close-fit aria-label="Close size guide" autofocus>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 4l12 12M4 16 16 4"/></svg>
+        </button>
+      </div>
+      <p class="ss-fit-item">{{ item.title | escape }}</p>
+      <div data-ss-fit-content></div>
+      <p>Unsure about a size? <a href="/pages/support">Ask us before ordering</a>.</p>
+    </dialog>
+  {% endunless %}
+</div>
+{% schema %}
+{
+  "name": "Details and sizing",
+  "tag": null,
+  "settings": []
+}
+{% endschema %}

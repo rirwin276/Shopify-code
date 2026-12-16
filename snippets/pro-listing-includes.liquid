@@ -25,13 +25,39 @@
 {%- liquid
   assign pro_extra = ''
 
-  if product.tags contains 'personalized-names'
+  # Match the name and number inputs offered by buy-buttons, including
+  # all-over panels where a routing tag is not written. Fixed print text
+  # never creates a personalization badge.
+  assign design = product.metafields.custom.aop_design.value
+  assign names = product.metafields.custom.area_personalization.value.layers
+  assign number = product.metafields.custom.personalization.value.enabled
+  if product.tags contains 'personalized-names' or names.size > 0
     assign pro_extra = 'Personalized Names'
-    if product.tags contains 'personalized-back'
+    if product.tags contains 'personalized-back' or number
       assign pro_extra = 'Personalized Names + Number'
     endif
-  elsif product.tags contains 'personalized-back'
+  elsif product.tags contains 'personalized-back' or number
     assign pro_extra = 'Name & Number'
+  elsif design != blank
+    if design.back.letter.mode == 'both'
+      assign pro_extra = 'Name & Number'
+    elsif design.front.letter.mode == 'name' or design.back.letter.mode == 'name' or design.left.letter.mode == 'name' or design.right.letter.mode == 'name'
+      assign pro_extra = 'Personalized'
+    elsif design.panelStudio != blank
+      assign panel_tag = 'model--' | append: design.panelStudio
+      if product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f' or product.tags contains 'j-combs-and-company-llc-2906' or product.tags contains 'sting-rays-1690'
+        if product.tags contains panel_tag
+          assign panels = 'front,back,left,right,frontLeft,frontRight,backLeft,backRight,leftSide,rightSide' | split: ','
+          for panel in panels
+            assign mode = design[panel].letter.mode
+            if mode == 'both' or mode == 'name' or mode == 'number'
+              assign pro_extra = 'Personalized'
+              break
+            endif
+          endfor
+        endif
+      endif
+    endif
   else
     for tag in product.tags
       if tag contains '_front_back'

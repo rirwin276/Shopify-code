@@ -60,12 +60,7 @@
    if(!doc||!doc.getElementById("ss-private-store-state")||doc.body.dataset.a3Ready)return;
    doc.body.dataset.a3Ready="true";frameReady=true;loaded=true;loading=false;$("[data-a3-refresh]").disabled=false;
    UI.apply(doc,draft);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);UI.replay(doc,draft.logo_animation,false);
-   var catalog=doc.querySelector("[data-ss-private-catalog]");
-   if(catalog){
-    var items=Array.from(catalog.querySelectorAll(".product-grid__item[data-product-id]")),tabs=Array.from(catalog.querySelectorAll("[data-ss-category]")),available=new Set();
-    items.forEach(function(i){String(i.dataset.ssCategories||"other").split(/\s+/).forEach(function(c){if(c)available.add(c)})});
-    tabs.forEach(function(b){var c=b.dataset.ssCategory;b.hidden=c!=="all"&&!available.has(c);b.addEventListener("click",function(){tabs.forEach(function(x){x.classList.toggle("active",x===b);x.setAttribute("aria-selected",String(x===b))});items.forEach(function(x){x.hidden=c!=="all"&&!String(x.dataset.ssCategories||"other").split(/\s+/).includes(c)})})});
-   }
+   if(UI.catalogControls)UI.catalogControls(doc);
    doc.addEventListener("click",function(e){
     var b=e.target.closest("a,button");if(!b)return;
     if(b.matches("#psShareStoreBtn,#psShareStoreBtnMobile")){e.preventDefault();var share=document.getElementById("apBtnShareStore");if(share)share.click();return}

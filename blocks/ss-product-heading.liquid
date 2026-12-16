@@ -1,0 +1,23 @@
+{%- liquid
+  assign item = closest.product
+  capture includes
+    render 'pro-listing-includes', product: item
+  endcapture
+  assign includes = includes | strip
+  capture clean_title
+    render 'pro-listing-title', product: item, badge: includes
+  endcapture
+-%}
+<header class="ss-gear-heading" {{ block.shopify_attributes }}>
+  {% if includes != blank %}
+    <p>{% if includes == 'Personalized' %}Personalization included{% else %}{{ includes | escape }} included{% endif %}</p>
+  {% endif %}
+  <h1 title="{{ item.title | escape }}">{% render 'ss-gear-name', product: item, display_title: clean_title %}</h1>
+</header>
+{% schema %}
+{
+  "name": "Product heading",
+  "tag": null,
+  "settings": []
+}
+{% endschema %}

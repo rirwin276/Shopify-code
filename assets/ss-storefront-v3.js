@@ -1438,7 +1438,11 @@
  function imageKey(url,base){if(!url)return "";try{var u=new URL(url,base);return decodeURIComponent(u.pathname.split("/").pop())}catch(e){return ""}}
  function mockupInfo(media,base){
   var alt=String(media.alt||"").trim();
-  if(/^Lifestyle mockup:/i.test(alt))return null;
+  if(/^(?:Lifestyle mockup:)|\b(?:model|models|worn by)\b/i.test(alt))return null;
+  // The all-over publisher describes views by garment instead of color.
+  // These single-design items have no color swatches. Ignore detail shots.
+  var garment=alt.match(/^(?:all[- ]over(?: print)? )?(.+?), (front|back|rear) view$/i);
+  if(garment)return {side:garment[2].toLowerCase()==='front'?'front':'back',color:'aop:'+colorKey(garment[1])};
   // New publishers persist explicit, readable side/color metadata. It takes
   // precedence over the filename (which Shopify may rename when attaching).
   var match=alt.match(/^(front|back)\s*(?:view|mockup)?\s*[:–-]\s*(.+)$/i);
@@ -1474,6 +1478,93 @@
   var pair=pairs.byColor.get(info.color),side=info.side==="front"?"back":"front";
   return pair&&pair[side]&&imageKey(pair[side],base)!==imageKey(src,base)?{src:pair[side],side:side}:null;
  }
+ // One controller for the live store and its no-script Appearance iframe.
+ // Youth and personalization are independent of the garment category.
+ function catalogControls(doc) {
+  const root=doc.querySelector('[data-ss-private-catalog]');
+  if(!root || root.dataset.ssCategoryReady) return;
+  const grid=root.querySelector('.product-grid');
+  const controls=root.querySelector('[data-ss-catalog-controls]');
+  const heading=root.querySelector('.ss-v3-catalog-heading');
+  const empty=root.querySelector('.ss-filter-empty');
+  const count=root.querySelector('[data-ss-count]');
+  const sort=root.querySelector('[data-ss-sort]');
+  if(!grid || !controls || !empty || !heading || !count || !sort) return;
+  root.dataset.ssCategoryReady='1';
+  const win=doc.defaultView || window;
+  const buttons=Array.from(controls.querySelectorAll('[data-ss-category]'));
+  const filters=new Set();
+  let garment='';
+  // Customer price sorting is valid only with every product on screen.
+  // The demo can prepend temporary items, so read its actual inserted cards.
+  const canSort=grid.dataset.lastPage==='1';
+  const cards=()=>Array.from(grid.children).filter(card=>card.matches('.product-grid__item[data-product-id]'));
+  let featured=cards();
+  function arrange(){
+   const direction=sort.value==='low'?1:sort.value==='high'?-1:0;
+   const ordered=direction ? featured.slice().sort((a,b)=>direction*(Number(a.dataset.ssPrice)-Number(b.dataset.ssPrice))) : featured;
+   grid.toggleAttribute('data-price-sort',!!direction);
+   // Match keyboard order to visual order. No cloning of card listeners.
+   ordered.forEach((el,i)=>{if(grid.children[i]!==el)grid.insertBefore(el,grid.children[i]||null)});
+  }
+  function apply(){
+   const available=new Set(['all']);
+   let total=0;
+   featured.forEach(card=>{
+    const cats=(card.dataset.ssCategories||'other').split(/\s+/);
+    cats.forEach(c=>available.add(c));
+    card.hidden=!!((garment && !cats.includes(garment)) ||
+     (filters.has('youth') && !cats.includes('youth')) ||
+     (filters.has('personalized') && !cats.includes('personalized')));
+    if(!card.hidden)total++;
+   });
+   const active=!!(garment||filters.size);
+   buttons.forEach(b=>{
+    const key=b.dataset.ssCategory;
+    const selected=key==='all'?!active:(key===garment||filters.has(key));
+    b.hidden=!selected && !available.has(key);
+    b.classList.toggle('active',selected);
+    b.setAttribute('aria-pressed',String(selected));
+   });
+   controls.hidden=!featured.length;
+   count.textContent=total+' '+(total===1?'item':'items');
+   sort.hidden=!canSort||featured.length<2;
+   empty.hidden=!featured.length||total>0;
+  }
+  function choose(key){
+   if(key==='all'){filters.clear();garment=''}
+   else if(key==='youth'||key==='personalized'){if(filters.has(key))filters.delete(key);else filters.add(key)}
+   else garment=key===garment?'':key;
+   const style=win.getComputedStyle(controls);
+   const top=parseFloat(style.top)||0;
+   const reveal=style.position==='sticky' && controls.getBoundingClientRect().top<=top+3 &&
+     heading.getBoundingClientRect().bottom<top-20 && !doc.documentElement.classList.contains('ss-tour-active');
+   const destination=win.scrollY+heading.getBoundingClientRect().bottom-top;
+   apply();
+   if(reveal)win.requestAnimationFrame(()=>win.scrollTo({top:Math.max(0,destination),behavior:win.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.ssCategory)));
+  empty.querySelector('[data-ss-reset]').addEventListener('click',()=>{
+   choose('all');buttons[0].focus({preventScroll:true});controls.scrollLeft=0;
+  });
+  sort.addEventListener('change',()=>{if(canSort)arrange()});
+  sort.value='featured';
+  apply();
+  // Observe list membership only. Image swaps, filter counts and sort moves
+  // must not reset user choices or trigger another layout.
+  new MutationObserver(()=>{
+   const next=cards();
+   const old=new Set(featured);
+   if(next.length===featured.length && next.every(el=>old.has(el)))return;
+   if(sort.value==='featured')featured=next;
+   else {
+    const present=new Set(next);
+    featured=next.filter(el=>!old.has(el)).concat(featured.filter(el=>present.has(el)));
+    arrange();
+   }
+   apply();
+  }).observe(grid,{childList:true});
+ }
  var initializedCards=new WeakSet();
  function swatches(doc){
   doc.querySelectorAll(".ss-private-catalog .ss-card-shell").forEach(function(card){
@@ -1482,8 +1573,6 @@
    if(!link||!photo||!stage)return;
    initializedCards.add(card);
    var media=Array.from(card.querySelectorAll("[data-ss-card-media] [data-ss-media-src]")).map(function(n){return{src:n.dataset.ssMediaSrc,alt:n.dataset.ssMediaAlt||""}});
-   // The bag publisher verifies the studio, on-model and rear images in this order.
-   var bagModel=media.length>=2 && ((media[0].alt==="Drawstring bag, front view" && media[1].alt==="Drawstring bag worn by a model") || (media[0].alt==="Swim trunks, front view" && media[1].alt==="Swim trunks worn by a model") || (media[0].alt==="All-over T-shirt, front view" && media[1].alt==="All-over T-shirt worn by a model")) ? media[1] : null;
    var pairs=cardPairs(media,doc.baseURI),initialSrc=photo.getAttribute("src")||photo.src;
    var initialInfo=pairs.byImage.get(imageKey(initialSrc,doc.baseURI)),preferred=initialInfo?initialInfo.side:"front";
    var secondary=card.querySelector(".ss-img-secondary"),toggle=doc.createElement("button"),alternate=null,shown=false,holdTimer=null,gesture=null,suppressUntil=0,revision=0,loaded=false,hovered=false,wantsView=false;
@@ -1499,11 +1588,6 @@
    stage.appendChild(hit);
    function now(){return Date.now()}
    function label(){
-    if(bagModel){
-     toggle.textContent=shown?"Front ↻":"On model ↻";
-     toggle.setAttribute("aria-label",shown?"Show the front of the bag":"Show the bag on a model");
-     toggle.setAttribute("aria-pressed",String(shown));return;
-    }
     toggle.textContent=shown?(alternate&&alternate.side==="back"?"Front ↻":"Back ↻"):(alternate&&alternate.side==="front"?"Front ↻":"Back ↻");toggle.setAttribute("aria-label",shown?"Return to original product view":"View "+(alternate?alternate.side:"other side")+" of selected color");toggle.setAttribute("aria-pressed",String(shown))}
    function show(value){
     shown=!!(value&&alternate&&loaded);card.classList.toggle("ss-show-other-side",shown);label();
@@ -1511,7 +1595,7 @@
    function cancelHold(){if(holdTimer!==null){win.clearTimeout(holdTimer);holdTimer=null}}
    function warmAlternate(){if(secondary&&alternate&&!loaded){secondary.loading="eager"}}
    function setPair(color,src){
-    revision++;var version=revision;cancelHold();gesture=null;wantsView=false;show(false);loaded=false;alternate=bagModel?{src:bagModel.src,side:"on model"}:oppositeSide(pairs,src,color,doc.baseURI);
+    revision++;var version=revision;cancelHold();gesture=null;wantsView=false;show(false);loaded=false;alternate=oppositeSide(pairs,src,color,doc.baseURI);
     toggle.hidden=!alternate;stage.toggleAttribute("data-ss-side-ready",!!alternate);label();
     if(!alternate)return;
     if(!secondary){secondary=doc.createElement("img");secondary.className="ss-shirt-img ss-img-secondary";secondary.alt="";secondary.setAttribute("aria-hidden","true");card.querySelector(".ss-image-layers").appendChild(secondary)}
@@ -1549,6 +1633,18 @@
     if(!src)return;
     var known=pairs.byImage.get(imageKey(src,doc.baseURI));
     if(known&&known.color!==color)return;
+    // Keep the buyer's color on the PDP without replacing the shop,
+    // preview or walkthrough parameters which own access and routing.
+    const hrefKey=link.dataset.a3Href?"a3Href":null;
+    try{
+     const url=new URL(hrefKey?link.dataset.a3Href:link.href,doc.baseURI);
+     if(url.pathname.startsWith("/products/")){
+      if(/^\d+$/.test(dot.dataset.ssColorVariant||""))url.searchParams.set("variant",dot.dataset.ssColorVariant);
+      else url.searchParams.delete("variant");
+      if(hrefKey)link.dataset.a3Href=url.href;
+      else link.href=url.href;
+     }
+    }catch{}
     photo.removeAttribute("srcset");photo.removeAttribute("sizes");photo.src=src;
     card.classList.add("ss-swatch-selected");
     if(row)row.querySelectorAll(".ss-swatch-select").forEach(function(b){b.setAttribute("aria-pressed",String(b===button))});
@@ -1570,7 +1666,7 @@
    }
    // Only display a side control when a verified alternate actually exists.
    var hasPairs=Array.from(pairs.byColor.values()).some(function(p){return p.front&&p.back});
-   if(!hasPairs&&!bagModel)return;
+   if(!hasPairs)return;
    if(!row){row=doc.createElement("div");row.className="ss-swatch-row";row.dataset.ssInteractiveSwatches="true";link.after(row)}
    row.appendChild(toggle);
    toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;wantsView=loaded?!shown:!wantsView;if(loaded)show(wantsView);else warmAlternate()});
@@ -1762,8 +1858,8 @@
    timers.delete(hero);hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");
    revealLogo(hero);
   });
-  swatches(document);var catalog=document.querySelector(".ss-private-catalog");if(catalog)new MutationObserver(function(){swatches(document)}).observe(catalog,{childList:true,subtree:true});
+  catalogControls(document);swatches(document);var catalog=document.querySelector(".ss-private-catalog");if(catalog)new MutationObserver(function(){swatches(document)}).observe(catalog,{childList:true,subtree:true});
  }
- window.SSStorefrontV3={normalize:normalize,apply:apply,replay:replay,swatches:swatches,demoKey:demoKey,contrast:contrast,logoContrast:logoContrast};
+ window.SSStorefrontV3={catalogControls:catalogControls,normalize:normalize,apply:apply,replay:replay,swatches:swatches,demoKey:demoKey,contrast:contrast,logoContrast:logoContrast};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();

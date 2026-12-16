@@ -1,0 +1,30 @@
+{% doc %}
+  Curated, product-only views from the public Clearwater demo. No private store lookup.
+{% enddoc %}
+{%- assign examples = 'clearwater-sharks-3978-aop-hoodie-8c47d479d3de82b3c369738c,clearwater-sharks-3978-aop-tee-5bd7dcb786ff864a8e57b66d,clearwater-sharks-3978-swim-trunks-968e65a9483e5807cfbf7413,bella-canvas-youth-staple-tee-15,comfort-colors-heavyweight-t-shirt,foam-trucker-hat-29' | split: ',' -%}
+{%- assign labels = 'Shark Drip Hoodie|Blue Camo Tee|Tide Swim Trunks|Youth Team Tee|Name & Number Tee|Trucker Hat' | split: '|' -%}
+<div class="cw-reel" hidden role="region" aria-roledescription="carousel" aria-label="Clearwater Sharks gear">
+  <div class="cw-stage">
+    {%- for handle in examples -%}
+      {%- assign sample = all_products[handle] -%}
+      {%- if sample != blank and sample.tags contains 'clearwater-sharks-3978' and sample.featured_image != blank -%}
+        <a class="cw-slide" href="{{ sample.url | escape }}?sh=clearwater-sharks-3978&amp;view=outreach"
+          data-label="{{ labels[forloop.index0] | escape }}" data-slot="{{ forloop.index0 }}"
+          data-price="{{ sample.price | money_without_trailing_zeros | escape }}"
+          data-front="{{ sample.featured_image | image_url: width: 900 | escape }}"
+          {%- if forloop.index <= 3 and sample.images.size >= 2 %}
+            data-back="{{ sample.images[1] | image_url: width: 900 | escape }}"
+          {%- endif %}
+          tabindex="-1" aria-hidden="true" aria-label="View {{ labels[forloop.index0] | escape }} in the sample store"></a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+  <div class="cw-deck">
+    <button type="button" data-move="-1" aria-label="Previous product"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 5 7 12l7.5 7"/></svg></button>
+    <div class="cw-detail" aria-live="off"><span class="cw-team">Clearwater Sharks</span><a class="cw-current"></a></div>
+    <button type="button" data-move="1" aria-label="Next product"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7.5 7L9 19"/></svg></button>
+    <button type="button" class="cw-play" aria-label="Pause rotation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+    </button>
+  </div>
+</div>

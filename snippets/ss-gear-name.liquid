@@ -1,0 +1,79 @@
+{%- doc -%}
+  Short shopping names for generated gear. Custom titles retain their wording.
+  @param {product} product - The listing.
+  @param {string} [display_title] - A card title with any redundant badge suffix removed.
+{%- enddoc -%}
+{%- liquid
+  assign ss_short = display_title | default: product.title | strip
+  case ss_short
+    when 'Bella+Canvas Youth Staple Tee', 'Bella + Canvas 3001Y Youth Jersey T-Shirt'
+      assign ss_short = 'Youth Team Tee'
+    when 'Bella+Canvas Unisex Tri-Blend Tee', 'Bella + Canvas 3413 Unisex Tri-Blend T-Shirt'
+      assign ss_short = 'Adult Tri-Blend Tee'
+    when 'Bella Canvas Staple T-Shirt', 'Bella + Canvas Staple Tee', 'Bella+Canvas Staple Tee'
+      assign ss_short = 'Adult Team Tee'
+    when 'Bella+Canvas Unisex Pullover Hoodie', 'Bella + Canvas Pullover Hoodie'
+      assign ss_short = 'Adult Pullover Hoodie'
+    when 'Comfort Colors Youth Garment-Dyed Hoodie'
+      assign ss_short = 'Youth Hoodie'
+    when "Next Level Women's Racerback Tank"
+      assign ss_short = "Women's Racerback Tank"
+    when "Cotton Heritage Men's Premium Tank Top"
+      assign ss_short = "Men's Premium Tank"
+    when 'Bella+Canvas Youth Long Sleeve Tee'
+      assign ss_short = 'Youth Long Sleeve Tee'
+    when 'Bella+Canvas Unisex Long Sleeve Tee', 'Bella + Canvas Adult Long Sleeve Tee'
+      assign ss_short = 'Adult Long Sleeve Tee'
+    when 'Comfort Colors Heavyweight T-Shirt'
+      assign ss_short = 'Heavyweight Tee'
+  endcase
+  assign ss_design = product.metafields.custom.aop_design.value
+  if ss_design != blank and ss_short contains 'All-Over Print '
+    assign ss_style = 'All-Over Print'
+    assign ss_pattern = ss_design.front.fabric.pattern | default: ss_design.pattern
+    case ss_pattern
+      when 'camomini', 'camodrip'
+        assign ss_style = 'Camo Drip'
+      when 'duck'
+        assign ss_style = 'Duck Camo'
+      when 'fade'
+        assign ss_style = 'Team Gradient'
+      when 'drip'
+        assign ss_style = 'Ice Cream Drip'
+      when 'camosplash'
+        assign ss_style = 'Camo Splash'
+      when 'camotimber'
+        assign ss_style = 'Timberline'
+      when 'camoleague', 'camovarsity'
+        assign ss_style = 'Varsity Camo'
+      when 'camofade'
+        assign ss_style = 'Camo Fade'
+      when 'camotopo'
+        assign ss_style = 'Stealth Topo'
+      when 'neonpalm'
+        assign ss_style = 'Neon Palms'
+      when 'aloha'
+        assign ss_style = 'Hawaiian'
+      when 'liberty'
+        assign ss_style = 'Stars & Stripes'
+      when 'stripes'
+        assign ss_style = 'Striped'
+    endcase
+    assign ss_garment = ss_short | split: 'All-Over Print ' | last | remove_first: 'Recycled ' | remove_first: 'Unisex '
+    assign ss_short = ss_style | append: ' ' | append: ss_garment
+  endif
+  case product.handle
+    when 'clearwater-sharks-3978-aop-hoodie-8c47d479d3de82b3c369738c'
+      assign ss_short = 'Shark Drip Hoodie'
+    when 'clearwater-sharks-3978-aop-tee-5bd7dcb786ff864a8e57b66d'
+      assign ss_short = 'Blue Camo Tee'
+    when 'clearwater-sharks-3978-swim-trunks-968e65a9483e5807cfbf7413'
+      assign ss_short = 'Tide Swim Trunks'
+    when 'clearwater-sharks-3978-performance-quarter-zip'
+      assign ss_short = 'Performance Quarter-Zip'
+  endcase
+  if product.tags contains 'clearwater-sharks-3978'
+    assign ss_short = ss_short | remove_first: 'Clearwater Sharks '
+  endif
+  echo ss_short | escape
+-%}

@@ -1,0 +1,31 @@
+{%- doc -%}
+  More gear within the verified member's collection, never a global feed.
+  @param {collection} team - Verified private collection
+  @param {product} current - Current product
+{%- enddoc -%}
+{%- assign shown = 0 -%}
+{%- capture picks -%}
+  {%- for item in team.products limit: 24 -%}
+    {%- if item.id == current.id or item.available == false or item.featured_image == blank -%}{% continue %}{%- endif -%}
+    {%- assign source = item.collections | where: 'template_suffix', 'private-store' -%}
+    {%- if source.size != 1 or source.first.id != team.id -%}{% continue %}{%- endif -%}
+    <li>
+      <a href="{{ item.url | split: '?' | first | escape }}?sh={{ team.handle | url_encode }}">
+        {{ item.featured_image | image_url: width: 600 | image_tag: widths: '170, 260, 380, 480, 600', sizes: '(max-width: 749px) 42vw, 255px', loading: 'lazy', alt: '' }}
+        <strong>{% render 'ss-gear-name', product: item, display_title: item.title %}</strong>
+        <span>{% if item.price_varies %}From {% endif %}{{ item.price | money }}</span>
+      </a>
+    </li>
+    {%- assign shown = shown | plus: 1 -%}
+    {%- if shown == 4 -%}{% break %}{%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{% if shown > 0 %}
+  <section class="ss-team-picks" aria-labelledby="MoreGear-{{ section.id }}">
+    <div>
+      <h2 id="MoreGear-{{ section.id }}">More team gear</h2>
+      <a href="{{ team.url | escape }}">Shop all <span aria-hidden="true">→</span></a>
+    </div>
+    <ul role="list">{{ picks }}</ul>
+  </section>
+{% endif %}
