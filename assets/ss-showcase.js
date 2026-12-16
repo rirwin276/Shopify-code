@@ -234,7 +234,7 @@ function makeReel(){
    stopMotion();clearTimeout(opening);sequence++;
    visible=false;startX=null;hover=false;focus=false;drag=false;
    if(showcase.contains(document.activeElement))$('#replay').focus({preventScroll:true});
-   art.classList.remove('has-reel','cw-prepared');showcase.hidden=true;
+   art.classList.remove('has-reel','cw-prepared');showcase.hidden=true;scene.removeAttribute('aria-hidden');
    active.forEach(b=>{
      delete b.dataset.pos;b.classList.remove('show-back');
      b.getAnimations?.().forEach(a=>a.cancel())
@@ -282,7 +282,7 @@ function makeReel(){
  }
  function show(items,token){
    if(token!==sequence||current!==0||upload)return;
-   active=items;selected=0;visible=true;showcase.hidden=false;
+   active=items;selected=0;visible=true;showcase.hidden=false;scene.setAttribute('aria-hidden','true');
    step(0);pause(paused);
    requestAnimationFrame(()=>{if(visible&&token===sequence)art.classList.add('has-reel')});
    active.forEach(async b=>{
@@ -382,6 +382,44 @@ document.addEventListener('click',async e=>{
  if(logoFile===file)location.assign(builderPath+'#with-logo');
 },true);
 
+// Only request additional views when the shopper opens a sample.
+function previewSample(link){
+ const d=link.dataset,frame=viewer.querySelector('.enlarge');
+ let photos=[];
+ try{photos=JSON.parse(d.gallery)}catch{}
+ const img=new Image();
+ img.className='cw-photo';
+ img.alt=d.label;img.src=d.front;
+ frame.replaceChildren(img);
+ if(photos.length>1){
+   const choices=document.createElement('div');
+   choices.className='cw-views';
+   choices.setAttribute('role','group');
+   choices.setAttribute('aria-label',d.label+' photos');
+   const choose=i=>{
+     const [url,,alt]=photos[i];
+     img.alt=alt||d.label;img.src=url;
+     buttons.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+   };
+   const buttons=photos.map(([,thumb,alt],i)=>{
+     const b=document.createElement('button'),icon=new Image();
+     b.type='button';icon.alt='';icon.src=thumb;
+     const name=alt||d.label+', photo '+(i+1);
+     b.setAttribute('aria-label',name);b.append(icon);
+     b.onclick=()=>choose(i);
+     return b
+   });
+   choices.append(...buttons);
+   frame.after(choices);
+   const first=Math.max(0,photos.findIndex(([url])=>url===d.front));
+   img.onerror=()=>{if(buttons[first].getAttribute('aria-pressed')!=='true')choose(first)};
+   choose(first)
+ }
+ viewer.querySelector('.desc h3').textContent=displayName(link);
+ $('#pd').textContent='Clearwater Sharks · Free U.S. shipping';
+ zoomLink.href=link.href;zoomLink.textContent='View in sample store';
+ viewer.showModal()
+}
 function catalog(){
  updateBuild();
  const s=stores[current],names=upload?['Black tee','Sand tee','Trucker hat']:s.names;
@@ -404,15 +442,7 @@ function catalog(){
      b.querySelector('.cw-item span').textContent=d.label;
      b.querySelector('strong').textContent=d.price;
      b.setAttribute('aria-label','Preview '+displayName(link));
-     b.onclick=()=>{
-       const img=b.querySelector('img').cloneNode();
-       img.alt=d.label;img.loading='eager';
-       $('.enlarge').replaceChildren(img);
-       $('.desc h3').textContent=displayName(link);
-       $('#pd').textContent='Clearwater Sharks · Free U.S. shipping';
-       zoomLink.href=link.href;zoomLink.textContent='See product in sample store';
-       viewer.showModal()
-     };
+     b.onclick=()=>previewSample(link);
      return b
    }));
    return
@@ -425,7 +455,10 @@ function catalog(){
  }));
 }
 $('.close').onclick=()=>viewer.close();viewer.onclick=e=>{if(e.target===viewer){const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close()}};
-viewer.onclose=()=>$('.enlarge').replaceChildren();
+viewer.onclose=()=>{
+ viewer.querySelector('.cw-views')?.remove();
+ viewer.querySelector('.enlarge').replaceChildren()
+};
 function clearLogo(){request++;logoFile=null;if(upload)URL.revokeObjectURL(upload);upload='';$('#file').value=''}
 $('#reset').onclick=()=>{clearLogo();catalog();if(current===0)reel?.open(0);$('#try').focus()};
 $('#try').onclick=()=>$('#file').click();

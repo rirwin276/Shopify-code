@@ -1,5 +1,5 @@
 {% doc %}
-  Curated, product-only views from the public Clearwater demo. No private store lookup.
+  Use product-only images for the hero and a fuller gallery for each public sample preview.
 {% enddoc %}
 {%- assign examples = 'clearwater-sharks-3978-aop-hoodie-8c47d479d3de82b3c369738c,clearwater-sharks-3978-aop-tee-5bd7dcb786ff864a8e57b66d,clearwater-sharks-3978-swim-trunks-968e65a9483e5807cfbf7413,bella-canvas-youth-staple-tee-15,comfort-colors-heavyweight-t-shirt,clearwater-sharks-3978-performance-quarter-zip' | split: ',' -%}
 {%- assign labels = 'Shark Drip Hoodie|Blue Camo Tee|Tide Swim Trunks|Youth Team Tee|Name & Number Tee|Performance Quarter-Zip' | split: '|' -%}
@@ -11,7 +11,14 @@
     {%- for handle in examples -%}
       {%- assign sample = all_products[handle] -%}
       {%- if sample != blank and sample.tags contains 'clearwater-sharks-3978' and sample.featured_image != blank -%}
-        <a class="cw-slide" href="{{ sample.url | escape }}?sh=clearwater-sharks-3978&amp;view=outreach"
+        {%- capture gallery -%}
+          [
+            {%- for photo in sample.images limit: 4 -%}
+              [{{ photo | image_url: width: 900 | json }},{{ photo | image_url: width: 144 | json }},{{ photo.alt | default: '' | json }}]{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ]
+        {%- endcapture -%}
+        <a class="cw-slide" data-gallery="{{ gallery | strip | escape }}" href="{{ sample.url | escape }}?sh=clearwater-sharks-3978&amp;view=outreach"
           data-label="{{ labels[forloop.index0] | escape }}" data-slot="{{ forloop.index0 }}"
           data-price="{% if sample.price_varies %}From {% endif %}{{ sample.price | money_without_trailing_zeros | escape }}"
           data-front="{{ sample.featured_image | image_url: width: 900 | escape }}"
