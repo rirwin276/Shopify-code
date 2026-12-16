@@ -351,7 +351,7 @@
         }
       }
     } else if (data.type === 'studio-uploader:done' && data.slot === 'settings-logo' && data.session_id) {
-      if (typeof window.apSettingsHandleLogoDone === 'function') {
+      if (e.source === apEditorIframe.contentWindow && e.origin === _apEditorSrcOrigin && typeof window.apSettingsHandleLogoDone === 'function') {
         window.apSettingsHandleLogoDone(data);
       }
     }
@@ -1762,108 +1762,129 @@
 
 // ── SETTINGS TAB ─────────────────────────────────────────────
 (function(){
-  var apSettingsNewSessionId = null;
-  var apSettingsLogoChanged  = false;
-  var apSettingsNameOriginal = SSAP.storeName;
+  var $ = function(id){return document.getElementById(id);};
+  var btn = $('apBtnSaveSettings'), change = $('apBtnChangeLogo'), status = $('apStatusSettings');
+  var choices = $('apSettingsLogoMode'), warning = $('apSettingsRebuildWarning'), confirm = $('apConfirmRebuild');
+  var name = $('apSettingsName'), library = $('apBtnOpenLibrary');
+  if (!btn || !change || !name || !choices) return;
 
-  // Expose logo-done handler so the shared postMessage listener can call it
-  window.apSettingsHandleLogoDone = function(data) {
-    apSettingsNewSessionId = data.session_id;
-    apSettingsLogoChanged  = true;
-    // Close the editor overlay
-    if (typeof window.apCloseEditorModal === 'function') window.apCloseEditorModal();
-    // Show new logo preview
-    var previewImg = document.createElement('img');
-    previewImg.src = SSAP.railwayUrl + '/final-file/' + data.session_id + '?t=' + Date.now();
-    previewImg.alt = 'New logo preview';
-    previewImg.className = 'ap-settings-logo-new';
-    var previewDiv = document.getElementById('apSettingsLogoPreview');
-    if (previewDiv) {
-      previewDiv.innerHTML = '';
-      previewDiv.appendChild(previewImg);
-    }
-    var statusEl = document.getElementById('apSettingsLogoStatus');
-    if (statusEl) statusEl.textContent = '✅ New logo selected — save to apply.';
-    apSettingsUpdateRebuildWarning();
+  var originalName = String(SSAP.storeName || name.value).trim();
+  var sessionId = null, saving = false;
+  var endpoint = '/apps/ss/relay/store/' + encodeURIComponent(SSAP.shopHandle);
+  function message(text, error) {
+    status.className = 'ap-status ' + (error ? 'err' : 'ok');
+    status.textContent = text;
+  }
+  function mode(){return choices.querySelector('input:checked')?.value || 'storefront_only';}
+  function sync(){
+    choices.hidden = !sessionId;
+    warning.hidden = !sessionId || mode() !== 'rebuild';
+    btn.textContent = sessionId && mode() === 'rebuild' ? 'Replace products & rebuild' : 'Save settings';
+    btn.classList.toggle('ap-settings-destructive', !!sessionId && mode() === 'rebuild');
+    btn.disabled = saving;
+  }
+  choices.addEventListener('change', sync);
+
+  // The existing uploader sends its finalized session ID back to this frame.
+  window.apSettingsHandleLogoDone = function(data){
+    if (saving || !/^[0-9a-f-]{36}$/i.test(String(data.session_id || ''))) return;
+    sessionId = data.session_id;
+    choices.querySelector('[value="storefront_only"]').checked = true;
+    confirm.value = '';
+    window.apCloseEditorModal?.();
+    var image = document.createElement('img');
+    image.src = SSAP.railwayUrl + '/final-file/' + encodeURIComponent(sessionId) + '?t=' + Date.now();
+    image.alt = 'New logo preview';
+    image.className = 'ap-settings-logo-new';
+    $('apSettingsLogoPreview').replaceChildren(image);
+    $('apSettingsLogoStatus').textContent = 'New logo selected — choose how to apply it.';
+    sync();
   };
 
-  function apSettingsUpdateRebuildWarning() {
-    var warningEl = document.getElementById('apSettingsRebuildWarning');
-    if (warningEl) warningEl.style.display = apSettingsLogoChanged ? 'block' : 'none';
+  change.addEventListener('click', function(){
+    if (saving) return;
+    if (SSAP.isProspectDemo) {message('Claim your store to change its logo.', true);return;}
+    $('apEditorTitle').textContent = 'Change store logo';
+    window.apOpenEditorModal?.(SSAP.railwayUrl + '/ui?slot=settings-logo&return=postmessage&embed=1');
+  });
+
+  if(library) library.addEventListener('click', function(){
+    if (saving) return;
+    $('apEditorTitle').textContent = 'Image library';
+    window.apOpenEditorModal?.('/apps/ss/relay/library/art-picker?store=' + encodeURIComponent(SSAP.shopHandle));
+  });
+  window.addEventListener('message', function(e){
+    var frame = $('apEditorIframe');
+    if (e.origin === location.origin && frame && e.source === frame.contentWindow &&
+        frame.src.includes('/relay/library/art-picker') && e.data?.type === 'close-art-library') {
+      window.apCloseEditorModal?.();
+      library?.focus();
+    }
+  });
+
+  async function readResponse(response){
+    var result = await response.json().catch(function(){return {};});
+    if (!response.ok) throw Error(result.error || result.detail || 'Unable to update settings. Please refresh and try again.');
+    return result;
   }
-
-  // Change Logo button — open studio-uploader in existing editor modal
-  var apBtnChangeLogo = document.getElementById('apBtnChangeLogo');
-  if (apBtnChangeLogo) {
-    apBtnChangeLogo.addEventListener('click', function() {
-      var titleEl = document.getElementById('apEditorTitle');
-      if (titleEl) titleEl.textContent = '🖼️ Replace Store Logo';
-      if (typeof window.apOpenEditorModal === 'function') {
-        window.apOpenEditorModal(SSAP.railwayUrl + '/ui?slot=settings-logo&return=postmessage&embed=1');
-      }
-    });
+  function delay(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+  async function waitForJob(id, rebuild){
+    for(var attempt=0;attempt<(rebuild?120:60);attempt++){
+      if(attempt) await delay(2000);
+      var result=await readResponse(await fetch(endpoint+'/identity-job/'+encodeURIComponent(id),{cache:'no-store',credentials:'same-origin'}));
+      if(result.status==='done')return true;
+      if(result.status==='error')throw Error(result.error || 'Update failed. Contact Stella & Sage before retrying.');
+    }
+    return false;
   }
-
-  // Save & Apply Settings button
-  var apBtnSaveSettings = document.getElementById('apBtnSaveSettings');
-  if (apBtnSaveSettings) {
-    apBtnSaveSettings.addEventListener('click', async function() {
-      var btn = this;
-      var statusEl = document.getElementById('apStatusSettings');
-      var storeName = document.getElementById('apSettingsName').value.trim();
-      var nameChanged = (storeName !== apSettingsNameOriginal);
-      var needsRebuild = apSettingsLogoChanged;
-
-      if (!nameChanged && !apSettingsLogoChanged) {
-        statusEl.className = 'ap-status err';
-        statusEl.textContent = 'No changes to save.';
+  btn.addEventListener('click', async function(){
+    if(saving)return;
+    if(SSAP.isProspectDemo){message('Claim your store to update its settings.',true);return;}
+    var nextName=name.value.trim(), nameChanged=nextName!==originalName;
+    var selectedMode=mode(), rebuild=!!sessionId && selectedMode==='rebuild';
+    if(!nextName){message('Enter a store name.',true);name.focus();return;}
+    if(!nameChanged && !sessionId){message('No changes to save.',true);return;}
+    if(rebuild && confirm.value.trim().toLowerCase()!==originalName.toLowerCase()){
+      message('Type the current store name to confirm catalog replacement.',true);confirm.focus();return;
+    }
+    saving=true;sync();btn.textContent=rebuild?'Starting rebuild…':'Saving…';
+    change.disabled=true;name.disabled=true;choices.disabled=true;if(library)library.disabled=true;
+    var accepted=false;
+    try{
+      var fd=new FormData();
+      if(nameChanged)fd.append('store_name',nextName);
+      if(sessionId){fd.append('main_session_id',sessionId);fd.append('logo_mode',selectedMode);}
+      if(rebuild)fd.append('confirm_rebuild',SSAP.shopHandle);
+      var result=await readResponse(await fetch(endpoint+'/update-identity',{method:'POST',body:fd,cache:'no-store',credentials:'same-origin'}));
+      if(!result.job_id || result.needs_rebuild!==rebuild)throw Error('The server did not confirm the requested update. Contact Stella & Sage before retrying.');
+      accepted=true;
+      message(rebuild?'Replacing your catalog…':'Applying your changes…',false);
+      var complete=await waitForJob(result.job_id,rebuild);
+      if(!complete){
+        message('Your update was accepted and is still processing. Check your dashboard; do not submit it again.',false);
+        btn.textContent='Update in progress';
         return;
       }
-
-      btn.disabled = true;
-      btn.textContent = 'Saving…';
-      statusEl.className = 'ap-status';
-      statusEl.textContent = '';
-
-      try {
-        var fd = new FormData();
-        if (nameChanged) fd.append('store_name', storeName);
-        if (apSettingsNewSessionId) fd.append('main_session_id', apSettingsNewSessionId);
-
-        var r = await fetch(
-          '/apps/ss/relay/store/' + encodeURIComponent(SSAP.shopHandle) + '/update-settings',
-          {
-            method: 'POST',
-            body: fd,
-            cache: 'no-store'
-          }
-        );
-        var j = await r.json().catch(function(){ return {}; });
-        if (!r.ok) throw new Error(j.error || 'Update failed');
-
-        if (needsRebuild) {
-          // Show the rebuild modal
-          var overlay = document.getElementById('apRebuildOverlay');
-          overlay.classList.add('open');
-          overlay.setAttribute('aria-hidden', 'false');
-          // After 5 seconds, redirect to dashboard
-          setTimeout(function() {
-            window.location.href = '/pages/portal';
-          }, 5000);
-        } else {
-          // Name-only change — no rebuild
-          statusEl.className = 'ap-status ok';
-          statusEl.textContent = '✅ Store name updated!';
-          apSettingsNameOriginal = storeName;
-          btn.textContent = 'Save & Apply Settings';
-          btn.disabled = false;
-        }
-      } catch(e) {
-        statusEl.className = 'ap-status err';
-        statusEl.textContent = '❌ ' + (e.message || 'Save failed');
-        btn.textContent = 'Save & Apply Settings';
-        btn.disabled = false;
+      if(rebuild){
+        var overlay=$('apRebuildOverlay');
+        overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+        setTimeout(function(){window.location.href=SSAP.dashboardUrl || '/pages/portal';},3000);
+        return;
       }
-    });
+      message('Settings saved. Your existing products are unchanged.',false);
+      // Reload authoritative logo and name sources for Appearance and all builders.
+      var url=new URL(location.href);url.searchParams.set('tab','settings');
+      try{sessionStorage.setItem('ss-settings-saved:'+SSAP.shopHandle,'1');}catch(_){}
+      setTimeout(function(){location.assign(url.href);},700);
+    }catch(e){
+      message(e.message || 'Save failed.',true);
+      if(accepted){btn.textContent='Check dashboard before retrying';return;}
+      saving=false;change.disabled=false;name.disabled=false;choices.disabled=false;if(library)library.disabled=false;sync();
+    }
+  });
+  if(new URL(location.href).searchParams.get('tab')==='settings'){
+    $('apTabBtnSettings')?.click();
+    try{if(sessionStorage.getItem('ss-settings-saved:'+SSAP.shopHandle)){sessionStorage.removeItem('ss-settings-saved:'+SSAP.shopHandle);message('Settings saved. Your existing products are unchanged.',false);}}catch(_){}
   }
+  sync();
 })();
