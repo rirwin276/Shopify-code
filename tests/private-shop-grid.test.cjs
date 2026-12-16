@@ -127,3 +127,57 @@ test('a model image before the two product angles stays off the card',async()=>{
  assert.match(doc.querySelector('.ss-img-secondary').src,/back/);
  assert.match(doc.querySelector('.ss-img-primary').src,/front/);
 });
+
+test('athletic shorts pair the left-angle hero with the ghost back, never the other angle or model',async()=>{
+ const p=structuredClone(products[0]);
+ p.id='AOP332';p.title='Athletic long shorts';p.tags=['model--AOP332'];
+ const shots=['left three-quarter view','right three-quarter view','ghost back','worn by a model in the gym']
+  .map((name,index)=>({ ...p.featured_media, id:'shorts-'+index, preview_image:{id:'shorts-'+index},
+   alt:index===3?'Athletic long shorts '+name:'Athletic long shorts, '+name }));
+ const [left,right,back,model]=shots;
+ for(const [media,paired] of [[[left,right,model,back],true],[[left,model,right],false],[[right,model,back],false]]){
+  p.media=media;p.featured_media=media[0];
+  const {doc,window}=preview(await render({items:[p]}));
+  window.SSStorefrontV3.swatches(doc);
+  assert.equal(doc.querySelector('.ss-side-toggle:not([hidden])')!==null,paired);
+  if(paired){
+   assert.match(doc.querySelector('.ss-img-primary').src,/shorts-0/);
+   assert.match(doc.querySelector('.ss-img-secondary').src,/shorts-2/);
+   assert.equal(doc.querySelector('[src$="shorts-3.png"]'),null);
+  }
+  window.close();
+ }
+});
+
+test('gallery labels identify the actual view without guessing from position or a model pose',async()=>{
+ const block=read('blocks/_product-media-gallery.liquid');
+ const start=block.lastIndexOf('{% liquid',block.indexOf('assign ss_caption = media.alt'));
+ const end=block.indexOf('%}',start);
+ assert.ok(start>=0 && end>start);
+ const captions=liquid.parse(block.slice(start,end+2));
+ const cases={
+  Front:['Front view: Navy','Drawstring bag, front view','All-over T-shirt, front view',
+   "Women's all-over T-shirt, front view",'Kids’ all-over tee, front view','Youth all-over tee, front view',
+   'Swim trunks, front view','Hoodie, front view','Kids leggings, front view','Leggings, front view',
+   'All-over beanie, front view','Headband, front view'],
+  Back:['Back mockup: White','Athletic long shorts, ghost back','Youth all-over tee, back view','Hoodie, back view'],
+  'Left angle':['Athletic long shorts, left three-quarter view'],
+  'Right angle':['Athletic long shorts, right three-quarter view'],
+  'Front angle':['Beanie, angled front view','Angled front view: Clearwater Sharks tri-blend tee in Athletic Grey Triblend'],
+  Folded:['Folded detail: Grey Clearwater Sharks youth hoodie with the sleeve over the front print'],
+  'Left sleeve':['Hoodie, left sleeve profile'],
+  'Right sleeve':["Women's all-over T-shirt, right sleeve profile"],
+  'Left side':['Beanie on a model, left side'],
+  'Right side':['Leggings on a model, right side'],
+  'On model':['All-over T-shirt on a male model, front view','Hoodie on models, woman showing the front and man showing the back','Swim trunks worn by a model'],
+  'Printed side':['Sherpa blanket, printed face'],
+  Pocket:['Hoodie, front pocket detail','Swim trunks, inside pocket artwork detail'],
+  '':['','Lifestyle mockup: front view','Unknown','Front logo detail','<i>Back</i>']
+ };
+ for(const [expected,alts] of Object.entries(cases)){
+  for(const alt of alts){
+   const html=await liquid.render(captions,{media:{alt}});
+   assert.equal(html.trim(),expected?'<span class="ss-photo-side">'+expected+'</span>':'',alt);
+  }
+ }
+});

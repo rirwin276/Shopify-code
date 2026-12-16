@@ -39,9 +39,17 @@
             {%- assign swatch_variant_id = swatch_variant.id -%}
           {%- endif -%}
           {%- if swatch_variant.featured_media != blank -%}
-            {%- assign ss_alt = swatch_variant.featured_media.alt | downcase -%}
+            {%- assign ss_photo = swatch_variant.featured_media -%}
+            {%- if ss_tote -%}
+              {%- capture ss_studio_id -%}{%- render 'ss-tote-studio-id', item: product, photo: ss_photo -%}{%- endcapture -%}
+              {%- if ss_studio_id != blank -%}
+                {%- assign ss_studio_id = ss_studio_id | plus: 0 -%}
+                {%- assign ss_photo = product.media | where: 'id', ss_studio_id | first | default: ss_photo -%}
+              {%- endif -%}
+            {%- endif -%}
+            {%- assign ss_alt = ss_photo.alt | downcase -%}
             {%- unless ss_alt contains 'lifestyle mockup:' or ss_alt contains 'model' or ss_alt contains 'worn by' -%}
-              {%- assign swatch_variant_image = swatch_variant.featured_media.preview_image | image_url: width: 600 -%}
+              {%- assign swatch_variant_image = ss_photo.preview_image | image_url: width: 600 -%}
               {%- if swatch_variant.available -%}{%- break -%}{%- endif -%}
             {%- endunless -%}
           {%- endif -%}

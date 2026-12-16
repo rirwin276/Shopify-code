@@ -43,10 +43,29 @@
 
   # --- MASTER BOX SETTINGS ---
   assign ss_cover = p.featured_media
+  assign ss_tote = false
+  if ss_private and p.tags contains 'model--EC8000'
+    assign ss_tote = true
+    capture ss_studio_id
+      render 'ss-tote-studio-id', item: p, photo: ss_cover
+    endcapture
+    if ss_studio_id != blank
+      assign ss_studio_id = ss_studio_id | plus: 0
+      assign ss_cover = p.media | where: 'id', ss_studio_id | first | default: ss_cover
+    endif
+  endif
   assign cover_alt = ss_cover.alt | downcase
   if ss_private
     if ss_cover.media_type != 'image' or cover_alt contains 'lifestyle mockup:' or cover_alt contains 'model' or cover_alt contains 'worn by'
       for shot in p.media
+        if ss_tote
+          capture ss_worn
+            render 'ss-tote-studio-id', item: p, photo: shot, classify: true
+          endcapture
+          if ss_worn != blank
+            continue
+          endif
+        endif
         assign alt_text = shot.alt | downcase
         if shot.media_type == 'image'
           unless alt_text contains 'lifestyle mockup:' or alt_text contains 'model' or alt_text contains 'worn by'
@@ -64,6 +83,14 @@
   # --- SECOND IMAGE ---
   assign second_media = nil
   for candidate_media in p.media
+    if ss_tote
+      capture ss_worn
+        render 'ss-tote-studio-id', item: p, photo: candidate_media, classify: true
+      endcapture
+      if ss_worn != blank
+        continue
+      endif
+    endif
     assign candidate_alt = candidate_media.alt | downcase
     if ss_private
       if candidate_media.media_type != 'image' or candidate_alt contains 'model' or candidate_alt contains 'worn by'
@@ -178,7 +205,7 @@
         {%- endif -%}
       </h3>
 
-      {%- render 'ss-product-card-swatches', product: p -%}
+      {%- render 'ss-product-card-swatches', product: p, ss_tote: ss_tote -%}
 
       {%- comment -%}
         ss-card-sizes
@@ -232,6 +259,10 @@
       <div data-ss-card-media hidden aria-hidden="true">
         {%- for ss_view in p.media limit: 50 -%}
           {%- if ss_view.media_type == 'image' and ss_view.preview_image != blank -%}
+            {%- if ss_tote -%}
+              {%- capture ss_worn -%}{%- render 'ss-tote-studio-id', item: p, photo: ss_view, classify: true -%}{%- endcapture -%}
+              {%- if ss_worn != blank -%}{%- continue -%}{%- endif -%}
+            {%- endif -%}
             {%- assign ss_alt = ss_view.alt | downcase -%}
             {%- unless ss_alt contains 'lifestyle mockup:' or ss_alt contains 'model' or ss_alt contains 'worn by' -%}
               <span data-ss-media-src="{{ ss_view.preview_image | image_url: width: 600 | escape }}" data-ss-media-alt="{{ ss_view.alt | escape }}"></span>
