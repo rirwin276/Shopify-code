@@ -2,6 +2,11 @@
   assign full_studio = false
   if shop_handle == 'stella-sage-3978'
     assign full_studio = true
+  elsif shop_handle == 'sting-rays-1690' and customer and is_admin_for_shop
+    assign rays_viewer = 'aop:' | append: customer.id | sha256
+    if rays_viewer == 'e4ccc19f4ff1f0f3937b18cdb8158869559c4b61b76e0753db2c4dccaf2eaef4'
+      assign full_studio = true
+    endif
   elsif shop_handle == 'j-combs-and-company-llc-2906' and customer and is_admin_for_shop
     assign combs_viewer = 'aop:' | append: customer.id | sha256
     if combs_viewer == '630392d4cd7db61ecdc0ba05cbbabe57457370f75dffa68ef8ca521df7cb4eb6'

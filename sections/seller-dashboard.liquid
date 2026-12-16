@@ -437,7 +437,7 @@
             <strong>Request received for <bdi></bdi></strong>
             <p>The store may take a few minutes to appear here. No need to submit again.</p>
           </div>
-          <a class="ss-btn-primary">View progress</a>
+          <a class="ss-btn-primary">Back to waiting room</a>
         </aside>
       {% endif %}
 
@@ -1045,7 +1045,8 @@
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                             </a>
                           {% else %}
-                            <button class="ss-open-btn ss-disabled ss-open-dyn" disabled data-open-href="{{ tile_url }}">
+                            <button type="button" class="ss-open-btn ss-disabled ss-open-dyn" disabled data-open-href="{{ tile_url }}"
+                              {% if ss_dashboard_customer and tile_is_admin %}data-ss-return-to-build{% endif %}>
                               System Preparing...
                             </button>
                           {% endif %}
@@ -1206,6 +1207,56 @@
             const wrap = document.currentScript.closest('.ss-wrap');
             const notice = wrap.querySelector('.ss-build-receipt');
             const key = 'ss:store-build:{{ ss_dashboard_customer.id }}';
+            const roomUrl = {{ storefront_request_url | json }} + '?ss_build=';
+            const validHandle = /^[a-z0-9][a-z0-9-]{0,254}$/;
+            const lifetime = 30 * 60 * 1000;
+            function readReceipt() {
+              let receipt;
+              try { receipt = JSON.parse(sessionStorage.getItem(key)); } catch (_) { return; }
+              if (!receipt || !Number.isSafeInteger(receipt.at) ||
+                  typeof receipt.name !== 'string' || !receipt.name.trim() ||
+                  typeof receipt.handle !== 'string' || !validHandle.test(receipt.handle)) return;
+              const age = Date.now() - receipt.at;
+              if (age >= 0 && age < lifetime) return receipt;
+            }
+            // A signed-in admin may return in a fresh tab or while another
+            // store is being provisioned. Keep the submission receipt intact.
+            // setLiveUI replaces this same button with Shop Store on readiness.
+            wrap.querySelectorAll('[data-ss-return-to-build]').forEach(button => {
+              const card = button.closest('.ss-store-card');
+              const handle = card.dataset.ssHandle;
+              if (!handle || !validHandle.test(handle)) return;
+              const name = card.dataset.ssName.trim() || handle;
+              button.classList.remove('ss-disabled');
+              button.disabled = false;
+              button.textContent = 'Back to waiting room';
+              button.setAttribute('aria-label', button.textContent + ' for ' + name);
+              button.addEventListener('click', () => {
+                if (card.dataset.ssBuilding !== '1' || card.dataset.ssReady === '1') return;
+                const receipt = readReceipt();
+                if (receipt && receipt.handle === handle) {
+                  location.assign(roomUrl + receipt.at);
+                  return;
+                }
+                const at = Date.now();
+                try {
+                  const prefix = key + ':card:';
+                  for (const entry of Object.keys(sessionStorage)) {
+                    if (entry.startsWith(prefix) && Number(entry.slice(prefix.length)) <= at - lifetime) {
+                      sessionStorage.removeItem(entry);
+                    }
+                  }
+                  sessionStorage.setItem(prefix + at, JSON.stringify({ handle, name, at }));
+                } catch (_) {
+                  button.textContent = 'Tracking here';
+                  button.setAttribute('aria-label', 'Browser storage unavailable. Build progress will update here.');
+                  button.disabled = true;
+                  button.classList.add('ss-disabled');
+                  return;
+                }
+                location.assign(roomUrl + at);
+              });
+            });
             let expiry;
             function clearReceipt() {
               clearTimeout(expiry);
@@ -1215,21 +1266,20 @@
             }
             function showReceipt() {
               clearReceipt();
-              let receipt;
-              try { receipt = JSON.parse(sessionStorage.getItem(key)); } catch (_) { return; }
-              if (!receipt || !Number.isSafeInteger(receipt.at) ||
-                  typeof receipt.name !== 'string' || !receipt.name.trim() ||
-                  typeof receipt.handle !== 'string' || !/^[a-z0-9][a-z0-9-]{0,254}$/.test(receipt.handle)) return;
-              const age = Date.now() - receipt.at;
-              const lifetime = 30 * 60 * 1000;
-              if (age < 0 || age >= lifetime) return;
+              const receipt = readReceipt();
+              if (!receipt) return;
               for (const card of wrap.querySelectorAll('.ss-store-card[data-ss-handle]')) {
                 if (card.dataset.ssHandle === receipt.handle) return;
               }
+              const link = document.createElement('a');
+              link.className = 'ss-btn-primary';
+              link.dataset.ssHandle = receipt.handle;
+              link.href = roomUrl + receipt.at;
+              link.textContent = 'Back to waiting room';
+              notice.querySelector('a').replaceWith(link);
               notice.querySelector('bdi').textContent = receipt.name.trim();
-              notice.querySelector('a').href = {{ storefront_request_url | json }} + '?ss_build=' + receipt.at;
               notice.hidden = false;
-              expiry = setTimeout(clearReceipt, lifetime - age);
+              expiry = setTimeout(clearReceipt, lifetime - (Date.now() - receipt.at));
             }
             showReceipt();
             window.addEventListener('pagehide', clearReceipt);
@@ -1623,6 +1673,25 @@
         var base = (BACKEND_URL || '').replace(/\/$/, '');
         return module.createDashboardState({ url: base ? base + '/dashboard/state' : '' });
       }).catch(function(){ return null; });
+
+    // The receipt can precede the card. Use the same batched readiness check
+    // and discard late responses for a previous visit or a different build.
+    function watchBuildReceipt(){
+      var link = document.querySelector('.ss-build-receipt:not([hidden]) a[data-ss-handle]');
+      if (!link) return;
+      dashboardState.then(function(state){
+        if (!state || !link.isConnected) return;
+        state.watch(link, { onReady: function(store){
+          if (!link.isConnected || store.status !== 'active') return;
+          link.href = '/collections/' + encodeURIComponent(store.handle);
+          link.textContent = 'Shop Store';
+        }});
+      });
+    }
+    watchBuildReceipt();
+    window.addEventListener('pageshow', function(event){
+      if (event.persisted) watchBuildReceipt();
+    });
 
 
     // --- Enable admin link after store unlocks ---
@@ -2423,6 +2492,13 @@
     box-shadow: none;
     cursor: not-allowed;
     pointer-events: none;
+  }
+  .ss-open-btn[data-ss-return-to-build] {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    justify-content: center;
+    min-height: 44px;
   }
 
   .ss-btn-primary {

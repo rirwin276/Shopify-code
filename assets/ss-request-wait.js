@@ -159,9 +159,17 @@
   window.SSRequestWait = {begin, accepted, cancel, unconfirmed};
   if (stamp) {
     container.hidden = true;
-    try { receipt = JSON.parse(sessionStorage.getItem(key)); } catch (_) {}
-    if (!receipt || String(receipt.at) !== stamp || Date.now() - receipt.at >= 30 * 60000 ||
-        typeof receipt.name !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(receipt.handle)) {
+    // Card returns are separate from the last submission. Neither can select
+    // another customer's receipt or put a name, handle or credential in the URL.
+    try {
+      if (/^\d{13}$/.test(stamp)) {
+        receipt = JSON.parse(sessionStorage.getItem(key + ':card:' + stamp) || sessionStorage.getItem(key));
+      }
+    } catch (_) {}
+    if (!receipt || !Number.isSafeInteger(receipt.at) || String(receipt.at) !== stamp ||
+        receipt.at > Date.now() || Date.now() - receipt.at >= 30 * 60000 ||
+        typeof receipt.name !== 'string' || !receipt.name.trim() ||
+        typeof receipt.handle !== 'string' || !/^[a-z0-9][a-z0-9-]{0,254}$/.test(receipt.handle)) {
       location.replace(exit);
       return;
     }
