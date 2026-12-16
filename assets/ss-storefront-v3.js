@@ -659,10 +659,21 @@
    const roll=frog?-.08*(1-travel):-.065*(1-smooth(t/.58));
    if(fade>0){
     g.save();g.globalAlpha*=fade;
-    if(frog)haze(-half*.45,-4,half*.84,528,'#eef5e7');
-    else guides(t);
+    if(frog){
+     g.save();g.globalAlpha*=1-smooth((t-1.78)/.51);
+     haze(-half*.36,-4,half*.635,505,'#eef5e7');
+     g.globalAlpha*=.52;haze(-half*.70,69,half*.295,379,'#eef5e7');g.restore();
+    }else guides(t);
     g.translate(x,y);g.rotate(roll);g.scale(z,z);g.translate(0,53);
     tee();g.restore();
+    // Soften the shirt at the stage edges as it zooms. Draw the
+    // original artwork afterwards so the logo stays sharp.
+    if(zoom>0){
+     g.save();g.globalCompositeOperation='destination-in';g.scale(half,512);
+     const vignette=g.createRadialGradient(0,0,.71,0,0,1);
+     vignette.addColorStop(0,'#000');vignette.addColorStop(1,'#00000000');
+     bar(-1,-1,2,2,vignette);g.restore();
+    }
    }
    if(frog){
     splash(t-1.88,x+iw*.036,y+57,.74);
