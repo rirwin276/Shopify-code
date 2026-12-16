@@ -342,6 +342,10 @@
 
   function productTips(builder) {
     var id = String(builder.id || '').toLowerCase();
+    if (id === 'emb6606') return [
+      'Choose a bold logo with clear gaps and lettering at least ¼ inch tall.',
+      'The preview estimates the stitching. Printful may need to adjust fine details.'
+    ];
     var text = [builder.name, builder.badge, builder.hint].concat(builder.specs || []).join(' ').toLowerCase();
     var tips = [];
     if (/zip/.test(text)) tips.push('Keep artwork and lettering clear of the zipper. Use the printable areas shown in the builder.');
@@ -489,7 +493,7 @@
   function mergeDynamicCatalog(products) {
     var added = false;
     (products || []).forEach(function (p) {
-      if (!p || !p.id || BUILDERS.some(function (b) { return b.id === p.id; })) return;
+      if (!p || !p.id || p.id === 'emb6606' || BUILDERS.some(function (b) { return b.id === p.id; })) return;
       var card = {
         id: p.id,
         stylePreview: p.style_preview || '',
@@ -594,6 +598,42 @@
       '<p class="ss-modal__desc">' + esc(b.desc) + '</p>' +
       '<div class="ss-aop-how"><strong>How all-over print works</strong><p>' + esc(process) + '</p>' +
       '<p>' + esc(b.designTip) + '</p>' + customize + '</div>';
+  }
+
+  // The signed app proxy checks this store's live admin role on every request.
+  function loadEmbroideryPilot() {
+    var store = 'stella-sage-3978';
+    var base = '/apps/ss/admin/product-lab/embroidery/';
+    var query = '?store=' + store;
+    function inWorkspace() {
+      var s = ssap();
+      return s.shopHandle === store && !s.isProspectDemo && !s.isOutreachDemo &&
+        !s.isBoothDemo && !!$('#apCustomBuildersContainer');
+    }
+    if (!inWorkspace()) return;
+    fetch(base + 'available' + query, {cache: 'no-store', credentials: 'same-origin'})
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (!inWorkspace() || !data || data.available !== true ||
+            !Number.isFinite(data.price) || data.price <= 0 ||
+            BUILDERS.some(function (b) {return b.id === 'emb6606';})) return;
+        BUILDERS.unshift({
+          id: 'emb6606', name: 'Embroidered Trucker Hat', badge: 'Yupoong 6606',
+          categories: ['hats', 'accessories'], personalize: false, fixedPrice: true,
+          hint: 'Embroidery test · Private drafts only',
+          desc: 'Try your logo on a mesh-back trucker hat with flat front embroidery. This test saves private drafts for Stella & Sage. It does not publish products or place orders.',
+          specs: ['Front embroidery', 'Adjustable snapback'],
+          sizes: 'One size', colors: 'Choose a hat color in the builder',
+          pricing: [{label: 'Expected retail price', note: 'No charge to save a draft', price: fmtPrice(data.price)}],
+          gallery: [
+            CDN + 'Stella-Sage-6606-Front.png?v=1797450290',
+            CDN + 'Stella-Sage-6606-Angle.png?v=1797450290'
+          ],
+          builderUrl: base + query
+        });
+        renderCards(true);
+      })
+      .catch(function () { /* Keep the private card hidden when access is unknown. */ });
   }
 
   function loadBagPilot() {
@@ -1681,6 +1721,7 @@
     if (window.SSAP && document.querySelector('[data-ss-quick][data-workspace]')) window.SSAP.openQuickPolo = openQuickPolo;
     if (shouldRun()) renderCards(false);
     loadBagPilot();
+    loadEmbroideryPilot();
     var tries = 0;
     var pricesRequested = false;
     var catalogRequested = false;
