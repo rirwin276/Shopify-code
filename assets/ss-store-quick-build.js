@@ -97,7 +97,8 @@
       } catch (_) {}
     }
     window.addEventListener('storage', e => { if (e.key === preference) applyPreference(e.newValue); });
-    // Tints hint at the two team styles. The print editor samples the original art.
+    // The card samples the thumbnail. The print editor tests the original art
+    // against the actual fabric before committing a color.
     function tint() {
       const logo = document.querySelector(workspace ? '#apSettingsLogoPreview img,.ap-hero-logo img' : '.ps-logo-img');
       const src = logo && (logo.currentSrc || logo.src);
@@ -111,8 +112,11 @@
           const ctx=canvas.getContext('2d');
           ctx.drawImage(img,0,0,48,48);
           const px=ctx.getImageData(0,0,48,48).data, bins=new Map();
+          let opaque=0,cream=0;
           for (let i=0;i<px.length;i+=4) {
             if (px[i+3]<160) continue;
+            opaque++;
+            if ((px[i]-252)**2+(px[i+1]-249)**2+(px[i+2]-239)**2<64**2) cream++;
             const rgb=[px[i],px[i+1],px[i+2]];
             if (Math.max(...rgb)-Math.min(...rgb)<32) continue;
             const id=rgb.map(x=>x>>5).join('');
@@ -120,6 +124,15 @@
             bin.count++; bins.set(id,bin);
           }
           const ranked=[...bins.values()].sort((a,b)=>b.count-a.count);
+          if (opaque) {
+            const [r,g,b]=ranked[0]?.rgb||[0,0,0];
+            let matching=0;
+            for (let i=0;i<px.length;i+=4) {
+              if (px[i+3]>=160&&(px[i]-r)**2+(px[i+1]-g)**2+(px[i+2]-b)**2<64**2) matching++;
+            }
+            const ice=cream*2>opaque?'#a60d47':!ranked.length||matching*2>opaque?'#fcf9ef':'rgb('+[r,g,b].join(',')+')';
+            root.style.setProperty('--qb-ice',ice);
+          }
           if (!ranked.length) return;
           const one=ranked[0].rgb, two=ranked.find(b=>Math.hypot(...b.rgb.map((x,i)=>x-one[i]))>115);
           root.style.setProperty('--qb-a','rgb('+one.join(',')+')');

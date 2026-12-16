@@ -87,9 +87,18 @@
                   </linearGradient>
                 {% elsif look == 'strawberry' or look == 'team-drip' %}
                   <pattern id="ssq-{{ instance | escape }}-hoodie-{{ look }}" width="64" height="64" patternUnits="userSpaceOnUse">
-                    <path fill="{% if look == 'strawberry' %}#f5ce98{% else %}var(--qb-b,#e9bd61){% endif %}" stroke="none" d="M0 0h64v64H0z"/>
-                    <path fill="{% if look == 'strawberry' %}#f78d9e{% else %}var(--qb-a,#173561){% endif %}" stroke="none" d="M0 0h64v33q-5-4-6 0v5a3 3 0 0 1-6 0v-7a3 3 0 0 0-6 0v3a3 3 0 0 1-6 0v-1a3 3 0 0 0-6 0v8a3 3 0 0 1-6 0v-7a3 3 0 0 0-6 0a3 3 0 0 1-6 0v-2a3 3 0 0 0-6 0v6a3 3 0 0 1-6 0v-6H0z"/>
-                    {% if look == 'strawberry' %}<path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M16 18l2 2m24 4 2-2M38 11l2-1M22 28l2-1m25-9 1 2M9 25l-1 2"/>{% endif %}
+                    <path fill="{% if look == 'strawberry' %}#efa95c{% else %}var(--qb-b,#e9bd61){% endif %}" stroke="none" d="M0 0h64v64H0z"/>
+                    {% if look == 'strawberry' %}
+                      <path fill="none" stroke="#b46c2e" stroke-width="1" d="M0 32l32 32M8 32l32 32M16 32l32 32M24 32l32 32M32 32l32 32M40 32l24 24M48 32l16 16M56 32l8 8M0 40l24 24M0 48l16 16M0 56l8 8M0 40l8-8M0 48l16-16M0 56l24-24M0 64l32-32M8 64l32-32M16 64l32-32M24 64l32-32M32 64l32-32M40 64l24-24M48 64l16-16M56 64l8-8"/>
+                    {% endif %}
+                    <path fill="{% if look == 'strawberry' %}var(--qb-ice,#fb5396){% else %}var(--qb-a,#173561){% endif %}" stroke="none" d="M0 0h64v33q-5-4-6 0v5a3 3 0 0 1-6 0v-7a3 3 0 0 0-6 0v3a3 3 0 0 1-6 0v-1a3 3 0 0 0-6 0v8a3 3 0 0 1-6 0v-7a3 3 0 0 0-6 0a3 3 0 0 1-6 0v-2a3 3 0 0 0-6 0v6a3 3 0 0 1-6 0v-6H0z"/>
+                    {% if look == 'strawberry' %}
+                      <g stroke-width="2" stroke-linecap="round">
+                        <path stroke="#e72562" d="M16 18l2 2m24 4 2-2M29 28l2-1"/>
+                        <path stroke="#15b8c9" d="M38 11l2-1M22 28l2-1M51 20l-1 2"/>
+                        <path stroke="#ffae26" d="M9 25l-1 2M38 30l1 2M22 21l-1 2"/>
+                      </g>
+                    {% endif %}
                   </pattern>
                 {% else %}
                 <pattern id="ssq-{{ instance | escape }}-{{ item }}-{{ look }}" width="27" height="21" patternUnits="userSpaceOnUse">
