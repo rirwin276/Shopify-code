@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'catalog-v12-category-tabs';
+  var VERSION = 'catalog-v13-aop-previews';
   var RAILWAY = 'https://printfulautomation-production.up.railway.app';
   var CDN = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/';
 
@@ -344,6 +344,14 @@
     var id = String(builder.id || '').toLowerCase();
     var text = [builder.name, builder.badge, builder.hint].concat(builder.specs || []).join(' ').toLowerCase();
     var tips = [];
+    if(builder.isAop){
+      tips.push('Colors and patterns are printed onto fabric before it is cut and sewn, instead of printing a logo onto an existing blank garment.');
+      tips.push('Keep important artwork away from seams and edges. Pattern alignment and colors can vary slightly on the finished product.');
+      tips.push('Choose your pattern and colors in the builder. The photos are examples, not a fixed design.');
+      if(builder.id==='aop388')tips.push('The hood may cover the top of a back design. On light designs, the layer beneath the pocket can show through slightly.');
+      if(builder.id==='aop711')tips.push('Only the smooth face is printed; the sherpa reverse stays tan.');
+      return tips;
+    }
     if (/zip/.test(text)) tips.push('Keep artwork and lettering clear of the zipper. Use the printable areas shown in the builder.');
     else if (/hoodie|hooded/.test(text)) tips.push('Keep front artwork above the pocket. The hood can cover the highest part of a back design.');
     else if (/tank|racerback/.test(text)) tips.push('This cut has a narrower print area. Keep lettering and important details inside the builder guides.');
@@ -514,6 +522,434 @@
     return added;
   }
 
+  // Size measurements are copied from the same Printful guide snapshots used on
+  // published AOP listings, limited to the sizes the live builders offer.
+  var AOP_SIZE_CHARTS = {
+  "aop262": {
+    "guidance": "Measurements are taken with the bag laid flat.",
+    "columns": [
+      "Width",
+      "Height",
+      "Handle length"
+    ],
+    "rows": [
+      [
+        "One size",
+        "14.96",
+        "17.32",
+        "23.62"
+      ]
+    ]
+  },
+  "aop257": {
+    "guidance": "Lay a favorite tee flat and measure across the chest from underarm to underarm. Compare that width with the chart.",
+    "columns": [
+      "Chest width",
+      "Length",
+      "Sleeve length"
+    ],
+    "rows": [
+      [
+        "S",
+        "16.93",
+        "28.74",
+        "9.06"
+      ],
+      [
+        "M",
+        "18.50",
+        "29.53",
+        "9.45"
+      ],
+      [
+        "L",
+        "20.87",
+        "30.31",
+        "9.84"
+      ],
+      [
+        "XL",
+        "23.23",
+        "31.10",
+        "10.24"
+      ]
+    ]
+  },
+  "aop261": {
+    "guidance": "Lay a favorite tee flat and measure across the chest from underarm to underarm. Compare that width with the chart.",
+    "columns": [
+      "Chest width",
+      "Length",
+      "Sleeve length"
+    ],
+    "rows": [
+      [
+        "XS",
+        "15.75",
+        "23.23",
+        "7.09"
+      ],
+      [
+        "S",
+        "16.54",
+        "23.62",
+        "7.48"
+      ],
+      [
+        "M",
+        "17.32",
+        "24.02",
+        "7.87"
+      ],
+      [
+        "L",
+        "18.90",
+        "25.20",
+        "8.27"
+      ],
+      [
+        "XL",
+        "20.47",
+        "26.38",
+        "8.66"
+      ],
+      [
+        "2XL",
+        "22.05",
+        "27.56",
+        "9.06"
+      ]
+    ]
+  },
+  "aop571": {
+    "guidance": "Measure around your natural waist and the fullest part of your hips. For measurements between sizes, Printful suggests the larger size.",
+    "columns": [
+      "Waist",
+      "Hips"
+    ],
+    "rows": [
+      [
+        "S",
+        "31.50",
+        "38.58"
+      ],
+      [
+        "M",
+        "33.07",
+        "40.16"
+      ],
+      [
+        "L",
+        "36.22",
+        "43.31"
+      ],
+      [
+        "XL",
+        "39.37",
+        "46.46"
+      ]
+    ]
+  },
+  "aop332": {
+    "guidance": "Measure around your natural waist and the fullest part of your hips. For measurements between sizes, Printful suggests the larger size.",
+    "columns": [
+      "Waist",
+      "Hips"
+    ],
+    "rows": [
+      [
+        "S",
+        "31.50",
+        "38.58"
+      ],
+      [
+        "M",
+        "33.07",
+        "40.16"
+      ],
+      [
+        "L",
+        "36.22",
+        "43.31"
+      ],
+      [
+        "XL",
+        "39.37",
+        "46.46"
+      ]
+    ]
+  },
+  "aop388": {
+    "guidance": "Lay a hoodie that fits you well on a flat surface. Measure across the chest from underarm to underarm, with the fabric relaxed.",
+    "columns": [
+      "Chest width",
+      "Length",
+      "Sleeve length"
+    ],
+    "rows": [
+      [
+        "S",
+        "20.47",
+        "26.77",
+        "22.64"
+      ],
+      [
+        "M",
+        "21.26",
+        "27.36",
+        "23.03"
+      ],
+      [
+        "L",
+        "22.83",
+        "27.95",
+        "23.62"
+      ],
+      [
+        "XL",
+        "24.41",
+        "28.54",
+        "24.21"
+      ]
+    ]
+  },
+  "aop711": {
+    "guidance": "Compare the width and length with a blanket you already own.",
+    "columns": [
+      "Width",
+      "Length"
+    ],
+    "rows": [
+      [
+        "37 × 57 in",
+        "37",
+        "57"
+      ],
+      [
+        "50 × 60 in",
+        "50",
+        "60"
+      ],
+      [
+        "60 × 80 in",
+        "60",
+        "80"
+      ]
+    ]
+  },
+  "aop322": {
+    "guidance": "Measure standing height, then measure around the waist and the fullest part of the hips. Printful suggests the smaller size between sizes.",
+    "columns": [
+      "Height",
+      "Waist",
+      "Hips"
+    ],
+    "rows": [
+      [
+        "2T",
+        "36.22",
+        "20.08",
+        "20.86"
+      ],
+      [
+        "3T",
+        "38.58",
+        "20.67",
+        "22.24"
+      ],
+      [
+        "4T",
+        "40.94",
+        "21.26",
+        "23.62"
+      ],
+      [
+        "5T",
+        "43.31",
+        "21.65",
+        "24.4"
+      ],
+      [
+        "6",
+        "45.67",
+        "22.05",
+        "25.19"
+      ],
+      [
+        "6X",
+        "48.03",
+        "22.44",
+        "25.98"
+      ],
+      [
+        "7",
+        "50.39",
+        "22.83",
+        "27.17"
+      ]
+    ]
+  },
+  "aop189": {
+    "guidance": "Measure around your natural waist and the fullest part of your hips. Printful suggests the smaller size between sizes.",
+    "columns": [
+      "Waist",
+      "Hips"
+    ],
+    "rows": [
+      [
+        "XS",
+        "25.20",
+        "35.43"
+      ],
+      [
+        "S",
+        "26.77",
+        "37.01"
+      ],
+      [
+        "M",
+        "28.35",
+        "38.58"
+      ],
+      [
+        "L",
+        "31.50",
+        "41.73"
+      ],
+      [
+        "XL",
+        "34.65",
+        "44.88"
+      ]
+    ]
+  },
+  "aop458": {
+    "guidance": "Measure around your head just above your ears. Choose the larger size if you fall between sizes.",
+    "columns": [
+      "Head circumference"
+    ],
+    "rows": [
+      [
+        "S",
+        "20.86–22.04"
+      ],
+      [
+        "M",
+        "22.04–23.22"
+      ],
+      [
+        "L",
+        "23.33–24.41"
+      ]
+    ]
+  },
+  "aop545": {
+    "guidance": "Lay a headband flat without stretching it. Measure across the band and along its folded length.",
+    "columns": [
+      "Band width",
+      "Length when laid flat"
+    ],
+    "rows": [
+      [
+        "M",
+        "1.97",
+        "9.45"
+      ],
+      [
+        "L",
+        "2.17",
+        "10.24"
+      ]
+    ]
+  }
+};
+  var AOP_DETAILS = {
+  "aop262": [
+    "Lightweight polyester drawstring bag for gym gear, practices or a change of clothes. Design the front and back separately.",
+    "Design both sides",
+    "Drawstring closure",
+    "Up to 33 lb"
+  ],
+  "aop257": [
+    "Regular-fit crew neck with a soft cotton feel and four-way stretch. Design the body and sleeves individually.",
+    "Front, back & sleeves",
+    "93% polyester / 7% elastane",
+    "Regular fit"
+  ],
+  "aop261": [
+    "Women’s crew neck with a soft cotton-feel stretch jersey. Design the body and sleeves individually.",
+    "Front, back & sleeves",
+    "93% polyester / 7% elastane"
+  ],
+  "aop571": [
+    "Quick-drying recycled swim trunks with an adjustable waist, mesh liner and draining side pockets.",
+    "Legs & pocket",
+    "91% recycled polyester / 9% spandex",
+    "Quick-drying"
+  ],
+  "aop332": [
+    "Lightweight, unlined athletic shorts with moisture-wicking four-way stretch and a 6.3-inch inseam.",
+    "Four leg panels",
+    "Mesh side pockets",
+    "6.3 in inseam"
+  ],
+  "aop388": [
+    "Relaxed unisex pullover with a smooth cotton-feel outside, soft brushed fleece inside and a double-lined hood.",
+    "Body, sleeves, hood & pocket",
+    "Recycled polyester blend",
+    "Brushed fleece"
+  ],
+  "aop711": [
+    "Soft throw with a smooth printed face and plush tan sherpa on the reverse.",
+    "Printed face only",
+    "Tan sherpa back",
+    "Three sizes"
+  ],
+  "aop322": [
+    "Soft pull-on kids' leggings with stretchy microfiber and an elastic waist.",
+    "Both legs",
+    "Stretchy microfiber",
+    "Elastic waistband"
+  ],
+  "aop189": [
+    "Full-length leggings with a smooth microfiber feel, four-way stretch and an elastic waistband.",
+    "Both legs",
+    "Four-way stretch",
+    "78% polyester / 22% elastane (US)"
+  ],
+  "aop458": [
+    "Soft, double-layer beanie made with stretch jersey. Choose one size up for a slouchier fit.",
+    "All-over wrap",
+    "Four artwork locations",
+    "Double layer"
+  ],
+  "aop545": [
+    "Stretchy, moisture-wicking headband for practice, games or everyday wear.",
+    "Continuous wrap",
+    "Moisture-wicking",
+    "Stretch fabric"
+  ]
+};
+  function configureAopPreview(item) {
+    var detail = AOP_DETAILS[item.id], chart = AOP_SIZE_CHARTS[item.id];
+    if(!detail || !chart) return;
+    item.isAop = true;
+    item.desc = detail[0];
+    item.specs = detail.slice(1);
+    item.sizes = chart.rows.map(function(row){return row[0];}).join(' · ');
+    item.sizeChart = chart;
+    item.colors = 'Choose your own colors and patterns in the builder.';
+    item.pricing[0].label = item.fixedPrice ? 'All-over print' : 'Starting price';
+    item.pricing[0].note = 'Includes standard US shipping';
+  }
+  function aopChart(b) {
+    if(!b.sizeChart)return '';
+    var g=b.sizeChart;
+    return '<details class="ss-modal__size-guide"><summary>Size guide (inches)</summary><p>'+esc(g.guidance)+'</p><div><table><thead><tr>'+
+      ['Size'].concat(g.columns).map(function(v){return '<th scope="col">'+esc(v)+'</th>';}).join('')+
+      '</tr></thead><tbody>'+g.rows.map(function(row){return '<tr><th scope="row">'+esc(row[0])+'</th>'+row.slice(1).map(function(v){return '<td>'+esc(v)+'</td>';}).join('')+'</tr>';}).join('')+
+      '</tbody></table></div></details>';
+  }
   function loadBagPilot() {
     var marker = $('#apAllOverPrintPilot');
     if (!marker) return;
@@ -599,14 +1035,15 @@
         if (quickOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop388' || item.id === 'aop458';});
         if (beanieOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop458';});
         pilotCards.forEach(function (item) {
+          configureAopPreview(item);
           if (!item.categories.includes('aop')) item.categories.push('aop');
           var example = marker.getAttribute('data-' + item.id);
           if (!example) return;
           item.example = true;
           if (item.id === 'aop458') {item.categories.push('personalized');item.hint='One pattern · Four artwork locations';}
           if (item.id === 'aop257' || item.id === 'aop261' || item.id === 'aop388') item.categories.push('personalized');
-          item.gallery = [example];
-          item.badge = 'Design example';
+          item.gallery = [example].concat(item.gallery || []);
+          item.badge = 'All-over print';
           if (item.id === 'aop262') item.hint = 'Design the front and back separately';
           if (item.id === 'aop257' || item.id === 'aop261' || item.id === 'aop388') item.hint = 'Mix sleeve patterns · Optional back name or number';
         });
@@ -746,6 +1183,7 @@
 
   function launch(b) {
     var s = ssap();
+    if (b.builderUrl) { window.location.assign(b.builderUrl); return; }
     if (s.isOutreachDemo) return window.SSOutreach.openBuilder(b.id);
     if (!s.isProspectDemo) {
       openEditor(editorUrl(b));
@@ -786,13 +1224,13 @@
   /* ─── Styles ────────────────────────────────────────────────────────────── */
   var CSS = [
     /* Storefront-style category filters */
-    '.ss-builder-category-nav{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 16px;margin:0 -1px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}',
+    '.ss-builder-category-nav{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 7px;margin:0 -1px 1px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}',
     '.ss-builder-category-nav::-webkit-scrollbar{display:none;}',
     '.ss-builder-category-tab{appearance:none;flex:0 0 auto;border:1.5px solid rgba(17,16,14,.14);background:#fff;color:#27231c;border-radius:999px;padding:10px 15px;font:800 12px/1 inherit;letter-spacing:.01em;cursor:pointer;transition:background .16s,border-color .16s,color .16s,box-shadow .16s;}',
     '.ss-builder-category-tab:hover{border-color:rgba(183,163,106,.7);}',
     '.ss-builder-category-tab.is-active{background:#17150f;color:#fff;border-color:#17150f;box-shadow:0 5px 14px rgba(17,16,14,.16);}',
     '.ss-cat[hidden]{display:none!important;}',
-    '@media(max-width:520px){.ss-builder-category-nav{gap:8px;padding-bottom:14px;}.ss-builder-category-tab{padding:9px 13px;font-size:11.5px;}}',
+    '@media(max-width:520px){.ss-builder-category-nav{gap:6px;padding-bottom:7px;}.ss-builder-category-tab{padding:9px 13px;font-size:11.5px;}}',
     /* Grid */
     '#apCustomBuildersContainer{',
       'display:grid!important;',
@@ -972,6 +1410,7 @@
     /* Spec chips */
     '.ss-modal__tips{margin-top:16px;padding:12px 14px;border:1px solid #b7a36a55;border-radius:12px;background:#b7a36a0d;color:#39342a;font-size:12px;line-height:1.5;}',
     '.ss-modal__tips strong{font-size:13px;color:#17150f;}.ss-modal__tips ul{margin:7px 0 0;padding-left:18px;}.ss-modal__tips li+li{margin-top:5px;}',
+    '.ss-modal__size-guide{margin:10px 0 16px;color:#172638;font-size:12px}.ss-modal__size-guide summary{cursor:pointer;font-weight:750;padding:8px 0;color:#142638}.ss-modal__size-guide p{margin:6px 0;line-height:1.5}.ss-modal__size-guide>div{overflow:auto}.ss-modal__size-guide table{border-collapse:collapse;width:100%;font-size:11px;background:#fff}.ss-modal__size-guide th,.ss-modal__size-guide td{border:1px solid #ddd8ce;padding:6px;text-align:left;white-space:nowrap}.ss-modal__size-guide thead th{background:#f4f1e9}',
     '.ss-modal__specs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}',
     '.ss-modal__spec{',
       'font-size:11px;font-weight:700;',
@@ -1194,7 +1633,7 @@
         '<div class="ss-modal__price-head">Retail pricing</div>' +
         '<div class="ss-modal__price-card">' + priceRows + '</div>' +
         '<div class="ss-modal__meta-head">Available sizes</div>' +
-        '<div class="ss-modal__meta-val">' + esc(b.sizes) + '</div>' +
+        '<div class="ss-modal__meta-val">' + esc(b.sizes) + '</div>' + aopChart(b) +
         '<div class="ss-modal__meta-head">Colors</div>' +
         '<div class="ss-modal__meta-val">' + esc(b.colors) + '</div>' +
       '</div>' +
@@ -1238,7 +1677,7 @@
     card.setAttribute('data-ss-builder-categories', builderCategories(b).join(' '));
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', (b.builderUrl ? 'Design ' : 'Preview ') + b.name);
+    card.setAttribute('aria-label', 'Preview ' + b.name);
 
     var media = document.createElement('div');
     media.className = 'ss-cat__media';
@@ -1286,8 +1725,7 @@
 
     function activate() {
       card.focus();
-      if (b.builderUrl) window.location.assign(b.builderUrl);
-      else openModal(b);
+      openModal(b);
     }
     card.addEventListener('click', activate);
     card.addEventListener('keydown', function (e) {
