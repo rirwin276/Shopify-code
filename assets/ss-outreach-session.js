@@ -20,10 +20,11 @@
     if (className) node.className = className; return node;
   }
   function url(path) { var u = new URL(path, location.origin); u.searchParams.set('view', 'outreach'); return u.pathname+u.search+u.hash; }
-  function show(title, text) {
+  function show(title, text, offerStore) {
     if (!modal) {
       modal = element('dialog', '', 'ss-outreach-dialog ap-detail-dialog');
       modal.setAttribute('aria-labelledby', 'ssOutreachNoticeTitle');
+      modal.setAttribute('aria-describedby', 'ssOutreachNoticeCopy');
       var close = element('button','×','ap-detail-close'); close.type='button'; close.setAttribute('aria-label','Close');
       var heading=element('h2'); heading.id='ssOutreachNoticeTitle';
       var copy=element('p'); copy.id='ssOutreachNoticeCopy';
@@ -33,9 +34,24 @@
       modal.addEventListener('close',function(){if(previousFocus&&previousFocus.isConnected)previousFocus.focus();});
     }
     modal.querySelector('h2').textContent=title; modal.querySelector('p').textContent=text;
+    // The same dialog also shows errors and sharing help. Keep those separate.
+    modal.querySelector('.ss-sample-actions')?.remove();
+    if(offerStore===true){
+      var actions=element('div','','ss-sample-actions');
+      var create=element('a','Build my free store');
+      create.href=CREATE;
+      var back=element('button','Keep browsing');
+      back.type='button';
+      back.addEventListener('click',function(){modal.close();});
+      actions.append(create,back);
+      modal.append(actions);
+    }
     if(!modal.open){previousFocus=document.activeElement;modal.showModal();}
   }
   function restricted(){show('Make it yours','This feature is available when you create your own Stella & Sage store.');}
+  function sampleOrder(){
+    show('This is a sample store','Checkout is off here. Add your team’s logo to open a free store where families can order their own gear.',true);
+  }
   async function request(path, options) {
     options=options||{};
     var headers=Object.assign({},options.headers||{}, {'Authorization':'Bearer '+auth.token,'X-Outreach-CSRF':auth.csrf});
@@ -359,7 +375,11 @@
   }
   // Normal page controls stay visible. This handler blocks actions, not tabs
   // or browsing; backend writes remain restricted to the private API as well.
-  document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();restricted();},true);
+  document.addEventListener('submit',function(e){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(currentPage()==='product' && e.target.matches('form[action*="/cart/add"],form[data-type="add-to-cart-form"]'))sampleOrder();
+    else restricted();
+  },true);
   document.addEventListener('click',function(e){
     var node=e.target.closest('a,button,[role="button"]');if(!node)return;
 
@@ -370,7 +390,12 @@
       return;
     }
     var denied=node.matches('[data-outreach-restricted],.ss-leave-btn,#apFrLaunchBtn,#apBtnSleepStore,#apBtnWakeStore,#apBtnNukeStore,#apNukeBtn,#apNukeDestroy,#apBtnSaveSettings,#apBtnChangeLogo,.ap-edit-placement-btn,[name="add"],[type="submit"],.shopify-payment-button__button')||node.closest('#apPanelMembers,#apPanelSettings,#apPanelDanger')&&!node.matches('.ap-main-tab-btn');
-    if(denied){e.preventDefault();e.stopImmediatePropagation();restricted();return;}
+    if(denied){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(currentPage()==='product' && node.matches('[name="add"],.shopify-payment-button__button,[type="submit"]'))sampleOrder();
+      else restricted();
+      return;
+    }
     if(node.tagName==='A'){
       var target=new URL(node.href,location.origin);
       if(node.dataset.outreachExit||target.origin===location.origin&&(target.pathname===CREATE||target.pathname==='/pages/private-storefronts'))return;

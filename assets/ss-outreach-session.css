@@ -5,6 +5,11 @@ html.ss-outreach #MainContent{opacity:1!important}
 html.ss-outreach-pending #MainContent{cursor:progress}
 html.ss-outreach-pending #MainContent:has([data-ss-portal]) [data-ss-portal]{visibility:hidden}
 html.ss-outreach .ss-outreach-dialog{box-sizing:border-box;padding:28px 24px 24px}
+html.ss-outreach .ss-outreach-dialog h2{padding-right:22px;line-height:1.15}
+.ss-outreach-dialog .ss-sample-actions{display:grid;gap:4px;margin:18px 0 -8px}
+.ss-outreach-dialog .ss-sample-actions :is(a,button){display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#142238;font:inherit;font-weight:650;line-height:1.3;text-align:center;cursor:pointer}
+.ss-outreach-dialog .ss-sample-actions a{background:#142238;color:#fff;text-decoration:none}
+.ss-outreach-dialog .ss-sample-actions :is(a,button):focus-visible{outline:2px solid #80642c;outline-offset:2px}
 html.ss-outreach header-component,html.ss-outreach #header-group,html.ss-outreach .shopify-section-group-footer-group{display:none}
 .ss-outreach-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px max(12px,env(safe-area-inset-right));max-width:1200px;margin:auto}
 .ss-outreach-toolbar .button{font:inherit;font-weight:650;min-height:44px;padding:10px 12px;white-space:nowrap}
