@@ -2,7 +2,7 @@
 /* Shared storefront presentation helpers. No product or checkout writes. */
 (function(){
  "use strict";
- var THEME=["stadium","minimal","heritage","night","coastal","heritage_classic"], ANIM=["stadium","championship","velocity","clean","off"], HEAD=["theme","athletic","modern","varsity"];
+ var THEME=["stadium","minimal","heritage","night","coastal","heritage_classic"], ANIM=["stadium","championship","velocity","clean","off","custom"], HEAD=["theme","athletic","modern","varsity"];
  // The private theme is available only on the designated collection or its appearance editor.
  if(document.querySelector('#ss-private-store-state[data-ss-saddle], [data-ss-a3][data-ss-saddle]'))THEME.push("saddle_leather");
  function color(v,f){return /^#[a-f0-9]{6}$/i.test(String(v||""))?String(v).toLowerCase():f}
@@ -20,6 +20,11 @@
   var s=normalize(input);
   if(s.theme_v3==="saddle_leather"&&!state.hasAttribute("data-ss-saddle"))s.theme_v3="night";
   delete state.dataset.ssLaunchIntro;delete state.dataset.ssMotion;
+  if(s.logo_animation==="custom"){
+   if(state.dataset.ssCustomMotion){
+    state.dataset.ssLaunchIntro="mark";state.dataset.ssMotion=state.dataset.ssCustomMotion;
+   }else s.logo_animation="off";
+  }
   state.dataset.themeV3=s.theme_v3;state.dataset.logoAnimation=s.logo_animation;state.dataset.headingStyle=s.heading_style;state.dataset.gridColumns=String(s.grid_columns);
   main.style.setProperty("--ss-team-primary",s.primary_color);main.style.setProperty("--ss-team-secondary",s.secondary_color);main.style.setProperty("--ss-team-primary-text",contrast(s.primary_color));main.style.setProperty("--ss-team-secondary-text",contrast(s.secondary_color));main.style.setProperty("--ss-v3-columns",String(s.grid_columns));
   var welcome=doc.querySelector(".ps-v3 .ps-sub"),benefits=doc.querySelector(".ps-v3-benefits"),announcement=doc.querySelector("[data-ss-v3-announcement]");
@@ -43,7 +48,7 @@
   return cues.length===1?cues[0][0]:style;
  }
  function arenaButton(doc,hero,img,state){
-  if(!hero||!img||!launchable(state.dataset.ssLaunchIntro)||state.dataset.logoAnimation!=="off"||
+  if(!hero||!img||!launchable(state.dataset.ssLaunchIntro)||!["off","custom"].includes(state.dataset.logoAnimation)||
      hero.matches("[data-team-entry],[data-ss-gold]")||!doc.createElement||!img.closest)return;
   const art=img.closest(".ps-v3-art");
   if(!art||art.querySelector(".ss-arena-replay")||img.closest("button,a"))return;
@@ -52,8 +57,8 @@
   button.setAttribute("aria-label","Replay team logo animation");
   button.title="Replay animation";
   button.addEventListener("click",()=>{
-   if(launchable(state.dataset.ssLaunchIntro)&&state.dataset.logoAnimation==="off"&&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches)replay(doc,"off",false);
+   if(launchable(state.dataset.ssLaunchIntro)&&["off","custom"].includes(state.dataset.logoAnimation)&&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches)replay(doc,state.dataset.logoAnimation,state.dataset.logoAnimation==="custom");
   });
   art.appendChild(button);
  }
@@ -1387,9 +1392,11 @@
  function replay(doc,animation,manual){
   var hero=doc.querySelector(".ps-v3"),state=doc.getElementById("ss-private-store-state");if(!hero||!state)return;
   if(!manual&&hero.dataset.ssIntro==="static")return;
-  var launch=!manual&&state.dataset.logoAnimation==="off"&&state.dataset.ssLaunchIntro;
+  var launch=state.dataset.logoAnimation==="custom"&&animation==="custom" ? state.dataset.ssLaunchIntro :
+   !manual&&state.dataset.logoAnimation==="off"&&state.dataset.ssLaunchIntro;
   if(launch&&!launchable(launch))return;
   var selected=launch||(ANIM.includes(animation)?animation:state.dataset.logoAnimation);
+  if(selected==="custom")selected="off";
   var prior=timers.get(hero);if(prior&&prior.timer)clearTimeout(prior.timer);if(prior&&prior.stop)prior.stop();
   var run={timer:null};timers.set(hero,run);
   hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");hero.dataset.animation=selected||"off";
@@ -1728,7 +1735,7 @@
   }
   var hero=document.querySelector(".ps-v3"),img=hero&&hero.querySelector(".ps-logo-img");
   var launch=state.dataset.ssLaunchIntro;
-  if(launchable(launch)&&img&&state.dataset.logoAnimation==="off"&&!hero.matches("[data-team-entry],[data-ss-gold]")){
+  if(launchable(launch)&&img&&["off","custom"].includes(state.dataset.logoAnimation)&&!hero.matches("[data-team-entry],[data-ss-gold]")){
    hero.dataset.animation=launch;
    arenaButton(document,hero,img,state);
   }
