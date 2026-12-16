@@ -625,7 +625,7 @@
    aligned. Keep the original photo ratio inside the stage for logo artwork. */
 #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catalog .product-grid .ss-card-shell .ss-image-stage {
   display:grid;place-items:center;aspect-ratio:1;isolation:isolate;overflow:hidden;
-  background:linear-gradient(155deg,#f8f9fa,#ecf0f2)!important;
+  background:#fff!important;
   border:0!important;border-bottom:1px solid var(--v3-line)!important;
   padding:clamp(6px,1vw,14px)!important;
 }
@@ -633,7 +633,7 @@
   width:min(100%,calc(100% * var(--ss-shot-ratio,1)));max-height:100%;
   mix-blend-mode:normal;
 }
-.ss-private-catalog .ss-shirt-img {filter:drop-shadow(0 5px 5px #11283c13)}
+/* Keep the studio white seamless for flat JPEGs and transparent mockups. */
 .ss-private-catalog .ss-card-shell .ss-includes-badge {
   top:7px;left:7px;max-width:calc(100% - 14px);padding:5px 8px;font:700 11px/1.2 system-ui;
   border-radius:5px;box-shadow:0 1px 3px #132b4112;
