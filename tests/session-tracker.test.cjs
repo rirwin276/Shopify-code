@@ -8,13 +8,15 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 
 async function run(options={}) {
   const sent=[];
-  const dom=new JSDOM('<div data-storefront-request-form><form id="sf-request-form"><input id="field"></form></div><span hidden data-storefront-activity-tracker="team-one"></span><script>'+code+'</script>',{
+  const html=options.html ?? '<div data-storefront-request-form><form id="sf-request-form"><input id="field"></form></div><span hidden data-storefront-activity-tracker="team-one"></span>';
+  const dom=new JSDOM(html+'<script>'+code+'</script>',{
     url:'https://fixture.example/pages/private-storefronts?email=private@example.com',runScripts:'dangerously',pretendToBeVisual:true,
     beforeParse(w){
       w.SS_SESSION_OWNER=!!options.owner;
       if(options.storage) Object.entries(options.storage).forEach(([k,v])=>w.localStorage.setItem(k,v));
       w.requestIdleCallback=cb=>w.setTimeout(cb,0);
-      if(options.noConsent) w.Shopify={customerPrivacy:{analyticsProcessingAllowed:()=>false}};
+      if(!options.pending) w.Shopify={customerPrivacy:{analyticsProcessingAllowed:()=>!options.noConsent}};
+      options.setup?.(w);
       w.fetch=async(url,init)=>{sent.push(JSON.parse(init.body));return {ok:true};};
     }
   });
@@ -48,4 +50,87 @@ test('owner exclusion persists after sign-out on the same browser',async()=>{
 test('does not send when analytics consent is denied',async()=>{
   const {dom,sent}=await run({noConsent:true});
   try{assert.deepEqual(sent,[]);}finally{dom.window.close();}
+});
+
+test('waits for Shopify permissions, honors revocation, and discards pre-consent actions',async()=>{
+  let load, consent=true;
+  const {dom,sent,storage}=await run({pending:true,setup(w){
+    w.Shopify={loadFeatures(features, callback){assert.equal(features[0].name,'consent-tracking-api'); load=callback;}};
+  }});
+  const w=dom.window;
+  try {
+    assert.deepEqual(sent,[]);assert.deepEqual(storage,{});
+    w.ssJourneyEvent('create_submitted');
+    w.Shopify.customerPrivacy={analyticsProcessingAllowed:()=>consent};
+    load(null); await pause(15);
+    assert.equal(sent.length,1);
+    assert(!sent[0].pages[0].events.includes('create_submitted'));
+    consent=false;w.document.dispatchEvent(new w.Event('visitorConsentCollected'));
+    w.ssJourneyEvent('create_accepted');w.dispatchEvent(new w.Event('pagehide'));await pause(10);
+    assert.equal(sent.length,1);
+    assert.equal(w.localStorage.getItem('ss-site-session-v2'),null);
+  } finally { w.close(); }
+});
+
+test('missing privacy API and privacy signals produce no analytics storage or traffic',async()=>{
+  for(const options of [{pending:true},{noConsent:true},
+    {setup:w=>Object.defineProperty(w.navigator,'globalPrivacyControl',{value:true})},
+    {setup:w=>Object.defineProperty(w.navigator,'doNotTrack',{value:'1'})}]) {
+    const {dom,sent,storage}=await run(options);
+    try {assert.deepEqual(sent,[]);assert.deepEqual(storage,{});} finally {dom.window.close();}
+  }
+});
+
+test('records only approved milestones and distinguishes signed-in builds from guest previews',async()=>{
+  for (const account of [true,false]) {
+    const {dom,sent}=await run({html:'<div data-storefront-request-form><form id="sf-request-form" data-signed-in="'+account+'"><input type="file"></form></div>'});
+    const w=dom.window;
+    try {
+      w.document.querySelector('input').dispatchEvent(new w.Event('change',{bubbles:true}));
+      w.ssJourneyEvent('create_submitted');
+      w.ssJourneyEvent('create_accepted');
+      w.ssJourneyEvent('private contact details');
+      w.ssJourneyEvent('create_ready');
+      await pause(10);
+      assert.deepEqual(sent.at(-1).pages[0].events,['page_view','conversion_v1',account?'account_form':'preview_form',
+        'create_opened','create_started','create_submitted','create_accepted','create_ready']);
+    } finally { w.close(); }
+  }
+});
+
+test('resuming an existing waiting room does not count as opening a new form',async()=>{
+  const {dom,sent}=await run({html:'<div hidden data-storefront-request-form><form id="sf-request-form" data-signed-in="true"></form></div>'});
+  try {assert(!sent[0].pages[0].events.includes('create_opened'));} finally {dom.window.close();}
+});
+
+test('captures build and sample store links without retaining query strings',async()=>{
+  const {dom,sent}=await run({html:'<div id="ss-guest-home"><a href="/collections/demo?view=outreach&private=never">Explore</a><a href="/pages/request-storefront-form">Build</a></div>'});
+  const w=dom.window;
+  try {
+    w.document.querySelectorAll('a').forEach(link=>{link.onclick=e=>e.preventDefault();link.click();});
+    w.dispatchEvent(new w.Event('pagehide'));
+    assert.deepEqual(sent.at(-1).pages[0].events,['page_view','conversion_v1','guest_home','sample_clicked','build_clicked']);
+    assert(!JSON.stringify(sent).includes('never'));
+  } finally { w.close(); }
+});
+
+test('only successful product adds count once, checkout clicks stay distinct from purchases',async()=>{
+  const markup='<main id="MainContent" data-template="product"><div class="product-information__grid"><form data-type="add-to-cart-form"></form></div></main><button name="checkout">Checkout</button>';
+  const {dom,sent}=await run({html:markup});
+  const w=dom.window;
+  try {
+    const add=data=>w.document.dispatchEvent(new w.CustomEvent('cart:update',{detail:{data}}));
+    add({source:'product-form-component',didError:true});
+    add({source:'cart-items-component'});
+    w.dispatchEvent(new w.Event('pagehide'));
+    assert.deepEqual(sent.at(-1).pages[0].events,['page_view','conversion_v1','product_viewed']);
+    add({source:'product-form-component',productId:'never'});
+    add({source:'product-form-component'});
+    w.document.querySelector('button').click();
+    w.dispatchEvent(new w.Event('pagehide'));
+    assert.deepEqual(sent.at(-1).pages[0].events,['page_view','conversion_v1','product_viewed','cart_added','checkout_clicked']);
+    assert(!JSON.stringify(sent).includes('never'));
+  } finally { w.close(); }
+  const locked=await run({html:markup.replace('</main>','<div class="ss-demo-checkout-lock"></div></main>')});
+  try {assert(!locked.sent[0].pages[0].events.includes('product_viewed'));} finally {locked.dom.window.close();}
 });

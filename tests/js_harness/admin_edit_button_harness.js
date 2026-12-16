@@ -51,6 +51,7 @@ function editPathFor(tags) {
   ['g3719', 'Bella+Canvas Unisex Pullover Hoodie'],
   ['bc3501', 'Bella+Canvas Unisex Long Sleeve Tee'],
   ['bc3501y', 'Bella+Canvas Youth Long Sleeve Tee'],
+  ['g5000b', 'Gildan Youth Classic Tee'],
 ].forEach(([key, title]) => {
   check(title + ' can be edited',
     editPathFor(['custom-build', 'pro-shirt-' + key]) === '/editor/pro-shirt/' + key + '/edit',

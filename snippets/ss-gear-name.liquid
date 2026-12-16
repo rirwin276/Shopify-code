@@ -6,6 +6,8 @@
 {%- liquid
   assign ss_short = display_title | default: product.title | strip
   case ss_short
+    when 'Gildan Youth Classic Tee'
+      assign ss_short = 'Youth Classic Tee'
     when 'Bella+Canvas Youth Staple Tee', 'Bella + Canvas 3001Y Youth Jersey T-Shirt'
       assign ss_short = 'Youth Team Tee'
     when 'Bella+Canvas Unisex Tri-Blend Tee', 'Bella + Canvas 3413 Unisex Tri-Blend T-Shirt'

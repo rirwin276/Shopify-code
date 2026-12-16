@@ -237,6 +237,19 @@
           {%- assign _last = opt.values | last -%}
           {%- assign _first = _first.name | default: _first | strip -%}
           {%- assign _last = _last.name | default: _last | strip -%}
+          {%- if p.tags contains 'model--G5000B' -%}
+            {%- comment -%}The first Gildan color may be out of XS while another color still offers it.{%- endcomment -%}
+            {%- assign ss_youth_sizes = 'XS,S,M,L,XL' | split: ',' -%}
+            {%- assign ss_size_names = opt.values | map: 'name' -%}
+            {%- assign ss_smallest = nil -%}
+            {%- for ss_size in ss_youth_sizes -%}
+              {%- if ss_size_names contains ss_size or opt.values contains ss_size -%}
+                {%- assign ss_smallest = ss_smallest | default: ss_size -%}
+                {%- assign _last = ss_size -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- assign _first = ss_smallest | default: _first -%}
+          {%- endif -%}
           {%- if _first != blank and _last != blank and _first != _last -%}
             {%- capture ss_size_range -%}{{ _first }}&ndash;{{ _last }}{%- endcapture -%}
           {%- endif -%}

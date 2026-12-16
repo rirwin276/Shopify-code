@@ -3,7 +3,11 @@
   if (window.__ssSessionTracker) return;
   window.__ssSessionTracker = true;
   var key = 'ss-site-session-v2', ownerKey = 'ss-analytics-exclude', idle = 1800000;
-  var state, page, pending = false, lastInput = Date.now(), tickAt = Date.now(), dirty = true;
+  var state, page, pending = false, lastInput, tickAt, dirty, active = false;
+  var timeTimer, sendTimer;
+  var formEvents = ['create_opened','create_started','create_submitted','create_accepted',
+    'create_failed','create_validation_failed','create_ready'];
+
   function read() { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; } }
   function save() { try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {} }
   function id() { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); }
@@ -14,24 +18,48 @@
     } catch (_) { return !!window.SS_SESSION_OWNER; }
   }
   function allowed() {
-    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return false;
-    var privacy = window.Shopify && Shopify.customerPrivacy;
-    return !privacy || typeof privacy.analyticsProcessingAllowed !== 'function' || privacy.analyticsProcessingAllowed();
+    try {
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return false;
+      var privacy = window.Shopify && Shopify.customerPrivacy;
+      return !!privacy && privacy.analyticsProcessingAllowed() === true;
+    } catch (_) { return false; }
+  }
+  function safePath() {
+    var path = location.pathname;
+    if (/^\/(account|authentication|customer_authentication)/.test(path)) return '/account';
+    if (/^\/checkout/.test(path)) return '/checkout';
+    if (/^\/cart\//.test(path)) return '/cart';
+    if (/@|%40/i.test(path)) return '/';
+    return path.slice(0, 200);
   }
   function start() {
+    lastInput = tickAt = Date.now();
+    dirty = true;
     state = read();
-    if (!state || !state.id || Date.now() - state.last_input > idle) state = { id: id(), pages: [], last_input: Date.now() };
-    page = { id: id(), path: location.pathname, active_seconds: 0, events: ['page_view'] };
+    if (!state || !state.id || !Array.isArray(state.pages) || !(lastInput - state.last_input < idle)) {
+      state = { id: id(), pages: [], last_input: lastInput };
+    }
+    page = { id: id(), path: safePath(), active_seconds: 0, events: ['page_view','conversion_v1'] };
+    if (excluded()) { save(); return; }
     var marker = document.querySelector('[data-storefront-activity-tracker]');
     if (marker) page.store_handle = marker.getAttribute('data-storefront-activity-tracker');
+    if (document.getElementById('ss-guest-home')) page.events.push('guest_home');
+    var main = document.getElementById('MainContent');
+    if (main && /^product(\.|$)/.test(main.dataset.template) &&
+        main.querySelector('.product-information__grid form[data-type="add-to-cart-form"]') &&
+        !main.querySelector('.ss-demo-checkout-lock') && !document.documentElement.classList.contains('ps-is-preview')) {
+      page.events.push('product_viewed');
+    }
     state.pages.push(page);
     state.pages = state.pages.slice(-60);
-    state.last_input = Date.now();
+    state.last_input = lastInput;
     save();
+    var container = document.querySelector('[data-storefront-request-form]');
+    if (container && !container.hidden && !container.querySelector('[data-resuming]')) event('create_opened');
   }
   function sync() {
     var stored = read();
-    if (stored && stored.id === state.id) {
+    if (stored && stored.id === state.id && Array.isArray(stored.pages)) {
       var map = new Map(stored.pages.map(function(p) { return [p.id, p]; }));
       state.pages.forEach(function(p) { if (!map.has(p.id)) map.set(p.id, p); });
       map.set(page.id, page);
@@ -41,9 +69,20 @@
     save();
   }
   function event(name) {
-    if (page.events.indexOf(name) === -1) { page.events.push(name); dirty = true; sync(); }
+    if (!active || page.events.includes(name) || !allowed() || excluded()) return;
+    if (formEvents.includes(name)) {
+      var form = document.getElementById('sf-request-form');
+      var kind = form && form.dataset.signedIn === 'true' ? 'account_form' : 'preview_form';
+      if (!page.events.includes(kind)) page.events.push(kind);
+    }
+    page.events.push(name);
+    dirty = true;
+    sync();
+    // A long build can finish after the visitor has stopped interacting.
+    if (name === 'create_ready' || name === 'create_accepted' || name === 'create_failed') schedule();
   }
   function accountTime() {
+    if (!active) return;
     var now = Date.now();
     if (!document.hidden && now - lastInput < 60000) {
       page.active_seconds += Math.min(5, (now - tickAt) / 1000);
@@ -52,48 +91,96 @@
     tickAt = now;
   }
   function send(leaving) {
-    if (!allowed() || !dirty || (pending && !leaving)) return;
+    if (!active || !allowed() || !dirty || (pending && !leaving)) return;
     sync();
     var payload = { session_id: state.id, pages: state.pages, exclude: excluded(), automated: !!navigator.webdriver,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '' };
-    // The page is only an exclusion marker on an owner's remembered browser.
     if (payload.exclude) payload.pages = [];
     pending = true;
     dirty = false;
     fetch('/apps/ss/relay/activity/session', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload), keepalive: true, credentials: 'same-origin' })
+      body: JSON.stringify(payload), keepalive: true, credentials: 'same-origin', referrerPolicy: 'no-referrer' })
       .then(function(r) { if (!r.ok) dirty = true; })
       .catch(function() { dirty = true; }).finally(function() { pending = false; });
   }
-  start();
-  window.ssJourneyEvent = event;
-  (window.ssJourneyQueue || []).forEach(event);
-  window.ssJourneyQueue = [];
-  if (document.querySelector('[data-storefront-request-form]')) event('create_opened');
-  document.addEventListener('input', function(e) {
-    if (e.target.closest('#sf-request-form')) event('create_started');
-  }, { passive: true });
-  document.addEventListener('click', function(e) {
-    var link = e.target.closest('a[href]');
-    if (link && /\/account\/login|\/customer_authentication/.test(link.getAttribute('href'))) event('sign_in_clicked');
-  }, { passive: true });
-  ['pointerdown', 'keydown', 'scroll'].forEach(function(name) {
-    document.addEventListener(name, function() {
-      if (Date.now() - lastInput > idle) start();
-      lastInput = state.last_input = Date.now();
-    }, { passive: true });
-  });
   function schedule() {
     if ('requestIdleCallback' in window) requestIdleCallback(function() { send(false); }, { timeout: 1500 });
     else setTimeout(function() { send(false); }, 500);
   }
-  if (document.readyState === 'complete') schedule();
-  else window.addEventListener('load', schedule, { once: true });
-  if (!excluded()) {
-    setInterval(accountTime, 5000);
-    setInterval(function() { if (!document.hidden && Date.now() - lastInput < 60000) send(false); }, 30000);
-    window.addEventListener('pagehide', function() { accountTime(); send(true); });
-    document.addEventListener('visibilitychange', function() { if (document.hidden) send(true); tickAt = Date.now(); });
-    document.addEventListener('visitorConsentCollected', schedule);
+  function activate() {
+    if (!allowed()) {
+      if (active) {
+        active = false;
+        clearInterval(timeTimer);
+        clearInterval(sendTimer);
+        page = state = null;
+      }
+      try { localStorage.removeItem(key); } catch (_) {}
+      return;
+    }
+    if (active) return;
+    active = true;
+    start();
+    schedule();
+    if (excluded()) return;
+    timeTimer = setInterval(accountTime, 5000);
+    sendTimer = setInterval(function() { if (!document.hidden && Date.now() - lastInput < 60000) send(false); }, 30000);
   }
+
+  // The public hook accepts fixed milestone names only. Never include form
+  // fields, receipt identifiers, activation links, artwork or cart data.
+  window.ssJourneyEvent = function(name) {
+    try { if (formEvents.includes(name)) event(name); } catch (_) {}
+  };
+  // This opt-out marker also works on the standalone owner dashboard, which
+  // omits storefront scripts. It contains no session or account identifier.
+  if (window.SS_SESSION_OWNER) excluded();
+  var queued = window.ssJourneyQueue || [];
+  window.ssJourneyQueue = [];
+  document.addEventListener('visitorConsentCollected', activate);
+  document.addEventListener('shopifyCustomerPrivacyApiLoaded', activate);
+  if (allowed()) {
+    activate();
+    queued.forEach(window.ssJourneyEvent);
+  } else if (!navigator.globalPrivacyControl && navigator.doNotTrack !== '1' &&
+             window.Shopify && !Shopify.customerPrivacy && typeof Shopify.loadFeatures === 'function') {
+    try {
+      Shopify.loadFeatures([{name:'consent-tracking-api',version:'1.0'}], function(error) {
+        if (!error) activate();
+      });
+    } catch (_) {}
+  } else if (window.Shopify && Shopify.customerPrivacy) {
+    activate();
+  }
+  function beginForm(e) {
+    if (e.target.closest('#sf-request-form,[data-demo-form]')) event('create_started');
+  }
+  document.addEventListener('input', beginForm, { passive: true });
+  document.addEventListener('change', beginForm, { passive: true });
+  document.addEventListener('click', function(e) {
+    if (!active) return;
+    if (e.target.closest('button[name="checkout"]:not(:disabled),a[href="/checkout"]')) event('checkout_clicked');
+    var link = e.target.closest('a[href]');
+    if (!link || link.origin !== location.origin) return;
+    if (/\/account\/login|\/customer_authentication/.test(link.pathname)) event('sign_in_clicked');
+    if (!page.events.includes('guest_home')) return;
+    if (link.pathname === '/pages/request-storefront-form') event('build_clicked');
+    if (/^\/(collections|products)\//.test(link.pathname) && new URLSearchParams(link.search).get('view') === 'outreach') event('sample_clicked');
+  }, { passive: true });
+  document.addEventListener('cart:update', function(e) {
+    var data = e.detail && e.detail.data;
+    if (data && data.source === 'product-form-component' && !data.didError) event('cart_added');
+  });
+  ['pointerdown', 'keydown', 'scroll'].forEach(function(name) {
+    document.addEventListener(name, function() {
+      if (!active) return;
+      if (Date.now() - lastInput > idle) {
+        if (!allowed()) return;
+        start();
+      }
+      lastInput = state.last_input = Date.now();
+    }, { passive: true });
+  });
+  window.addEventListener('pagehide', function() { accountTime(); send(true); });
+  document.addEventListener('visibilitychange', function() { if (document.hidden) send(true); tickAt = Date.now(); });
 })();

@@ -20,7 +20,7 @@
       <div class="ss-public-catalog__filters" role="group" aria-label="Filter catalog">
         <button type="button" class="is-active" data-ss-filter="all">All products</button>
         <button type="button" data-ss-filter="tee">Tees</button>
-        <button type="button" data-ss-filter="hoodie">Hoodies + fleece</button>
+        <button type="button" data-ss-filter="hoodie">Hoodies + layers</button>
         <button type="button" data-ss-filter="other">Bags, hats + tanks</button>
       </div>
       <span class="ss-public-catalog__count" data-ss-count></span>
@@ -202,7 +202,7 @@
   const categoryFor = (product) => {
     const haystack = `${product.badge || ''} ${product.name || ''}`.toLowerCase();
     if (haystack.includes('tee')) return 'tee';
-    if (haystack.includes('hoodie') || haystack.includes('crewneck') || haystack.includes('sweatshirt')) return 'hoodie';
+    if (/hoodie|crewneck|sweatshirt|quarter[- ]zip|windbreaker/.test(haystack)) return 'hoodie';
     return 'other';
   };
 
@@ -217,7 +217,7 @@
       <button class="ss-public-catalog__card" type="button" data-product-id="${escapeHtml(product.id)}" aria-label="View ${escapeHtml(product.name)} details">
         <div class="ss-public-catalog__media">
           ${product.image
-            ? `<img src="${escapeHtml(product.image)}" alt="" loading="lazy" data-fallback="${escapeHtml(product.image_fallback || '')}">`
+            ? `<img src="${escapeHtml(product.style_preview || product.image)}" alt="${product.style_preview ? 'Style illustration' : ''}" loading="lazy" data-fallback="${escapeHtml(product.style_preview ? product.image : product.image_fallback || '')}">`
             : `<span class="ss-public-catalog__nophoto">${escapeHtml(product.badge || 'Photo coming soon')}</span>`}
           <span class="ss-public-catalog__badge">${escapeHtml(product.badge)}</span>
         </div>
@@ -238,6 +238,7 @@
         const next = img.getAttribute('data-fallback');
         if (next) {
           img.removeAttribute('data-fallback');
+          img.alt = '';
           img.src = next;
           return;
         }

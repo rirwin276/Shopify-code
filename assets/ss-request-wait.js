@@ -107,6 +107,7 @@
       if (state.handle !== handle || state.ready !== true || state.status !== 'active') return;
       checking = false;
       stage(3, 'Build complete', 'Your store is ready.', 'Take a look at your starter products and share your store when you’re ready.');
+      try { window.ssJourneyEvent?.('create_ready'); } catch (_) {}
       const open = find('[data-open-built-store]');
       open.href = '/collections/' + encodeURIComponent(handle);
       open.hidden = false;

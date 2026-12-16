@@ -70,6 +70,35 @@ test('youth tees use the original mockups on cards and product pages',()=>{
   assert.doesNotMatch(template,/ss-youth-photo\.js|data-ss-youth-tee|ss-youth-studio-light/);
  }
 });
+test('the lower-priced in-stock youth tee leads once, with real sizes and no back print',async()=>{
+ const front={...products[5].featured_media,id:'gildan-front'};
+ const classic={...products[5],id:'G5000B',title:'Gildan Youth Classic Tee',price:1700,
+  tags:['model--G5000B','G5000B_front','custom-build','pro-builder-g5000b','design--front-only'],
+  featured_media:front,media:[front],url:'/products/classic',
+  options_with_values:[{name:'Size',values:['S','XS','M','L','XL'].map(name=>({name}))}]};
+ const items=[...products,classic];
+ const {doc,cards,click,window}=preview(await render({items}));
+ assert.equal(cards()[0],'G5000B');
+ assert.equal(cards().length,items.length);
+ const tile=doc.querySelector('[data-page][data-product-id="G5000B"]');
+ assert.equal(tile.querySelector('.ss-title').textContent,'Youth Classic Tee');
+ assert.equal(tile.querySelector('.ss-price').textContent,'$17');
+ assert.equal(tile.querySelector('.ss-sizes').textContent,'XS–XL');
+ assert.match(tile.querySelector('.ss-img-primary').src,/gildan-front/);
+ assert.equal(tile.querySelector('.ss-img-secondary,.ss-includes-badge'),null);
+ click('youth');click('shirts');
+ assert.deepEqual(cards(),['G5000B','BC3001Y','AOP385','AOP384']);
+ click('personalized');assert.deepEqual(cards(),['AOP385']);
+ window.close();
+ for(const change of [{price:2300},{available:false}]){
+  const other=preview(await render({items:[{...classic,...change},...products]}));
+  assert.equal(other.cards()[0],'BC3001Y');
+  other.window.close();
+ }
+ const custom=preview(await render({items,sort:'manual'}));
+ assert.deepEqual(custom.cards(),items.map(p=>p.id));
+ custom.window.close();
+});
 test('Clearwater tour tri-blend first row and youth hoodie fallback',async()=>{
  const items=products.slice(1);
  assert.deepEqual(preview(await render({items,suffix:'outreach'})).cards().slice(0,4),['BC3001Y','CC1467Y','BC3413','CC1717']);

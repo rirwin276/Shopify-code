@@ -98,6 +98,7 @@
           assign ss_kind = ss_store.type_of_store.value | downcase
           assign ss_curate = false
           assign ss_kids = nil
+          assign ss_kids_price = nil
           assign ss_hero = nil
           assign ss_warm = nil
           assign ss_basic = nil
@@ -116,8 +117,11 @@
               unless candidate.available
                 continue
               endunless
-              if candidate.tags contains 'model--BC3001Y'
-                assign ss_kids = ss_kids | default: candidate.id
+              if candidate.tags contains 'model--BC3001Y' or candidate.tags contains 'model--G5000B'
+                if ss_kids_price == nil or candidate.price < ss_kids_price
+                  assign ss_kids = candidate.id
+                  assign ss_kids_price = candidate.price
+                endif
               elsif candidate.tags contains 'model--AOP388'
                 assign ss_hero = ss_hero | default: candidate.id
               elsif candidate.tags contains 'model--CC1467Y'
