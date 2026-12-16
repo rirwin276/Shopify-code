@@ -228,6 +228,9 @@
       assign ss_return_label = collection.title
     endif
   %}
+  {% if product.tags contains 'model--BC3001Y' %}
+    <script src="{{ 'ss-youth-photo.js' | asset_url }}" defer></script>
+  {% endif %}
   <script src="{{ 'ss-product-fit.js' | asset_url }}" defer></script>
   <nav class="ss-backbar ss-pdp-nav" aria-label="Store navigation">
     <a class="ss-backbtn ss-backbtn--ghost" href="{{ ss_return_url | escape }}">

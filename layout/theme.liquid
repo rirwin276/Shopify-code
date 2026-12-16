@@ -284,10 +284,6 @@
       <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
     {% endif %}
 
-    {% if request.page_type == 'product' or request.page_type == 'collection' %}
-      <script src="{{ 'ss-youth-photo.js' | asset_url }}" defer></script>
-    {% endif %}
-
     {%- comment -%} SS mobile dashboard onboarding scroll hotfix {%- endcomment -%}
     <style>
       @media (max-width: 760px) {

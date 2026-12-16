@@ -13,7 +13,7 @@ function extract(name) {
 }
 const calls=[];
 const ctx={font:'',measureText(text){const size=parseFloat(this.font.match(/([\d.]+)px/)[1]);return {width:text.length*size*.6,actualBoundingBoxLeft:size*.1,actualBoundingBoxRight:text.length*size*.6+size*.1,actualBoundingBoxAscent:size*.75,actualBoundingBoxDescent:size*.1};},strokeText(...args){calls.push({kind:'stroke',args,width:this.lineWidth,color:this.strokeStyle});},fillText(...args){calls.push({kind:'fill',args});}};
-const scope={ctx,fontStyle:'normal',inkFit:false,fontWeight:400,fontFamily:'Test',outlineHex:'#1e2a4a',outlineRatio:.035};
+const scope={ctx,fontStyle:'normal',inkFit:false,fontWeight:400,fontFamily:'Test',colorHex:'#141414',outlineHex:'#1e2a4a',outlineRatio:.035};
 vm.createContext(scope);
 vm.runInContext(['setFont','outlineRadius','fitSize','paintOutlined'].map(extract).join('\n'),scope);
 const size=scope.fitSize('MONTGOMERY',100,35,4);
