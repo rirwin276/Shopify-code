@@ -13,8 +13,8 @@ const handles=reel.match(/assign examples = '([^']+)'/)[1].split(',');
 const script=read('assets/ss-showcase.js');
 async function setup({reduced=false,absent=-1,bad='',back=true}={}){
  const all_products=Object.fromEntries(handles.map((h,i)=>[h,{tags:[i===absent?'another-store':'clearwater-sharks-3978'],featured_image:'/f'+i+'.jpg',images:[
-  {src:'/f'+i+'.jpg',alt:'Hoodie, front view'},
-  {src:'/m'+i+'.jpg',alt:'Hoodie on a model, back view'},
+  {src:'/f'+i+'.jpg',alt:i===3?'Youth Team Tee':'Hoodie, front view'},
+  {src:'/m'+i+'.jpg',alt:i===3?'Youth Team Tee':'Hoodie on a model, back view'},
   {src:'/mf'+i+'.jpg',alt:'Hoodie on a model, front view'},
   ...(back?[{src:'/b'+i+'.jpg',alt:'Hoodie, back view'}]:[])
  ],price:[4900,2800,4600,2000,2900,3900][i],url:'/products/'+h}]));
@@ -83,7 +83,10 @@ const active='.cw-slide[data-pos="center"]',next='[data-move="1"]',prev='[data-m
  t.observer([{isIntersecting:false}]);await tick(6000);A.equal(slot(),2);t.observer([{isIntersecting:true}]);await tick(5600);A.equal(slot(),0);
  event($('.cw-reel'),'pointerenter',{pointerType:'mouse'});await tick(10000);A.equal(slot(),0);
  event($('.cw-reel'),'pointerleave',{});await tick(5600);A.equal(slot(),1);
- click('.cw-grid .product');A.ok($('#view').open);A.match($('#view .desc a').href,/bella-canvas-youth-staple-tee-15\?sh=clearwater-sharks-3978&view=outreach/);click('.close');
+ click('.cw-grid .product');A.ok($('#view').open);
+ A.equal($('#view .cw-views button').ariaLabel,'Youth Team Tee, photo 1 of 4');
+ A.equal(new Set(all('#view .cw-views button').map(b=>b.ariaLabel)).size,4);
+ A.match($('#view .desc a').href,/bella-canvas-youth-staple-tee-15\?sh=clearwater-sharks-3978&view=outreach/);click('.close');
  click('.cw-grid .product:nth-child(2)');
  A.equal(all('#view .cw-views button').length,4);
  A.equal($('#view .enlarge img').getAttribute('src'),'/f0.jpg');
