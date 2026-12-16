@@ -6,7 +6,7 @@
   - V12: Mobile-first single-dashboard redesign with tab navigation.
     Single card with tabs (Products | Add Products | Members | Settings | Danger).
     Product thumbnails (52×52px) pulled from featured_image / image / images[0].src
-    with 🖼️ placeholder. Products lazy-load when tab is clicked.
+    with  placeholder. Products lazy-load when tab is clicked.
   - V11: Route all calls to Railway (remove Mechanic URL). Remove credentials:include from fetches.
   - Platform access: exact super-admin tag.
   - QR code, public toggle, invite/remove members.
@@ -299,16 +299,13 @@
     </div>
 
     <div class="ap-hero-info">
-      <div class="ap-hero-badge">
-        <span class="dot"></span>
-        {% if is_prospect_demo_candidate %}Admin preview{% elsif is_super_admin %}Founder workspace{% else %}Store workspace{% endif %}
-      </div>
-      <h1>{{ store_name | capitalize }}</h1>
-      <p class="ap-hero-description">Your store, thoughtfully managed.</p>
+      <h1>{{ store_name | escape }}</h1>
       <div class="ap-hero-meta" aria-label="Store details">
-        <span class="ap-hero-pill">{{ shop_handle }}</span>
-        <span class="ap-hero-pill ap-hero-pill--status">{{ ap_store_status | capitalize }}</span>
-        <span class="ap-hero-pill">Member Storefront</span>
+        {% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %}
+          <span class="ap-hero-badge">Admin preview</span>
+        {% else %}
+          <span class="ap-hero-pill ap-hero-pill--status" data-state="{{ ap_store_status | escape }}">{{ ap_store_status | capitalize }}</span>
+        {% endif %}
       </div>
     </div>
 
@@ -326,8 +323,8 @@
           <span class="ap-smart-tooltip-arrow" aria-hidden="true"></span>
         </span>
       </span>
-      <a href="{{ ap_live_store_url }}" class="ap-btn ap-btn--glass">Shop Store ↗</a>
-      <a href="{{ dashboard_url }}" class="ap-btn ap-btn--glass">← Dashboard</a>
+      <a href="{{ ap_live_store_url }}" class="ap-btn ap-btn--glass">View store ↗</a>
+      <a href="{{ dashboard_url }}" class="ap-btn ap-btn--glass">Dashboard</a>
 
       <!-- FUNDRAISING ZONE — last action in the hero button stack -->
       <div class="ap-fr-zone" id="apFrZone">
@@ -701,18 +698,13 @@
     </div>
   </div>
 
-  <button type="button" class="ss-welcome-entry" data-ss-welcome-open>
-    <span><strong>A welcome from Ryan</strong><span>A quick hello from the people behind your store.</span></span>
-    <span class="ss-welcome-entry-link">Read welcome →</span>
-  </button>
 
   <!-- MAIN DASHBOARD CARD WITH TABS -->
   <div class="ap-main-card">
 
     <!-- MAIN PANEL TABS -->
     <div class="ap-main-tabs-wrap">
-      <span class="ap-nav-caption">MANAGE YOUR STORE</span>
-      <div class="ap-main-tabs" role="tablist">{% if is_booth_guest %}
+      <div class="ap-main-tabs" role="tablist" aria-label="Manage store">{% if is_booth_guest %}
         <button class="ap-main-tab-btn active" id="apTabBtnProducts" data-main-tab="apPanelProducts" role="tab" aria-selected="true" aria-controls="apPanelProducts"><span class="ap-tab-icon">📦</span><span class="ap-tab-label">Products</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnAddProducts" data-main-tab="apPanelAddProducts" role="tab" aria-selected="false" aria-controls="apPanelAddProducts"><span class="ap-tab-icon">✨</span><span class="ap-tab-label">Add Products</span></button>
         <button class="ap-main-tab-btn" id="apTabBtnMessages" data-main-tab="apPanelMessages" role="tab" aria-selected="false" aria-controls="apPanelMessages"><span class="ap-tab-icon" aria-hidden="true">✉</span><span class="ap-tab-label">Messages</span></button>
@@ -722,7 +714,7 @@
       {% else %}
 <button class="ap-main-tab-btn active" id="apTabBtnProducts" data-main-tab="apPanelProducts" role="tab" aria-selected="true" aria-controls="apPanelProducts"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg></span><span class="ap-tab-label">Products</span></button>
 <button class="ap-main-tab-btn" id="apTabBtnAddProducts" data-main-tab="apPanelAddProducts" role="tab" aria-selected="false" aria-controls="apPanelAddProducts"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span class="ap-tab-label">Add Products</span></button>
-<button type="button" class="ap-main-tab-btn" id="apTabBtnAppearance" data-main-tab="apPanelAppearance" role="tab" aria-selected="false" aria-controls="apPanelAppearance"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7c-.7-.5-.8-1.8.5-1.8H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><circle cx="7.8" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="15.5" cy="8" r=".8"/></svg></span><span class="ap-tab-label">Store Appearance</span></button>
+<button type="button" class="ap-main-tab-btn" id="apTabBtnAppearance" data-main-tab="apPanelAppearance" role="tab" aria-selected="false" aria-controls="apPanelAppearance"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7c-.7-.5-.8-1.8.5-1.8H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><circle cx="7.8" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="15.5" cy="8" r=".8"/></svg></span><span class="ap-tab-label"><span class="ap-desktop-word">Store </span>Appearance</span></button>
 <button class="ap-main-tab-btn" id="apTabBtnMembers" data-main-tab="apPanelMembers" role="tab" aria-selected="false" aria-controls="apPanelMembers"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m0 2a5 5 0 0 1 4 5v2"/></svg></span><span class="ap-tab-label">Members</span></button>
 <button class="ap-main-tab-btn" id="apTabBtnMessages" data-main-tab="apPanelMessages" role="tab" aria-selected="false" aria-controls="apPanelMessages"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span class="ap-tab-label">Messages</span></button>
 <button class="ap-main-tab-btn" id="apTabBtnSettings" data-main-tab="apPanelSettings" role="tab" aria-selected="false" aria-controls="apPanelSettings"><span class="ap-tab-icon"><svg class="ap-v3-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2.1 2.1m9.8 9.8L19 19M5 19l2.1-2.1m9.8-9.8L19 5"/><circle cx="12" cy="12" r="8"/></svg></span><span class="ap-tab-label">Settings</span></button>
@@ -730,8 +722,10 @@
     </div>
 
     <div id="apPanelMessages" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMessages">
-      <div class="ap-panel-head"><div><span class="ap-panel-kicker">A real person, here to help</span><h2>Messages with Stella &amp; Sage</h2></div></div>
-      {% unless is_outreach_demo %}{% render 'ss-store-welcome', is_demo: is_prospect_demo_candidate %}{% endunless %}
+      <div class="ap-panel-head"><div><h2>Messages</h2></div></div>
+      {% unless is_outreach_demo %}
+        {% render 'ss-store-welcome', is_demo: is_prospect_demo_candidate %}
+      {% endunless %}
       {%- if is_prospect_demo_candidate -%}
         <p class="ss-welcome-claim-note">You can explore your demo at your own pace. Claim your store when you’re ready to keep it and send us a message.</p>
       {%- else -%}
@@ -744,18 +738,15 @@
 
       <div class="ap-panel-head ap-panel-head--products">
         <div>
-          <span class="ap-panel-kicker">Your collection</span>
-          <h2>Products</h2>
-          <p>A clear view of your gear. Edit a design, choose what’s visible, or pin your favorites.</p>
+          <h2>Products <span class="ap-product-count" id="apAllProductCount"></span></h2>
         </div>
         <div class="ap-panel-head-right">
-          <span class="ap-product-count" id="apAllProductCount">0</span>
           <button class="ap-btn ap-btn--primary" type="button" data-ap-open-tab="apTabBtnAddProducts">+ Add product</button>
         </div>
       </div>
 
       <div class="ap-product-toolbar">
-        <label class="ap-product-search" for="apProductSearch"><span>Find a product</span><input id="apProductSearch" type="search" placeholder="Search your products…" autocomplete="off"></label>
+        <label class="ap-product-search" for="apProductSearch"><span class="ap-visually-hidden">Find a product</span><input id="apProductSearch" type="search" placeholder="Search products" autocomplete="off"></label>
         <div class="ap-product-filters" role="group" aria-label="Filter products">
           <button type="button" data-ap-filter="all" aria-pressed="true">All</button>
           <button type="button" data-ap-filter="live" aria-pressed="false">Live</button>
@@ -763,8 +754,8 @@
           <button type="button" data-ap-filter="pinned" aria-pressed="false">Pinned</button>
         </div>
       </div>
-      <div class="ap-product-results" id="apProductResults" role="status" aria-live="polite"></div>
-      <div class="ap-filter-empty" id="apFilterEmpty" hidden>No matching products. Try another name or filter.</div>
+      <div class="ap-product-results ap-visually-hidden" id="apProductResults" role="status" aria-live="polite"></div>
+      <div class="ap-filter-empty" id="apFilterEmpty" hidden>No matching products. <button type="button" data-ap-clear-products>Clear filters</button></div>
       <div id="apProductsSpinner" class="ap-products-spinner" style="display:none;">⏳ Loading products…</div>
       <div id="apProductsEmpty" class="ap-products-empty" style="display:none;">No products found for this store.</div>
 
@@ -772,34 +763,32 @@
         <div id="apProductsAllContainer" class="ap-product-list"></div>
       </div>
 
-      <div id="apStatusProducts" class="ap-status"></div>
+      <div id="apStatusProducts" class="ap-status" role="status"></div>
     </div><!-- /apPanelProducts -->
 
     <!-- ADD PRODUCTS PANEL -->
     <div id="apPanelAddProducts" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnAddProducts">
-      <div class="ap-panel-head">
-        <div>
-          <span class="ap-panel-kicker">Build more</span>
-          <h2>Add Products</h2>
-          <p>Choose your next piece. Preview the details and pricing, then make it your own.</p>
+      <h2 class="ap-visually-hidden">Add Products</h2>
+      <div class="ap-catalog-tools">
+        {% unless is_outreach_demo %}{% render 'admin-printing-guide' %}{% endunless %}
+        {% unless is_booth_guest %}
+        <div id="apCatalogFilters">
+          <label class="ap-product-search" for="apBuilderSearch">
+            <span class="ap-visually-hidden">Search catalog</span>
+            <input type="search" id="apBuilderSearch" class="ss-builder-search" placeholder="Search catalog" autocomplete="off" aria-controls="apCustomBuildersContainer">
+          </label>
+          <select id="apCatalogCategory" aria-label="Product category" aria-controls="apCustomBuildersContainer"><option value="all">All gear</option></select>
         </div>
+        {% endunless %}
       </div>
-
-      {% unless is_outreach_demo %}{% render 'admin-printing-guide' %}{% endunless %}
-
+      <span class="ap-visually-hidden" role="status" id="apBuilderProductCount"></span>
       {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, is_admin_for_shop: is_admin_for_shop, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo, quick_creator: quick_creator %}
 
       <section class="ap-product-box ap-product-box--builder">
-        <div class="ap-product-box-head">
-          <div>
-            <h3 class="ap-product-box-title">The product studio</h3>
-            <p class="ap-product-box-sub">Choose a style → add your artwork → publish to your store.</p>
-          </div>
-          <span class="ap-product-count" id="apBuilderProductCount">0</span>
-        </div>
-        <div id="apCustomBuildersEmpty" class="ap-product-section-empty">Builders are loading. If nothing appears, refresh the page.</div>
+        <div id="apCustomBuildersEmpty" class="ap-product-section-empty" role="status">Loading products…</div>
         <div id="apCustomBuildersSection" class="ap-custom-builders-section" style="display:none;">
           <div id="apCustomBuildersContainer" class="ap-product-list ap-product-list--builders"></div>
+          <div class="ap-filter-empty" id="apCatalogEmpty" hidden>No matching products. <button type="button" id="apCatalogReset">Clear filters</button></div>
         </div>
       </section>
 
@@ -814,25 +803,17 @@
 
     {% unless is_booth_guest %}
     <div id="apPanelAppearance" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnAppearance">
-      <div class="ap-panel-head"><div><span class="ap-panel-kicker">Your brand</span><h2>Store Appearance</h2><p>Customize your storefront without rebuilding products.</p></div></div>
+      <h2 class="ap-visually-hidden">Store Appearance</h2>
       {% render 'ss-appearance-v3', shop_handle: shop_handle, shop_meta: shop_meta, store_name: store_name, logo_src: ap_shop_logo_src, store_url: ap_live_store_url, is_outreach: is_outreach_demo, is_prospect: is_prospect_demo_candidate %}
     </div>
     {% endunless %}
 
     <!-- MEMBERS PANEL -->
     <div id="apPanelMembers" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMembers">
-      <div class="ap-panel-head">
-        <div>
-          <span class="ap-panel-kicker">Community</span>
-          <h2>Members</h2>
-          <p>Add shoppers or admins. Members can buy from the store; admins can help manage it.</p>
-        </div>
-      </div>
-
-
+      {% if is_booth_guest %}<h2>Members</h2>{% endif %}
       {% unless is_booth_guest %}
       <section class="ss-community" data-ss-community-admin aria-label="Your store community">
-        <div class="ss-community-head"><div><h3>Your community</h3><p>Manage the people who shop here, not their orders or spending.</p></div><button type="button" class="ap-btn ap-btn--primary ap-btn--sm" data-community-invite>+ Invite</button></div>
+        <div class="ss-community-head"><div><h2>Members</h2><p>Members can shop. Admins can also manage this store.</p></div><button type="button" class="ap-btn ap-btn--primary ap-btn--sm" data-community-invite>+ Invite</button></div>
         <div class="ss-community-stats"><div><small>Community members</small><strong data-community-total>—</strong></div><div><small>Store admins</small><strong data-community-admins>—</strong></div></div>
         <label class="ap-label" for="ssCommunitySearch">Search members</label><input class="ss-community-search" id="ssCommunitySearch" data-community-search type="search" placeholder="Name or email" autocomplete="off">
         <p class="ss-community-status" data-community-status role="status" aria-live="polite">Open Members to load your community.</p>
@@ -884,43 +865,69 @@
         <button class="ap-fr-active-edit" id="apFrEditFromSettings">Edit / End →</button>
       </div>
 
-      <div class="ap-panel-head" style="margin-top:0;">
-        <div>
-          <span class="ap-panel-kicker">Store identity</span>
-          <h2>Settings</h2>
-          <p>Update the storefront name or main logo. Logo changes rebuild the store.</p>
+      <h2 class="ap-settings-heading">Store settings</h2>
+      <div class="ap-identity">
+        <div class="ap-form-group ap-identity-row">
+          <div class="ap-identity-copy">
+            <label for="apSettingsName" class="ap-row-title">Store name</label>
+            <p class="ap-helper">Your store link stays the same.</p><button type="button" class="ap-text-link" id="apResetName" hidden>Discard name change</button>
+          </div>
+          <div class="ap-name-controls">
+            <input id="apSettingsName" class="ap-input" type="text" value="{{ store_name | escape }}" placeholder="Store name" autocomplete="off" required>
+            <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary" type="button" disabled>Save name</button>
+          </div>
         </div>
-      </div>
-
-      <!-- Store display name -->
-      <div class="ap-form-group">
-        <label class="ap-label" for="apSettingsName">Store Display Name</label>
-        <input id="apSettingsName" class="ap-input" type="text" value="{{ store_name | escape }}" placeholder="Store name" />
-        <p class="ap-helper">Renames the store on the dashboard and storefront. No rebuild needed.</p>
-      </div>
-
-      <!-- Logo section -->
-      <div class="ap-form-group">
-        <label class="ap-label">Main Logo / Primary Image</label>
-        <div id="apSettingsLogoPreview" style="margin-bottom:12px;">
-          {% if ap_shop_logo_src != '' %}
-            <img src="{{ ap_shop_logo_src }}" alt="Current logo" style="max-width:120px;max-height:80px;border-radius:8px;border:1px solid var(--ap-border);padding:4px;background:#fff;display:block;object-fit:contain;" />
-          {% else %}
-            <div style="width:120px;height:80px;background:#f1f5f9;border-radius:8px;border:1px solid var(--ap-border);display:flex;align-items:center;justify-content:center;font-size:28px;">🖼️</div>
-          {% endif %}
+        <div class="ap-form-group ap-identity-row">
+          <div class="ap-identity-copy">
+            <h3 class="ap-row-title">Store logo</h3>
+            <p class="ap-helper">Keep your products or replace them with a fresh starter collection.</p>
+          </div>
+          <div class="ap-logo-controls">
+            <div id="apSettingsLogoPreview">
+              {% if ap_shop_logo_src != '' %}
+                <img src="{{ ap_shop_logo_src | escape }}" alt="Current store logo">
+              {% else %}
+                <span>No logo</span>
+              {% endif %}
+            </div>
+            <button id="apBtnChangeLogo" class="ap-btn ap-btn--outline" type="button">Change logo</button>
+          </div>
+          <div id="apLogoDraft" hidden>
+            <div class="ap-logo-draft-head">
+              <img id="apLogoDraftPreview" alt="New logo">
+              <div><h3 class="ap-row-title">New logo</h3><p class="ap-helper" id="apSettingsLogoStatus" role="status"></p></div>
+              <button type="button" class="ap-text-link" id="apCancelLogo">Discard</button>
+            </div>
+            <fieldset id="apSettingsLogoMode" class="ap-settings-choices">
+              <legend class="ap-visually-hidden">Where should the new logo appear?</legend>
+              <label class="ap-settings-choice">
+                <input type="radio" name="apLogoMode" value="storefront_only" checked>
+                <span><strong>Storefront only</strong><small>Keep every existing product and design. New designs will start with this logo.</small></span>
+              </label>
+              <label class="ap-settings-choice ap-settings-choice--danger">
+                <input type="radio" name="apLogoMode" value="rebuild">
+                <span><strong>Replace all products</strong><small>Permanently delete all products, including custom, hidden and pinned items. Build a new starter collection with this logo.</small></span>
+              </label>
+              <div id="apSettingsRebuildWarning" class="ap-settings-confirm" hidden>
+                <p><strong>This cannot be undone.</strong> Your members and store link stay the same.</p>
+                <label for="apConfirmRebuild">Type <strong>{{ store_name | escape }}</strong> to confirm.</label>
+                <input id="apConfirmRebuild" class="ap-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
+              </div>
+            </fieldset>
+            <button id="apApplyLogo" class="ap-btn ap-btn--primary" type="button" disabled>Update storefront logo</button>
+          </div>
         </div>
-        <div id="apSettingsLogoStatus" style="font-size:12px;color:var(--ap-gray);margin-bottom:8px;min-height:16px;"></div>
-        <button id="apBtnChangeLogo" class="ap-btn ap-btn--outline ap-btn--sm" type="button">🖼️ Change Logo</button>
-        <p class="ap-helper">Changing the logo rebuilds the full product set with the new artwork (~5–10 min).</p>
+        {% if is_admin_for_shop or is_super_admin %}
+          {% unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate %}
+            <div class="ap-form-group ap-identity-row ap-settings-library">
+              <div class="ap-identity-copy"><h3 class="ap-row-title">Image library</h3><p class="ap-helper">Manage artwork shared by Pro Builder and All-over Print.</p></div>
+              <button id="apBtnOpenLibrary" type="button" class="ap-btn ap-btn--outline">Open library</button>
+            </div>
+          {% endunless %}
+        {% endif %}
       </div>
-
-      <!-- Rebuild warning -->
-      <div id="apSettingsRebuildWarning" style="display:none;margin-bottom:16px;padding:12px 14px;background:#fef9c3;border:1px solid #fde047;border-radius:10px;font-size:13px;color:#713f12;font-weight:600;">
-        ⚠️ Logo changed. Saving will rebuild the current products with the new settings. This usually takes 5–10 minutes.
-      </div>
-
-      <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary ap-btn-full">Save & Apply Settings</button>
-      <div id="apStatusSettings" class="ap-status"></div>
+      <div id="apStatusSettings" class="ap-status" role="status" aria-live="polite"></div>
+      <button id="apCheckUpdate" class="ap-text-link" type="button" hidden>Check update</button>
       {%- if is_admin_for_shop or is_super_admin -%}
         {%- unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate -%}
           {%- if prospect_owner != 'unclaimed' or quick_creator == 'yes' -%}
@@ -928,7 +935,7 @@
             <label for="apHideQuickBuild"><input id="apHideQuickBuild" type="checkbox"
               {% if collections[shop_handle].metafields.stella_sage.hide_quick_build.value == true %}checked{% endif %}>
               Stop showing Quick Build on this storefront</label>
-            <p class="ap-helper">Applies to all store admins. Quick Build stays available in Add Products. This saves automatically.</p>
+            <p class="ap-helper">Saves automatically for all admins. Quick Build stays in Add Products.</p>
             <div role="status" data-qb-result></div>
           </div>
           {%- endif -%}
@@ -944,18 +951,11 @@
     <!-- DANGER PANEL -->
     <div id="apPanelDanger" class="{% if is_booth_guest %}ap-main-panel{% else %}ap-v3-danger-panel{% endif %}"{% if is_booth_guest %} role="tabpanel" aria-labelledby="apTabBtnDanger"{% endif %}>
 
-      <div class="ap-panel-head ap-panel-head--danger">
-        <div>
-          <span class="ap-panel-kicker">Store lifecycle</span>
-          <h2>Store controls</h2>
-          <p>Pause an inactive store or permanently remove it. Review these actions carefully before continuing.</p>
-        </div>
-      </div>
+      {% if is_booth_guest %}<h2>Store controls</h2>{% endif %}
 
       <!-- Sleep Mode Card -->
       <div class="ap-card" style="margin-bottom:20px;border-color:rgba(239,68,68,0.2);background:#fff5f5;">
         <div class="ap-card-head">
-          <div class="ap-card-icon ap-card-icon--red">💤</div>
           <h3>Sleep Mode</h3>
           <p>Hides this store by deleting live products while keeping the store record ready to wake up later.</p>
         </div>
@@ -972,8 +972,7 @@
       <!-- Danger Zone (Nuke) Card -->
       <div class="ap-danger-card">
         <div class="ap-card-head">
-          <div class="ap-card-icon ap-card-icon--red">💣</div>
-          <h3 style="color:#dc2626;">Danger Zone — Nuke Store</h3>
+          <h3 style="color:#dc2626;">Delete store</h3>
           <p>Permanently deletes the store record, products, collection, member access, and settings. <strong>This cannot be undone.</strong></p>
         </div>
         <button id="apNukeBtn" class="ap-btn ap-btn--nuke">Permanently Delete Store</button>
@@ -1017,7 +1016,7 @@
       </div>
       <iframe id="apEditorIframe"
               class="ap-editor-iframe"
-              title="BC3413 Placement Editor"
+              title="Product editor"
               allow="clipboard-write"></iframe>
     </div>
   </div>
@@ -1028,10 +1027,9 @@
       <div class="ap-rebuild-icon">🔨</div>
       <h2 class="ap-rebuild-title" id="apRebuildTitle">Rebuilding Your Store</h2>
       <p class="ap-rebuild-body">
-        We're applying your changes and rebuilding all of your store's products.
-        This process takes about <strong>15–20 minutes</strong> to complete.
-        When it's done, everything will be right back where you left it —
-        all your products, members, and settings fully intact.
+        Your old catalog is being replaced with a fresh starter collection using the new logo.
+        This can take several minutes. Your store membership and handle stay the same.
+        You can follow the build from your dashboard.
       </p>
       <p class="ap-rebuild-sub">Taking you back to your dashboard in a moment…</p>
       <div class="ap-rebuild-bar"><div class="ap-rebuild-bar-fill"></div></div>

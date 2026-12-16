@@ -3,21 +3,22 @@
   'use strict';
   var entry = document.querySelector('[data-ss-welcome-open]');
   var tab = document.getElementById('apTabBtnMessages');
-  if (!entry || !tab) return;
+  if (!tab) return;
   var cfg = window.SSAP || {};
   // Keep the same welcome state through demo -> claim on this device.
   var key = 'ss-store-welcome-v1:' + (cfg.shopHandle || cfg.collectionHandle || '');
   try {
-    entry.hidden = localStorage.getItem(key) === 'read';
+    var alreadyRead = localStorage.getItem(key) === 'read';
+    if (entry) entry.hidden = alreadyRead;
     var savedNote = document.querySelector('.ss-store-welcome');
-    if (entry.hidden && savedNote) savedNote.open = false;
+    if (alreadyRead && savedNote) savedNote.open = false;
   } catch (_) {}
   function read() {
-    entry.hidden = true;
+    if (entry) entry.hidden = true;
     try { localStorage.setItem(key, 'read'); } catch (_) {}
   }
   tab.addEventListener('click', read);
-  entry.addEventListener('click', function () {
+  if (entry) entry.addEventListener('click', function () {
     tab.click();
     var panel = document.getElementById('apPanelMessages');
     if (panel) {

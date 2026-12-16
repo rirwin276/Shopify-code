@@ -245,12 +245,14 @@
     finally{port.close();}
   });
 
+  var apReturnFocus;
   function apOpenEditorModal(url) {
     if (!apEditorOverlay || !apEditorIframe) {
       // Modal DOM missing — fall back to new tab so the user isn't stuck
       window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
+    if (!apEditorOverlay.classList.contains('open')) apReturnFocus = document.activeElement;
     _apEditorLaunchUrl = url;
     _apEditorOpenId = Date.now().toString(36) + '-' + (++_apEditorSequence);
     try {
@@ -264,7 +266,14 @@
     clearTimeout(_apEditorSlowTimer);
     if (_apEditorKeydown) document.removeEventListener('keydown', _apEditorKeydown);
     apEnsureEditorLoading();
-    apEditorLoading.querySelector('span').textContent = 'Loading artwork and restoring your design…';
+    var library = editorUrl && editorUrl.pathname.endsWith('/relay/library/art-picker');
+    var logo = editorUrl && editorUrl.searchParams.get('slot') === 'settings-logo';
+    var title = library ? 'Image library' : logo ? 'Change store logo' : 'Product editor';
+    document.getElementById('apEditorTitle').textContent = title;
+    apEditorIframe.title = title;
+    apEditorOverlay.classList.toggle('ap-identity-modal', !!(library || logo));
+    apEditorLoading.querySelector('strong').textContent = title;
+    apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : 'Loading artwork and restoring your design…';
     apEditorLoading.querySelector('button').hidden = true;
     apEditorOverlay.classList.add('ap-editor-loading');
     apEditorIframe.setAttribute('inert', '');
@@ -293,6 +302,8 @@
     document.body.classList.remove('ap-editor-open');
     // Clear iframe so the editor stops running (and next open starts fresh)
     apEditorIframe.src = 'about:blank';
+    if (apReturnFocus && apReturnFocus.isConnected) apReturnFocus.focus({preventScroll:true});
+    apReturnFocus = null;
     if (_apEditorKeydown) {
       document.removeEventListener('keydown', _apEditorKeydown);
       _apEditorKeydown = null;
@@ -350,8 +361,12 @@
           apShowRebuildingToast();
         }
       }
+    } else if (data.type === 'close-art-library' && _apEditorOpenId && e.origin === location.origin &&
+               e.source === apEditorIframe.contentWindow && new URL(apEditorIframe.src).pathname.endsWith('/relay/library/art-picker')) {
+      apCloseEditorModal();
     } else if (data.type === 'studio-uploader:done' && data.slot === 'settings-logo' && data.session_id) {
-      if (typeof window.apSettingsHandleLogoDone === 'function') {
+      if (_apEditorOpenId && e.source === apEditorIframe.contentWindow && e.origin === _apEditorSrcOrigin &&
+          new URL(apEditorIframe.src).searchParams.get('slot') === 'settings-logo' && typeof window.apSettingsHandleLogoDone === 'function') {
         window.apSettingsHandleLogoDone(data);
       }
     }
@@ -913,17 +928,10 @@
     return false;
   }
 
-  function apRefreshProductEmptyStates(mainCount, customCount, builderCount){
-    mainCount = mainCount || 0;
-    customCount = customCount || 0;
-    builderCount = builderCount || 0;
-    var storeCount = mainCount + customCount; // products live in the store (one list)
-    var apBuilderProductCount = document.getElementById('apBuilderProductCount');
-    var apCustomBuildersEmpty = document.getElementById('apCustomBuildersEmpty');
+  // The catalog owns its loading state, results and filters independently.
+  function apRefreshProductEmptyStates(mainCount, customCount){
+    var storeCount = mainCount + customCount;
     if(apAllProductCount) apAllProductCount.textContent = String(storeCount);
-    if(apBuilderProductCount) apBuilderProductCount.textContent = String(builderCount);
-    if(apCustomBuildersSection) apCustomBuildersSection.style.display = builderCount ? 'block' : 'none';
-    if(apCustomBuildersEmpty) apCustomBuildersEmpty.style.display = builderCount ? 'none' : 'block';
     if(apProductsEmpty) apProductsEmpty.style.display = storeCount ? 'none' : 'block';
   }
 
@@ -953,10 +961,8 @@
 
   function apRenderProducts(products){
     if(apProductsAllContainer) apProductsAllContainer.innerHTML = '';
-    if(apCustomBuildersContainer && !SSAP.isOutreachDemo) apCustomBuildersContainer.innerHTML = '';
     var apMainCount = 0;
     var apCustomCount = 0;
-    var apBuilderCount = 0;
     // Collect into two buckets so custom/pro products render first in the
     // single unified list (no visible section split — just ordering).
     var pinnedRows = [];
@@ -1567,6 +1573,33 @@
       row.appendChild(badgesEl);
       row.appendChild(imgEl);
       row.appendChild(titleEl);
+      if (!SSAP.isOutreachDemo && !SSAP.isProspectDemo && !SSAP.isBoothDemo && actionsEl.querySelector('.ap-edit-placement-btn')) {
+        // Keep the original controls and their event handlers for every product type.
+        actionsEl.classList.add('ap-has-more');
+        actionsEl.querySelectorAll('.ap-edit-placement-btn').forEach(function (button) {
+          if (!button.disabled && !button.classList.contains('ap-edit-placement-btn--disabled')) button.textContent = 'Edit product';
+        });
+        var more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'ap-more-actions';
+        more.textContent = '•••';
+        more.title = 'More actions';
+        more.setAttribute('aria-label', 'More actions for ' + titleEl.textContent);
+        more.setAttribute('aria-expanded', 'false');
+        var secondary = document.createElement('div');
+        secondary.className = 'ap-product-actions';
+        secondary.hidden = true;
+        secondary.append(pinBtn, toggleBtn, deleteBtn);
+        actionsEl.append(more, secondary);
+        function expand(open) {
+          secondary.hidden = !open;
+          more.setAttribute('aria-expanded', String(open));
+        }
+        more.addEventListener('click', function () { expand(secondary.hidden); });
+        actionsEl.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && !secondary.hidden) { expand(false); more.focus(); }
+        });
+      }
       row.appendChild(actionsEl);
 
       toggleBtn.addEventListener('click', function(){
@@ -1601,17 +1634,7 @@
       mainRows.forEach(function(r){ apProductsAllContainer.appendChild(r); });
     }
 
-    // ── Add Products catalog cards ──────────────────────────────────────────
-    // The pro-builder catalog cards are rendered by the standalone asset
-    // assets/ss-admin-pro-builder-cards.js (catalog grid + product detail
-    // modal). That asset owns #apCustomBuildersContainer, sets the
-    // #apBuilderProductCount badge, and shows #apCustomBuildersSection.
-    // We report a non-zero builder count here so apRefreshProductEmptyStates
-    // keeps that section visible; the asset overwrites the exact count text
-    // when it renders.
-    apBuilderCount = 11;
-
-    apRefreshProductEmptyStates(apMainCount, apCustomCount, apBuilderCount);
+    apRefreshProductEmptyStates(apMainCount, apCustomCount);
   }    // end apRenderProducts
   if (SSAP.isOutreachDemo && window.SSOutreach) window.SSOutreach.renderProducts = apRenderProducts;
 
@@ -1630,7 +1653,6 @@
     if(apProductsEmpty && !silent) apProductsEmpty.style.display = 'none';
     if(!silent){
       if(apProductsAllContainer) apProductsAllContainer.innerHTML = '';
-      if(apCustomBuildersContainer && !SSAP.isOutreachDemo) apCustomBuildersContainer.innerHTML = '';
       apProductsStatus('', '');
     }
     try {
@@ -1641,6 +1663,8 @@
       if(!res.ok) throw new Error('HTTP ' + res.status);
       var data = await res.json();
       var products = Array.isArray(data) ? data : (data.products || []);
+      if (silent && apProductsAllContainer && (apProductsAllContainer.contains(document.activeElement) ||
+          apProductsAllContainer.querySelector('.ap-more-actions[aria-expanded=true], .ap-rebuilding-inline'))) return;
       apRenderProducts(products);
     } catch(e){
       if(!silent) apProductsStatus('❌ Could not load products: ' + (e.message || 'unknown error'), 'err');
@@ -1736,8 +1760,7 @@
       row.remove();
       apProductsStatus('✅ Product deleted.', 'ok');
       var storeCountAfterDelete = apProductsAllContainer ? apProductsAllContainer.children.length : 0;
-      var builderCountAfterDelete = apCustomBuildersContainer ? apCustomBuildersContainer.children.length : 0;
-      apRefreshProductEmptyStates(storeCountAfterDelete, 0, builderCountAfterDelete);
+      apRefreshProductEmptyStates(storeCountAfterDelete, 0);
     } catch(e){
       apProductsStatus('❌ Could not delete product: ' + (e.message || 'unknown error'), 'err');
     }
@@ -1761,109 +1784,215 @@
 })();
 
 // ── SETTINGS TAB ─────────────────────────────────────────────
-(function(){
-  var apSettingsNewSessionId = null;
-  var apSettingsLogoChanged  = false;
-  var apSettingsNameOriginal = SSAP.storeName;
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var save = $('apBtnSaveSettings'), change = $('apBtnChangeLogo'), name = $('apSettingsName');
+  var draft = $('apLogoDraft'), choices = $('apSettingsLogoMode'), warning = $('apSettingsRebuildWarning');
+  var confirmation = $('apConfirmRebuild'), apply = $('apApplyLogo'), discard = $('apCancelLogo');
+  var status = $('apStatusSettings'), check = $('apCheckUpdate'), library = $('apBtnOpenLibrary');
+  if (!save || !change || !name || !draft || !choices || !apply) return;
 
-  // Expose logo-done handler so the shared postMessage listener can call it
-  window.apSettingsHandleLogoDone = function(data) {
-    apSettingsNewSessionId = data.session_id;
-    apSettingsLogoChanged  = true;
-    // Close the editor overlay
-    if (typeof window.apCloseEditorModal === 'function') window.apCloseEditorModal();
-    // Show new logo preview
-    var previewImg = document.createElement('img');
-    previewImg.src = SSAP.railwayUrl + '/final-file/' + data.session_id + '?t=' + Date.now();
-    previewImg.alt = 'New logo preview';
-    previewImg.className = 'ap-settings-logo-new';
-    var previewDiv = document.getElementById('apSettingsLogoPreview');
-    if (previewDiv) {
-      previewDiv.innerHTML = '';
-      previewDiv.appendChild(previewImg);
-    }
-    var statusEl = document.getElementById('apSettingsLogoStatus');
-    if (statusEl) statusEl.textContent = '✅ New logo selected — save to apply.';
-    apSettingsUpdateRebuildWarning();
+  var original = String(SSAP.storeName || name.value).trim();
+  var endpoint = '/apps/ss/relay/store/' + encodeURIComponent(SSAP.shopHandle);
+  var jobKey = 'ss-identity-job:' + SSAP.shopHandle, noticeKey = 'ss-settings-saved:' + SSAP.shopHandle;
+  var session = '', ready = false, saving = false, pending = null;
+  var rebuild = choices.querySelector('[value="rebuild"]');
+  var safe = choices.querySelector('[value="storefront_only"]');
+  var restricted = SSAP.isProspectDemo || SSAP.isOutreachDemo || SSAP.isBoothDemo;
+
+  function message(text, error) {
+    status.className = 'ap-status' + (text ? error ? ' err' : ' ok' : '');
+    status.textContent = text;
+  }
+  function confirmed() {
+    return original.length > 0 && confirmation.value.trim().toLowerCase() === original.toLowerCase();
+  }
+  function sync() {
+    var dirty = name.value.trim() !== original;
+    name.disabled = saving || !!session;
+    save.disabled = name.disabled || !dirty || !name.value.trim();
+    change.disabled = saving || dirty;
+    $('apResetName').hidden = !dirty;
+    $('apResetName').disabled = saving;
+    draft.hidden = !session;
+    warning.hidden = !session || !rebuild.checked;
+    choices.disabled = discard.disabled = saving;
+    if (library) library.disabled = saving;
+    apply.disabled = saving || !session || !ready || (rebuild.checked && !confirmed());
+    apply.textContent = rebuild.checked ? 'Delete products and rebuild' : 'Update storefront logo';
+    apply.classList.toggle('ap-settings-destructive', rebuild.checked);
+  }
+  name.addEventListener('input', sync);
+  name.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); save.click(); }
+  });
+  $('apResetName').addEventListener('click', function () {
+    name.value = original;
+    message(''); sync(); name.focus();
+  });
+  choices.addEventListener('change', function (event) {
+    if (event.target.name === 'apLogoMode') confirmation.value = '';
+    sync();
+  });
+  confirmation.addEventListener('input', sync);
+
+  function selectLogo(id) {
+    session = id;
+    ready = false;
+    rebuild.checked = false;
+    safe.checked = true;
+    confirmation.value = '';
+    var preview = $('apLogoDraftPreview');
+    preview.onload = preview.onerror = null;
+    preview.removeAttribute('src');
+    message(''); sync();
+    if (!id) { change.focus(); return; }
+    var caption = $('apSettingsLogoStatus');
+    caption.textContent = 'Loading preview…';
+    preview.onload = function () {
+      if (id !== session) return;
+      ready = true;
+      caption.textContent = 'Choose where to use this logo.';
+      sync();
+    };
+    preview.onerror = function () {
+      if (id !== session) return;
+      ready = false;
+      caption.textContent = 'Preview unavailable. Choose the image again.';
+      sync();
+    };
+    preview.src = SSAP.railwayUrl + '/final-file/' + encodeURIComponent(id) + '?t=' + Date.now();
+    safe.focus();
+  }
+  discard.addEventListener('click', function () { if (!saving) selectLogo(''); });
+  window.apSettingsHandleLogoDone = function (data) {
+    if (saving || restricted || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(data.session_id || '')) return;
+    window.apCloseEditorModal();
+    selectLogo(data.session_id);
   };
+  change.addEventListener('click', function () {
+    if (saving || change.disabled) return;
+    if (restricted) { message('Claim your store to change its logo.', true); return; }
+    window.apOpenEditorModal(SSAP.railwayUrl + '/ui?slot=settings-logo&return=postmessage&embed=1');
+  });
+  if (library) library.addEventListener('click', function () {
+    if (!saving && !restricted) window.apOpenEditorModal('/apps/ss/relay/library/art-picker?store=' + encodeURIComponent(SSAP.shopHandle));
+  });
 
-  function apSettingsUpdateRebuildWarning() {
-    var warningEl = document.getElementById('apSettingsRebuildWarning');
-    if (warningEl) warningEl.style.display = apSettingsLogoChanged ? 'block' : 'none';
+  function remember(job) {
+    pending = job;
+    try {
+      if (job) sessionStorage.setItem(jobKey, JSON.stringify(job));
+      else sessionStorage.removeItem(jobKey);
+    } catch (_) {}
   }
-
-  // Change Logo button — open studio-uploader in existing editor modal
-  var apBtnChangeLogo = document.getElementById('apBtnChangeLogo');
-  if (apBtnChangeLogo) {
-    apBtnChangeLogo.addEventListener('click', function() {
-      var titleEl = document.getElementById('apEditorTitle');
-      if (titleEl) titleEl.textContent = '🖼️ Replace Store Logo';
-      if (typeof window.apOpenEditorModal === 'function') {
-        window.apOpenEditorModal(SSAP.railwayUrl + '/ui?slot=settings-logo&return=postmessage&embed=1');
+  function complete(job) {
+    remember(null);
+    if (job.replace) {
+      var overlay = $('apRebuildOverlay');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      setTimeout(function () { window.location.assign(SSAP.dashboardUrl || '/pages/portal'); }, 2200);
+      return;
+    }
+    var url = new URL(window.location.href);
+    url.searchParams.set('tab', 'settings');
+    try { sessionStorage.setItem(noticeKey, '1'); } catch (_) {}
+    window.location.assign(url.href);
+  }
+  async function request(url, options) {
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 30000);
+    try {
+      var response = await fetch(url, Object.assign({cache:'no-store', credentials:'same-origin', signal:controller.signal}, options));
+      var result = await response.json().catch(function () { return {}; });
+      if (!response.ok) {
+        var failure = Error(result.error || result.detail || 'The store could not confirm this request.');
+        failure.status = response.status;
+        throw failure;
       }
-    });
+      return result;
+    } finally { clearTimeout(timeout); }
   }
-
-  // Save & Apply Settings button
-  var apBtnSaveSettings = document.getElementById('apBtnSaveSettings');
-  if (apBtnSaveSettings) {
-    apBtnSaveSettings.addEventListener('click', async function() {
-      var btn = this;
-      var statusEl = document.getElementById('apStatusSettings');
-      var storeName = document.getElementById('apSettingsName').value.trim();
-      var nameChanged = (storeName !== apSettingsNameOriginal);
-      var needsRebuild = apSettingsLogoChanged;
-
-      if (!nameChanged && !apSettingsLogoChanged) {
-        statusEl.className = 'ap-status err';
-        statusEl.textContent = 'No changes to save.';
+  async function poll() {
+    var job = pending;
+    if (!job) return;
+    check.hidden = true;
+    saving = true; sync();
+    message(job.replace ? 'Replacing products and starting the build…' : 'Applying your changes…');
+    try {
+      for (var attempt = 0; attempt < (job.replace ? 120 : 60); attempt++) {
+        if (attempt) await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+        var result = await request(endpoint + '/identity-job/' + encodeURIComponent(job.id));
+        if (result.status === 'done') { complete(job); return; }
+        if (result.status === 'error') {
+          remember(null);
+          saving = false;
+          selectLogo('');
+          message(job.replace ? 'The rebuild stopped. Some items may have changed. Contact Stella & Sage before trying again.' :
+            result.error || 'Update failed. Check your store before trying again.', true);
+          return;
+        }
+      }
+      message('Your update is still processing. Check its progress here.');
+    } catch (error) {
+      if (error.status === 404) {
+        remember(null);
+        saving = false;
+        selectLogo('');
+        message('This update is no longer available to check. Verify the store and its products before making more changes.', true);
         return;
       }
-
-      btn.disabled = true;
-      btn.textContent = 'Saving…';
-      statusEl.className = 'ap-status';
-      statusEl.textContent = '';
-
-      try {
-        var fd = new FormData();
-        if (nameChanged) fd.append('store_name', storeName);
-        if (apSettingsNewSessionId) fd.append('main_session_id', apSettingsNewSessionId);
-
-        var r = await fetch(
-          '/apps/ss/relay/store/' + encodeURIComponent(SSAP.shopHandle) + '/update-settings',
-          {
-            method: 'POST',
-            body: fd,
-            cache: 'no-store'
-          }
-        );
-        var j = await r.json().catch(function(){ return {}; });
-        if (!r.ok) throw new Error(j.error || 'Update failed');
-
-        if (needsRebuild) {
-          // Show the rebuild modal
-          var overlay = document.getElementById('apRebuildOverlay');
-          overlay.classList.add('open');
-          overlay.setAttribute('aria-hidden', 'false');
-          // After 5 seconds, redirect to dashboard
-          setTimeout(function() {
-            window.location.href = '/pages/portal';
-          }, 5000);
-        } else {
-          // Name-only change — no rebuild
-          statusEl.className = 'ap-status ok';
-          statusEl.textContent = '✅ Store name updated!';
-          apSettingsNameOriginal = storeName;
-          btn.textContent = 'Save & Apply Settings';
-          btn.disabled = false;
-        }
-      } catch(e) {
-        statusEl.className = 'ap-status err';
-        statusEl.textContent = '❌ ' + (e.message || 'Save failed');
-        btn.textContent = 'Save & Apply Settings';
-        btn.disabled = false;
-      }
-    });
+      message('We received your update but could not check its progress. Check again before submitting another change.', true);
+    }
+    check.hidden = false;
   }
+  check.addEventListener('click', function () { if (!check.hidden) poll(); });
+
+  async function submit(logo) {
+    if (saving || (logo ? apply.disabled : save.disabled)) return;
+    if (restricted) { message('Claim your store to update its settings.', true); return; }
+    var replace = logo && rebuild.checked;
+    var body = new FormData();
+    if (logo) {
+      if (!session || !ready || (replace && !confirmed())) return;
+      body.append('main_session_id', session);
+      body.append('logo_mode', replace ? 'rebuild' : 'storefront_only');
+      if (replace) {
+        body.append('confirm_rebuild', SSAP.shopHandle);
+        body.append('confirm_name', confirmation.value.trim());
+      }
+    } else {
+      if (session || !name.value.trim() || name.value.trim() === original) return;
+      body.append('store_name', name.value.trim());
+    }
+    saving = true; sync();
+    message('Saving…');
+    try {
+      var result = await request(endpoint + '/update-identity', {method:'POST', body:body});
+      if (!result.job_id || result.needs_rebuild !== replace) throw Error('Update unconfirmed. Check your dashboard before trying again.');
+      remember({id:result.job_id, replace:replace});
+      poll();
+    } catch (error) {
+      saving = false;
+      confirmation.value = '';
+      sync();
+      message(error.name === 'AbortError' || error.name === 'TypeError' ?
+        'No confirmation received. Check your store before trying again.' : error.message, true);
+    }
+  }
+  save.addEventListener('click', function () { submit(false); });
+  apply.addEventListener('click', function () { submit(true); });
+  if (new URL(window.location.href).searchParams.get('tab') === 'settings') $('apTabBtnSettings')?.click();
+  try {
+    if (sessionStorage.getItem(noticeKey)) {
+      sessionStorage.removeItem(noticeKey);
+      message('Settings saved. Your existing products are unchanged.');
+    }
+    var job = JSON.parse(sessionStorage.getItem(jobKey) || 'null');
+    if (!restricted && job && typeof job.id === 'string' && typeof job.replace === 'boolean') pending = job;
+  } catch (_) {}
+  sync();
+  if (pending) poll();
 })();
