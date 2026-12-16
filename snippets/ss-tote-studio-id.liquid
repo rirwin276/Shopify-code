@@ -1,0 +1,48 @@
+{%- doc -%}
+  Resolve a legacy Eco Tote model shot to its matching studio image for display.
+  Shopify can append a different UUID to each upload. The entire prefix up
+  to the suffix identifies the store, build, side and color. Leave the original
+  choice untouched if a unique match is unavailable.
+  @param {product} item - The Eco Tote product.
+  @param {boolean} [classify] - Only identify a worn shot.
+  @param {object} photo - The currently selected media.
+{%- enddoc -%}
+{%- liquid
+  assign source = photo.preview_image.src | default: photo.src | split: '?' | first | split: '/' | last | split: '.' | first | downcase
+  assign parts = source | split: '_' | reverse
+  assign tail = parts[0]
+  unless tail contains '-extra-'
+    assign tail = parts[1]
+  endunless
+  assign front = tail | slice: -12, 12
+  assign back = tail | slice: -11, 11
+  if front == '-extra-front' or back == '-extra-back'
+    if classify
+      echo 'worn'
+    else
+      assign suffix = tail | split: '-extra-' | last | prepend: '-extra-'
+      assign marker = '_' | append: tail
+      assign head = source | split: marker | first
+      assign length = tail.size | minus: suffix.size
+      assign color = tail | slice: 0, length
+      assign stem = head | append: '_' | append: color
+      assign prefix = stem | append: '_'
+      assign match_id = nil
+      for shot in item.media
+        if shot.media_type != 'image'
+          continue
+        endif
+        assign name = shot.preview_image.src | default: shot.src | split: '?' | first | split: '/' | last | split: '.' | first | downcase
+        assign start = name | slice: 0, prefix.size
+        if name == stem or start == prefix
+          if match_id
+            assign match_id = nil
+            break
+          endif
+          assign match_id = shot.id
+        endif
+      endfor
+      echo match_id
+    endif
+  endif
+-%}

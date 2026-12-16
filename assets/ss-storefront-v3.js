@@ -1441,6 +1441,9 @@
   if(/^(?:Lifestyle mockup:)|\b(?:model|models|worn by)\b/i.test(alt))return null;
   // The all-over publisher describes views by garment instead of color.
   // These single-design items have no color swatches. Ignore detail shots.
+  // Athletic shorts lead with the angled hero. The other angle is not a back.
+  if(/^Athletic long shorts, left three-quarter view$/i.test(alt))return {side:'front',color:'aop:athletic-long-shorts'};
+  if(/^Athletic long shorts, ghost back$/i.test(alt))return {side:'back',color:'aop:athletic-long-shorts'};
   var garment=alt.match(/^(?:all[- ]over(?: print)? )?(.+?), (front|back|rear) view$/i);
   if(garment)return {side:garment[2].toLowerCase()==='front'?'front':'back',color:'aop:'+colorKey(garment[1])};
   // New publishers persist explicit, readable side/color metadata. It takes

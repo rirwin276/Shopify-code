@@ -10,6 +10,15 @@
 {%- liquid
   assign selected_product = closest.product
   assign selected_variant_media = selected_product.selected_or_first_available_variant.featured_media
+  if template.name == 'product' and selected_product.tags contains 'model--EC8000' and selected_variant_media
+    capture ss_studio_id
+      render 'ss-tote-studio-id', item: selected_product, photo: selected_variant_media
+    endcapture
+    if ss_studio_id != blank
+      assign ss_studio_id = ss_studio_id | plus: 0
+      assign selected_variant_media = selected_product.media | where: 'id', ss_studio_id | first | default: selected_variant_media
+    endif
+  endif
   assign first_3d_model = selected_product.media | where: 'media_type', 'model' | first
 
   if block_settings.hide_variants
@@ -310,14 +319,51 @@
         {% if block_settings.zoom and media.media_type == 'image' and template.name == 'product' %}
           {% liquid
             assign ss_caption = media.alt | split: ':' | first | strip | downcase
-            case ss_caption
-              when 'front', 'front view', 'front mockup', 'drawstring bag, front view', 'swim trunks, front view'
-                echo '<span class="ss-photo-side">Front</span>'
-              when 'back', 'back view', 'back mockup', 'drawstring bag, back view', 'swim trunks, back view'
-                echo '<span class="ss-photo-side">Back</span>'
-              when 'drawstring bag worn by a model', 'swim trunks worn by a model'
-                echo '<span class="ss-photo-side">On model</span>'
-            endcase
+            assign ss_view = ss_caption | split: ', ' | last
+            assign ss_label = ''
+            assign ss_worn = ''
+            if selected_product.tags contains 'model--EC8000'
+              capture ss_worn
+                render 'ss-tote-studio-id', item: selected_product, photo: media, classify: true
+              endcapture
+            endif
+            if ss_worn != blank
+              assign ss_label = 'On model'
+            elsif ss_view == 'left side' or ss_view == 'right side'
+              assign ss_label = ss_view | capitalize
+            elsif ss_caption contains ' on a model' or ss_caption contains ' on models' or ss_caption contains ' worn by a model' or ss_caption contains ' on a male model' or ss_caption contains ' on a standing model'
+              assign ss_label = 'On model'
+            elsif ss_caption != 'lifestyle mockup'
+              case ss_view
+                when 'front', 'front view', 'front mockup'
+                  assign ss_label = 'Front'
+                when 'back', 'back view', 'rear view', 'back mockup', 'ghost back'
+                  assign ss_label = 'Back'
+                when 'left sleeve profile'
+                  assign ss_label = 'Left sleeve'
+                when 'right sleeve profile'
+                  assign ss_label = 'Right sleeve'
+                when 'left three-quarter view'
+                  assign ss_label = 'Left angle'
+                when 'right three-quarter view'
+                  assign ss_label = 'Right angle'
+                when 'angled front view'
+                  assign ss_label = 'Front angle'
+                when 'folded detail'
+                  assign ss_label = 'Folded'
+                when 'front pocket detail', 'inside pocket artwork detail'
+                  assign ss_label = 'Pocket'
+                when 'hood detail'
+                  assign ss_label = 'Hood'
+                when 'inside neck panel artwork'
+                  assign ss_label = 'Inside neck'
+                when 'printed face'
+                  assign ss_label = 'Printed side'
+              endcase
+            endif
+            if ss_label != blank
+              echo '<span class="ss-photo-side">' | append: ss_label | append: '</span>'
+            endif
           %}
           <button type="button" class="ss-photo-zoom" aria-label="{{ 'actions.zoom' | t | escape }}" aria-haspopup="dialog">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
