@@ -188,7 +188,17 @@
         assign ss_launch_prefix = ss_launch_job | slice: 0, 8
         assign ss_launch_style = collection.metafields.custom.ss_intro_style_v1.value
         if ss_launch_prefix == 'pending:' and ss_launch_job.size == 40
-          if ss_launch_style == 'arena' or ss_launch_style == 'studio' or ss_launch_style == 'flight' or ss_launch_style == 'pounce' or ss_launch_style == 'tide'
+          assign ss_profile_prefix = ss_launch_style | slice: 0, 6
+          if ss_launch_style == blank or ss_launch_style == 'mark'
+            assign ss_launch_intro = 'mark'
+          elsif ss_profile_prefix == 'live1:' and ss_launch_style.size <= 144
+            assign ss_launch_intro = 'mark'
+            assign ss_plan = ss_launch_style | split: ':'
+            assign ss_current_logo_id = ss_entry.logo.value.id | append: '' | split: '/' | last
+            if ss_plan.size == 8 and ss_current_logo_id != blank and ss_plan[1] == ss_current_logo_id
+              assign ss_motion = ss_launch_style
+            endif
+          elsif ss_launch_style == 'arena' or ss_launch_style == 'studio' or ss_launch_style == 'flight' or ss_launch_style == 'pounce' or ss_launch_style == 'tide'
             assign ss_launch_intro = ss_launch_style
           endif
         endif
@@ -218,6 +228,7 @@
   data-theme-v3="{{ ss_v3_theme | escape }}"
   data-logo-animation="{{ ss_v3_animation | escape }}"
   {% if ss_launch_intro != blank %}data-ss-launch-intro="{{ ss_launch_intro | escape }}"{% endif %}
+  {% if ss_motion != blank %}data-ss-motion="{{ ss_motion | escape }}"{% endif %}
   data-heading-style="{{ ss_v3_heading | escape }}"
   data-grid-columns="{{ ss_v3_columns }}"
   data-show-benefits="{{ ss_v3_benefits }}"

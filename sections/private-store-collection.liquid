@@ -146,7 +146,11 @@
         // over the fallback if a deferred script or asset failed to arrive.
         (function(hero) {
           var state = document.getElementById('ss-private-store-state');
-          if (!state || state.dataset.v3 !== 'true' || state.dataset.logoAnimation === 'off') return;
+          if (!state || state.dataset.v3 !== 'true') return;
+          if (state.dataset.logoAnimation === 'off') {
+            const intro = state.dataset.ssLaunchIntro;
+            if (!intro || intro === 'static' || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          }
           hero.dataset.ssIntro = 'pending';
           setTimeout(function() {
             if (hero.dataset.ssIntro === 'pending') hero.dataset.ssIntro = 'static';

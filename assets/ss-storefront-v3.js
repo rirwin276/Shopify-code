@@ -19,7 +19,7 @@
   var state=doc.getElementById("ss-private-store-state"),main=doc.getElementById("MainContent");if(!state||state.dataset.v3!=="true"||!main)return;
   var s=normalize(input);
   if(s.theme_v3==="saddle_leather"&&!state.hasAttribute("data-ss-saddle"))s.theme_v3="night";
-  delete state.dataset.ssLaunchIntro;
+  delete state.dataset.ssLaunchIntro;delete state.dataset.ssMotion;
   state.dataset.themeV3=s.theme_v3;state.dataset.logoAnimation=s.logo_animation;state.dataset.headingStyle=s.heading_style;state.dataset.gridColumns=String(s.grid_columns);
   main.style.setProperty("--ss-team-primary",s.primary_color);main.style.setProperty("--ss-team-secondary",s.secondary_color);main.style.setProperty("--ss-team-primary-text",contrast(s.primary_color));main.style.setProperty("--ss-team-secondary-text",contrast(s.secondary_color));main.style.setProperty("--ss-v3-columns",String(s.grid_columns));
   var welcome=doc.querySelector(".ps-v3 .ps-sub"),benefits=doc.querySelector(".ps-v3-benefits"),announcement=doc.querySelector("[data-ss-v3-announcement]");
@@ -31,7 +31,7 @@
  }
  // The intro is transient. Keep the source image and its measured box in the DOM,
  // and hand the last frame back to it. Never read pixels or export a canvas.
- function launchable(style){return ["arena","studio","flight","pounce","tide"].includes(style)}
+ function launchable(style){return ["arena","studio","flight","pounce","tide","mark"].includes(style)}
  function entrance(style,handle){
   if(style!=="arena"&&style!=="studio")return style;
   const words=String(handle||"").toLowerCase().split(/[-_]/);
@@ -76,21 +76,25 @@
   const fit=win.getComputedStyle(img).objectFit==="contain"?Math.min(iw/img.naturalWidth,ih/img.naturalHeight):0;
   const box={x:img.offsetLeft+iw/2-width/2,y:img.offsetTop+ih/2-height/2,
    w:fit?img.naturalWidth*fit:iw,h:fit?img.naturalHeight*fit:ih};
-  // A rig is specific to one exact, versioned upload. Replaced artwork always
-  // uses the universal team sequence, even if the collection keeps its name.
+  // A rig is tied to a versioned upload. Never reuse it on replacement art.
   const handle=doc.querySelector("[data-ss-store-access][data-ss-store-handle]")?.dataset.ssStoreHandle;
   let eagle=false,frog=false;
   try{
-   const u=new URL(img.src,doc.baseURI);
+   const u=new URL(source,doc.baseURI);
    frog=handle==="bone-frog-test-3978"&&u.pathname.endsWith("/bone-frog-test-3978_logo.png")&&
     u.searchParams.get("v")==="1797382792"&&Math.abs(img.naturalWidth/img.naturalHeight-1486/853)<.015;
    eagle=handle==="summit-eagles-demo-448d16"&&u.pathname.endsWith("/summit-eagles-demo-448d16_logo.png")&&
     u.searchParams.get("v")==="1797375068"&&Math.abs(img.naturalWidth/img.naturalHeight-1211/1248)<.012;
   }catch{}
-  const scene=frog?"studio":eagle?"arena":entrance(style,handle);
-  const render=scene==="studio"?studioArtwork(ctx,doc,img,box,width,height,frog,
+  const scene=eagle?"arena":entrance(style,handle);
+  const sample=inkRequests.get(img.closest(".ps-logo"));
+  const ink=sample?.source===source?sample.ink:null;
+  const render=frog?swimArtwork(ctx,doc,img,box,width,height):
+   scene==="mark"?livingArtwork(ctx,doc,img,box,width,height,state,source,ink):
+   scene==="studio"?studioArtwork(ctx,doc,img,box,width,height,
    color(state.dataset.primary,"#182d46"),color(state.dataset.secondary,"#db9851")):
    arenaArtwork(ctx,doc,img,box,width,height,eagle,color(state.dataset.primary,"#0b2948"),color(state.dataset.secondary,"#ffbd14"),scene,handle);
+  const duration=frog||scene==="mark"?3.6:4;
   let raf=0,start,dead=false;
   function stop(){
    if(dead)return;dead=true;
@@ -105,7 +109,7 @@
    if(dead)return;
    if(start===undefined)start=now;
    const t=(now-start)/1000;
-   if(t>=4||reduced.matches||!art.isConnected||doc.hidden||!img.naturalWidth||state.dataset.ssLaunchIntro!==style||
+   if(t>=duration||reduced.matches||!art.isConnected||doc.hidden||!img.naturalWidth||state.dataset.ssLaunchIntro!==style||
       (img.currentSrc||img.src)!==source||hero.matches("[data-team-entry],[data-ss-gold]")){stop();return}
    try{
     render(t);
@@ -117,6 +121,502 @@
   doc.addEventListener("visibilitychange",stop);
   tick(win.performance.now());
   return stop;
+ }
+
+ // Only for the verified Bone Frog revision. Each transparent joint mask
+ // clips the store's own PNG. There is no separate copy of the logo.
+ function swimArtwork(g,doc,img,box,w,h){
+  const unit=Math.min(w/1080,h/720),deg=Math.PI/180;
+  const sx=502.25/1486,sy=287.175171/853;
+  const ox=48.9,oy=5.794415;
+  function piece(x,y,width,height,mask){
+   const tile=doc.createElement("canvas");
+   tile.width=width;tile.height=height;
+   const c=tile.getContext("2d");
+   c.translate(-x,-y);c.clip(new Path2D(mask));c.drawImage(img,0,0,1486,853);
+   return ()=>g.drawImage(tile,ox+x*sx,oy+y*sy,width*sx,height*sy);
+  }
+  const pelvis=piece(833,384,289,303,"M833 384L968 384L972 409L1032 420L1043 445L1070 457L1087 517L1122 503L1093 596L884 657L833 687L854 593Z");
+  const spine=piece(967,270,247,238,"M1057 270L1152 288L1175 312L1214 392L1214 425L1151 431L1124 502L1081 508L1064 448L1043 445L1024 416L968 401L967 330L1037 330L1057 292Z");
+  const skull=piece(1087,152,275,240,"M1362 152L1311 371L1213 392L1175 312L1152 288L1087 270L1153 171Z");
+  const arm=piece(923,234,134,95,"M923 234L962 236L979 252L1054 253L1057 292L1037 329L923 329Z");
+  const wrist=piece(931,178,111,74,"M931 178L1007 178L1031 189L1042 204L1037 220L979 252L962 236L932 237Z");
+  const hand=piece(1007,0,298,232,"M1007 0L1305 0L1273 141L1136 207L1103 232L1037 232L1039 198L1026 186L1007 179Z");
+  const elbow=piece(1143,425,73,155,"M1216 425L1216 534L1203 565L1172 580L1143 445L1152 430Z");
+  const palm=piece(1184,528,88,62,"M1219 528L1245 528L1272 544L1260 590L1184 579L1203 565Z");
+  const digits=piece(1246,307,240,276,"M1322 307L1486 307L1486 583L1262 583L1272 544L1246 529L1246 403Z");
+  const thigh=piece(519,448,334,198,"M519 448L802 499L853 574L853 599L835 646L634 607L596 520L564 515L540 496L519 493Z");
+  const shin=piece(500,494,107,226,"M500 494L540 496L564 515L593 519L607 528L572 720L547 712L521 713L515 710L500 692Z");
+  const ankle=piece(355,692,199,121,"M374 692L501 692L518 712L554 713L534 813L365 813L365 791L355 778L357 744Z");
+  const toes=piece(0,553,371,262,"M0 553L371 553L355 776L365 798L365 815L0 815Z");
+  const farThigh=piece(858,615,316,101,"M1161 615L1174 657L1128 674L1080 665L1066 665L922 702L882 716L858 682L876 661L904 650Z");
+  const farShin=piece(882,665,267,93,"M1066 665L1128 674L1144 668L1149 672L1131 687L1038 700L968 721L932 739L914 758L882 758L882 715L922 702Z");
+  const farAnkle=piece(914,727,135,49,"M1022 727L1049 729L1045 776L914 776L914 757L932 739L951 732Z");
+  const farToes=piece(958,603,464,250,"M1159 603L1422 604L1422 853L1036 853L1052 731L1022 727L958 732L968 721L1038 700L1114 692L1136 684L1180 653Z");
+  function smooth(u){u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)}
+  function keys(t,frames){
+   let i=1;
+   while(i<frames.length-1&&t>frames[i][0])i++;
+   const a=frames[i-1],b=frames[i],f=smooth((t-a[0])/(b[0]-a[0]));
+   return a.slice(1).map((x,j)=>x+(b[j+1]-x)*f);
+  }
+  function joint(x,y,r){g.translate(x,y);g.rotate(r*deg);g.translate(-x,-y)}
+  function limb(list,angles){
+   g.save();
+   for(let i=0;i<list.length;i++){
+    const [x,y,draw]=list[i];
+    joint(x,y,angles[i]-(i?angles[i-1]:0));draw();
+   }
+   g.restore();
+  }
+  function stroke(t){
+   const [x,y,z,rot]=keys(t,[[0,306,428,1.18,24],[.50,288,395,1.05,22],
+    [1.07,478,319,1.035,10],[1.64,524,335,1.08,8],[2.45,605,486,1.8,0]]);
+   const [neck,pitch]=keys(t,[[0,-5,0],[.2,-11,-4],[.53,6,5],[.78,1,2],
+    [1.32,-7,-5],[1.86,-3,-2],[2.23,4,3],[2.59,0,0]]);
+   const left=keys(t,[[0,42,7,55,55],[.48,70,8,99,88],[.62,38,21,94,80],
+    [.92,-37,49,0,-18],[1.12,-41,54,-7,-27],[1.47,-21,25,3,-2],
+    [1.89,35,9,55,41],[2.32,-7,7,-5,-3],[2.58,0,0,0,0]]);
+   const right=keys(t,[[0,19,2,22,21],[.49,2,0,2,-2],[.63,32,-15,23,15],
+    [.91,121,-25,110,101],[1.16,127,-27,131,124],[1.37,101,-28,117,120],
+    [1.94,12,-5,22,29],[2.18,-2,2,-3,0],[2.47,0,0,0,0]]);
+   const reach=keys(t,[[0,13,-29,-29],[.26,-9,-50,-50],[.5,-1,-31,-47],
+    [.8,36,4,3],[1.19,32,0,3],[1.6,-14,-70,-68],[1.92,-5,-35,-42],
+    [2.24,9,2,7],[2.56,0,0,0]]);
+   const pull=keys(t,[[0,-18,11,21],[.28,8,33,50],[.5,4,29,48],
+    [.86,-37,-8,-6],[1.22,-28,-4,-3],[1.6,16,31,43],[1.94,9,11,17],
+    [2.30,-5,-2,-6],[2.6,0,0,0]]);
+   g.translate((x-540)*unit,(y-360)*unit);g.rotate(rot*deg);g.scale(z*unit,z*unit);g.translate(-336,-220);
+   limb([[336,209,thigh],[235,173,shin],[229,245,ankle],[169,267,toes]],left);
+   limb([[342,234,farThigh],[435,230,farShin],[355,257,farAnkle],[404,255,farToes]],right);
+   pelvis();joint(402,152,pitch);spine();
+   limb([[405,107,arm],[367,89,wrist],[395,74,hand]],reach);
+   limb([[446,149,elbow],[452,196,palm],[477,190,digits]],pull);
+   joint(439,112,neck);skull();
+  }
+  return t=>{
+   const {width,height}=g.canvas;
+   g.save();
+   g.setTransform(width/w,0,0,height/h,width/2,height/2);
+   g.clearRect(-w/2-1,-h/2-1,w+2,h+2);
+   if(t<2.6)stroke(t);
+   else if(t<3.2){
+    // Leave the locked pose as one intact PNG, then ease to its measured DOM box.
+    const f=smooth((t-2.6)/.6),mix=(x,y)=>x*unit*(1-f)+y*f;
+    g.drawImage(img,mix(65+(ox-336)*1.8,box.x-box.w/2),mix(126+(oy-220)*1.8,box.y-box.h/2),
+     mix(502.25*1.8,box.w),mix(287.175171*1.8,box.h));
+   }else g.drawImage(img,box.x-box.w/2,box.y-box.h/2,box.w,box.h);
+   g.restore();
+  };
+ }
+
+ // A small time-of-arrival map lets the foil follow the actual connected
+ // strokes of a flat logo. Only the existing, local alpha probe is sampled.
+ function imprintArtwork(g,doc,img,box,w,h,primary,secondary,ink){
+  const X=box.x-box.w/2,Y=box.y-box.h/2,W=box.w,H=box.h;
+  const nx=ink?.w,ny=ink?.h,n=nx*ny;
+  const valid=Number.isInteger(nx)&&Number.isInteger(ny)&&nx>0&&ny>0&&nx<=192&&ny<=192&&ink.data?.length>=4*n;
+  const clamp=u=>Math.max(0,Math.min(1,u));
+  const ease=u=>clamp(u)**2*(3-2*clamp(u));
+  const gradient=(x,y,dx,dy,stops)=>{
+   const paint=g.createLinearGradient(x,y,x+dx,y+dy);
+   for(const [at,value] of stops)paint.addColorStop(at,value);
+   return paint;
+  };
+  function analyze(){
+   if(!valid)return;
+   const bits=new Uint8Array(n),rows=new Uint8Array(ny);
+   let l=nx,r=0,top=ny,bottom=0,count=0;
+   for(let i=0;i<n;i++)if(ink.data[4*i+3]>=12){
+    const x=i%nx,y=(i/nx)|0;
+    bits[i]=rows[y]=1; count++;
+    l=Math.min(x,l);r=Math.max(x+1,r);top=Math.min(y,top);bottom=Math.max(y+1,bottom);
+   }
+   const width=r-l,height=bottom-top;
+   // A solid photo, flat background or missing sample gets a clean, uncoloured reveal.
+   if(count<12||count>.94*width*height||Math.min(width,height)<4)return;
+   function spaces(line,a,b,min){
+    const cuts=[];
+    for(let i=a;i<b;){
+     if(line[i]){i++;continue}
+     let start=i;
+     while(i<b&&!line[i])i++;
+     if(i-start>=min&&start>a&&i<b)cuts.push((start+i)/2);
+    }
+    return cuts;
+   }
+   const splits=spaces(rows,top,bottom,2).filter(k=>k>top+.38*height&&k<bottom-.035*height).slice(0,2);
+   const end=splits[0]||bottom,center=(l+r)/2;
+   // Blank columns protect connected script, ligatures and accents. Separate
+   // letters rise together from the centre on a second or third line.
+   const tiles=[];
+   function line(a,b,index){
+    const occupied=new Uint8Array(nx);
+    for(let y=Math.ceil(a);y<b;y++)for(let x=0;x<nx;x++)if(bits[x+y*nx])occupied[x]=1;
+    let cuts=spaces(occupied,0,nx,2);
+    if(!index)cuts=[];
+    if(cuts.length>22)cuts=[];
+    cuts.push(nx);
+    let x0=0;
+    for(const x1 of cuts){
+     const mid=(Math.max(l,x0)+Math.min(r,x1))/2;
+     tiles.push({x0,x1,a,b,index,lag:Math.min(1,2*Math.abs(mid-center)/width)});
+     x0=x1;
+    }
+   }
+   line(0,splits[0]||ny,0);
+   splits.forEach((a,i)=>line(a,splits[i+1]||ny,i+1));
+   const text=width>1.85*(end-top);
+   const mask=doc.createElement("canvas");mask.width=nx;mask.height=ny;
+   const ctx=mask.getContext("2d");
+   if(!ctx||!ctx.createImageData||!ctx.putImageData)return;
+   const frame=ctx.createImageData(nx,ny),stamp=new Float32Array(n),queue=new Int32Array(n);
+   const delta=[-1,1,-nx,nx,-nx-1,-nx+1,nx-1,nx+1];
+   // Flood each connected piece once to find its pen origin, then again
+   // to trace from there, letting the strokes fork around open counters.
+   function flood(seed,from,to){
+    let k=0,len=1,best=Infinity,origin=seed;
+    bits[seed]=to;queue[0]=seed;stamp[seed]=0;
+    while(k<len){
+     const p=queue[k++],x=p%nx,y=(p/nx)|0;
+     const cost=text?x+.35*(y-top):Math.abs(x-center)*.88+(end-y);
+     if(cost<best){best=cost;origin=p}
+     for(const d of delta){
+      const j=p+d;
+      if(bits[j]!==from||Math.abs(j%nx-x)>1)continue;
+      bits[j]=to;queue[len++]=j;stamp[j]=stamp[p]+1;
+     }
+    }
+    return {len,origin};
+   }
+   let earliest=1;
+   for(let i=0;i<end*nx;i++)if(bits[i]===1){
+    const {origin}=flood(i,1,2),{len}=flood(origin,2,3);
+    const last=Math.max(1,stamp[queue[len-1]]),x=origin%nx,y=(origin/nx)|0;
+    const delay=text ? .64*(x-l)/width:.48*Math.abs(x-center)/width+.15*(end-y)/(end-top);
+    earliest=Math.min(delay,earliest);
+    const speed=text ? .35+.35*Math.min(1,last/width):.33+.73*Math.min(1,last/height);
+    for(let j=0;j<len;j++)stamp[queue[j]]=delay+speed*stamp[queue[j]]/last;
+   }
+   // Pad the low-resolution time field to protect soft antialiased edges
+   // when the full-resolution source is masked.
+   for(let i=0;i<n;i++)if(!bits[i]){
+    for(const d of delta)if(bits[i+d]===3&&Math.abs((i+d)%nx-i%nx)<=1){stamp[i]=stamp[i+d];break}
+   }
+   return {tiles,top,end,bottom,width,height,l,mask,ctx,frame,stamp,earliest};
+  }
+  const map=analyze();
+  const left=X+W*(map?map.l/nx:0),wide=W*(map?map.width/nx:1);
+  const high=H*(map?map.height/ny:1),cy=Y+H*(map?(map.top+map.bottom)/(2*ny):.5);
+  function through(t){
+   // Highlight stays entirely on the original ink.
+   if(t<=1.67||t>=2.56)return;
+   const span=(wide+high*.3)*.32;
+   const x=left-span-high*.16+(wide+span*2+high*.32)*(t-1.67)/.89;
+   g.globalCompositeOperation="source-atop";
+   g.fillStyle=gradient(x-span/2,cy,span,span*.3,[
+    [0,"#d5ab5800"],[.29,"#d5ab583d"],[.46,"#fff0bca1"],[.49,"#fff7db70"],[.75,"#eed99521"],[1,"#d5ab5800"]]);
+   g.fillRect(-w/2,-h/2,w,h);
+  }
+  function emboss(t){
+   const {tiles,top,end,mask,frame,stamp,ctx,earliest}=map;
+   const settle=ease((t-1.16)/.78);
+   const mid=Y+H*(top+end)/(2*ny);
+   const mag=1+(1-settle)*Math.max(0,Math.min(.27,h*.83/(H*(end-top)/ny)-1,w*.93/wide-1));
+   const scale=mag*(.91+.09*ease((t+.17)/1.03));
+   const sourceW=img.naturalWidth||img.width,sourceH=img.naturalHeight||img.height;
+   for(const tile of tiles){
+    const {x0,x1,a,b,index,lag}=tile;
+    const k=index?ease((t-1.61-.18*(index-1)-.35*lag)/.44):1;
+    if(!k)continue;
+    const x=X+W*x0/nx,y=Y+H*a/ny;
+    g.save();
+    if(!index){
+     g.translate(0,mid*settle);g.scale(scale,scale);g.translate(0,-mid);
+    }
+    g.translate(0,(1-k)*Math.min(h*.06,.28*H*(b-a)/ny));
+    g.globalAlpha=k;
+    g.drawImage(img,sourceW*x0/nx,sourceH*a/ny,sourceW*(x1-x0)/nx,sourceH*(b-a)/ny,
+     x,y,W*(x1-x0)/nx,H*(b-a)/ny);
+    g.restore();
+   }
+   const front=left-wide*.42-high*.26+(wide*1.84+high*.52)*ease((t-.70)/1.07);
+   if(t<1.79){
+    const d=Math.max(wide*.24,high*.28);
+    g.globalCompositeOperation="source-atop";
+    g.fillStyle=gradient(front-d/2,cy,d,d*.33,[
+     [0,"#ba854000"],[.29,"#c18332bb"],[.47,"#ffe8a7"],[.61,"#af7535"],[1,"#c99248"]]);
+    g.fillRect(-w/2,-h/2,w,h);
+   }
+   if(t<1.4){
+    const progress=t+.17+earliest;
+    for(let i=0;i<n;i++)frame.data[i*4+3]=2833*(progress-stamp[i]);
+    ctx.putImageData(frame,0,0);
+    g.globalCompositeOperation="destination-in";
+    g.translate(0,mid*settle);g.scale(scale,scale);g.translate(0,-mid);
+    g.drawImage(mask,X,Y,W,H);
+   }
+  }
+  return function(t){
+   const canvas=g.canvas;
+   g.save();
+   g.setTransform(canvas.width/w,0,0,canvas.height/h,canvas.width/2,canvas.height/2);
+   g.clearRect(-w/2,-h/2,w,h);
+   g.save();
+   if(t>=2.6||(!map&&t>=1.2))g.drawImage(img,X,Y,W,H);
+   else if(map)emboss(t);
+   else{
+    const k=ease((t+.38)/1.56);
+    g.translate(0,.035*h*(1-k));
+    g.drawImage(img,X,Y,W,H);
+    if(k<1){
+     const x=left+.04*wide-.005*high+(1.22*wide+.26*high)*k;
+     g.globalCompositeOperation="destination-in";
+     g.fillStyle=gradient(x-.14*wide,cy,.28*wide,.084*wide,[[0,"#000"],[1,"#0000"]]);
+     g.fillRect(-w,-h,2*w,2*h);
+    }
+   }
+   g.restore();through(t);g.restore();
+  };
+ }
+
+ // Plans contain only normalized rectangles, never instructions, URLs or paths.
+ // Liquid checks MediaImage identity. Recheck the revision of the displayed pixels.
+ function motionPlan(value,source,doc){
+  if(typeof value!=="string"||value.length>144)return null;
+  const parts=value.split(":");
+  if(parts.length!==8||parts[0]!=="live1"||!/^\d{6,20}$/.test(parts[1])||!/^\d{8,15}$/.test(parts[2]))return null;
+  try{if(new URL(source,doc.baseURI).searchParams.get("v")!==parts[2])return null}catch{return null}
+  const [, , ,action,cut]=parts;
+  if(!["roar","biteL","biteR","swimL","swimR","wings","look","hop"].includes(action)||
+     !/^(100|[4-9]\d)$/.test(cut))return null;
+  const rect=[];
+  for(const token of parts.slice(5)){
+   if(token==="-"){rect.push(null);continue}
+   if(!/^\d{1,2}(,\d{1,2}){3}$/.test(token))return null;
+   const [x,y,w,h]=token.split(",").map(Number);
+   if(w<2||h<2||x+w>100||y+h>+cut)return null;
+   rect.push({x,y,w,h});
+  }
+  const [feature,left,right]=rect;
+  if((!feature&&action!=="look")||(action==="look"&&(!left||feature)))return null;
+  if(action==="wings"){
+   if(!left||feature.x+feature.w>left.x||right&&(right.w>33||right.h>22))return null;
+  }else{
+   for(const eye of [left,right]){
+    if(!eye)continue;
+    if(eye.w>33||eye.h>22)return null;
+    if(feature&&(action==="roar"||action.startsWith("bite"))&&eye.y+eye.h>feature.y)return null;
+   }
+   if(left&&right&&left.x+left.w>right.x)return null;
+   if(feature&&(feature.w>86||feature.h>60))return null;
+  }
+  return {action,cut:+cut,rect};
+ }
+ function livingArtwork(g,doc,img,box,w,h,state,source,ink){
+  const plan=motionPlan(state.dataset.ssMotion,source,doc);
+  const fallback=()=>imprintArtwork(g,doc,img,box,w,h,color(state.dataset.primary,"#1f2937"),color(state.dataset.secondary,"#d4af37"),ink);
+  if(!plan)return fallback();
+  const {action,cut,rect}=plan,face=action==="roar",bite=action.startsWith("bite"),
+   swim=action.startsWith("swim"),wings=action==="wings",hop=action==="hop";
+  const dir=action.endsWith("R")?1:-1;
+  const width=img.naturalWidth,height=img.naturalHeight;
+  const ratio=width/height;
+  if(ratio<.36||ratio>3.6)return fallback();
+  // Opaque rectangular photos and uncertain feature regions stay intact.
+  if(ink?.data){
+   if(ink.top+.12>=cut/100||ink.width<.15||ink.height<.15)return fallback();
+   let edge=0,hits=0;
+   for(const y of [0,ink.h-1])for(const x of [0,ink.w-1]){
+    if(ink.data[4*(x+y*ink.w)+3]>235)edge++;
+   }
+   if(edge===4)return fallback();
+   for(const r of rect)if(r){
+    hits=0;
+    for(let y=Math.floor(r.y*ink.h/100);y<(r.y+r.h)*ink.h/100;y++)
+     for(let x=Math.floor(r.x*ink.w/100);x<(r.x+r.w)*ink.w/100;x++)
+      if(ink.data[(y*ink.w+x)*4+3]>32)hits++;
+    if(hits<2)return fallback();
+   }
+  }
+  const W=Math.round(Math.min(480,480*ratio,Math.max(240,box.w*g.canvas.width/w)));
+  const H=Math.round(W/ratio),body=Math.round(H*cut/100),pad=Math.ceil(.32*H);
+  const X=box.x-box.w/2,Y=box.y-box.h/2;
+  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>clamp(x)**2*(3-2*clamp(x));
+  const px=v=>Math.round(v),sprite=doc.createElement("canvas"),sheet=doc.createElement("canvas");
+  sprite.width=sheet.width=W;sprite.height=body;sheet.height=body+2*pad;
+  const base=sprite.getContext("2d"),c=sheet.getContext("2d");
+  if(!base||!c)return fallback();
+  base.drawImage(img,0,0,W,H);
+  // Work in original image space, including transparent padding. Precalculate
+  // per-column influence once. The stage never needs access to source pixels.
+  const columns=[];
+  function tooth(x,y){
+   if(!ink?.data)return false;
+   const i=(Math.floor(x*ink.w/W)+ink.w*Math.floor(y*ink.h/H))*4;
+   const p=ink.data;
+   return p[i+3]>70&&p[i]+p[i+1]+p[i+2]>488;
+  }
+  for(let x=0;x<W;x++){
+   const channel={};
+   rect.forEach((r,i)=>{
+    if(!r)return;
+    const u=((x+.5)*100/W-r.x)/r.w;
+    const onLip=bite&&i===0;
+    if((u<0&&(!onLip||dir>0))||(u>1&&(!onLip||dir<0)))return;
+    const a=px(r.y*H/100),b=Math.min(body,px((r.y+r.h)*H/100));
+    const weight=ease(Math.min(u,1-u)*5);
+    if((wings&&i===2)||(!wings&&i>0))channel.eye={a,b,weight};
+    else if(face||bite){
+     // The opening follows a curved seam. The hinge is at the rear in profile.
+     const root=bite?clamp(dir<0?1-u:u):1;
+     let seam=px(a+(b-a)*(bite ? .47:.42+.05*Math.cos(Math.PI*2*u)));
+     // Keep bright teeth on the upper jaw instead of stretching or breaking them.
+     if(face)while(seam<b&&tooth(x,seam))seam++;
+     const amount=bite?body*.256*root**1.38:Math.min(body*.23,(b-a)*1.72)*Math.pow(Math.sin(Math.PI*u),.53);
+     channel.jaw={seam,amount,root};
+    }else{
+     const d=wings?(i?u:1-u):swim?(dir<0?u:1-u):u;
+     channel.fin={d,a,b,side:i?1:-1,power:hop?weight:ease(d)};
+    }
+   });
+   columns.push(channel);
+  }
+  // A shared column boundary between pieces avoids cracks in a transparent logo.
+  function paint(x,y0,y1,dy0,dy1){
+   if(y1>y0&&dy1>dy0)c.drawImage(sprite,x,y0,1,y1-y0,x,pad+dy0,1,dy1-dy0);
+  }
+  // Pick up the animal's own dark outline for the mouth interior.
+  function interior(){
+   const r=rect[0];
+   if(!r||!ink?.data)return "#101821";
+   let best=800,shade="#101821";
+   for(let y=Math.floor(r.y*ink.h/100);y<(r.y+r.h)*ink.h/100;y++)
+    for(let x=Math.floor(r.x*ink.w/100);x<(r.x+r.w)*ink.w/100;x++){
+     const i=(y*ink.w+x)*4,d=ink.data,v=d[i]+d[i+1]+d[i+2];
+     if(d[i+3]>200&&v<best){best=v;shade="rgb("+d[i]+","+d[i+1]+","+d[i+2]+")"}
+    }
+   return shade;
+  }
+  const inside=interior();
+  function animate(t,open,blink,settle){
+   c.clearRect(0,0,W,sheet.height);
+   c.fillStyle=inside;
+   const ears=(face||action==="look")?body*(.036*Math.sin(t*9+.4)+.027*open)*(1-settle):0;
+   for(let x=0;x<W;x++){
+    const {eye,jaw,fin}=columns[x];
+    let y=0,start=0;
+    if(ears)start=px(ears*Math.pow(Math.abs(2*x/W-1),1.25));
+    if(!fin&&(!jaw||!open)&&(!eye||!blink)){
+     let end=x+1;
+     while(end<W){
+      const next=columns[end];
+      if(next.fin||(next.jaw&&open)||(next.eye&&blink))break;
+      if(ears&&px(ears*Math.pow(Math.abs(2*end/W-1),1.25))!==start)break;
+      end++;
+     }
+     c.drawImage(sprite,x,0,end-x,body,x,pad+start,end-x,body-start);
+     x=end-1;continue;
+    }
+    if(eye){
+     const {a,b,weight}=eye;
+     const q=px((b-a)*.46*blink*weight);
+     if(q){
+      const up=Math.max(0,a-(b-a)),down=Math.min(body,b+(b-a));
+      paint(x,0,up,start,up);paint(x,up,a,up,a+q);paint(x,a,b,a+q,b-q);
+      y=jaw?Math.min(down,jaw.seam-1):down;start=y;
+      paint(x,b,y,b-q,y);
+     }
+    }
+    if(jaw&&open>0){
+     const {seam,amount,root}=jaw;
+     const lift=px(open*amount);
+     if(lift){
+      paint(x,y,seam,start,seam);
+      // The profile jaw swings clear of the upper teeth. Preserve the gap.
+      if(face||root<.26)c.fillRect(x,pad+seam,1,lift);
+      paint(x,seam,body,seam+lift,body+lift);
+      continue;
+     }
+    }
+    if(fin&&fin.a>=y){
+     const {a,b,d,power}=fin;
+     const wave=wings?Math.sin(8.7*t-1.3*d):swim?Math.sin(9*t-1.6*d):Math.sin(t*8);
+     const bend=px((wings?body*.19:swim?body*.14:body*.095)*power*wave*(1-settle));
+     const tip=px(wings?Math.max(0,wave)*power*(b-a)*.16*(1-settle):0);
+     paint(x,y,a,start,a+bend+tip);
+     paint(x,a,b,a+bend+tip,b+bend);
+     paint(x,b,body,b+bend,body+bend);
+    }else paint(x,y,body,start,body);
+   }
+  }
+  let previous=-1;
+  return t=>{
+   // Bound draw calls on 120 Hz phones. Keep the native image for the hold.
+   const frame=Math.floor(t*30);
+   if(frame===previous)return;
+   previous=frame;
+   const s=(a,b)=>ease((t-a)/(b-a)),bump=(a,b,c,d)=>s(a,b)-s(c,d);
+   g.save();
+   g.setTransform(g.canvas.width/w,0,0,g.canvas.height/h,g.canvas.width/2,g.canvas.height/2);
+   g.clearRect(-w/2-1,-h/2-1,w+2,h+2);
+   if(t>=2.33){g.drawImage(img,X,Y,box.w,box.h);g.restore();return}
+   const settle=s(1.56,2.21),drift=1-settle,duck=bump(.34,.78,.81,1.06);
+   const blink=.98*bump(.29,.395,.43,.57)+.77*bump(1.75,1.85,1.88,2.04);
+   const open=(face?bump(.79,1.07,1.51,1.87):bite?bump(.57,1.13,1.27,1.47):0);
+   const tilt=face?-.045+.052*s(.11,.52)+.035*duck:swim||bite?
+    dir*(.115*Math.sin(5.4*t-.6)-.10*open):wings ? .06*Math.sin(5*t):
+    .11*Math.sin(5*t-.95);
+   const dx=swim||bite?dir*(-.22+.39*s(0,.68)-.30*s(.72,1.2)+.24*s(1.18,1.49)):
+    hop?-.19+.32*s(.58,1.19):-.033*Math.sin(t*4.4);
+   const dy=hop ? .13-.34*Math.sin(Math.PI*clamp((t-.54)/.72)):wings ? .108*Math.cos(8.7*t-.4):
+    face ? .092*duck-.049*open:swim||bite ? .072*Math.sin(5*t):.05*Math.cos(6*t);
+   animate(t,open,blink,settle);
+   const extent=ink||{left:0,top:0,width:1,height:1};
+   const visibleHeight=Math.min(1-extent.top,cut/100-extent.top);
+   const cx=extent.left+extent.width/2,cy=extent.top+visibleHeight/2;
+   const angle=tilt*drift;
+   const margin=face||bite?(.28*open+.067*drift):wings ? .4*drift:swim ? .30*drift:hop ? .21*drift:.08*drift;
+   const bh=box.h*(visibleHeight+margin);
+   const bw=box.w*extent.width;
+   const rw=Math.cos(angle)*bw+Math.abs(Math.sin(angle))*bh;
+   const rh=Math.cos(angle)*bh+Math.abs(Math.sin(angle))*bw;
+   const scale=Math.min(w*.946/rw,h*.95/rh,(face?1.11-.12*duck+.09*open:swim||bite ? .78+.35*s(.6,1.43):hop ? .78+.22*s(.42,1.12):1.05));
+   const z=scale*drift+settle;
+   const offset=(v,space)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,space));
+   const ax=X+box.w*cx,ay=Y+box.h*cy;
+   g.save();
+   g.translate(ax*settle+drift*offset(dx*w,(w-rw*scale)*.47),
+    ay*settle+drift*(offset(dy*h,(h-rh*scale)*.46)-box.h*.11*open*scale));
+   g.rotate(angle);g.scale(z,z);
+   // For integrated sports badges, round the lower silhouette until the
+   // original nameplate catches it. A detached wordmark needs no extra ink.
+   if(cut<100&&t<2.3){
+    const x0=-box.w*cx,y0=-box.h*cy,y1=y0+box.h*body/H;
+    const bh0=box.h*body/H;
+    const k=1-s(1.9,2.22);
+    const z0=(face||bite) ? .23*open*box.h*body/H:0;
+    const cy0=y1-bh0*.17*k;
+    const depth=bh0*.25*k;
+    g.beginPath();g.moveTo(x0,y0-box.h);g.lineTo(x0+box.w,y0-box.h);
+    g.lineTo(x0+box.w,cy0);
+    g.quadraticCurveTo(x0+box.w*.5,y1+depth*.67+z0*2,x0,cy0);
+    g.closePath();g.clip();
+   }
+   g.drawImage(sheet,-box.w*cx,-box.h*(cy+pad/H),box.w,box.h*sheet.height/H);
+   g.restore();
+   if(cut!==100&&t>1.75){
+    // Lettering never bends with the moving mascot.
+    const k=s(1.97,2.32),y=Y+box.h*body/H;
+    g.save();g.globalAlpha=k;
+    g.translate(0,h*.045*(1-k));
+    const span=box.w*1.01;
+    g.beginPath();g.rect(box.x-span/2,y-1,span,box.h);g.clip();
+    g.drawImage(img,X,Y,box.w,box.h);g.restore();
+   }
+
+   g.restore();
+  };
  }
 
  function arenaArtwork(g,doc,img,box,w,h,eagle,primary,secondary,scene="arena",handle=""){
@@ -730,11 +1230,11 @@
  // A physical screen-print pass for studio launches. Both the print and the
  // last frame use the live, fitted Shopify image. Keep the animation local
  // to the logo stage and leave the store's saved look and print art alone.
- function studioArtwork(g,doc,img,box,w,h,frog,primary,secondary){
+ function studioArtwork(g,doc,img,box,w,h,primary,secondary){
   const unit=h/1024,half=w/(2*unit),pi=Math.PI,canvas=g.canvas;
   const cx=box.x/unit,cy=box.y/unit,iw=box.w/unit,ih=box.h/unit;
   const safe=Math.min(1,half/510),scale=Math.min(442/(iw+2*Math.abs(cx)),362/(ih+2*Math.abs(cy)));
-  const dark=!frog&&img.closest(".ps-logo")?.dataset.inkContrast==="light";
+  const dark=img.closest(".ps-logo")?.dataset.inkContrast==="light";
   const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
   const lerp=(a,b,x)=>a+(b-a)*x,paths=new Map();
   function shape(key,fill,stroke,width=4){
@@ -822,122 +1322,6 @@
    g.restore();
   }
   function print(){g.drawImage(img,(cx-iw/2)*scale,(cy-ih/2)*scale,iw*scale,ih*scale)}
-  // Cut each group once, in the coordinates of this specific bone drawing.
-  // The motion uses joint pivots so the bone lengths never change.
-  function makeRig(){
-   function piece(x,y,width,height,path){
-    const tile=doc.createElement("canvas");tile.width=width;tile.height=height;
-    const c=tile.getContext("2d");c.translate(-x,-y);
-    if(path)c.clip(new Path2D(path));
-    c.drawImage(img,0,0,1486,853);
-    return ()=>g.drawImage(tile,x,y);
-   }
-   const pelvis=piece(830,298,360,383,'M830 680L855 553L930 370L1042 322L1080 352L1122 305L1146 298L1185 335L1140 351L1117 390L1144 441L1136 468L1116 509L1119 546L899 659Z');
-   const skull=piece(1090,153,278,244,'M1091 270L1139 279L1166 279L1155 294L1188 330L1193 360L1225 396L1295 363L1367 162L1241 153L1160 186L1123 224Z');
-   const shoulder=piece(1038,270,107,85,'M1038 331L1065 270L1135 286L1139 308L1081 353Z');
-   const neck=piece(1124,340,87,91,'M1124 391L1131 368L1160 340L1191 344L1211 397L1173 431L1154 424Z');
-   const thigh=piece(518,445,340,207,'M518 448L628 445L858 563L851 652L591 520L547 500Z');
-   const shin=piece(503,495,106,221,'M503 700L524 495L598 516L604 553L551 716Z');
-   const ankle=piece(352,694,201,115,'M355 804L356 724L500 694L520 710L553 713L547 762L368 809Z');
-   const toes=piece(0,557,369,260,'M0 557H340L357 744L353 780L367 814H0Z');
-   const farLeg=piece(864,615,357,101,'M864 673L961 645L1218 615L1219 631L1147 666L1099 672L1060 663L913 711L864 692Z');
-   const farFoot=piece(887,609,536,244,'M887 717L1060 663L1099 674L1151 668L1220 629L1355 609L1423 752L1265 853H887Z');
-   const arm=piece(926,231,135,100,'M926 231L974 238L1056 277L1045 331L926 270Z');
-   const wrist=piece(936,182,107,70,'M936 208L1010 182L1035 189L1043 221L982 252L937 231Z');
-   const hand=piece(1007,0,306,229,'M1007 181L1024 0H1313V141L1143 158L1134 225L1041 226L1038 195Z');
-   const palm=piece(1190,532,82,54,'M1190 584L1212 540L1262 532L1270 564L1240 586Z');
-   const elbow=piece(1144,425,69,152,'M1144 425L1201 425L1213 554L1190 577L1151 568Z');
-   const digits=piece(1247,310,239,270,'M1247 532L1260 384L1351 310L1486 332V580L1272 579L1268 538Z');
-   function joint(x,y,a,draw){g.translate(x,y);g.rotate(a);g.translate(-x,-y);draw()}
-   return (tuck,reach,step,nod)=>{
-    g.save();
-    joint(869,675,-.29*tuck+.19*step,farLeg);
-    joint(1141,664,-.54*tuck-.17*step,farFoot);
-    g.restore();g.save();
-    joint(1053,303,-2.4*tuck-.14*step-.95*reach,arm);
-    joint(944,239,2.93*tuck-.5*step-.3*reach,wrist);
-    joint(1038,201,-.1*tuck+.62*step-.55*reach,hand);
-    g.restore();
-    pelvis();neck();shoulder();
-    g.save();joint(1168,305,nod,skull);g.restore();
-    g.save();
-    joint(1174,426,-.49*tuck-.17*step-.9*reach,elbow);
-    joint(1198,564,.8*tuck-.12*step+.9*reach,palm);
-    joint(1264,546,-.07*tuck+.02*step+.4*reach,digits);
-    g.restore();g.save();
-    joint(843,635,-.1*tuck-.08*step-.96*reach,thigh);
-    joint(555,511,-.53*tuck+.24*step-.22*reach,shin);
-    joint(525,709,-.3*tuck-.48*step+.57*reach,ankle);
-    joint(354,764,.56*tuck+.52*step+.15*reach,toes);
-    g.restore();
-   };
-  }
-  const rig=frog?makeRig():null;
-  function splash(t,x,y,size){
-   if(t<=0||t>=.78)return;
-   g.save();g.translate(x,y);g.scale(size,size);
-   const u=t/.78;
-   g.globalAlpha*=1-smooth((u-.4)/.6);
-   oval(0,0,30+335*u,9+65*u,null,'#227f85',6);
-   oval(0,6,15+247*u,5+40*u,null,'#9eddd3',4);
-   for(let i=0;i<20;i++){
-    const k=(i*17%29)/29,dx=(i%2?1:-1)*u*(124+338*k);
-    const dy=u*((i%3)*193-859)+u*u*807;
-    g.save();g.translate(dx,dy);g.rotate(Math.sign(dx)*(.27+u*2.3));g.scale(1.2-u,1.2-u);
-    shape('M0 -28Q-24 15 0 16Q24 15 0 -28Z',i%2?'#167177':'#4eb7b6','#dfebdf',2);g.restore();
-   }
-   g.restore();
-  }
-  function pond(t,x,y){
-   g.save();g.translate(x,y);g.globalAlpha*=1-smooth((t-1.26)/.56);
-   for(let i=0;i<3;i++){
-    const p=(i+t*1.4)%3;
-    oval(0,17,240+68*p,34+23*p,null,'#3c9f9c'+['bd','94','40'][i],4);
-   }
-   g.translate(0,14*Math.sin(t*4)+22*Math.sin((t-1.04)*15)*smooth((t-1.04)/.21));g.scale(1.46,1.08);
-   shape('M-275 0C-248 -68 241 -87 262 -12L117 9L255 14C219 94 -280 80 -275 0Z','#134b4f');
-   shape('M-275 -11C-248 -79 241 -98 262 -23L72 -5L255 3C219 83 -280 69 -275 -11Z',
-    gradient(-275,0,263,0,['#1c5a5a','#66a873','#194e49']),'#113c3b',5);
-   shape('M23 -11L-199 -43 M23 -11L-243 2 M23 -11L-94 39 M23 -11L115 43 M23 -11L169 -55',null,'#ace4aa86',4);
-   g.restore();
-  }
-  // A firefly darts onto the chest ahead of the jump.
-  function firefly(t){
-   const u=smooth((t-.19)/1.16);
-   g.save();g.globalAlpha*=1-smooth((t-1.18)/.23);
-   g.translate((-.4+.63*u)*Math.min(half,935),-140-133*Math.sin(u*pi)+34*Math.cos(10*t));
-   const beat=.6+.4*Math.cos(54*t);
-   haze(0,0,131,118,'#ffcf57');
-   for(const side of [-1,1]){
-    g.save();g.scale(side,beat);
-    shape('M0 -3C-12 -73 -99 -38 -3 5Z','#e1fffd','#395e65',6);g.restore();
-   }
-   oval(0,3,12,19,'#244849');
-   oval(0,10,11,10,'#ffe58a');
-   g.restore();
-  }
-  function frogLeap(t,x,y,z){
-   const launch=1.06,land=1.88,air=clamp((t-launch)/(land-launch));
-   const hop=clamp((t-.14)/.5),step=Math.sin(hop*pi);
-   const move=smooth((air+.07)/1.07);
-   const lift=Math.sin(air*pi),kick=Math.sin(air*pi*2);
-   const stress=smooth((t-.56)/.4)*(1-smooth((t-.96)/.38));
-   const bend=smooth((t-1.73)/.21)*(1-smooth((t-1.94)/.3));
-   const tuck=1-smooth((t-.92)/.42)+.51*bend;
-   const startX=-Math.min(half*.39,402),startY=208;
-   const endX=x+(cx+iw*(855/1486-.5))*scale*z,endY=y+(cy+ih*(653/853-.5))*scale*z;
-   const size=lerp(Math.min(.65,half/1335),scale*iw*z/1486,move)*(1+.13*lift);
-   const fx=lerp(startX-Math.min(89,half*.085)*(1-smooth(hop)),endX,move);
-   const fy=lerp(startY-92*step+11*stress,endY,air)-228*4*air*(1-air)+28*bend;
-   if(t<1.82)pond(t,startX-3,startY+99);
-   if(t<1.41)firefly(t);
-   splash(t-.62,startX-24,startY+98,.48);splash(t-launch,startX-102,startY+97,.91);
-   g.save();g.translate(fx,fy);
-   g.rotate(.32*tuck+.13*stress-.18*step-.135*kick+.16*lift);
-   g.scale(size,size);g.translate(-855,-653);
-   rig(tuck,.86*lift,step-.31*stress,-.12*stress-.21*step+.2*bend);
-   g.restore();
-  }
   function guides(t){
    const rev=1-smooth((t-2.15)/.6),edge=half-109;
    if(!rev||edge<405)return;
@@ -963,17 +1347,13 @@
    g.lineCap='round';g.lineJoin='round';
    const travel=smooth((t-.72)/1.55),fade=1-smooth((t-2.65)/.6);
    const zoom=smooth((t-2.29)/1.03),impact=t<1.88?0:Math.sin((t-1.88)*23)*Math.exp(-10*(t-1.88));
-   const x=frog?Math.min(half*.47,435)*(1-travel):0;
+   const x=0;
    const y=lerp(-37+58*(1-smooth(t/.49))+31*impact,0,zoom);
    const z=lerp(safe*(.85+.15*smooth(t/.58)+.08*travel-.1*impact),1/scale,zoom);
-   const roll=frog?-.08*(1-travel):-.065*(1-smooth(t/.58));
+   const roll=-.065*(1-smooth(t/.58));
    if(fade>0){
     g.save();g.globalAlpha*=fade;
-    if(frog){
-     g.save();g.globalAlpha*=1-smooth((t-1.78)/.51);
-     haze(-half*.36,-4,half*.635,505,'#eef5e7');
-     g.globalAlpha*=.52;haze(-half*.70,69,half*.295,379,'#eef5e7');g.restore();
-    }else guides(t);
+    guides(t);
     g.translate(x,y);g.rotate(roll);g.scale(z,z);g.translate(0,53);
     tee();g.restore();
     // Soften the shirt at the stage edges as it zooms. Draw the
@@ -986,15 +1366,9 @@
      bar(-1,-1,2,2,vignette);g.restore();
     }
    }
-   if(frog){
-    splash(t-1.88,x+iw*.036,y+57,.74);
-   }
-   if(frog&&t<2.25)frogLeap(t,x,y,z);
-   else{
-    g.save();g.translate(x,y);g.rotate(roll);g.scale(z,z);
-    if(frog)print();else press(t);
-    g.restore();
-   }
+   g.save();g.translate(x,y);g.rotate(roll);g.scale(z,z);
+   press(t);
+   g.restore();
    if(t>3.22&&t<3.88){
     const a=(t-3.22)/.66,d=(2*a-1)*(half+286);
     g.save();g.globalCompositeOperation='source-atop';
@@ -1005,7 +1379,7 @@
  }
 
  var timers=new WeakMap();
- var durations={stadium:2550,championship:2350,velocity:1750,clean:650,arena:4000,studio:4000,flight:4000,pounce:4000,tide:4000};
+ var durations={stadium:2550,championship:2350,velocity:1750,clean:650,arena:4000,studio:4000,flight:4000,pounce:4000,tide:4000,mark:3600};
  // A custom canvas has its own first frame, sometimes after the CSS entrance.
  function revealLogo(hero){
   if(hero&&hero.dataset.ssIntro==="pending"&&!hero.matches("[data-team-entry],[data-ss-gold]"))delete hero.dataset.ssIntro;
@@ -1029,7 +1403,7 @@
   }
   function start(){
    if(timers.get(hero)!==run||!hero.isConnected||hero.dataset.ssIntro==="static")return;
-   if(launch&&(!logo||doc.hidden||state.dataset.ssLaunchIntro!==launch||hero.matches("[data-team-entry],[data-ss-gold]")))return;
+   if(launch&&(!logo||doc.hidden||state.dataset.ssLaunchIntro!==launch||hero.matches("[data-team-entry],[data-ss-gold]"))){revealLogo(hero);return}
    if(logo&&!logo.naturalWidth){revealLogo(hero);return}
    if(manual)hero.classList.add("ss-v3-manual-motion");
    void hero.offsetWidth;
@@ -1282,8 +1656,12 @@
       var canvas=doc.createElement("canvas");canvas.width=Math.max(1,Math.round(probe.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(probe.naturalHeight*ratio));
       var ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx){finish();return}
       ctx.drawImage(probe,0,0,canvas.width,canvas.height);
-      var ink=measureLogoInk(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+      var pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      var ink=measureLogoInk(pixels,canvas.width,canvas.height);
       if(!ink){finish();return}
+      if(doc.getElementById("ss-private-store-state")?.dataset.ssLaunchIntro==="mark"){
+       run.ink={...ink,data:pixels,w:canvas.width,h:canvas.height};
+      }
       ink.ratio=probe.naturalWidth/probe.naturalHeight;
       if(ink.luma!==null)stage.dataset.inkContrast=ink.luma<76?"dark":ink.luma>183?"light":"balanced";
       function fit(){
@@ -1316,7 +1694,9 @@
   try{var ref=new URL(doc.referrer);if(ref.origin===window.location.origin&&/\/products\//.test(ref.pathname))return false}catch(e){}
   var handle=doc.querySelector("[data-ss-store-access][data-ss-store-handle]");
   var key="ss-v3-entrance-seen:"+String(handle?handle.dataset.ssStoreHandle:window.location.pathname)+":"+(state.dataset.templateSuffix==="outreach"?"demo":"live");
-  if(launchable(state.dataset.ssLaunchIntro))key+=":"+state.dataset.ssLaunchIntro+"2";
+  if(launchable(state.dataset.ssLaunchIntro)){
+   key+=":"+state.dataset.ssLaunchIntro+(handle?.dataset.ssStoreHandle==="bone-frog-test-3978"?"3":"2");
+  }
   try{if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,"1")}catch(e){if(state.dataset.ssLaunchIntro)return false}
   return true;
  }
