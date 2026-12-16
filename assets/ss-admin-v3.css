@@ -92,3 +92,53 @@
   .ap-workspace-v3 .ap-main-card > .ap-main-tabs-wrap{grid-column:1}
   .ap-workspace-v3 .ap-main-card > .ap-main-panel{grid-column:2}
 }
+
+/* Admin workspace: keep the catalog visible, especially on phones. */
+.ap-workspace-v3 .ap-hero .ap-hero-badge{margin:0 0 3px!important;font-size:9px!important;letter-spacing:.025em!important}
+.ap-workspace-v3 .ap-hero .ap-hero-pill--status{padding:2px 7px!important}
+.ap-workspace-v3 .ap-hero{margin-bottom:9px!important}
+.ap-workspace-v3 .ap-panel-head--products{padding:0 0 8px!important;margin:0 0 10px!important;align-items:center!important}
+.ap-workspace-v3 .ap-panel-head--products h2{margin:0!important}
+.ap-workspace-v3 .ap-catalog-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.ap-workspace-v3 .ap-catalog-head h2{font-family:Georgia,serif;font-size:23px;letter-spacing:-.035em;line-height:1.2;color:#142638;margin:0}
+.ap-workspace-v3 #apPanelAddProducts .ap-print-guide-link{margin:0 0 9px!important;min-height:44px!important;padding:8px 10px!important}
+.ap-workspace-v3 #apPanelAddProducts .ss-builder-search{margin:0 0 6px!important;min-height:38px}
+.ap-workspace-v3 #apPanelAddProducts .ss-builder-category-nav{padding-bottom:7px!important;margin-bottom:0!important}
+.ap-workspace-v3 .ss-welcome-entry{margin:0 0 14px}
+.ap-settings-choices{border:0;padding:0;margin:0 0 15px;display:grid;gap:8px;min-width:0}
+.ap-settings-choices[hidden],.ap-settings-confirm[hidden]{display:none!important}
+.ap-settings-choices legend{font-weight:750;padding:0 0 7px;color:#142638;font-size:13px}
+.ap-settings-choice{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #dcd8cd;border-radius:9px;background:#fff;cursor:pointer}
+.ap-settings-choice:has(input:checked){border-color:#142638;box-shadow:inset 0 0 0 1px #142638}
+.ap-settings-choice--danger:has(input:checked){border-color:#a03d2b;box-shadow:inset 0 0 0 1px #a03d2b;background:#fff9f6}
+.ap-settings-choice input{accent-color:#142638;margin:3px 0 0;flex:none}
+.ap-settings-choice strong,.ap-settings-choice small{display:block}
+.ap-settings-choice strong{font-size:14px;color:#142638}
+.ap-settings-choice small{font-size:12px;line-height:1.5;color:#526172;margin-top:3px}
+.ap-settings-confirm{background:#fff5ee;border:1px solid #e6c4b4;border-radius:9px;padding:12px;color:#813c2e;font-size:13px}
+.ap-settings-confirm input{display:block;margin:8px 0;max-width:100%;width:100%}
+.ap-settings-confirm p{margin:4px 0 0;line-height:1.45}
+.ap-btn.ap-settings-destructive{background:#943b2f!important;border-color:#943b2f!important;color:#fff!important}
+.ap-settings-library{margin-top:18px!important;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ddd8ce;border-radius:10px;padding:14px;background:#fff}
+.ap-settings-library h3{font-size:16px;margin:0 0 4px;color:#142638}
+.ap-settings-library .ap-helper{margin:0!important;line-height:1.45}
+.ap-settings-library .ap-btn{flex:none}
+@media(max-width:850px){
+ .ap-workspace-v3 .ap-main-tabs-wrap{padding:4px!important;margin-bottom:7px!important}
+ .ap-workspace-v3 .ap-main-tab-btn{min-height:44px!important;flex-direction:row!important;padding:5px 3px!important;gap:4px!important}
+ .ap-workspace-v3 .ap-main-tab-btn .ap-tab-icon{width:17px!important;height:17px!important;flex:none}
+ .ap-workspace-v3 .ap-v3-icon{width:16px;height:16px}
+ .ap-workspace-v3 .ap-main-tab-btn .ap-tab-label{font-size:10px!important}
+ .ap-workspace-v3 .ap-main-panel{scroll-margin-top:calc(var(--header-height,0px) + 103px)}
+}
+@media(max-width:460px){
+ .ap-workspace-v3 .ap-main-tab-btn .ap-tab-label{font-size:9.5px!important}
+ .ap-workspace-v3 .ap-hero{padding:8px!important;gap:7px!important}
+ .ap-workspace-v3 .ap-hero-actions{padding-top:5px!important}
+ .ap-workspace-v3 .ap-hero-actions .ap-btn{min-height:35px!important}
+ .ap-workspace-v3 .ap-main-panel{padding:10px!important}
+ .ap-workspace-v3 .ap-catalog-head h2{font-size:20px}
+ .ap-workspace-v3 .ap-panel-head--products>div:first-child{flex:1}
+ .ap-workspace-v3 .ap-panel-head--products .ap-panel-head-right{width:auto!important;justify-content:flex-end}
+ .ap-settings-library{align-items:flex-start;flex-direction:column}
+}
