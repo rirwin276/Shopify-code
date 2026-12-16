@@ -6,7 +6,7 @@ const {JSDOM} = require('jsdom');
 const source = readFileSync(join(__dirname,'../assets/ss-outreach-session.js'),'utf8');
 
 function load(path) {
-  const dom = new JSDOM('<form action="/cart/add"><button name="add">Add to cart</button></form><button class="shopify-payment-button__button">Buy it now</button>', {
+  const dom = new JSDOM('<form action="/cart/add"><button name="add">Add to cart</button><button type="button" class="button add-to-cart-button button" data-outreach-restricted>Add to cart</button></form><button type="button" data-outreach-restricted class="button shopify-payment-button__button">Buy it now</button>', {
     url:'https://team.example'+path, runScripts:'outside-only'
   });
   const w = dom.window;
@@ -22,7 +22,7 @@ test('sample cart clicks and keyboard submissions stay in the preview until the 
   try {
     const add = d.querySelector('[name=add]');
     const pay = d.querySelector('.shopify-payment-button__button');
-    for (const button of [add,pay]) {
+    for (const button of [add,d.querySelector('.add-to-cart-button'),pay]) {
       button.focus();
       assert.equal(button.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true})),false);
       const modal = d.querySelector('dialog[open]');

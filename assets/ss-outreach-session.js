@@ -392,7 +392,7 @@
     var denied=node.matches('[data-outreach-restricted],.ss-leave-btn,#apFrLaunchBtn,#apBtnSleepStore,#apBtnWakeStore,#apBtnNukeStore,#apNukeBtn,#apNukeDestroy,#apBtnSaveSettings,#apBtnChangeLogo,.ap-edit-placement-btn,[name="add"],[type="submit"],.shopify-payment-button__button')||node.closest('#apPanelMembers,#apPanelSettings,#apPanelDanger')&&!node.matches('.ap-main-tab-btn');
     if(denied){
       e.preventDefault();e.stopImmediatePropagation();
-      if(currentPage()==='product' && node.matches('[name="add"],.shopify-payment-button__button,[type="submit"]'))sampleOrder();
+      if(currentPage()==='product' && node.matches('[name="add"],.add-to-cart-button[data-outreach-restricted],.shopify-payment-button__button,[type="submit"]'))sampleOrder();
       else restricted();
       return;
     }
