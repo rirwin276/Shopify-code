@@ -156,44 +156,6 @@
               <input type="file" id="MainLogo" name="storefront_logo_file" class="sf-file-input" accept="image/png, image/jpeg, image/webp" aria-label="Choose logo image" required>
             </div>
 
-            {% if customer %}
-              {% assign upload_identity = 'aop:' | append: customer.id | sha256 %}
-              {% if upload_identity == 'e4ccc19f4ff1f0f3937b18cdb8158869559c4b61b76e0753db2c4dccaf2eaef4' %}
-              <label style="display:block;margin:12px 0">Use original PNG
-                <input type="file" accept="image/png" id="sf-native-png">
-              </label>
-              <script>
-                document.getElementById('sf-native-png').addEventListener('change',async function(){
-                  const file=this.files[0];
-                  if(!file || this.disabled) return;
-                  this.value='';
-                  if(file.type!=='image/png' || file.size>12*1024*1024 || !file.size){
-                    sfToastShow('Choose a PNG under 12 MB.');return;
-                  }
-                  const post=async(path,body)=>{
-                    const res=await fetch(SF_UPLOADER_BASE+path,{method:'POST',body,signal:AbortSignal.timeout(60000),cache:'no-store'});
-                    if(!res.ok)throw Error('Upload failed');
-                    return res;
-                  };
-                  this.disabled=true;
-                  setPending(true);
-                  updateSubmitEnabled();
-                  try {
-                    const data=new FormData();data.append('file',file);
-                    const {session_id:id}=await (await post('/upload',data)).json();
-                    if(!/^[a-f\d-]{36}$/i.test(id)) throw Error('Upload failed');
-                    await post('/set-active/'+id+'?version=original');
-                    const saved=await (await post('/finalize/'+id)).json();
-                    if(saved.status!=='ok')throw Error('Save failed');
-                    const png=await fileFromSavedImage(SF_UPLOADER_BASE+'/final-file/'+id,'storefront_logo.png','image/png');
-                    injectMainLogoFile(png,id);
-                    await applyEditedPreview(png);
-                  }catch(_){sfToastShow('Unable to save the original PNG. Try again.');}
-                  finally{this.disabled=false;setPending(false);updateSubmitEnabled();}
-                });
-              </script>
-              {% endif %}
-            {% endif %}
             <div class="sf-preview-row sf-hidden" id="MainLogoPreviewRow">
               <img id="MainLogoPreview" class="sf-preview-img" alt="Main logo preview" width="74" height="74" loading="lazy">
               <div class="sf-preview-meta">
