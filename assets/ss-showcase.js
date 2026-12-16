@@ -396,16 +396,17 @@ function previewSample(link){
    choices.className='cw-views';
    choices.setAttribute('role','group');
    choices.setAttribute('aria-label',d.label+' photos');
+   // Shopify sometimes uses the same product title for every color.
+   const names=photos.map(([, ,alt],i)=>alt&&photos.filter(p=>p[2]===alt).length===1
+     ?alt:d.label+', photo '+(i+1)+' of '+photos.length);
    const choose=i=>{
-     const [url,,alt]=photos[i];
-     img.alt=alt||d.label;img.src=url;
+     img.alt=names[i];img.src=photos[i][0];
      buttons.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
    };
-   const buttons=photos.map(([,thumb,alt],i)=>{
+   const buttons=photos.map(([,thumb],i)=>{
      const b=document.createElement('button'),icon=new Image();
      b.type='button';icon.alt='';icon.src=thumb;
-     const name=alt||d.label+', photo '+(i+1);
-     b.setAttribute('aria-label',name);b.append(icon);
+     b.setAttribute('aria-label',names[i]);b.append(icon);
      b.onclick=()=>choose(i);
      return b
    });
