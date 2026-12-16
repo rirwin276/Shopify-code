@@ -61,9 +61,14 @@ test('a single top row, real pattern names, no model alternates, escaped titles 
  assert.match(doc.body.textContent,/Camo Drip Hoodie/);
  assert.match(doc.body.textContent,/Team Gradient Beanie/);
  assert.match(doc.body.textContent,/My <custom> Pullover/);
- assert.equal(doc.querySelectorAll('[data-ss-youth-tee]').length,1);
+ assert.ok(doc.querySelector('[data-product-id="BC3001Y"] .ss-shirt-img[src$="BC3001Y-front.png"]'));
  assert.equal(doc.querySelector('[data-ss-pinned]').dataset.productId,'ABC');
  assert.equal(doc.querySelector('[src$="-on.png"]'),null);
+});
+test('youth tees use the original mockups on cards and product pages',()=>{
+ for(const template of [catalog,read('snippets/product-card.liquid'),read('sections/product-information.liquid')]){
+  assert.doesNotMatch(template,/ss-youth-photo\.js|data-ss-youth-tee|ss-youth-studio-light/);
+ }
 });
 test('Clearwater tour tri-blend first row and youth hoodie fallback',async()=>{
  const items=products.slice(1);
