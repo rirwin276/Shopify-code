@@ -306,13 +306,6 @@
         %}
       {% endpaginate %}
     </div>
-    {% if ss_hckc %}
-      <footer class="ss-hckc-signature">
-        <img src="{{ 'ss-hckc-blue.svg' | asset_url }}" alt="HCKC" width="69" height="58" loading="lazy">
-        <span>Hoosier Canoe Kayak Club · Since 1963</span>
-        <span>Stella &amp; Sage Co.</span>
-      </footer>
-    {% endif %}
   </results-list>
   {%- if private_access == 'admin' or private_access == 'preview' -%}
     {%- liquid
@@ -355,8 +348,6 @@
 {% endunless %}
 
 {% stylesheet %}
-  .ss-private-catalog .ss-hckc-signature { display: none; }
-
   .ss-private-catalog :is(.product-grid__item, .ss-category-tab, .ss-filter-empty, [data-ss-sort])[hidden] {
     display: none !important;
   }

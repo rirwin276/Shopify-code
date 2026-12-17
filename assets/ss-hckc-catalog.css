@@ -82,20 +82,6 @@
   & .ss-card-shell .ss-swatch-row[data-ss-interactive-swatches] {
     padding-inline: 0 !important;
   }
-  & .ss-hckc-signature {
-    display: flex;
-    grid-column: 1 / -1;
-    width: var(--ss-shop-width);
-    align-items: center;
-    gap: 18px;
-    margin: 36px auto 20px;
-    padding-block-start: 24px;
-    border-block-start: 1px solid var(--v3-line);
-    color: var(--v3-muted);
-    font: 500 14px/1.4 var(--hckc-font);
-  }
-  & .ss-hckc-signature img { object-fit: contain; flex: none; }
-  & .ss-hckc-signature span:last-child { margin-inline-start: auto; }
 
   /* One shared desktop row. Reserve enough room for live item count and
      the full price sorter even when filters reveal more categories. */
@@ -127,8 +113,6 @@
     }
   }
   @media (max-width: 989px) {
-    & .ss-hckc-signature { font-size: 12px; gap: 12px; }
-    & .ss-hckc-signature span:last-child { display: none; }
     & .ss-v3-catalog-heading h2 { font-size: 16px !important; }
     & [data-ss-count], & [data-ss-sort] { font-size: 12px; }
     & .collection-wrapper > .ss-catalog-controls:not([hidden]) {
