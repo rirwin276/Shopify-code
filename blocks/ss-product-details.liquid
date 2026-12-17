@@ -10,7 +10,11 @@
   {% unless item.gift_card? %}
     <details class="ss-gear-details">
       <summary>Shipping &amp; order support</summary>
-      <p>Allow 3–5 business days for production, then up to one week for shipping. Delivery dates are estimates. Leave extra time for events.</p>
+      {% if item.handle contains 'stella-sage-3978-6606-embroidery-' and item.tags contains 'stella-sage-3978' %}
+        <p>Allow 3–5 business days for production after artwork approval, then up to one week for shipping. The first order may need extra review time. Delivery dates are estimates.</p>
+      {% else %}
+        <p>Allow 3–5 business days for production, then up to one week for shipping. Delivery dates are estimates. Leave extra time for events.</p>
+      {% endif %}
       <p>We make each item to order. We can’t exchange sizes or correct choices made at checkout. We review verified damage, defects, misprints, incorrect or missing items and confirmed lost packages for a replacement or refund.</p>
       <div class="ss-support-links">
         <a href="/pages/support#shipping">Shipping</a>

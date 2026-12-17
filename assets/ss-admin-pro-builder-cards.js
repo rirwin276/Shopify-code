@@ -344,7 +344,7 @@
     var id = String(builder.id || '').toLowerCase();
     if (id === 'emb6606') return [
       'Choose a bold logo with clear gaps and lettering at least ¼ inch tall.',
-      'The preview estimates the stitching. Printful may need to adjust fine details.'
+      'The first order for each design may take longer. Stitching can change small details and thread colors.'
     ];
     var text = [builder.name, builder.badge, builder.hint].concat(builder.specs || []).join(' ').toLowerCase();
     var tips = [];
@@ -620,16 +620,16 @@
         BUILDERS.unshift({
           id: 'emb6606', name: 'Embroidered Trucker Hat', badge: 'Yupoong 6606',
           categories: ['hats', 'accessories'], personalize: false, fixedPrice: true,
-          hint: 'Embroidery test · Private drafts only',
-          desc: 'Try your logo on a mesh-back trucker hat with flat front embroidery. This test saves private drafts for Stella & Sage. It does not publish products or place orders.',
+          hint: 'Logo review included',
+          desc: 'Choose approved artwork or submit a logo for us to check. Review your proof, then build and preview your hat before adding it to your store.',
           specs: ['Front embroidery', 'Adjustable snapback'],
           sizes: 'One size', colors: 'Choose a hat color in the builder',
-          pricing: [{label: 'Expected retail price', note: 'No charge to save a draft', price: fmtPrice(data.price)}],
+          pricing: [{label: 'Price per hat', note: 'Embroidery included. No setup fee.', price: fmtPrice(data.price)}],
           gallery: [
             CDN + 'Stella-Sage-6606-Front.png?v=1797450290',
             CDN + 'Stella-Sage-6606-Angle.png?v=1797450290'
           ],
-          builderUrl: base + query
+          builderUrl: base + 'library' + query
         });
         renderCards(true);
       })
@@ -1356,7 +1356,8 @@
     detailEl.innerHTML =
       '<div class="ss-modal__scroll">' + (b.isAop ? aopDetails(b) : proDetails(b)) + '</div>' +
       '<div class="ss-modal__foot">' +
-        '<button type="button" class="ss-modal__cta" data-builder-id="' + esc(b.id) + '">Customize this product →</button>' +
+        '<button type="button" class="ss-modal__cta" data-builder-id="' + esc(b.id) + '">' +
+          (b.id === 'emb6606' ? 'Open embroidery library →' : 'Customize this product →') + '</button>' +
       '</div>';
     var chart = detailEl.querySelector('.ss-modal__size-guide');
     if (chart) chart.addEventListener('toggle', function () {

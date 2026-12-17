@@ -4,6 +4,12 @@
   assign is_private_store_product = false
   assign has_private_store_access = false
 
+  # The pilot belongs to one store, even while Shopify indexes its collection.
+  # A link from a different team must never select that team's permissions.
+  if product.handle contains 'stella-sage-3978-6606-embroidery-' and product.tags contains 'stella-sage-3978'
+    assign private_store_handle = 'stella-sage-3978'
+  endif
+
   if private_store_handle == blank
     assign _cfh = content_for_header
     assign _pageurl = _cfh | split: '"pageurl":"' | last | split: '"' | first | replace: '\u0026', '&'
