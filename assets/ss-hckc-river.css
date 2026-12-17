@@ -1,0 +1,83 @@
+/* Hoosier only. Keep the normal stage available for all other entrances. */
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-logo-animation="clean"]) .ps-hckc.ps-v3 {
+  & [data-hckc-emblem] {
+    grid-area:logo; position:relative; isolation:isolate; align-self:center; justify-self:center;
+    display:flex!important; align-items:center; justify-content:center; box-sizing:border-box;
+    width:min(100%,150px); aspect-ratio: .646; padding:0; border:0; overflow:visible;
+    border-radius:50% 50% 16% 16% / 32% 32% 10% 10%;
+    background:#f7f4e9; outline:1px dashed #af9b74; outline-offset:-5px; appearance:none;
+    cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  & [data-hckc-emblem][aria-disabled] {cursor:default}
+  & [data-hckc-emblem]:focus-visible {box-shadow:0 0 0 3px #102f38,0 0 0 6px #ffc654}
+  & [data-hckc-emblem] img {width:76%;height:auto;display:block;transform:translate(-3%,3%);object-fit:contain}
+  & [data-hckc-emblem] + .ps-logo {display:none!important}
+  @media(max-width:768px){ & [data-hckc-emblem]{width:min(30vw,110px)} }
+}
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]):has(.ps-hckc) {
+  --v3-paper:#faf9f2; --v3-ink:#102f38; --v3-line:#c6ccc7; --v3-hero-ink:#f7f4e9;
+  --v3-muted:#47655f; --hckc-gold:#ffc654;
+  background:var(--v3-paper)!important;
+  & .ps-preview-banner {padding:10px max(4%,(100% - 1320px)/2) 0}
+  & .ps-preview-banner__inner {background:var(--v3-ink); max-width:1320px; font-size:13px}
+  & .ps-preview-banner__label, & .ps-preview-banner__cta {background:var(--hckc-gold);color:var(--v3-ink);border-radius:6px}
+  & .ps-preview-banner__label {background:none;color:var(--hckc-gold);padding:0}
+  & .ps-hckc.ps-hero.ps-v3 {
+    padding:12px max(4%,(100% - 1320px)/2) 0!important;
+    font-family:"DM Sans",system-ui,sans-serif;
+    & .ps-hero-card {
+      grid-template-areas:"logo copy" "logo actions"!important;
+      grid-template-columns:13% minmax(0,1fr)!important;
+      grid-template-rows:auto auto!important;
+      align-content:center; gap:clamp(16px,1.8vw,26px) 3%!important;
+      min-height:clamp(297px,27vw,382px)!important;padding:3% 4%!important;
+      background:linear-gradient(90deg,#08273555,transparent 60%),var(--hckc-scene) center 58% / cover #0d2833!important;
+      border:0!important;border-radius:20px!important;
+    }
+    & .ps-hero-card:before, & .ps-hero-card:after, & .ps-live-dot, & .ps-sub[data-hckc-default]:not([hidden]), & .ps-v3-benefits {display:none!important}
+    & .ps-logo {width:100%!important; height:auto!important; aspect-ratio:.646}
+    & .ps-hero-card [data-hckc-emblem] {width:100%!important}
+    & .ps-copy {text-align:left!important;align-self:end!important;position:relative;max-width:100%!important}
+    & .ps-eyebrow {font:700 clamp(10px,.9vw,12px)/1.3 "DM Sans",system-ui,sans-serif!important; color:var(--hckc-gold)!important;letter-spacing:.18em!important;gap:8px!important;opacity:1; margin:0 0 12px!important}
+    & .ps-eyebrow svg.hckc-lock {display:block!important;width:1.25em;height:1.25em}
+    & .ps-title {font:700 min(5.4vw,78px)/.92 "HCKC Barlow","Arial Narrow",sans-serif!important;letter-spacing:-.02em!important;text-transform:uppercase!important;color:#f7f4e9!important;text-align:left!important;text-wrap:balance;overflow-wrap:anywhere!important;text-shadow:0 2px 8px #0a212744}
+    & .hckc-line {display:block}
+    & .ps-sub:not([hidden]) {max-width:min(74%,38ch);margin:10px 0 0!important}
+    & .ps-action-panel {justify-content:flex-start!important;align-self:start!important;gap:clamp(12px,1.6vw,24px)!important}
+    & .ps-action-panel .ps-btn {font:700 clamp(13px,1.1vw,15px)/1.28 "DM Sans",system-ui,sans-serif!important;text-decoration:none;min-height:44px!important;border:0!important;padding:13px 20px!important;border-radius:8px!important}
+    & .ps-action-panel .ps-btn-solid {background:var(--hckc-gold)!important;color:var(--v3-ink)!important}
+    & .ps-action-panel .ps-btn:is(.ps-btn-ghost,.ps-btn-demo) {background:transparent!important;color:var(--v3-hero-ink)!important;padding-inline:0!important;text-shadow:0 1px 5px #0d2833}
+    & .ps-btn-solid:hover {filter:brightness(1.09)}
+    & .ps-action-panel .ps-btn:not(.ps-btn-solid):hover {text-decoration:underline}
+    & .ps-demo-note {width:240px;left:50%;top:auto;bottom:calc(100% + 6px);translate:-50% 0}
+    & .ps-action-panel:has(.ps-demo-cta:not([hidden])) .ps-btn-ghost {display:none!important}
+    & .ps-v3-admin-bar {border-radius:12px;margin-bottom:8px}
+  }
+  @media(max-width:1100px) {
+    & .ps-hckc.ps-v3 .ps-hero-card {grid-template-columns:15% minmax(0,1fr)!important}
+  }
+  @media(max-width:900px) {
+    & .ps-hckc.ps-v3 .ps-hero-card {grid-template-columns:16% minmax(0,1fr)!important;background-position:30% 55%!important}
+  }
+  @media(max-width:768px) {
+    & .ps-preview-banner {padding:5px 3% 0}
+    & .ps-preview-banner__inner {font-size:12px;gap:6px 10px;padding:10px 12px}
+    & .ps-preview-banner__text {order:3;flex-basis:100%}
+    & .ps-preview-banner__cta {margin-inline-start:auto;padding:8px 12px}
+    & .ps-hckc.ps-hero.ps-v3 {
+      padding:8px 3% 0!important;
+      & .ps-hero-card {
+        grid-template-columns:25% minmax(0,1fr)!important;
+        border-radius:15px!important; padding:7% 5% 53%!important; min-height:0!important;gap:3.6vw 5%!important;
+        background:linear-gradient(to bottom,#0d2833 0%,#0d2833 30%,#0d2833ee 36%,transparent 62%),var(--hckc-scene) 85% bottom / auto 64% no-repeat #0d2833!important;
+      }
+      & .ps-eyebrow {font-size:clamp(9px,2.6vw,14px)!important;letter-spacing:.13em!important;gap:5px!important;margin-bottom:2vw!important}
+      & .ps-title {font-size:9.35vw!important}
+      & .ps-sub:not([hidden]) {max-width:100%}
+      & .ps-action-panel {gap:2.6vw!important}
+      & .ps-action-panel .ps-btn {font-size:min(3.02vw,16px)!important;min-height:36px!important;padding:2.2vw 2.7vw!important}
+      & .ps-action-panel .ps-btn:is(.ps-btn-ghost,.ps-btn-demo) {padding-inline:0!important}
+      & .ps-hero-card [data-hckc-emblem] {outline-offset:-4px}
+    }
+  }
+}

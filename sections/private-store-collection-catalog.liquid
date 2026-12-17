@@ -25,6 +25,13 @@
 %}
 
 {% unless hide_private_store_collection %}
+  {% liquid
+    assign ss_store = shop.metaobjects.custom_shop[private_handle]
+    assign ss_hckc = false
+    if template.suffix == 'private-store' and collection.id == 520823046394 and private_handle == 'hoosier-canoe-and-kayak-3978' and ss_store.storefront_settings.value.theme_v3 == 'heritage'
+      assign ss_hckc = true
+    endif
+  %}
   <results-list
     id="ProductGridContainer"
     class="section product-grid-container ss-private-catalog"
@@ -48,6 +55,9 @@
       <div class="ss-catalog-controls" data-ss-catalog-controls role="group" aria-label="Filter gear">
         <button type="button" class="ss-category-tab active" data-ss-category="all" aria-pressed="true">All gear</button>
         {% assign ss_facets = 'youth:Youth,personalized:Personalized,shirts:Shirts,hoodies:Hoodies,tanks:Tanks,headwear:Hats,bottoms:Bottoms,outerwear:Outerwear,accessories:Accessories,other:More' | split: ',' %}
+        {% if ss_hckc %}
+          {% assign ss_facets = 'shirts:Shirts,youth:Youth,hoodies:Hoodies,tanks:Tanks,headwear:Hats,personalized:Personalized,bottoms:Bottoms,outerwear:Outerwear,accessories:Accessories,other:More' | split: ',' %}
+        {% endif %}
         {% for ss_facet in ss_facets %}
           {% assign ss_pair = ss_facet | split: ':' %}
           <button type="button" class="ss-category-tab" data-ss-category="{{ ss_pair.first }}" aria-pressed="false" hidden>{{ ss_pair.last }}</button>
@@ -94,9 +104,9 @@
           live page, its no-script fallback and the appearance preview.
         {%- endcomment -%}
         {% liquid
-          assign ss_store = shop.metaobjects.custom_shop[private_handle]
           assign ss_kind = ss_store.type_of_store.value | downcase
           assign ss_curate = false
+          assign ss_hckc_featured = false
           assign ss_kids = nil
           assign ss_kids_price = nil
           assign ss_hero = nil
@@ -112,7 +122,16 @@
               assign ss_curate = true
             endunless
           endif
-          if ss_curate
+          if ss_curate and ss_hckc
+            # Use the approved first row instead of the family-store selection.
+            assign ss_curate = false
+            assign ss_hckc_featured = true
+            assign ss_hckc_pins = ''
+            assign ss_hckc_tee = ''
+            assign ss_hckc_hoodie = ''
+            assign ss_hckc_cap = ''
+            assign ss_hckc_polo = ''
+          elsif ss_curate
             for candidate in collection.products
               unless candidate.available
                 continue
@@ -241,7 +260,22 @@
             </li>
             {% endcapture %}
             {% liquid
-              if ss_is_pinned
+              if ss_hckc_featured and ss_is_pinned
+                assign ss_hckc_pins = ss_hckc_pins | append: ss_tile
+              elsif ss_hckc_featured and product.available
+                case product.id
+                  when 15697435033850
+                    assign ss_hckc_tee = ss_tile
+                  when 15697442537722
+                    assign ss_hckc_hoodie = ss_tile
+                  when 15697434738938
+                    assign ss_hckc_cap = ss_tile
+                  when 15697461313786
+                    assign ss_hckc_polo = ss_tile
+                  else
+                    echo ss_tile
+                endcase
+              elsif ss_is_pinned
                 echo ss_tile
               elsif ss_curate and product.id == ss_kids
                 assign ss_youth_card = ss_tile
@@ -257,7 +291,11 @@
             %}
           {% endfor %}
         {% endcapture %}
-        {% capture children %}{{ ss_youth_card }}{{ ss_hoodie_card }}{{ ss_adult_card }}{{ ss_player_card }}{{ ss_rest }}{% endcapture %}
+        {% if ss_hckc_featured %}
+          {% capture children %}{{ ss_hckc_pins }}{{ ss_hckc_tee }}{{ ss_hckc_hoodie }}{{ ss_hckc_cap }}{{ ss_hckc_polo }}{{ ss_rest }}{% endcapture %}
+        {% else %}
+          {% capture children %}{{ ss_youth_card }}{{ ss_hoodie_card }}{{ ss_adult_card }}{{ ss_player_card }}{{ ss_rest }}{% endcapture %}
+        {% endif %}
 
         {% render 'product-grid',
           section: section,
@@ -268,6 +306,13 @@
         %}
       {% endpaginate %}
     </div>
+    {% if ss_hckc %}
+      <footer class="ss-hckc-signature">
+        <img src="{{ 'ss-hckc-blue.png' | asset_url }}" alt="HCKC" width="69" height="58" loading="lazy">
+        <span>Hoosier Canoe Kayak Club · Since 1963</span>
+        <span>Stella &amp; Sage Co.</span>
+      </footer>
+    {% endif %}
   </results-list>
   {%- if private_access == 'admin' or private_access == 'preview' -%}
     {%- liquid
@@ -310,6 +355,8 @@
 {% endunless %}
 
 {% stylesheet %}
+  .ss-private-catalog .ss-hckc-signature { display: none; }
+
   .ss-private-catalog :is(.product-grid__item, .ss-category-tab, .ss-filter-empty, [data-ss-sort])[hidden] {
     display: none !important;
   }

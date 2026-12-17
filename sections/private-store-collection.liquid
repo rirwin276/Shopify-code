@@ -62,6 +62,27 @@
   {% if is_booth_preview %}{% assign ps_v3 = false %}{% endif %}
   {% assign ps_appearance = entry.storefront_settings.value | default: entry.storefront_settings %}
 
+  {% liquid
+    assign ps_hckc = false
+    assign ps_canoe = false
+    if ps_v3 and template.suffix == 'private-store' and handle == 'hoosier-canoe-and-kayak-3978' and collection.id == 520823046394
+      assign ps_hckc = true
+      assign ps_art_id = store_logo.id | append: '' | split: '/' | last
+      if ps_art_id == '48256078545146' and logo_url contains 'v=1797484565'
+        assign ps_canoe = true
+      endif
+    endif
+  %}
+  {% if ps_hckc %}
+    {{ 'ss-hckc-river.css' | asset_url | stylesheet_tag }}
+    {{ 'ss-hckc-catalog.css' | asset_url | stylesheet_tag }}
+    <style>
+      @font-face { font-family: 'HCKC Barlow'; font-weight: 700; font-display: swap; src: url("{{ 'ss-hckc-cond.woff' | asset_url }}") format("woff") }
+      .ps-hckc { --hckc-scene: url("{{ 'ss-hckc-river.webp' | asset_url }}") }
+    </style>
+    {% if ps_canoe %}<script src="{{ 'ss-hckc-canoe.js' | asset_url }}" defer></script>{% endif %}
+  {% endif %}
+
   {% unless template.suffix == 'outreach' %}{% render 'storefront-activity-tracker', handle: handle %}{% endunless %}
 
   {%- if is_preview and is_booth_preview -%}
@@ -133,7 +154,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   {% endif %}
 
-  <section class="ps-hero{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
+  <section class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
     {% if ps_v3 and store_logo != blank %}
       {% assign ps_motion = ps_appearance.logo_animation | default: 'clean' %}
       {% if collection.id == 467871596794 and handle == 'j-combs-and-company-llc-2906' and ps_motion == 'clean' %}
@@ -147,6 +168,7 @@
         (function(hero) {
           var state = document.getElementById('ss-private-store-state');
           if (!state || state.dataset.v3 !== 'true') return;
+          {% if ps_canoe %}if (state.dataset.logoAnimation === 'clean') return;{% endif %}
           if (state.dataset.logoAnimation === 'off') {
             const intro = state.dataset.ssLaunchIntro;
             if (!intro || intro === 'static' || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -169,6 +191,11 @@
 
         <div class="ps-hero-main">
           {% render 'logo-frame-contrast' %}
+          {% if ps_canoe %}
+            <button type="button" style="display:none" data-hckc-emblem aria-label="Replay canoe logo animation">
+              {{ store_logo | image_url: width: 600 | image_tag: loading: 'eager', alt: store_name }}
+            </button>
+          {% endif %}
           <div class="ps-logo">
             {% if ps_v3 %}<span class="ps-v3-logo-light" aria-hidden="true"></span><span class="ps-v3-logo-ring" aria-hidden="true"></span><span class="ps-v3-logo-ring ps-v3-ring-two" aria-hidden="true"></span><span class="ps-v3-logo-sweep" aria-hidden="true"></span><span class="ps-v3-logo-pulse" aria-hidden="true"></span><span class="ps-v3-logo-sparks" aria-hidden="true">{% for ss_spark in (1..8) %}<i></i>{% endfor %}</span>{% endif %}
             {% if store_logo != blank %}
@@ -184,6 +211,7 @@
 
           <div class="ps-copy">
             <div class="ps-eyebrow">
+              {% if ps_hckc %}<svg class="hckc-lock" style="display:none" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>{% endif %}
               <span class="ps-live-dot"></span>
               Private Storefront
               {% if ps_v3 and is_booth_preview == false %}
@@ -193,9 +221,9 @@
               {% endif %}
             </div>
 
-            <h1 class="ps-title">{{ store_name | escape }}</h1>
+            <h1 class="ps-title">{% if ps_hckc and store_name == 'Hoosier Canoe and Kayak' %}Hoosier Canoe <span class="hckc-line">and Kayak</span>{% else %}{{ store_name | escape }}{% endif %}</h1>
 
-            <p class="ps-sub"{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
+            <p class="ps-sub"{% if ps_hckc and ps_appearance.welcome_message == blank %} data-hckc-default{% endif %}{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
 
             <div class="ps-meta-row">
               <span{% if ps_access == 'outreach' %} data-outreach-base-count="{{ collection.products_count }}"{% endif %}>{{ collection.products_count }} {% if collection.products_count == 1 %}item{% else %}items{% endif %}</span>

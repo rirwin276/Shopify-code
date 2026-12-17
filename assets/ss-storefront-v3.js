@@ -29,6 +29,7 @@
   main.style.setProperty("--ss-team-primary",s.primary_color);main.style.setProperty("--ss-team-secondary",s.secondary_color);main.style.setProperty("--ss-team-primary-text",contrast(s.primary_color));main.style.setProperty("--ss-team-secondary-text",contrast(s.secondary_color));main.style.setProperty("--ss-v3-columns",String(s.grid_columns));
   var welcome=doc.querySelector(".ps-v3 .ps-sub"),benefits=doc.querySelector(".ps-v3-benefits"),announcement=doc.querySelector("[data-ss-v3-announcement]");
   if(welcome){welcome.textContent=s.welcome_message||"Your group’s custom gear, made to order.";welcome.hidden=!s.show_welcome}
+  if(welcome&&welcome.closest(".ps-hckc"))welcome.toggleAttribute("data-hckc-default",!s.welcome_message);
   if(benefits)benefits.hidden=!s.show_benefits;
   if(announcement){announcement.textContent=s.announcement;announcement.hidden=!(s.show_announcement&&s.announcement)}
   var hero=doc.querySelector(".ps-v3");if(hero)hero.dataset.animation=s.logo_animation;
@@ -1400,6 +1401,11 @@
   var prior=timers.get(hero);if(prior&&prior.timer)clearTimeout(prior.timer);if(prior&&prior.stop)prior.stop();
   var run={timer:null};timers.set(hero,run);
   hero.classList.remove("ss-v3-playing","ss-v3-manual-motion");hero.dataset.animation=selected||"off";
+  // Dedicated artwork owns autoplay. Forward explicit replays from the appearance editor.
+  if(selected==="clean"&&hero.classList.contains("ps-hckc")){
+   var canoe=hero.querySelector("[data-hckc-emblem]");
+   if(canoe){revealLogo(hero);if(manual)canoe.click();return}
+  }
   if(!selected||selected==="off"||(!manual&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){revealLogo(hero);return}
   var logo=hero.querySelector(".ps-logo-img");
   if(manual&&logo&&!hero.matches("[data-team-playing],[data-combs-still],[data-ss-gold]"))hero.dataset.ssIntro="pending";

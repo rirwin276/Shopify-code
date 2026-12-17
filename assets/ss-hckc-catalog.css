@@ -1,0 +1,146 @@
+/* The hero marker requires the Hoosier collection ID and handle. The state
+   check also releases the styles when an admin previews a different theme. */
+#MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage"]):has(.ps-hckc) #ProductGridContainer.ss-private-catalog {
+  --v3-ink: #102f38;
+  --v3-muted: #47655f;
+  --v3-card: var(--v3-paper);
+  --v3-line: #c6ccc7;
+  --hckc-font: "DM Sans", system-ui, sans-serif;
+  --padding-block-start: 0px !important;
+  padding-block-start: 0 !important;
+  color: var(--v3-ink);
+  background: var(--v3-paper);
+
+  & .ss-v3-catalog-heading {
+    border: 0;
+    padding: 0;
+    align-items: center;
+    gap: 12px;
+  }
+  & .ss-v3-catalog-heading h2 {
+    font: 700 18px/1.25 var(--hckc-font) !important;
+    letter-spacing: -.03em;
+  }
+  & [data-ss-count] { font: 500 14px/1.3 var(--hckc-font); }
+  & [data-ss-sort] {
+    margin-inline-start: auto;
+    border-radius: 8px;
+    background: var(--v3-paper);
+    font: 600 13px/1.25 var(--hckc-font);
+  }
+  & .collection-wrapper > .ss-catalog-controls:not([hidden]) {
+    background: var(--v3-paper) !important;
+    border: 0 !important;
+    gap: 6px;
+  }
+  & .ss-category-tab {
+    background: transparent !important;
+    color: var(--v3-ink) !important;
+    font: 700 15px/1.2 var(--hckc-font);
+    padding: 0 clamp(13px, 1.4vw, 20px);
+    border: none !important;
+    border-radius: 28px !important;
+    min-height: 40px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  & .ss-category-tab:hover { background: #ecece2 !important; }
+  & :is(.ss-category-tab.active, [data-ss-reset]) {
+    background: var(--v3-ink) !important;
+    color: #f7f4e9 !important;
+  }
+
+  /* Leave grid density, product visibility, image switching and pin order
+     to the existing catalog. Tint just the photo, keeping the controls clear. */
+  & .product-grid:not([product-grid-view="zoom-out"]) { gap: 26px 16px !important; }
+  & :is(.product-grid__item, .ss-card-shell, .ss-info-deck) {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  & .ss-card-shell .ss-image-stage {
+    background: #efeee7 !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    padding: 5% !important;
+  }
+  & .ss-image-stage .ss-master-box { mix-blend-mode: multiply; }
+  & .ss-card-shell .ss-info-deck {
+    padding: 13px 0 5px !important;
+    gap: 5px;
+  }
+  & .ss-card-shell .ss-title {
+    font: 700 16px/1.25 var(--hckc-font);
+    letter-spacing: -.02em;
+  }
+  & .ss-card-shell .ss-meta-row .ss-price {
+    color: var(--v3-muted) !important;
+    font: 500 15px/1.3 var(--hckc-font);
+  }
+  & .ss-card-shell .ss-swatch-row[data-ss-interactive-swatches] {
+    padding-inline: 0 !important;
+  }
+  & .ss-hckc-signature {
+    display: flex;
+    grid-column: 1 / -1;
+    width: var(--ss-shop-width);
+    align-items: center;
+    gap: 18px;
+    margin: 36px auto 20px;
+    padding-block-start: 24px;
+    border-block-start: 1px solid var(--v3-line);
+    color: var(--v3-muted);
+    font: 500 14px/1.4 var(--hckc-font);
+  }
+  & .ss-hckc-signature img { object-fit: contain; flex: none; }
+  & .ss-hckc-signature span:last-child { margin-inline-start: auto; }
+
+  /* One shared desktop row. Reserve enough room for live item count and
+     the full price sorter even when filters reveal more categories. */
+  @media (min-width: 990px) {
+    & .collection-wrapper > :is(.ss-v3-catalog-heading, .ss-catalog-controls:not([hidden])) {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      align-self: center;
+      margin-block: 20px 14px !important;
+      padding: 0 !important;
+    }
+    & .ss-v3-catalog-heading {
+      width: 236px;
+      margin-inline: auto calc((100% - var(--ss-shop-width)) / 2);
+      justify-content: flex-end;
+    }
+    & .ss-v3-catalog-heading h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    & [data-ss-sort] { margin-inline-start: 4px; max-width: 68%; }
+    & .collection-wrapper > .ss-catalog-controls:not([hidden]) {
+      width: calc(var(--ss-shop-width) - 252px) !important;
+      margin-inline: calc((100% - var(--ss-shop-width)) / 2) auto;
+    }
+  }
+  @media (max-width: 989px) {
+    & .ss-hckc-signature { font-size: 12px; gap: 12px; }
+    & .ss-hckc-signature span:last-child { display: none; }
+    & .ss-v3-catalog-heading h2 { font-size: 16px !important; }
+    & [data-ss-count], & [data-ss-sort] { font-size: 12px; }
+    & .collection-wrapper > .ss-catalog-controls:not([hidden]) {
+      gap: 0;
+      justify-content: space-between;
+    }
+    & .ss-category-tab { font-size: clamp(12px, 3.35vw, 14px); padding-inline: 1.5vw; }
+    & .ss-category-tab[data-ss-category="all"] { padding-inline: 2.6vw; }
+    & .product-grid:not([product-grid-view="zoom-out"]) { gap: 18px 10px !important; }
+    & .ss-card-shell .ss-image-stage { border-radius: 11px !important; }
+    & .ss-card-shell .ss-title { font-size: 14px; }
+    & .ss-card-shell .ss-meta-row .ss-price { font-size: 13px; }
+    & .ss-card-shell .ss-info-deck { padding: 9px 0 4px !important; }
+  }
+}
