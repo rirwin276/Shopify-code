@@ -138,6 +138,27 @@
       region[i] = Math.min(pixels[j],pixels[j+1],pixels[j+2]) < 252 ? 1 : 0;
       if (region[i] && (i<size || i>=total-size || i%size===0 || i%size===size-1)) return;
     }
+    // Light heather fibers can merge with the photo field during resampling.
+    // Use the fixed front contour only when hem, straps and openings match.
+    if (/__NL6733_front__/i.test(img.src)) {
+      const tone=(x,y)=>{
+        const i=4*(Math.floor(y*size/560)*size+Math.floor(x*size/560));
+        return Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+      };
+      const fabric=[[198,43],[361,43],[157,201],[405,201],[193,490],[365,490],[280,525]];
+      const field=[[280,45],[224,100],[337,100],[109,200],[450,200],[280,548]];
+      if (fabric.every(([x,y])=>tone(x,y)<250) && field.every(([x,y])=>tone(x,y)>250)) {
+        const outline='M187 27 L206 21 Q280 117 353 21 L371 27 C364 100 376 161 430 172 '+
+          'C421 262 418 293 435 378 Q447 454 452 517 Q287 554 109 519 '+
+          'Q117 420 131 343 Q141 300 128 172 C180 159 204 109 187 27Z '+
+          'M207 48 Q244 96 235 134 Q208 111 207 48Z '+
+          'M355 48 Q310 95 324 137 Q355 108 355 48Z';
+        ctx.clearRect(0,0,size,size);
+        ctx.scale(size/560,size/560);
+        ctx.fill(new Path2D(outline),'evenodd');
+        return 'url("'+canvas.toDataURL('image/png')+'")';
+      }
+    }
     if (pose==='sling' || pose==='polo') {
       const mask=catalogFront(ctx,pose,size,pixels);
       if (mask) return mask;
