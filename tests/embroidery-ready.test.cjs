@@ -10,11 +10,13 @@ const endpoint = '/apps/ss/admin/product-lab/embroidery/ready?store=stella-sage-
 const ready = {ready:true, request_id:'private-job-one'};
 const idle = {ready:false, request_id:''};
 
-async function open({answers, account, url='/', storage=new Map(), hidden=false}={}) {
+async function open({answers, account, url='/', storage=new Map(), hidden=false, reviewer=false}={}) {
   const dom = new EventTarget(), win = new EventTarget();
   const link = new EventTarget(), button = new EventTarget(), status = new EventTarget();
   const notice = {hidden:true, dataset:{status:endpoint}, querySelector:q=>q==='a'?link:q==='button'?button:status};
-  Object.assign(dom, {hidden, getElementById:()=>notice, querySelector:()=>null});
+  if (reviewer) notice.dataset.review = endpoint.replace('/ready?', '/review?');
+  const badge = {};
+  Object.assign(dom, {hidden, getElementById:()=>notice, querySelector:q=>reviewer && q==='[data-emb-review-status]' ? badge : null});
   Object.assign(win, {self:win, top:win, SSAP:account, crypto});
   const timers = new Map(), calls = [];
   const run = vm.runInNewContext(source, {
@@ -29,8 +31,25 @@ async function open({answers, account, url='/', storage=new Map(), hidden=false}
     }
   });
   await run;
-  return {calls, button, link, notice, timers, dom, win, storage, status};
+  return {calls, button, link, notice, timers, dom, win, storage, status, badge};
 }
+
+test('reviewer sees a new store logo before submission and a separate queue event',async()=>{
+  const summary={count:0,new_logo:true,logo_event:'a'.repeat(32)};
+  const p=await open({answers:[idle,summary],reviewer:true});
+  assert.equal(p.badge.textContent,'Prepare store logo');
+  assert.equal(p.link.href,endpoint.replace('/ready?', '/review?')+'#prepare');
+  assert.equal(p.notice.hidden,false);
+  p.button.dispatchEvent(new Event('click'));
+  assert.equal((await open({answers:[idle,summary],reviewer:true,storage:p.storage})).notice.hidden,true);
+  const q=await open({answers:[idle,{...summary,count:2,queue_event:'b'.repeat(32)}],reviewer:true,storage:p.storage});
+  assert.equal(q.badge.textContent,'2 to review');
+  assert.equal(q.link.textContent,'Review artwork');
+  const proof=await open({answers:[{...ready,manual:true},summary],reviewer:true});
+  assert.equal(proof.link.textContent,'Review proof');
+  assert.doesNotMatch(proof.status.textContent,/three/);
+  assert.equal((await open({answers:[idle,summary]})).calls.length,1);
+});
 
 test('library and alert use the pilot handle and exact store admin tag', () => {
   const layout=file('layout/theme.liquid'), section=file('sections/admin-powers-page.liquid');

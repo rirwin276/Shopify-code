@@ -565,10 +565,12 @@
           #ss-embroidery-ready button{flex:none;width:44px;height:44px;border:0;padding:0;background:transparent;color:inherit;cursor:pointer;font-size:24px}
           #ss-embroidery-ready :focus-visible{outline:2px solid white;outline-offset:1px}
         </style>
-        <aside id="ss-embroidery-ready" hidden aria-label="Embroidery" data-status="/apps/ss/admin/product-lab/embroidery/ready?store=stella-sage-3978">
+        {%- capture ss_review_role -%}{%- render 'platform-super-admin' -%}{%- endcapture -%}
+        <aside id="ss-embroidery-ready" hidden aria-label="Embroidery" data-status="/apps/ss/admin/product-lab/embroidery/ready?store=stella-sage-3978"
+          {% if customer.id == 9044359741690 or ss_review_role == 'true' %}data-review="/apps/ss/admin/product-lab/embroidery/review?store=stella-sage-3978"{% endif %}>
           <div>
-            <div role="status">Your three embroidery designs are ready.</div>
-            <a href="/apps/ss/admin/product-lab/embroidery/library?store=stella-sage-3978">View designs</a>
+            <div role="status"></div>
+            <a href="/apps/ss/admin/product-lab/embroidery/library?store=stella-sage-3978">Open library</a>
           </div>
           <button type="button" aria-label="Dismiss embroidery notice">×</button>
         </aside>

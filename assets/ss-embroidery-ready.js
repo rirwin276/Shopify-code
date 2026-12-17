@@ -1,4 +1,4 @@
-/* Signed, requester-only notice. No artwork or approval links in shared store messages. */
+/* Signed pilot notices. Only reviewers can fetch the queue summary. */
 (function () {
   'use strict';
   const notice = document.getElementById('ss-embroidery-ready');
@@ -14,6 +14,10 @@
   // signed-in customer, request ID, image URL, or the server's readiness answer.
   const key = 'ss:embroidery:dismissed:v1';
   const seen = new Set();
+  const review = notice.dataset.review;
+  const link = notice.querySelector('a');
+  const library = link.href;
+  const badge = document.querySelector('[data-emb-review-status]');
   let active = '', timer, request;
   async function fingerprint(id) {
     if (!window.crypto?.subtle) return '';
@@ -69,21 +73,50 @@
       const ready = data.ready === true;
       const attention = data.ready === false && ['review','delivery_failed','delayed'].includes(data.attention)
         ? data.attention : '';
-      const show = !!id && (ready || !!attention);
-      const hash = show ? await fingerprint(attention ? id + '/' + attention : id) : '';
+      let hash = id && (ready || attention) ? await fingerprint(attention ? id + '/' + attention : id) : '';
+      let desk = '';
+      if (review) {
+        const summary = await fetch(review.replace('/review?', '/review-summary?'), {
+          cache:'no-store', credentials:'same-origin', signal:controller.signal
+        }).then(r => r.ok ? r.json() : null).catch(() => null);
+        if (request !== controller || document.hidden) return;
+        if (summary && Number.isInteger(summary.count)) {
+          if (badge) badge.textContent = summary.count ? summary.count + ' to review' :
+            summary.new_logo ? 'Prepare store logo' : 'Up to date';
+          readDismissals();
+          const events = [
+            [summary.new_logo && summary.logo_event, 'logo'],
+            [summary.count > 0 && summary.queue_event, 'queue']
+          ];
+          for (const [event, kind] of events) {
+            if (ready && hash && !seen.has(hash)) break;
+            if (!event || !/^[a-f0-9]{32}$/.test(event)) continue;
+            const candidate = await fingerprint(kind + '/' + event);
+            if (candidate && !seen.has(candidate)) { hash = candidate; desk = kind; break; }
+          }
+        }
+      }
+      const show = !!desk || !!id && (ready || !!attention);
       if (request !== controller || document.hidden) return;
       active = hash;
       readDismissals();
-      if (show) {
-        notice.querySelector('[role="status"]').textContent = ready ? 'Your three embroidery designs are ready.'
+      if (desk) {
+        link.href = review + (desk === 'logo' ? '#prepare' : '');
+        link.textContent = desk === 'logo' ? 'Prepare store logo' : 'Review artwork';
+        notice.querySelector('[role="status"]').textContent = desk === 'logo'
+          ? 'The Stella & Sage logo is available for embroidery review.'
+          : 'Stella & Sage has embroidery requests to review.';
+      } else if (show) {
+        link.href = library;
+        notice.querySelector('[role="status"]').textContent = ready ? (data.manual ? 'Your embroidery proof is ready.' : 'Your three embroidery designs are ready.')
           : attention === 'review' ? 'Your embroidery artwork needs a closer look.'
           : attention === 'delayed' ? 'Your embroidery designs are taking longer than usual.'
           : 'Your embroidery request couldn’t be delivered.';
-        notice.querySelector('a').textContent = ready ? 'View designs' : 'Review request';
+        link.textContent = ready ? (data.manual ? 'Review proof' : 'View designs') : 'Review request';
       }
       notice.hidden = !show || seen.has(active);
       // Empty id means idle. Only poll while this requester has work in progress.
-      retry = data.ready === false && !!id && (!attention || attention === 'delayed');
+      retry = !!(review && badge) || data.ready === false && !!id && (!attention || attention === 'delayed');
     } catch (_) {
       if (request === controller) notice.hidden = true;
     } finally {
