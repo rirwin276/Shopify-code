@@ -489,12 +489,13 @@
     function syncValidity() {
       if (!nameInput) return;
       var anything = nameLines().length > 0 || !!currentNumber();
-      nameInput.setCustomValidity(anything ? '' : 'Add a name or a number so we know what to print.');
+      nameInput.setCustomValidity(anything ? '' : numberInput ? 'Add a name or a number so we know what to print.' : 'Enter a name for the back.');
     }
 
     // Leaving ONE side blank is usually deliberate, so it asks rather than
     // blocks. Returns the message to confirm, or '' when nothing is owed.
     function warningMessage() {
+      if (!numberInput) return '';
       var hasName = nameLines().length > 0;
       var hasNumber = !!currentNumber();
       if (hasName === hasNumber) return '';  // both filled, or both blank (hard stop)
@@ -606,7 +607,7 @@
           accelNote.className = 'ss-pers-accel-note';
         }
         accelNote.textContent = nothingToPrint
-          ? 'Add a name or a number above to check out.'
+          ? (numberInput ? 'Add a name or a number above to check out.' : 'Enter a name above to check out.')
           : 'Use Add to cart to confirm your personalization first.';
         if (accelNote.nextSibling !== el) el.parentNode.insertBefore(accelNote, el);
       } else {

@@ -31,7 +31,9 @@
   assign design = product.metafields.custom.aop_design.value
   assign names = product.metafields.custom.area_personalization.value.layers
   assign number = product.metafields.custom.personalization.value.enabled
-  if product.tags contains 'personalized-names' or names.size > 0
+  if product.metafields.custom.personalization.value.name_only == true and number
+    assign pro_extra = 'Personalized Name'
+  elsif product.tags contains 'personalized-names' or names.size > 0
     assign pro_extra = 'Personalized Names'
     if product.tags contains 'personalized-back' or number
       assign pro_extra = 'Personalized Names + Number'
