@@ -136,6 +136,25 @@
       ]
     },
     {
+      id: 'ind4000',
+      personalize: true,
+      badge: 'Heavyweight Hoodie',
+      name: 'Independent Trading Co. IND4000',
+      from: '$49',
+      hint: 'Deadwood Tree Camo · 11 colors · DTG',
+      route: '/editor/pro-shirt/ind4000',
+      gallery: ['https://cdn.shopify.com/s/files/1/0798/2055/4490/files/ind4000_front_48774.png?v=1797524879', 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/ind4000_back_48774.png?v=1797524946'],
+      desc: 'A relaxed 10 oz pullover with a fleece-lined hood, ribbed cuffs and a roomy pocket. Choose a solid, heather or camo, then add your design on the front and optional artwork or personalization on the back.',
+      camoNotice: 'Light inks can pick up the camo pattern, including white logos, names and numbers. Printful recommends a gray underbase, which cannot be selected for DTG orders here. Choose a solid color for a closer match.',
+      specs: ['10 oz/yd² fleece', 'Camo · 75% cotton / 25% polyester', 'Relaxed unisex fit', 'DTG only'],
+      sizes: 'XS · S · M · L · XL · 2XL (+$2) · 3XL (+$4)',
+      colors: '11 colors including Deadwood Tree Camo · Choose up to 3 per listing. Sizes vary by stock.',
+      pricing: [
+        { label: 'Front print', note: 'U.S. shipping included', price: '$49' },
+        { label: 'Front + back', note: 'Includes back artwork or Name & Number', price: '$55' }
+      ]
+    },
+    {
       id: 'g3719',
       personalize: true,
       badge: 'Pullover Hoodie',
@@ -328,6 +347,7 @@
     bc3001: ['shirts', 'personalized'],
     cc1467y: ['youth', 'hoodies', 'personalized'],
     m2580: ['hoodies', 'personalized'],
+    ind4000: ['hoodies', 'personalized'],
     g3719: ['hoodies', 'personalized'],
     m2480: ['more', 'personalized'],
     ls14003: ['hoodies'],
@@ -390,6 +410,7 @@
     bc3001: { front: 'BC3001_front', back: 'BC3001_front_back' },
     cc1467y: { front: 'CC1467Y_front', back: 'CC1467Y_front_back' },
     m2580:   { front: 'M2580_front',   back: 'M2580_front_back' },
+    ind4000: { front: 'IND4000_front', back: 'IND4000_front_back' },
     g3719:   { front: 'G3719_front',   back: 'G3719_front_back' },
     m2480:   { front: 'M2480_front',   back: 'M2480_front_back' },
     ls14003: { front: 'LS14003_front', back: 'LS14003_front_back' },
@@ -1395,6 +1416,7 @@
         (b.personalize ? '<span class="ss-modal__chip ss-modal__chip--pers">\u2726 ' + (b.area_personalize ? 'Movable names + back Name & Number' : 'Name & Number available') + '</span>' : '') +
         '<div class="ss-modal__title" id="ssBuilderModalTitle">' + esc(b.name) + '</div>' +
         '<p class="ss-modal__desc">' + esc(b.desc) + '</p>' +
+        (b.camoNotice ? '<aside class="ss-modal__tips"><strong>Printing on camo</strong><p>' + esc(b.camoNotice) + '</p></aside>' : '') +
         (b.personalize ? '<p class="ss-modal__pers-note">\u2726 <strong>Name &amp; Number:</strong> flip one switch in the builder and every buyer can add their own name and number to the back \u2014 printed just for them, no extra work for you.</p>' : '') +
         (b.area_personalize ? '<p class="ss-modal__pers-note"><strong>Personalized names:</strong> add a movable name alongside artwork on any enabled print area. Choose a script, playful, or sports font and make buyer entry required or optional. Name & Number reserves its own area.</p>' : '') +
         '<div class="ss-modal__specs">' + specChips + '</div>' +
