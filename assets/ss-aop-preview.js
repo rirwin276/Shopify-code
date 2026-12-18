@@ -112,7 +112,7 @@
   function curvedName(ctx,line,name,size,both) {
     if(!name)return;
     const m=ctx.getTransform();
-    const px=Math.min(2048,Math.max(384,Math.ceil(size*Math.hypot(m.a,m.b))));
+    const px=Math.min(2048,Math.max(480,Math.ceil(2*size*Math.hypot(m.a,m.b))));
     const h=Math.ceil((both?.30:.54)*px), rise=(both?.09:.12)*px;
     const flat=canvas(px,h),g=flat.getContext('2d');
     g.translate(px/2,h/2);g.scale(px/size,px/size);
@@ -124,6 +124,7 @@
     }
     const height=arch.height*size/px;
     ctx.drawImage(arch,-size/2,(both?-size*.30:0)-height/2,size,height);
+    arch.width=flat.width=1;
   }
   function letter(ctx,t,name,number,tile) {
     const size=t.size, both=t.mode==='both';
@@ -174,7 +175,8 @@
         ctx.fillStyle=art&&!framed?jerseyInk(ctx,t,edge,width,height,art):t.color;
         if(tile) {
           const pattern=ctx.createPattern(tile,'repeat');
-          pattern.setTransform(new DOMMatrix().translate(-width/2-5.5,-height/2-5.5).scale((t.fill?.startsWith('camo_')?(t.fill.includes('@')?.5:1/4.5):.4)*size/k/tile.width));
+          const repeat=(t.fill?.startsWith('camo_')?(t.fill.includes('@')?.5:1/4.5):.4)*size/tile.width;
+          pattern.setTransform(new DOMMatrix().translate(-width/2-5.5,-height/2-5.5).scale(repeat/fit,repeat/k));
           ctx.fillStyle=pattern;
         }
         ctx.fillText(text,x,y);
