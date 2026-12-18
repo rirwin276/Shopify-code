@@ -62,18 +62,18 @@
   assign ss_booth_lock_value = ss_booth_lock_value | strip
   assign ss_needs_product_page = false
   assign ss_panel_store = false
-  if product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f' or product.tags contains 'j-combs-and-company-llc-2906' or product.tags contains 'sting-rays-1690'
+  if product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f' or product.tags contains 'j-combs-and-company-llc-2906' or product.tags contains 'sting-rays-1690' or product.tags contains 'chubby-unicorns-3978'
     assign ss_panel_store = true
   endif
   if product.handle contains 'stella-sage-3978-6606-embroidery-' and product.tags contains 'stella-sage-3978'
     # Take shoppers to the stitching and first-order notice before checkout.
     assign ss_needs_product_page = true
-  elsif ss_panel_store and product.tags contains 'model--AOP388'
+  elsif product.tags contains 'model--AOP388'
     assign ss_print = product.metafields.custom.aop_design.value
     if ss_print.front.letter.mode == 'name' or ss_print.back.letter.mode == 'name' or ss_print.back.letter.mode == 'both' or ss_print.left.letter.mode == 'name' or ss_print.right.letter.mode == 'name'
       assign ss_needs_product_page = true
     endif
-  elsif ss_panel_store
+  elsif ss_panel_store or product.tags contains 'model--AOP458'
     assign ss_print = product.metafields.custom.aop_design.value
     if ss_print.panelStudio != blank
       assign ss_panels = 'left,right,front,back,leftSide,rightSide,frontLeft,frontRight,backLeft,backRight' | split: ','

@@ -116,10 +116,15 @@
           assign ss_panel_required = false
           assign ss_leg_form = false
           assign ss_panel_store = false
-          if product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f' or product.tags contains 'j-combs-and-company-llc-2906' or product.tags contains 'sting-rays-1690'
+          if product.tags contains 'stella-sage-3978' or product.tags contains 'champ-snackz-demo-649e9f' or product.tags contains 'j-combs-and-company-llc-2906' or product.tags contains 'sting-rays-1690' or product.tags contains 'chubby-unicorns-3978'
             assign ss_panel_store = true
           endif
-          if ss_panel_model != blank and ss_panel_store and product.tags contains ss_panel_tag
+          # New quick-build beanies can require names outside preview-enabled stores.
+          assign ss_panel_checkout = ss_panel_store
+          if ss_panel_model == 'AOP458'
+            assign ss_panel_checkout = true
+          endif
+          if ss_panel_model != blank and ss_panel_checkout and product.tags contains ss_panel_tag
             case ss_panel_model
               when 'AOP332', 'AOP571'
                 assign ss_fields = 'frontLeft:Front left leg,frontRight:Front right leg,backLeft:Back left leg,backRight:Back right leg'
@@ -133,6 +138,8 @@
                 assign ss_fields = 'front:Front,back:Back'
               when 'AOP458'
                 assign ss_fields = 'front:Front,leftSide:Left side,back:Back,rightSide:Right side'
+              when 'AOP545'
+                assign ss_fields = 'front:Headband'
               when 'AOP711'
                 assign ss_fields = 'front:Blanket'
             endcase
@@ -153,7 +160,7 @@
           {%- assign ss_preview_key = '' -%}
           {%- assign ss_pilot_hoodie = false -%}
           {%- assign ss_needs_text = false -%}
-          {%- if ss_panel_store and product.tags contains 'model--AOP388' -%}
+          {%- if product.tags contains 'model--AOP388' and aop_design != blank -%}
             {%- assign ss_pilot_hoodie = true -%}
           {%- endif -%}
           {%- if ss_pilot_hoodie or ss_panel_form -%}
@@ -162,7 +169,7 @@
             {%- endif -%}
             <script src="{{ 'ss-aop-preview.js' | asset_url }}" defer></script>
             {%- assign ss_map = product.variants.first.metafields.custom.print_map.value -%}
-            {%- if ss_map != blank -%}
+            {%- if ss_panel_store and ss_map != blank -%}
               {%- assign ss_preview_key = ss_map | sha256 -%}
             {%- endif -%}
           {%- endif -%}
