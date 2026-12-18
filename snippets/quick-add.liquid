@@ -73,9 +73,13 @@
     if ss_print.front.letter.mode == 'name' or ss_print.back.letter.mode == 'name' or ss_print.back.letter.mode == 'both' or ss_print.left.letter.mode == 'name' or ss_print.right.letter.mode == 'name'
       assign ss_needs_product_page = true
     endif
-  elsif ss_panel_store or product.tags contains 'model--AOP458'
+  elsif ss_panel_store or product.tags contains 'model--AOP458' or product.tags contains 'model--AOP257' or product.tags contains 'model--AOP261' or product.tags contains 'model--AOP384' or product.tags contains 'model--AOP385'
     assign ss_print = product.metafields.custom.aop_design.value
-    if ss_print.panelStudio != blank
+    assign ss_check_panels = ss_panel_store
+    if product.tags contains 'model--AOP458' or ss_print.front.letter.linePct or ss_print.back.letter.linePct
+      assign ss_check_panels = true
+    endif
+    if ss_check_panels and ss_print.panelStudio != blank
       assign ss_panels = 'left,right,front,back,leftSide,rightSide,frontLeft,frontRight,backLeft,backRight' | split: ','
       for ss_panel in ss_panels
         assign ss_mode = ss_print[ss_panel].letter.mode

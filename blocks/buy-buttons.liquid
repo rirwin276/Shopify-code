@@ -121,6 +121,14 @@
           endif
           # New quick-build beanies can require names outside preview-enabled stores.
           assign ss_panel_checkout = ss_panel_store
+          assign ss_tee = false
+          case ss_panel_model
+            when 'AOP257', 'AOP261', 'AOP384', 'AOP385'
+              assign ss_tee = true
+              if aop_design.front.letter.linePct or aop_design.back.letter.linePct
+                assign ss_panel_checkout = true
+              endif
+          endcase
           if ss_panel_model == 'AOP458'
             assign ss_panel_checkout = true
           endif
@@ -189,10 +197,22 @@
                     {% if ss_preview_key != blank %}
                       <ss-aop-preview{% if ss_panel_model == 'AOP711' and aop_design.front.badge.linked %} data-linked-blanket{% endif %} data-panel="{{ ss_panel | escape }}" data-title="{{ ss_area | escape }}" data-letter="{{ ss_line | json | escape }}"></ss-aop-preview>
                     {% endif %}
-                    <div class="ss-panel-fields">
+                    {% assign ss_two_lines = false %}
+                    {% if ss_tee and ss_line.mode == 'name' and ss_line.secondLine == true and ss_line.linePct %}
+                      {% if ss_panel == 'front' or ss_panel == 'back' %}
+                        {% assign ss_two_lines = true %}
+                      {% endif %}
+                    {% endif %}
+                    <div class="ss-panel-fields{% if ss_two_lines %} ss-panel-lines{% endif %}">
                       {% if ss_line.mode != 'number' %}
-                        <label>{% if ss_area contains 'sleeve' %}Name or player number{% else %}Name{% endif %}
+                        <label>{% if ss_area contains 'sleeve' %}Name or player number{% elsif ss_two_lines %}Name · Line 1{% else %}Name{% endif %}
                           <input name="properties[{{ ss_area | escape }} name]" aria-label="{{ ss_area | escape }} name{% if ss_area contains 'sleeve' %} or player number{% endif %}"{% if ss_line.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
+                            placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
+                        </label>
+                      {% endif %}
+                      {% if ss_two_lines %}
+                        <label>Line 2 · Optional
+                          <input name="properties[{{ ss_area | escape }} name line 2]" aria-label="{{ ss_area | escape }} name line 2" data-second-name type="text" maxlength="18" autocomplete="off"
                             placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
                         </label>
                       {% endif %}
@@ -260,8 +280,9 @@
             .ss-panel-fields label{flex:auto;min-width:0}
             .ss-panel-fields label+label{flex:0 0 30%}
             .ss-panel-fields input{min-width:0}
+            .ss-panel-fields.ss-panel-lines{display:block}
             .ss-aop-buyer[data-panel-model] .ss-hoodie-tabs{margin:6px 0 12px}
-            .ss-aop-buyer{min-width:0;width:100%;padding:14px 16px;margin:12px 0;border:1px solid #b7a36a80;border-radius:14px;background:#b7a36a0d}
+            .ss-aop-buyer{box-sizing:border-box;min-width:0;width:100%;padding:14px 16px;margin:12px 0;border:1px solid #b7a36a80;border-radius:14px;background:#b7a36a0d}
             .ss-aop-buyer .ss-aop-included{margin:0 0 10px}
             .ss-aop-buyer legend{font-weight:700;padding:0 6px}
             .ss-aop-buyer label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}

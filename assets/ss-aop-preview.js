@@ -109,21 +109,21 @@
   // Curve the finished glyphs, including their edges and any patterned fill.
   // Render vertically displaced columns to a single texture before scaling it
   // onto the thumbnail or the angled product photo, avoiding gaps at zoom.
-  function curvedName(ctx,line,name,size,both) {
+  function curvedName(ctx,line,name,size,y,high,bend) {
     if(!name)return;
     const m=ctx.getTransform();
     const px=Math.min(2048,Math.max(480,Math.ceil(2*size*Math.hypot(m.a,m.b))));
-    const h=Math.ceil((both?.30:.54)*px), rise=(both?.09:.12)*px;
+    const h=Math.ceil((high+.04)*px), rise=bend*px;
     const flat=canvas(px,h),g=flat.getContext('2d');
     g.translate(px/2,h/2);g.scale(px/size,px/size);
-    const span=Math.max(1,line(name,0,size*.96,size*(both?.28:.50),false,g,0,true)*px/size);
+    const span=Math.max(1,line(name,0,size*.96,size*high,false,g,0,true)*px/size);
     const arch=canvas(px,h+Math.ceil(rise)),out=arch.getContext('2d');
     for(let i=0;i<px;i++){
       const u=Math.min(1,Math.abs(2*(i+.5)-px)/span);
       out.drawImage(flat,i,0,1,h,i,Math.round(rise*u*u),1,h);
     }
     const height=arch.height*size/px;
-    ctx.drawImage(arch,-size/2,(both?-size*.30:0)-height/2,size,height);
+    ctx.drawImage(arch,-size/2,y-height/2,size,height);
     arch.width=flat.width=1;
   }
   function letter(ctx,t,name,number,tile) {
@@ -184,8 +184,18 @@
       ctx.restore();
       return (width+extra)*fit;
     }
-    if(t.curve==='arch'){
-      curvedName(ctx,line,name,size,both);
+    if(t.linePct||t.curve==='arch'){
+      const high=t.linePct?t.linePct/100:(both?.28:.50);
+      const bend=t.curve==='arch' ? (both ? .09 : t.secondLine ? .08 : .12) : 0;
+      const height=high+bend;
+      function row(text,y){
+        if(bend)curvedName(ctx,line,text,size,y,high,bend);
+        else line(text,y,size*.96,size*high,false,ctx,0,true);
+      }
+      if(t.secondName&&name){
+        const gap=size*(height+.045)/2;
+        row(name,-gap);row(t.secondName,gap);
+      }else row(name,both?size*(t.linePct?-.48+height/2:-.30):0);
       if(both)line(number,size*.20,size*.88,size*.56);
       ctx.restore();return;
     }
@@ -210,11 +220,13 @@
     const ratio=art.naturalHeight/art.naturalWidth;
     if(model==='AOP711'&&t.linkedBlanket)t=blanketDetail(t,ratio);
     const layer={...t,y:t.y*ratio};
-    const tall=t.mode!=='name';
+    // Leave breathing room for the tallest two-line name at full rise.
+    const tall=t.mode!=='name'||t.secondLine;
     // The bottom half of 458 folds inside. Keep the selected location visible, including the rear join.
     const beanie=model==='AOP458';
     const w=beanie?(large?32:26):large?100:Math.min(100,Math.max(22,t.size*(tall?1.64:1.5)));
-    const h=beanie?(large?24:20):large?100*ratio:Math.min(100*ratio,w*(tall?.83:.42));
+    const ratioY=t.secondLine ? .9 : tall ? .83 : (t.linePct||t.curve) ? .53 : .42;
+    const h=beanie?(large?24:20):large?100*ratio:Math.min(100*ratio,w*ratioY);
     const center=(v,span,range)=>Math.max(span/2,Math.min(range-span/2,v));
     const k=(large?1300:720)/Math.max(w,h);
     c.width=Math.round(w*k);c.height=Math.round(h*k);
@@ -239,7 +251,21 @@
   // Each entry describes a supplier camera on a 400px square: center of
   // the reference point, pixels per percent of the panel and rotation.
   // X/Y travel differ on a rectangular sheet. Glyphs always use one scale.
+  // Match the studio's 600px junior tee grid on the 400px supplier views.
+  // Position follows the full sheet. Glyphs use its horizontal pitch.
+  function juniorView(alt,mid,pitch,ratio){
+    const step=pitch/15;
+    return [alt,200,mid*2/3,step*ratio,step,50,50,0];
+  }
   const cameraMap={
+    AOP384:{
+      front:juniorView('Kids’ all-over tee, front view',286,67,2400/3600),
+      back:juniorView('Kids’ all-over tee, back view',278,65.5,2400/3600)
+    },
+    AOP385:{
+      front:juniorView('Youth all-over tee, front view',294,63.5,3150/4350),
+      back:juniorView('Youth all-over tee, back view',286,60.5,3150/4350)
+    },
     AOP261:{
       front:["Women's all-over T-shirt, front view",202,194,3.23,3.91,50,50,0],
       back:["Women's all-over T-shirt, back view",202,194,3.15,3.90,50,50,0],
@@ -538,9 +564,15 @@
         });
         modal.append(title,body,fill,skip);
         this.replaceChildren(modal);
-        const missingFields=()=>inputs.filter(i=>!i.value.trim());
+        // The second row is always optional. Never ask twice to skip it.
+        const primary=inputs.filter(i=>!i.hasAttribute('data-second-name'));
+        const pairs=Array.from(box.querySelectorAll('.ss-panel-lines'),row=>row.querySelectorAll('input'));
+        const missingFields=()=>primary.filter(i=>!i.value.trim());
         function gate(){
           for(const i of inputs) i.setCustomValidity(i.required&&!i.value.trim()?'Please fill in this required field.':'');
+          for(const [first,second] of pairs){
+            if(second.value.trim()&&!first.value.trim())first.setCustomValidity('Enter line 1 before adding line 2.');
+          }
           const held=(missingFields().length>0 && approved!==fingerprint()) || inputs.some(i=>!i.validity.valid);
           box.toggleAttribute('data-review-needed',held);
         }
@@ -552,7 +584,7 @@
           if(!missing.length||approved===fingerprint())return true;
           if(modal.open)return false;
           const names=missing.map(i=>i.name.slice(11,-1).toLowerCase());
-          const everything=missing.length===inputs.length;
+          const everything=missing.length===primary.length;
           title.textContent=everything?'Skip personalization?':missing.length===1?'Leave the '+names[0]+' blank?':'Leave these fields blank?';
           body.textContent=everything?(box.dataset.panelModel?'Your item':'Your hoodie')+' will have the original artwork. Sample names and numbers won’t print.':
             (missing.length===1?'':'Blank fields include '+names.join(', ')+'. ')+'Only the details you entered will print with the original artwork.';
@@ -617,10 +649,11 @@
         if(!box?.dataset.previewBase || (!panel&&!Object.hasOwn(boxes,side))) return;
         const key=panel?this.dataset.title:titles[side];
         const field=box.querySelector('input[name="properties['+key+' name]"]');
+        const second=panel?box.querySelector('input[name="properties['+key+' name line 2]"]'):null;
         const number=panel||side==='back'?box.querySelector('input[name="properties['+key+' number]"]'):null;
         if(!field&&!number) return;
         this.mounted=true;
-        this.owns=input=>!!input&&(input===field||input===number);
+        this.owns=input=>!!input&&(input===field||input===second||input===number);
         const button=document.createElement('button');
         button.className='ss-panel-open'; button.type='button';
         button.setAttribute('aria-label','Enlarge '+key.toLowerCase()+' preview');
@@ -661,15 +694,16 @@
           const example=box.hasAttribute('data-examples');
           const name=example&&field?'SMITH':field?.value.trim()||'';
           const digits=example&&number?'07':number?.value.trim()||'';
-          const words=[name,digits].filter(Boolean).join(' ');
-          return this.photoLayer={pose,side,hoodie,t,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
+          const secondName=second&&name?(example?'JONES':second.value.trim()):'';
+          const words=[name,secondName,digits].filter(Boolean).join(secondName?' · ':' ');
+          return this.photoLayer={pose,side,hoodie,t:second?{...t,secondName}:t,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
         };
         const redraw=()=>{
           if(!ready)return;
           const {name,digits,words}=this.photoLayer;
           for(const c of dialog.open?[mini,big]:[mini]) {
             if((photo||folded)&&!detail)whole(c,this.photoLayer);
-            else if(panel)panelDetail(c,art,t,tile,name,digits,c===big,box.dataset.panelModel);
+            else if(panel)panelDetail(c,art,this.photoLayer.t,tile,name,digits,c===big,box.dataset.panelModel);
             else paint(c,side,t,art,tile,name,digits,c===big);
             c.setAttribute('aria-label',key+' preview, '+(words||'no personalization'));
           }
@@ -679,7 +713,9 @@
           try {
             t=JSON.parse(this.dataset.letter);
             if(box.dataset.panelModel==='AOP711'&&this.hasAttribute('data-linked-blanket'))t.linkedBlanket=true;
-            if(!['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel))delete t.curve;
+            if(!['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel)||!['front','back'].includes(side)){
+              delete t.curve;delete t.linePct;delete t.secondLine;
+            }
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
             const camo=letteringTile(t.fill);
