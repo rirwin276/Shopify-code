@@ -122,6 +122,7 @@
           # New quick-build beanies can require names outside preview-enabled stores.
           assign ss_panel_checkout = ss_panel_store
           assign ss_tee = false
+          assign ss_tee_numbers = false
           case ss_panel_model
             when 'AOP257', 'AOP261', 'AOP384', 'AOP385'
               assign ss_tee = true
@@ -157,6 +158,11 @@
               assign ss_line = aop_design[ss_panel].letter
               if ss_line.mode == 'name' or ss_line.mode == 'number' or ss_line.mode == 'both'
                 assign ss_panel_form = true
+                if ss_tee and ss_line.mode == 'name' and ss_line.sleeveStyle != 'name'
+                  if ss_panel == 'left' or ss_panel == 'right'
+                    assign ss_tee_numbers = true
+                  endif
+                endif
                 if ss_line.required
                   assign ss_panel_required = true
                 endif
@@ -184,7 +190,7 @@
           <fieldset class="ss-aop-buyer" data-fabric="{{ aop_design.base | escape }}"{% if ss_panel_form %} data-panel-model="{{ ss_panel_model | escape }}" data-review-needed{% elsif ss_pilot_hoodie %} data-ss-hoodie data-review-needed{% endif %}{% if ss_preview_key != blank %} data-preview-base="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_preview_key }}/"{% endif %}>
             {% if ss_panel_form %}
               <legend>Make it yours{% unless ss_needs_text %} · Optional{% endunless %}</legend>
-              <p class="ss-aop-included">Personalization is included in the price.{% if ss_leg_form %} Left and right are as worn.{% elsif ss_tee %}{% if aop_left == 'name' or aop_right == 'name' %} Left and right are as worn. Add a name, a number, or both. Numbers go below names.{% endif %}{% endif %}</p>
+              <p class="ss-aop-included">Personalization is included in the price.{% if ss_leg_form %} Left and right are as worn.{% elsif ss_tee %}{% if aop_left == 'name' or aop_right == 'name' %} Left and right are as worn.{% if ss_tee_numbers %} Numbers go below names.{% endif %}{% endif %}{% endif %}</p>
               <ss-hoodie-review></ss-hoodie-review>
               {% for entry in ss_fields %}
                 {% assign ss_pair = entry | split: ':' %}
@@ -204,13 +210,17 @@
                       {% endif %}
                     {% endif %}
                     {% assign ss_tee_sleeve = false %}
+                    {% assign ss_tee_number = false %}
                     {% if ss_tee and ss_area contains 'sleeve' and ss_line.mode == 'name' %}
                       {% assign ss_tee_sleeve = true %}
+                      {% if ss_line.sleeveStyle != 'name' %}
+                        {% assign ss_tee_number = true %}
+                      {% endif %}
                     {% endif %}
-                    <div class="ss-panel-fields{% if ss_two_lines %} ss-panel-lines{% endif %}"{% if ss_tee_sleeve %} data-sleeve-span="{{ ss_line.size | escape }}"{% endif %}>
+                    <div class="ss-panel-fields{% if ss_two_lines %} ss-panel-lines{% endif %}"{% if ss_tee_sleeve %} data-sleeve-span="{{ ss_line.size | escape }}"{% if ss_line.sleeveStyle %} data-sleeve-style="{{ ss_line.sleeveStyle | escape }}"{% endif %}{% endif %}>
                       {% if ss_line.mode != 'number' %}
-                        <label>{% if ss_tee_sleeve and ss_line.required %}Name or #{% elsif ss_two_lines %}Name · Line 1{% else %}Name{% endif %}
-                          <input name="properties[{{ ss_area | escape }} name]" aria-label="{{ ss_area | escape }} name{% if ss_tee_sleeve and ss_line.required %} or player number{% endif %}"{% if ss_line.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
+                        <label>{% if ss_tee_number and ss_line.required %}Name or #{% elsif ss_two_lines %}Name · Line 1{% else %}Name{% endif %}
+                          <input name="properties[{{ ss_area | escape }} name]" aria-label="{{ ss_area | escape }} name{% if ss_tee_number and ss_line.required %} or player number{% endif %}"{% if ss_line.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
                             placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
                         </label>
                       {% endif %}
@@ -220,7 +230,7 @@
                             placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
                         </label>
                       {% endif %}
-                      {% if ss_tee_sleeve %}
+                      {% if ss_tee_number %}
                         <label>Number
                           <input name="properties[{{ ss_area | escape }} number]" aria-label="{{ ss_area | escape }} number below name, optional" data-sleeve-number type="text" maxlength="3" inputmode="numeric"
                             autocomplete="off" placeholder="Optional" pattern="[0-9]{0,3}" title="Use up to three digits">

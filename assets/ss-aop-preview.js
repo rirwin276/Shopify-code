@@ -272,8 +272,8 @@
     if(t.sleeveSpan){
       // Match physical height on both sleeves and keep the two rows inside
       // the agreed print slot, even when only one arm has a player number.
-      const cap=t.sleeveSpan*(t.sleevePairNumber?.087:.145);
-      const dy=number?t.sleeveSpan*.054:0;
+      const cap=t.sleeveSpan*(t.sleeveStyle ? .165 : t.sleevePairNumber ? .087 : .145);
+      const dy=number?t.sleeveSpan*(t.sleeveStyle ? .100 : .054):0;
       line(name,-dy,size*.96,cap,false,ctx,0,true);
       if(number&&name)line(number,dy,size*.96,cap,false,ctx,0,true);
       ctx.restore();return;
@@ -927,6 +927,9 @@
           if(shortSleeve){
             let span=t.size,paired=!!digits;
             for(const row of box.querySelectorAll('[data-sleeve-span]')){
+              // Older layouts may have very small approved slots. Match
+              // heights only across sleeves using the same print geometry.
+              if(!!row.dataset.sleeveStyle!==!!t.sleeveStyle)continue;
               const [first,num]=row.querySelectorAll('input');
               if(!example&&!first?.value.trim()&&!num?.value.trim())continue;
               span=Math.min(span,Number(row.dataset.sleeveSpan)||t.size);
