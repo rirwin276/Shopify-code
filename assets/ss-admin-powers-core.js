@@ -7,10 +7,8 @@
     var toast = document.createElement('div');
     toast.className = 'ap-rebuilding-toast';
     toast.innerHTML =
-      '<strong>✅ Thank you — your placement and colors are saved.</strong><br>' +
-      'We’re rebuilding this auto-build product now. Allow 2–4 minutes, then refresh ' +
-      'this page to see the updated mockups. If it still looks off, you can edit the ' +
-      'placement again or build a fresh one. ' +
+      '<strong>Building your product now…</strong><br>' +
+      'Your Products list will update automatically. ' +
       '<button type="button" class="ap-rebuilding-toast__close" aria-label="Dismiss">✕</button>';
     document.body.appendChild(toast);
     toast.querySelector('.ap-rebuilding-toast__close')
@@ -348,18 +346,20 @@
     // builder missing from it — cc1717, ec8000, m2480, and ls14003 never
     // closed. Match the shape instead so every current and future builder
     // works.
-    var _pbMsg = /^([a-z0-9]+)_(placement_saved|close)$/.exec(String(data.type || ''));
+    var _pbMsg = /^([a-z0-9_-]+)_(placement_saved|close)$/.exec(String(data.type || ''));
     if (_pbMsg) {
       apCloseEditorModal();
       if (_pbMsg[2] === 'placement_saved') {
-        var pbHandle = data.product_handle;
-        var pbJobId  = data.job_id;
-        if (pbJobId && pbHandle) {
-          apStartInlineRebuilding(pbHandle, pbJobId);
-        } else {
-          // Fallback: no job_id (old async flow or missing handle)
-          apShowRebuildingToast();
-        }
+        if(!SSAP.isProspectDemo && apProductsAllContainer){
+          var handle = data.product_handle;
+          var row = Array.from(apProductsAllContainer.querySelectorAll('[data-product-handle].ap-product-row'))
+            .find(function(el){return handle && el.dataset.productHandle === handle;});
+          var card = apBuildCard(row ? row.querySelector('.ap-product-title').textContent : 'Store product','queued');
+          if(row) row.replaceWith(card);
+          else apProductsAllContainer.prepend(card);
+          if(apProductsEmpty) apProductsEmpty.style.display = 'none';
+          apCheckBuilds(true);
+        } else apShowRebuildingToast();
       }
     } else if (data.type === 'close-art-library' && _apEditorOpenId && e.origin === location.origin &&
                e.source === apEditorIframe.contentWindow && new URL(apEditorIframe.src).pathname.endsWith('/relay/library/art-picker')) {
@@ -371,102 +371,6 @@
       }
     }
   });
-
-  // ── INLINE REBUILDING PROGRESS ───────────────────────────────
-  function apCssEscape(s) {
-    if (window.CSS && CSS.escape) return CSS.escape(s);
-    return String(s).replace(/[^\w-]/g, function(c) { return '\\' + c; });
-  }
-
-  function apEscapeAttr(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-
-  function apFindRowByEditButton(handle) {
-    var btn = document.querySelector('.ap-edit-placement-btn[data-product-handle="' + apCssEscape(handle) + '"]');
-    return btn ? btn.closest('.ap-product-row') : null;
-  }
-
-  function apStartInlineRebuilding(productHandle, jobId) {
-    var row = document.querySelector('.ap-product-row[data-product-handle="' + apCssEscape(productHandle) + '"]')
-           || apFindRowByEditButton(productHandle);
-    if (!row) return;
-
-    var actions = row.querySelector('.ap-product-row__actions');
-    if (!actions) return;
-
-    // The editor may deliver placement_saved more than once (auto-return plus
-    // a manual "Back to Store Manager" tap). Re-initializing would overwrite
-    // the saved original actions with the spinner markup — skip duplicates.
-    if (actions.querySelector('.ap-rebuilding-inline')) return;
-
-    actions.dataset.apOriginalActions = actions.innerHTML;
-    actions.innerHTML =
-      '<div class="ap-rebuilding-inline" data-job-id="' + apEscapeAttr(jobId) + '" data-product-handle="' + apEscapeAttr(productHandle) + '">' +
-        '<div class="ap-rebuilding-inline__bar"><div class="ap-rebuilding-inline__bar-fill"></div></div>' +
-        '<div class="ap-rebuilding-inline__label">Rebuilding\u2026 <span class="ap-rebuilding-inline__step">starting</span></div>' +
-      '</div>';
-
-    apPollApplyStatus(productHandle, jobId, actions);
-  }
-
-  function apPollApplyStatus(handle, jobId, actionsEl) {
-    var url = (SSAP.editorBaseUrl || '').replace(/\/editor\/bc3413\/?$/, '') +
-              '/editor/bc3413/apply_status/' + encodeURIComponent(jobId) +
-              '?secret=' + encodeURIComponent(SSAP.editorSecret || '');
-
-    var tries = 0;
-    var maxTries = 240;      // 240 × 3 s = 12 minute hard cap
-    var intervalMs = 3000;   // poll every 3 s
-    var consecutiveErrors = 0;
-
-    function tick() {
-      tries++;
-      fetch(url).then(function(r){ return r.json(); }).then(function(j){
-        consecutiveErrors = 0;
-        var wrap = actionsEl.querySelector('.ap-rebuilding-inline');
-        if (!wrap) return;
-        var stepEl = wrap.querySelector('.ap-rebuilding-inline__step');
-
-        if (j.status === 'succeeded') {
-          wrap.classList.add('ap-rebuilding-inline--success');
-          wrap.querySelector('.ap-rebuilding-inline__label').textContent = '✅ Rebuild complete — refreshing…';
-          setTimeout(function(){ window.location.reload(); }, 1500);
-          return;
-        }
-        if (j.status === 'failed') {
-          wrap.classList.add('ap-rebuilding-inline--error');
-          wrap.querySelector('.ap-rebuilding-inline__label').textContent =
-            '❌ Rebuild failed: ' + (j.error || 'unknown error');
-          setTimeout(function(){
-            if (actionsEl.dataset.apOriginalActions) {
-              actionsEl.innerHTML = actionsEl.dataset.apOriginalActions;
-              delete actionsEl.dataset.apOriginalActions;
-            }
-          }, 6000);
-          return;
-        }
-        if (stepEl) {
-          stepEl.textContent = (j.progress || j.current_step || j.status || 'working') + '\u2026';
-        }
-        if (tries < maxTries) {
-          setTimeout(tick, intervalMs);
-        } else {
-          if (stepEl) stepEl.textContent = 'taking longer than expected \u2014 check back soon';
-        }
-      }).catch(function(){
-        consecutiveErrors++;
-        var wrap = actionsEl.querySelector('.ap-rebuilding-inline');
-        var stepEl = wrap && wrap.querySelector('.ap-rebuilding-inline__step');
-        if (stepEl && consecutiveErrors >= 3) {
-          stepEl.textContent = 'connection issues \u2014 retrying\u2026';
-        }
-        if (tries < maxTries) setTimeout(tick, intervalMs);
-      });
-    }
-
-    tick();
-  }
 
   // ── SHARE STORE MODAL ───────────────────────────────────────
   var apBtnShareStore = document.getElementById('apBtnShareStore');
@@ -932,7 +836,7 @@
   function apRefreshProductEmptyStates(mainCount, customCount){
     var storeCount = mainCount + customCount;
     if(apAllProductCount) apAllProductCount.textContent = String(storeCount);
-    if(apProductsEmpty) apProductsEmpty.style.display = storeCount ? 'none' : 'block';
+    if(apProductsEmpty) apProductsEmpty.style.display = (storeCount || (apProductsAllContainer && apProductsAllContainer.querySelector('.ap-build-card'))) ? 'none' : 'block';
   }
 
   function apPolishEditorButtons(actionsEl){
@@ -959,8 +863,103 @@
     });
   }
 
+  var apBuilds = [], apLastProducts = [], apWaiting = false, apFinishing = false;
+  var apLoadSeq = 0, apBuildSeq = 0, apNextCheck, apLastRefresh = 0;
+  var apSeenBuilds = new Set();
+  function apBuildUrl(path){
+    return AP_PROXY_URL + '/relay/store/' + encodeURIComponent(SSAP.shopHandle || '') + '/' + path + '?ts=' + Date.now();
+  }
+  function apMatches(p, id, handle){
+    if(id && p.id) return String(p.id).split('/').pop() === String(id).split('/').pop();
+    return !!handle && p.handle === handle;
+  }
+  function apBuildCard(label, state){
+    var box = document.createElement('div');
+    box.className = 'ap-build-card';
+    box.setAttribute('role', 'status');
+    box.style.cssText = 'grid-column:1/-1;padding:16px 18px;border-radius:14px;background:#faf7ee;color:#142942;border:1px solid #dfd5b9;overflow-wrap:anywhere;text-align:left;';
+    var name = document.createElement('div');
+    name.style.cssText = 'font-size:14px;line-height:1.4;margin-top:4px';
+    name.textContent = label;
+    var heading = document.createElement('strong');
+    heading.style.cssText = 'font-size:16px;line-height:1.35';
+    heading.textContent = state === 'failed' ? 'Build failed. Please try again.' :
+      state === 'delayed' ? 'Build delayed. Check with support.' :
+      state === 'succeeded' ? 'Finishing your product…' : 'Building your product now…';
+    box.append(heading, name);
+    if(state !== 'failed' && state !== 'delayed'){
+      var meter = document.createElement('progress');
+      meter.setAttribute('aria-label', 'Building product');
+      meter.style.cssText = 'width:100%;height:7px;margin-top:10px;display:block;accent-color:#93722c';
+      box.appendChild(meter);
+    }
+    return box;
+  }
+  function apPrepareBuilds(products){
+    var suppressed = new Set(), cards = [];
+    apWaiting = apFinishing = false;
+    apBuilds.forEach(function(b){
+      var old = products.find(function(p){return apMatches(p,b.oldId,b.oldHandle);});
+      var next = products.find(function(p){return apMatches(p,b.newId,b.newHandle);});
+      if(b.status === 'failed' || b.status === 'delayed'){
+        cards.push(apBuildCard(b.title,b.status));
+        return;
+      }
+      if(old && old !== next) suppressed.add(old);
+      if(b.status === 'succeeded'){
+        if(apSeenBuilds.has(b.key) || (!b.newId && !b.newHandle) ||
+           (next && (next.featured_image || next.image || (next.images && next.images[0])))){
+          apSeenBuilds.add(b.key);
+          return;
+        }
+        apFinishing = true;
+      }
+      if(next) suppressed.add(next);
+      apWaiting = true;
+      cards.push(apBuildCard((old && old.title) || b.title || 'Store product',b.status));
+    });
+    cards.forEach(function(card){apProductsAllContainer.appendChild(card);});
+    return products.filter(function(p){return !suppressed.has(p);});
+  }
+  function apScheduleCheck(){
+    clearTimeout(apNextCheck);
+    if(SSAP.isProspectDemo || !apProductsAllContainer || document.hidden) return;
+    apNextCheck = setTimeout(function(){
+      var panel = document.getElementById('apPanelProducts');
+      if(!panel || panel.classList.contains('active')) apCheckBuilds(false);
+      else apScheduleCheck();
+    }, apWaiting ? 4000 : 15000);
+  }
+  async function apCheckBuilds(force){
+    if(SSAP.isProspectDemo || !apProductsAllContainer) return;
+    if(force === 'initial' && apProductsSpinner) apProductsSpinner.style.display = 'block';
+    var seq = ++apBuildSeq;
+    try {
+      var res = await fetch(apBuildUrl('product-builds'), {cache:'no-store'});
+      if(!res.ok) throw Error('Build status unavailable');
+      var list = (await res.json()).builds;
+      if(seq !== apBuildSeq || !Array.isArray(list)) return;
+      var changed = JSON.stringify(list) !== JSON.stringify(apBuilds);
+      apBuilds = list;
+      if(changed || force){
+        if(changed && !list.length && apWaiting) apFinishing = true;
+        if(changed && list.length) apRenderProducts(apLastProducts);
+        await apLoadProducts({silent:force !== 'initial' || list.length > 0, buildChange:true});
+      } else if(apFinishing || Date.now()-apLastRefresh > 55000){
+        await apLoadProducts({silent:true});
+      }
+    } catch(e){
+      if(seq === apBuildSeq && (force || Date.now()-apLastRefresh > 55000)) await apLoadProducts({silent:force !== 'initial'});
+    } finally {
+      if(force === 'initial' && apProductsSpinner) apProductsSpinner.style.display = 'none';
+      if(seq === apBuildSeq) apScheduleCheck();
+    }
+  }
+
   function apRenderProducts(products){
     if(apProductsAllContainer) apProductsAllContainer.innerHTML = '';
+    apLastProducts = products || [];
+    products = apProductsAllContainer ? apPrepareBuilds(apLastProducts) : apLastProducts;
     var apMainCount = 0;
     var apCustomCount = 0;
     // Collect into two buckets so custom/pro products render first in the
@@ -1648,6 +1647,7 @@
 
   async function apLoadProducts(options){
     options = options || {};
+    var requestId = ++apLoadSeq;
     var silent = !!options.silent;
     if(apProductsSpinner && !silent) apProductsSpinner.style.display = 'block';
     if(apProductsEmpty && !silent) apProductsEmpty.style.display = 'none';
@@ -1663,11 +1663,14 @@
       if(!res.ok) throw new Error('HTTP ' + res.status);
       var data = await res.json();
       var products = Array.isArray(data) ? data : (data.products || []);
-      if (silent && apProductsAllContainer && (apProductsAllContainer.contains(document.activeElement) ||
+      if(requestId !== apLoadSeq) return;
+      if (silent && !options.buildChange && apProductsAllContainer && (apProductsAllContainer.contains(document.activeElement) ||
           apProductsAllContainer.querySelector('.ap-more-actions[aria-expanded=true], .ap-rebuilding-inline'))) return;
+      if(!apLastRefresh) apProductsStatus('', '');
+      apLastRefresh = Date.now();
       apRenderProducts(products);
     } catch(e){
-      if(!silent) apProductsStatus('❌ Could not load products: ' + (e.message || 'unknown error'), 'err');
+      if(!silent || !apLastRefresh) apProductsStatus('❌ Could not load products: ' + (e.message || 'unknown error'), 'err');
     } finally {
       if(apProductsSpinner && !silent) apProductsSpinner.style.display = 'none';
     }
@@ -1757,6 +1760,7 @@
         }
       );
       if(!res.ok) throw new Error('HTTP ' + res.status);
+      apLastProducts = apLastProducts.filter(function(p){return p.id !== productId;});
       row.remove();
       apProductsStatus('✅ Product deleted.', 'ok');
       var storeCountAfterDelete = apProductsAllContainer ? apProductsAllContainer.children.length : 0;
@@ -1769,17 +1773,19 @@
   // Products is the default tab in V13, so load immediately.
   if(!SSAP.isProspectDemo){
     apProductsLoaded = true;
-    apLoadProducts();
+    apCheckBuilds('initial');
   }
 
-  // Quiet background refresh so newly built/rebuilt products show up without a manual browser refresh.
-  setInterval(function(){
-    if(document.hidden || SSAP.isProspectDemo) return;
-    var productsPanel = document.getElementById('apPanelProducts');
-    if(productsPanel && productsPanel.classList.contains('active')){
-      apLoadProducts({ silent: true });
-    }
-  }, 60000);
+  window.addEventListener('pageshow', function(e){if(e.persisted) apCheckBuilds(true);});
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) apCheckBuilds(true);
+    else clearTimeout(apNextCheck);
+  });
+  document.querySelectorAll('.ap-main-tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(document.querySelector('#apPanelProducts.active')) apCheckBuilds(true);
+    });
+  });
 
 })();
 
