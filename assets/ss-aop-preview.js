@@ -126,6 +126,91 @@
     ctx.drawImage(arch,-size/2,y-height/2,size,height);
     arch.width=flat.width=1;
   }
+  // Prior curved pairs used Bold Block by default. Save an explicit font on
+  // newly edited arcs so the buyer preview and printer honor later choices.
+  function jerseyArcFace(t){
+    const face=t.font||'anton';
+    return t.mode==='both' && t.curve==='arch' && t.linePct && !t.teamArc && face==='anton'?'sport_tech':face;
+  }
+
+  // Keep this geometry in sync with _jersey_arc in lettering.py. Rotate each
+  // letter on a circular baseline and fill the whole mark with one fabric swatch.
+  function jerseyArc(ctx,t,name,number,size,edge,tile,prefix){
+    if(!name&&!number)return;
+    const tx=ctx.getTransform(),px=Math.min(2048,Math.max(512,Math.ceil(2*size*Math.hypot(tx.a,tx.b))));
+    const art=canvas(px,px),mask=canvas(px,px),rim=art.getContext('2d'),ink=mask.getContext('2d');
+    const high=(t.linePct||21)*.0085,stroke=edge==='none'?0:13;
+    rim.fillStyle=rim.strokeStyle=edge==='none'?'transparent':edge;
+    ink.fillStyle='#fff';
+    if(name){
+      ink.font=rim.font='512px '+prefix+jerseyArcFace(t);
+      const glyphs=Array.from(name.trim(),ch=>({ch,m:ink.measureText(ch)}));
+      const top=Math.max(ink.measureText('H').actualBoundingBoxAscent,...glyphs.map(({m})=>m.actualBoundingBoxAscent))+stroke;
+      const bottom=Math.max(0,...glyphs.map(({m})=>m.actualBoundingBoxDescent))+stroke;
+      const height=Math.max(1,top+bottom),gap=Math.max(.014,.077-.005*glyphs.length);
+      const widths=glyphs.map(({ch,m})=>ch===' '?.31:(m.actualBoundingBoxLeft+m.actualBoundingBoxRight+2*stroke)/height);
+      const span=widths.reduce((a,b)=>a+b,0),spaces=gap*(widths.length-1);
+      const scale=Math.min(high*1.16,(.895-spaces)/Math.max(.001,span));
+      let cursor=-(span*scale+spaces)/2;
+      rim.lineJoin='round';rim.lineWidth=2*stroke;
+      glyphs.forEach(({ch,m},i)=>{
+        const width=widths[i]*scale,angle=(cursor+width/2)/.84;
+        cursor+=width+gap;
+        if(ch===' ')return;
+        for(const d of stroke?[ink,rim]:[ink]){
+          d.save();
+          d.translate(px*(.5+.84*Math.sin(angle)),px*(.02+high/2+.84*(1-Math.cos(angle))));
+          d.rotate(angle);d.scale(px*scale/height,px*high/height);
+          const x=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y=(top-bottom)/2;
+          if(d===rim)d.strokeText(ch,x,y);
+          d.fillText(ch,x,y);d.restore();
+        }
+      });
+    }
+    if(number){
+      const segments=[[0,0,100,32],[0,0,32,110],[68,0,100,110],[0,79,100,111],[0,79,32,190],
+        [68,79,100,190],[0,158,100,190],[15,0,66,32],[34,0,66,190],[6,158,94,190]];
+      const forms=['012456','789','02346','02356','1235','01356','013456','','0123456','012356'];
+      const dh=Math.min(.58,.765-high),dw=number.length<=2?Math.min(.28,dh*.48):.255,gap=.074;
+      const total=number.length*(dw+gap)-gap;
+      Array.from(number).forEach((digit,i)=>{
+        const left=.5-total/2+i*(dw+gap);
+        if(digit==='7'){
+          for(const d of stroke?[ink,rim]:[ink]){
+            d.beginPath();
+            for(const [u,v] of [[0,0],[1,0],[1,32],[.47,190],[.13,190],[.66,32],[0,32]])
+              d.lineTo(px*(left+dw*u),px*(.964-dh+dh*v/190));
+            d.closePath();
+            if(d===rim){d.lineWidth=px*.032;d.lineJoin='round';d.stroke();}
+            d.fill();
+          }
+        }
+        for(const part of forms[digit]||''){
+          const [a,b,r,z]=segments[part];
+          for(const d of stroke?[ink,rim]:[ink]){
+            const border=d===rim?.016:0;
+            d.fillRect(px*(left+dw*a/100-border),px*(.964-dh+dh*b/190-border),
+              px*(dw*(r-a)/100+2*border),px*(dh*(z-b)/190+2*border));
+          }
+        }
+      });
+    }
+    if(t.fill==='none')rim.globalCompositeOperation='destination-out';
+    else{
+      ink.globalCompositeOperation='source-in';
+      ink.fillStyle=t.color;
+      if(tile){
+        const pattern=ink.createPattern(tile,'repeat');
+        const period=t.fill?.startsWith('camo_')?(t.fill.includes('@')?.5:1/4.5):.4;
+        pattern.setTransform(new DOMMatrix().scale(period*px/tile.width));
+        ink.fillStyle=pattern;
+      }
+      ink.fillRect(0,0,px,px);
+    }
+    rim.drawImage(mask,0,0);
+    ctx.drawImage(art,-size/2,-size/2,size,size);
+    art.width=mask.width=1;
+  }
   function letter(ctx,t,name,number,tile) {
     const size=t.size, both=t.mode==='both';
     const [r,g,b]=t.color.slice(1).match(/../g).map(v=>parseInt(v,16));
@@ -183,6 +268,19 @@
       }
       ctx.restore();
       return (width+extra)*fit;
+    }
+    if(t.sleeveSpan){
+      // Match physical height on both sleeves and keep the two rows inside
+      // the agreed print slot, even when only one arm has a player number.
+      const cap=t.sleeveSpan*(t.sleevePairNumber?.087:.145);
+      const dy=number?t.sleeveSpan*.054:0;
+      line(name,-dy,size*.96,cap,false,ctx,0,true);
+      if(number&&name)line(number,dy,size*.96,cap,false,ctx,0,true);
+      ctx.restore();return;
+    }
+    if(both&&t.curve==='arch'&&t.linePct){
+      jerseyArc(ctx,t,name,number,size,edge,tile,'Panel_');
+      ctx.restore();return;
     }
     if(t.linePct||t.curve==='arch'){
       const high=t.linePct?t.linePct/100:(both?.28:.50);
@@ -391,7 +489,7 @@
   function productGallery(box,signal){
     const section=box.closest('.shopify-section, dialog')||box.closest('main');
     if(!section)return;
-    const photos=new Map();
+    const photos=new Map(), cached=new WeakMap();
     const render=()=>{
       const gallery=section.querySelector('media-gallery');
       for(const [img,c] of photos)if(!gallery?.contains(img)){c.remove();photos.delete(img);}
@@ -404,7 +502,9 @@
           continue;
         }
         const label=layers.map(l=>l.label).join(', ');
-        if(c&&!c.hidden&&c.getAttribute('aria-label')===label)continue;
+        // When one name gets longer the opposite sleeve can resize too.
+        const signature=JSON.stringify(layers.map(l=>[l.label,l.t.sleeveSpan,l.t.sleevePairNumber]));
+        if(c&&!c.hidden&&cached.get(c)===signature)continue;
         if(!c){
           const size=layers[0].hoodie?1080:1000;
           c=canvas(size,size);c.className='ss-aop-ink';c.role='img';
@@ -415,7 +515,7 @@
         const ctx=c.getContext('2d'),scale=c.width/400;
         ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,400,400);
         drawLayers(ctx,img.alt,layers);
-        c.hidden=false;c.setAttribute('aria-label',label);
+        c.hidden=false;c.setAttribute('aria-label',label);cached.set(c,signature);
       }
     };
     // Redraw in the input event, before the next paint. Restrict the observer
@@ -439,6 +539,92 @@
     ctx.drawImage(art,0,0,100,100);
     letter(ctx,layer.t,layer.name,layer.digits,layer.tile);
     ctx.restore();
+  }
+  // Some Printful galleries (notably kids' and youth tees) only include
+  // front and back. Wrap the approved sheet and text together, so a name
+  // moved in the builder stays registered to the fabric at every zoom.
+  function sleeveProfile(ctx,art,layer,base) {
+    const {side,t,name,digits,tile,hoodie}=layer;
+    const mirror=side==='right'?-1:1;
+    const fabric=/^#[\da-f]{6}$/i.test(base)?base:'#c2c3c1';
+    const shade=(from,to,stops)=>{
+      const g=ctx.createLinearGradient(from,0,to,0);
+      for(const [n,color] of stops)g.addColorStop(n,color);
+      ctx.fillStyle=g;
+      ctx.fillRect(0,0,400,400);
+    };
+    const seam=(path,color,width=1)=>{
+      ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(new Path2D(path));
+    };
+    ctx.save();
+    ctx.fillStyle='#f4f3ef';ctx.fillRect(0,0,400,400);
+    ctx.save();
+    if(mirror<0){ctx.translate(400,0);ctx.scale(-1,1);}
+    const body=new Path2D(hoodie?
+      'M79 405Q88 330 80 178Q82 100 102 79L151 52L170 22Q203 5 290 21Q315 27 320 66L299 100Q323 159 311 400Z':
+      'M52 405C65 348 48 305 46 268C44 221 64 193 69 145C77 87 105 66 136 45L151 26Q159 21 185 21Q218 21 236 16Q248 13 251 20L253 28C322 62 335 107 338 155C344 231 336 295 352 405Z');
+    ctx.fillStyle=fabric;ctx.fill(body);ctx.clip(body);
+    shade(36,352,[[0,'#0003'],[.12,'#ffffff11'],[.35,'#070b1955'],[.7,'#040b1860'],[.92,'#ffffff13'],[1,'#0004']]);
+    if(hoodie)seam('M151 52Q215 59 299 100','#0003',2);
+    else {
+      seam('M136 42Q193 47 257 29','#06132355',3);
+      seam('M134 44Q193 49 259 31','#fff2');
+      seam('M146 29Q201 35 253 18','#fff2',1.5);
+      seam('M251 29Q263 45 263 96','#0002',2);
+    }
+    seam('M197 220Q187 338 190 402','#0002',2);
+    seam('M199 220Q189 338 192 402','#fff1');
+    ctx.restore();
+    ctx.save();
+    if(hoodie){
+      ctx.translate(200,215);ctx.scale(4.72,4.72);ctx.translate(-50,-41);
+      const arm=new Path2D('M38.5 16 Q40 9 50 9 Q60 9 61.5 16 L57.8 70 L57.6 76 Q50 77 42.4 76 L42.2 70Z');
+      ctx.clip(arm);
+      ctx.drawImage(art,...boxes[side]);
+      letter(ctx,t,name,digits,tile);
+      shade(39,61,[[0,'#0007'],[.20,'#0001'],[.45,'#fff1'],[.76,'#0000'],[1,'#0007']]);
+      ctx.fillStyle='#0003';ctx.fillRect(41,70,18,.4);
+      for(let i=42;i<58;i+=.45)ctx.fillRect(i,70,.1,7);
+    }else{
+      const ratio=art.naturalHeight/art.naturalWidth;
+      // A short sleeve is viewed from the outside. Its central half wraps
+      // a half-turn, with the far edges foreshortened. The torso faces the
+      // other way for the right sleeve but artwork never flips.
+      const density=ctx.canvas.width/400;
+      const radius=Math.min(110,276/(ratio*.82*2*Math.PI));
+      const half=Math.round(radius*density);
+      const strip=canvas(Math.round(Math.PI*half),Math.round(2*Math.PI*half*ratio));
+      const d=strip.getContext('2d',{willReadFrequently:true});
+      d.scale(strip.width/50,strip.width/50);d.translate(-25,0);
+      d.drawImage(art,0,0,100,100*ratio);
+      letter(d,{...t,y:t.y*ratio},name,digits,tile);
+      const path=new Path2D('M-106 0Q-104 -33 -105 -66Q-101 -114 -99 -160C-96 -224 -62 -263 -12 -265C52 -270 89 -241 96 -176Q102 -124 103 -100L108 0Q9 15 -106 0Z');
+      ctx.save();ctx.translate(200,317);ctx.scale(radius/108,1);
+      ctx.shadowColor='#09132380';ctx.shadowBlur=14*density;ctx.shadowOffsetY=9*density;
+      ctx.fillStyle='#111';ctx.fill(path);ctx.restore();
+      ctx.translate(200,317);ctx.scale(radius/108,1);ctx.clip(path);
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);
+      const u=i=>strip.width*(.5+Math.asin(i/half)/Math.PI);
+      // Narrow strips at the curved edges, broad ones in the middle.
+      // Keep the projected boundaries on whole pixels to avoid fine gaps.
+      for(let i=-half,j;i<half;i=j){
+        j=Math.min(half,i+Math.max(1,Math.round(density*(4-3*Math.abs(i)/half))));
+        const a=u(i),b=u(j);
+        const y=326-8*((i+j)/(2*half))**2;
+        ctx.drawImage(strip,a,0,b-a,strip.height,ctx.canvas.width/2+i,y*density-.9*strip.height,j-i,strip.height);
+      }
+      ctx.restore();
+      strip.width=strip.height=1;
+      ctx.translate(-200,-317);
+      shade(92,308,[[0,'#0009'],[.10,'#090a1628'],[.26,'#fff1'],[.52,'#ffffff08'],[.84,'#090a1618'],[1,'#0008']]);
+      const cap=ctx.createLinearGradient(0,50,0,174);
+      cap.addColorStop(0,'#090a1644');cap.addColorStop(.38,'#ffffff23');cap.addColorStop(1,'#fff0');
+      ctx.fillStyle=cap;ctx.fillRect(90,50,220,126);
+      seam('M90 299Q200 314 310 299','#0004',1.6);
+      seam('M90 301Q200 316 310 301','#fff5');
+      seam('M90 305Q200 320 310 305','#0003');
+    }
+    ctx.restore();ctx.restore();
   }
   function previewControls(box,inputs,signal){
     const items=Array.from(box.querySelectorAll('ss-aop-preview'));
@@ -565,11 +751,17 @@
         modal.append(title,body,fill,skip);
         this.replaceChildren(modal);
         // The second row is always optional. Never ask twice to skip it.
-        const primary=inputs.filter(i=>!i.hasAttribute('data-second-name'));
+        const primary=inputs.filter(i=>!i.matches('[data-second-name],[data-sleeve-number]'));
+        const sleeveDigits=new Map(Array.from(box.querySelectorAll('[data-sleeve-span]'),row=>Array.from(row.querySelectorAll('input'))));
         const pairs=Array.from(box.querySelectorAll('.ss-panel-lines'),row=>row.querySelectorAll('input'));
-        const missingFields=()=>primary.filter(i=>!i.value.trim());
+        const missingFields=()=>primary.filter(i=>!i.value.trim()&&!sleeveDigits.get(i)?.value.trim());
         function gate(){
           for(const i of inputs) i.setCustomValidity(i.required&&!i.value.trim()?'Please fill in this required field.':'');
+          for(const [first,number] of sleeveDigits){
+            if(first.required&&!first.value.trim()&&number?.value.trim()){
+              first.setCustomValidity('For a number alone, enter it in Name or # and clear the second box.');
+            }
+          }
           for(const [first,second] of pairs){
             if(second.value.trim()&&!first.value.trim())first.setCustomValidity('Enter line 1 before adding line 2.');
           }
@@ -647,6 +839,7 @@
         const panel=!!box?.dataset.panelModel;
         const hoodie=box?.hasAttribute('data-ss-hoodie');
         if(!box?.dataset.previewBase || (!panel&&!Object.hasOwn(boxes,side))) return;
+        const sleeve=(side==='left'||side==='right')&&(hoodie||['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel));
         const key=panel?this.dataset.title:titles[side];
         const field=box.querySelector('input[name="properties['+key+' name]"]');
         const second=panel?box.querySelector('input[name="properties['+key+' name line 2]"]'):null;
@@ -682,30 +875,64 @@
         });
         toggle.className='ss-hoodie-view';toggle.setAttribute('aria-pressed','false');
         toggle.style.cssText='min-height:44px;padding:6px 10px;margin:6px auto 10px;width:auto;font-size:13px';
+        const switchView=document.createElement('div');
+        if(sleeve){
+          switchView.role='group';switchView.className='ss-hoodie-tabs';
+          switchView.setAttribute('aria-label',key+' view');
+          const change=close=>{
+            detail=close;
+            profile.setAttribute('aria-pressed',String(!close));
+            zoom.setAttribute('aria-pressed',String(close));
+            redraw();
+          };
+          const profile=control('Side view',()=>change(false)),zoom=control('Close-up',()=>change(true));
+          profile.setAttribute('aria-pressed','true');zoom.setAttribute('aria-pressed','false');
+          switchView.append(profile,zoom);
+        }
         const whole=(c,layer)=>{
           const size=c===big?1200:800;
           if(c.width!==size||c.height!==size)c.width=c.height=size;
-          const ctx=c.getContext('2d');ctx.setTransform(size/400,0,0,size/400,0,0);ctx.clearRect(0,0,400,400);
+          // Keep the repeated strip reads on one surface on mobile GPUs.
+          const ctx=c.getContext('2d',{willReadFrequently:sleeve&&!photo&&!hoodie});
+          ctx.setTransform(size/400,0,0,size/400,0,0);ctx.clearRect(0,0,400,400);
           if(folded){foldedSide(ctx,side,art,layer);return;}
+          if(sleeve&&!photo){sleeveProfile(ctx,art,layer,box.dataset.fabric);return;}
           ctx.drawImage(photo,0,0,400,400);
           drawLayers(ctx,pose[0],galleryLayers(box,pose[0]));
         };
         const readFields=()=>{
           const example=box.hasAttribute('data-examples');
-          const name=example&&field?'SMITH':field?.value.trim()||'';
-          const digits=example&&number?'07':number?.value.trim()||'';
+          let name=example&&field?'SMITH':field?.value.trim()||'';
+          const shortSleeve=panel&&['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel)&&['left','right'].includes(side);
+          let digits=example&&number?'07':number?.value.trim()||'';
+          if(shortSleeve&&!name&&!field?.required){name=digits;digits='';}
           const secondName=second&&name?(example?'JONES':second.value.trim()):'';
           const words=[name,secondName,digits].filter(Boolean).join(secondName?' · ':' ');
-          return this.photoLayer={pose,side,hoodie,t:second?{...t,secondName}:t,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
+          let display=second?{...t,secondName}:t;
+          if(shortSleeve){
+            let span=t.size,paired=!!digits;
+            for(const row of box.querySelectorAll('[data-sleeve-span]')){
+              const [first,num]=row.querySelectorAll('input');
+              if(!example&&!first?.value.trim()&&!num?.value.trim())continue;
+              span=Math.min(span,Number(row.dataset.sleeveSpan)||t.size);
+              paired||=!!first?.value.trim()&&!!num?.value.trim();
+            }
+            display={...t,sleeveSpan:span,sleevePairNumber:paired};
+          }
+          return this.photoLayer={pose,side,hoodie,t:display,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
         };
+        const painted=new WeakMap();
         const redraw=()=>{
           if(!ready)return;
-          const {name,digits,words}=this.photoLayer;
+          const {name,digits,words,t:style}=this.photoLayer;
+          const frame=sleeve&&JSON.stringify([detail,name,digits,style.sleeveSpan,style.sleevePairNumber]);
           for(const c of dialog.open?[mini,big]:[mini]) {
-            if((photo||folded)&&!detail)whole(c,this.photoLayer);
-            else if(panel)panelDetail(c,art,this.photoLayer.t,tile,name,digits,c===big,box.dataset.panelModel);
-            else paint(c,side,t,art,tile,name,digits,c===big);
-            c.setAttribute('aria-label',key+' preview, '+(words||'no personalization'));
+            if(frame&&painted.get(c)===frame)continue;
+            if((photo||folded||sleeve)&&!detail)whole(c,this.photoLayer);
+            else if(panel)panelDetail(c,art,this.photoLayer.t,tile,name,digits,c===big&&!sleeve,box.dataset.panelModel);
+            else paint(c,side,this.photoLayer.t,art,tile,name,digits,c===big&&!sleeve);
+            if(frame)painted.set(c,frame);
+            c.setAttribute('aria-label',key+(sleeve?(detail?' close-up':' side view'):'')+' preview, '+(words||'no personalization'));
           }
         };
         const load=async()=>{
@@ -721,7 +948,7 @@
             const camo=letteringTile(t.fill);
             pose=panel?cameraFor(box.dataset.panelModel,side,t):null;
             if(hoodie){
-              const candidates=Object.keys(views).filter(alt=>views[alt][side]);
+              const candidates=Object.keys(views).filter(alt=>views[alt][side]&&(!sleeve||alt.endsWith('sleeve profile')));
               const images=Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]);
               const alt=candidates.reverse().find(key=>images.some(i=>i.alt===key));
               if(alt)pose=[alt];
@@ -734,12 +961,16 @@
             const crop=image(box.dataset.previewBase+side+'.jpg?v=1').catch(()=>null);
             [tile,photo]=await Promise.all([
               camo?image(camo):null,
-              url?image(url).catch(()=>null):null,font(t.font||'anton'),loadDesign(t)]);
+              url?image(url).catch(()=>null):null,font(jerseyArcFace(t)),loadDesign(t)]);
             if(!photo)art=await crop;
             if(photo)dialog.append(galleryLink);
             if(!photo&&!art)throw Error('Image unavailable');
-            if(photo||folded)crop.then(part=>{
-              if(part&&this.isConnected){art=part;button.after(toggle);}
+            if(photo||folded||sleeve)crop.then(part=>{
+              if(part&&this.isConnected&&ready){
+                art=part;
+                if(sleeve)button.before(switchView);
+                else button.after(toggle);
+              }
             });
             button.style.aspectRatio='auto';
             ready=true;
@@ -752,7 +983,7 @@
             button.onclick=()=>{dialog.showModal(); redraw();};
           } catch {
             button.style.aspectRatio='auto';
-            ready=false;this.photoLayer=null;art=photo=null;toggle.remove();
+            ready=false;this.photoLayer=null;art=photo=null;toggle.remove();switchView.remove();
             button.textContent='Preview unavailable · Tap to retry';
             button.setAttribute('aria-label','Retry '+key.toLowerCase()+' preview');
             button.onclick=load;
