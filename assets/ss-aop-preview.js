@@ -130,7 +130,7 @@
   // newly edited arcs so the buyer preview and printer honor later choices.
   function jerseyArcFace(t){
     const face=t.font||'anton';
-    return t.mode==='both' && t.curve==='arch' && t.linePct && !t.teamArc && face==='anton'?'sport_tech':face;
+    return t.mode==='both' && t.curve==='arch' && t.linePct && !t.teamArc && !t.teamDigits && face==='anton'?'sport_tech':face;
   }
 
   // Keep this geometry in sync with _jersey_arc in lettering.py. Rotate each
@@ -159,7 +159,7 @@
         if(ch===' ')return;
         for(const d of stroke?[ink,rim]:[ink]){
           d.save();
-          d.translate(px*(.5+.84*Math.sin(angle)),px*(.02+high/2+.84*(1-Math.cos(angle))));
+          d.translate(px*(.5+.84*Math.sin(angle)),px*(.02+(t.teamDigits?(.238-high)*.75:0)+high/2+.84*(1-Math.cos(angle))));
           d.rotate(angle);d.scale(px*scale/height,px*high/height);
           const x=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y=(top-bottom)/2;
           if(d===rim)d.strokeText(ch,x,y);
@@ -167,7 +167,32 @@
         }
       });
     }
-    if(number){
+    if(t.teamDigits&&number){
+      // Tight outer ink bounds keep the font's actual 1, 7 and 0 aligned.
+      // Reserve an independent number row across all name heights.
+      ink.font=rim.font='512px '+prefix+jerseyArcFace(t);
+      const gap=.045,cap=.58,max=number.length===3?.27:.335;
+      const digits=Array.from(number,ch=>{
+        const m=ink.measureText(ch);
+        const w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight+2*stroke;
+        const h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent+2*stroke;
+        return {ch,m,w,h,width:Math.min(max,Math.max(.16,cap*w/h))};
+      });
+      let left=(1-digits.reduce((n,d)=>n+d.width,0)-gap*(digits.length-1))/2;
+      rim.lineJoin='round';rim.lineWidth=2*stroke;
+      for(const {ch,m,w,h,width} of digits){
+        for(const d of stroke?[ink,rim]:[ink]){
+          d.save();
+          d.translate(px*(left+width/2),px*(.395+cap/2));
+          d.scale(px*width/w,px*cap/h);
+          const x=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;
+          const y=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+          if(d===rim)d.strokeText(ch,x,y);
+          d.fillText(ch,x,y);d.restore();
+        }
+        left+=width+gap;
+      }
+    }else if(number){
       const segments=[[0,0,100,32],[0,0,32,110],[68,0,100,110],[0,79,100,111],[0,79,32,190],
         [68,79,100,190],[0,158,100,190],[15,0,66,32],[34,0,66,190],[6,158,94,190]];
       const forms=['012456','789','02346','02356','1235','01356','013456','','0123456','012356'];
@@ -289,6 +314,11 @@
       function row(text,y){
         if(bend)curvedName(ctx,line,text,size,y,high,bend);
         else line(text,y,size*.96,size*high,false,ctx,0,true);
+      }
+      if(t.teamDigits&&both){
+        row(name,size*(-.185-high/2));
+        jerseyArc(ctx,t,'',number,size,edge,tile,'Panel_');
+        ctx.restore();return;
       }
       if(t.secondName&&name){
         const gap=size*(height+.045)/2;
@@ -960,7 +990,7 @@
             t=JSON.parse(this.dataset.letter);
             if(box.dataset.panelModel==='AOP711'&&this.hasAttribute('data-linked-blanket'))t.linkedBlanket=true;
             if(!['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel)||!['front','back'].includes(side)){
-              delete t.curve;delete t.linePct;delete t.secondLine;
+              delete t.curve;delete t.linePct;delete t.secondLine;delete t.teamDigits;
             }
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
