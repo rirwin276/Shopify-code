@@ -94,7 +94,14 @@
     }else return false;
     return true;
   }
+  function letteringPeriod(fill){
+    if(fill?.startsWith('camo_tile_'))return .62;
+    if(fill?.endsWith('@large'))return 2.5/4.5;
+    return fill?.startsWith('camo_')?(fill.includes('@')?.5:1/4.5):.4;
+  }
   function letteringTile(fill){
+    if(/^camo_tile_[a-z]+$/.test(fill))return '/apps/ss/admin/product-lab/all-over-bag/fill-'+fill.slice(10)+'.webp';
+    fill=fill?.replace(/@large$/,'');
     if(fill==='camo_brushwood'||fill==='camo_nightwood')
       return '/apps/ss/admin/product-lab/all-over-bag/'+fill.slice(5)+'.png';
     const root='/apps/ss/pro-builder-assets/';
@@ -171,12 +178,12 @@
       // Tight outer ink bounds keep the font's actual 1, 7 and 0 aligned.
       // Reserve an independent number row across all name heights.
       ink.font=rim.font='512px '+prefix+jerseyArcFace(t);
-      const gap=.045,cap=.58,max=number.length===3?.27:.335;
+      const gap=.045,cap=.58,max=number.length===3?.27:t.teamTall?.425:.335;
       const digits=Array.from(number,ch=>{
         const m=ink.measureText(ch);
         const w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight+2*stroke;
         const h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent+2*stroke;
-        return {ch,m,w,h,width:Math.min(max,Math.max(.16,cap*w/h))};
+        return {ch,m,w,h,width:Math.min(max,Math.max(.16,(t.teamTall?.928:cap)*w/h))};
       });
       let left=(1-digits.reduce((n,d)=>n+d.width,0)-gap*(digits.length-1))/2;
       rim.lineJoin='round';rim.lineWidth=2*stroke;
@@ -226,14 +233,15 @@
       ink.fillStyle=t.color;
       if(tile){
         const pattern=ink.createPattern(tile,'repeat');
-        const period=t.fill?.startsWith('camo_')?(t.fill.includes('@')?.5:1/4.5):.4;
-        pattern.setTransform(new DOMMatrix().scale(period*px/tile.width));
+        const period=letteringPeriod(t.fill);
+        pattern.setTransform(new DOMMatrix().scale(period*px/tile.width,period*px/tile.width/(t.teamTall?1.6:1)));
         ink.fillStyle=pattern;
       }
       ink.fillRect(0,0,px,px);
     }
     rim.drawImage(mask,0,0);
-    ctx.drawImage(art,-size/2,-size/2,size,size);
+    const span=t.teamTall?size*1.6:size;
+    ctx.drawImage(art,-size/2,-span/2,size,span);
     art.width=mask.width=1;
   }
   function letter(ctx,t,name,number,tile) {
@@ -285,7 +293,7 @@
         ctx.fillStyle=art&&!framed?jerseyInk(ctx,t,edge,width,height,art):t.color;
         if(tile) {
           const pattern=ctx.createPattern(tile,'repeat');
-          const repeat=(t.fill?.startsWith('camo_')?(t.fill.includes('@')?.5:1/4.5):.4)*size/tile.width;
+          const repeat=(letteringPeriod(t.fill))*size/tile.width;
           pattern.setTransform(new DOMMatrix().translate(-width/2-5.5,-height/2-5.5).scale(repeat/fit,repeat/k));
           ctx.fillStyle=pattern;
         }
@@ -316,7 +324,8 @@
         else line(text,y,size*.96,size*high,false,ctx,0,true);
       }
       if(t.teamDigits&&both){
-        row(name,size*(-.185-high/2));
+        if(t.teamTall)line(name,size*1.6*(-.185-high/2),size*.96,size*high*1.6,false,ctx,0,true);
+        else row(name,size*(-.185-high/2));
         jerseyArc(ctx,t,'',number,size,edge,tile,'Panel_');
         ctx.restore();return;
       }
@@ -353,7 +362,7 @@
     // The bottom half of 458 folds inside. Keep the selected location visible, including the rear join.
     const beanie=model==='AOP458';
     const w=beanie?(large?32:26):large?100:Math.min(100,Math.max(22,t.size*(tall?1.64:1.5)));
-    const ratioY=t.secondLine ? .9 : tall ? .83 : (t.linePct||t.curve) ? .53 : .42;
+    const ratioY=t.teamTall?1.1:t.secondLine ? .9 : tall ? .83 : (t.linePct||t.curve) ? .53 : .42;
     const h=beanie?(large?24:20):large?100*ratio:Math.min(100*ratio,w*ratioY);
     const center=(v,span,range)=>Math.max(span/2,Math.min(range-span/2,v));
     const k=(large?1300:720)/Math.max(w,h);
@@ -990,7 +999,7 @@
             t=JSON.parse(this.dataset.letter);
             if(box.dataset.panelModel==='AOP711'&&this.hasAttribute('data-linked-blanket'))t.linkedBlanket=true;
             if(!['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel)||!['front','back'].includes(side)){
-              delete t.curve;delete t.linePct;delete t.secondLine;delete t.teamDigits;
+              delete t.curve;delete t.linePct;delete t.secondLine;delete t.teamDigits;delete t.teamTall;
             }
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
