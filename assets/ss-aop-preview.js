@@ -543,7 +543,8 @@
   // Some Printful galleries (notably kids' and youth tees) only include
   // front and back. Wrap the approved sheet and text together, so a name
   // moved in the builder stays registered to the fabric at every zoom.
-  function sleeveProfile(ctx,art,layer,base) {
+  const teeSheets=new WeakMap();
+  function sleeveProfile(ctx,art,layer,base,sheets) {
     const {side,t,name,digits,tile,hoodie}=layer;
     const mirror=side==='right'?-1:1;
     const fabric=/^#[\da-f]{6}$/i.test(base)?base:'#c2c3c1';
@@ -564,6 +565,20 @@
       'M79 405Q88 330 80 178Q82 100 102 79L151 52L170 22Q203 5 290 21Q315 27 320 66L299 100Q323 159 311 400Z':
       'M52 405C65 348 48 305 46 268C44 221 64 193 69 145C77 87 105 66 136 45L151 26Q159 21 185 21Q218 21 236 16Q248 13 251 20L253 28C322 62 335 107 338 155C344 231 336 295 352 405Z');
     ctx.fillStyle=fabric;ctx.fill(body);ctx.clip(body);
+    // Where both approved torso previews are available, use the fabric
+    // near the side seams. Keep artwork upright even on the opposite arm.
+    if(!hoodie&&sheets?.front&&sheets.back){
+      ctx.save();
+      if(mirror<0){ctx.translate(400,0);ctx.scale(-1,1);}
+      const seamX=mirror<0?209:191;
+      const edge=(img,u,x,width)=>{
+        const w=img.naturalWidth,h=img.naturalHeight;
+        ctx.drawImage(img,w*u,h*.09,w*.23,h*.46,x,0,width,400);
+      };
+      edge(mirror<0?sheets.back:sheets.front,.66,seamX-160,161);
+      edge(mirror<0?sheets.front:sheets.back,.11,seamX,160);
+      ctx.restore();
+    }
     shade(36,352,[[0,'#0003'],[.12,'#ffffff11'],[.35,'#070b1955'],[.7,'#040b1860'],[.92,'#ffffff13'],[1,'#0004']]);
     if(hoodie)seam('M151 52Q215 59 299 100','#0003',2);
     else {
@@ -896,7 +911,7 @@
           const ctx=c.getContext('2d',{willReadFrequently:sleeve&&!photo&&!hoodie});
           ctx.setTransform(size/400,0,0,size/400,0,0);ctx.clearRect(0,0,400,400);
           if(folded){foldedSide(ctx,side,art,layer);return;}
-          if(sleeve&&!photo){sleeveProfile(ctx,art,layer,box.dataset.fabric);return;}
+          if(sleeve&&!photo){sleeveProfile(ctx,art,layer,box.dataset.fabric,teeSheets.get(box));return;}
           ctx.drawImage(photo,0,0,400,400);
           drawLayers(ctx,pose[0],galleryLayers(box,pose[0]));
         };
@@ -925,7 +940,8 @@
         const redraw=()=>{
           if(!ready)return;
           const {name,digits,words,t:style}=this.photoLayer;
-          const frame=sleeve&&JSON.stringify([detail,name,digits,style.sleeveSpan,style.sleevePairNumber]);
+          const sheets=teeSheets.get(box);
+          const frame=sleeve&&JSON.stringify([detail,name,digits,style.sleeveSpan,style.sleevePairNumber,!!(sheets?.front&&sheets.back)]);
           for(const c of dialog.open?[mini,big]:[mini]) {
             if(frame&&painted.get(c)===frame)continue;
             if((photo||folded||sleeve)&&!detail)whole(c,this.photoLayer);
@@ -959,6 +975,14 @@
             // Do not hold up the gallery while the high-resolution print
             // sheet is being decoded for a close-up.
             const crop=image(box.dataset.previewBase+side+'.jpg?v=1').catch(()=>null);
+            if(['front','back'].includes(side)&&['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel)){
+              crop.then(part=>{
+                if(!part||!this.isConnected)return;
+                const sheets=teeSheets.get(box)||{};
+                sheets[side]=part;teeSheets.set(box,sheets);
+                if(sheets.front&&sheets.back)box.querySelectorAll('ss-aop-preview[data-panel="left"],ss-aop-preview[data-panel="right"]').forEach(p=>p.redraw?.());
+              });
+            }
             [tile,photo]=await Promise.all([
               camo?image(camo):null,
               url?image(url).catch(()=>null):null,font(jerseyArcFace(t)),loadDesign(t)]);
