@@ -95,6 +95,8 @@
     return true;
   }
   function letteringTile(fill){
+    if(fill==='camo_brushwood'||fill==='camo_nightwood')
+      return '/apps/ss/admin/product-lab/all-over-bag/'+fill.slice(5)+'.png';
     const root='/apps/ss/pro-builder-assets/';
     if(fill==='duck'||fill==='woodland')return root+'designs/file/camo_duck_'+(fill==='duck'?1:6)+'.png';
     const match=/^camo_(regular|blue|pink|snow|duck_[1-8]|frozen_tree)(?:@(bold|drip|double))?$/.exec(fill);
@@ -104,6 +106,25 @@
     if(name==='frozen_tree')return root+'common/camo/plain/frozen_tree.png';
     return root+'designs/file/camo_'+name+'.png';
   }
+  // Curve the finished glyphs, including their edges and any patterned fill.
+  // Render vertically displaced columns to a single texture before scaling it
+  // onto the thumbnail or the angled product photo, avoiding gaps at zoom.
+  function curvedName(ctx,line,name,size,both) {
+    if(!name)return;
+    const m=ctx.getTransform();
+    const px=Math.min(2048,Math.max(384,Math.ceil(size*Math.hypot(m.a,m.b))));
+    const h=Math.ceil((both?.30:.54)*px), rise=(both?.09:.12)*px;
+    const flat=canvas(px,h),g=flat.getContext('2d');
+    g.translate(px/2,h/2);g.scale(px/size,px/size);
+    const span=Math.max(1,line(name,0,size*.96,size*(both?.28:.50),false,g,0,true)*px/size);
+    const arch=canvas(px,h+Math.ceil(rise)),out=arch.getContext('2d');
+    for(let i=0;i<px;i++){
+      const u=Math.min(1,Math.abs(2*(i+.5)-px)/span);
+      out.drawImage(flat,i,0,1,h,i,Math.round(rise*u*u),1,h);
+    }
+    const height=arch.height*size/px;
+    ctx.drawImage(arch,-size/2,(both?-size*.30:0)-height/2,size,height);
+  }
   function letter(ctx,t,name,number,tile) {
     const size=t.size, both=t.mode==='both';
     const [r,g,b]=t.color.slice(1).match(/../g).map(v=>parseInt(v,16));
@@ -112,7 +133,7 @@
     ctx.translate(t.x,t.y);
     if(t.direction==='up'||t.direction==='down') ctx.rotate(t.direction==='up'?-Math.PI/2:Math.PI/2);
     const target=ctx;
-    function line(text,cy,w,h,header=false,ctx=target,minHeight=0) {
+    function line(text,cy,w,h,header=false,ctx=target,minHeight=0,curved=false) {
       if (!text) return;
       const art=designs?.[t.finish],framed=header&&art?.marks.length;
       if(framed)w*=.65;
@@ -121,7 +142,9 @@
       const m=ctx.measureText(text);
       const width=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
       const height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
-      const k=.91*Math.min(w/Math.max(1,width),h/Math.max(1,height));
+      const extra=edge==='none'?0:11;
+      const k=curved?h/Math.max(1,height+extra):.91*Math.min(w/Math.max(1,width),h/Math.max(1,height));
+      const fit=curved?Math.min(k,w/Math.max(1,width+extra)):k;
       const x=m.actualBoundingBoxLeft-width/2, y=m.actualBoundingBoxAscent-height/2;
       ctx.save();
       ctx.translate(0,cy);
@@ -136,7 +159,7 @@
         const [iw,ih,maximum]=[width,height,w];
         const scale=Math.max(k,minHeight*size/Math.max(1,ih));
         ctx.scale(Math.min(scale,.96*maximum/Math.max(1,iw+(edge==='none'?0:11))),scale);
-      }else ctx.scale(k,k);
+      }else ctx.scale(fit,k);
       ctx.lineJoin='round'; ctx.lineWidth=11;
       if(t.fill==='none') {
         const mask=canvas(Math.ceil(width)+32,Math.ceil(height)+32), d=mask.getContext('2d');
@@ -157,6 +180,12 @@
         ctx.fillText(text,x,y);
       }
       ctx.restore();
+      return (width+extra)*fit;
+    }
+    if(t.curve==='arch'){
+      curvedName(ctx,line,name,size,both);
+      if(both)line(number,size*.20,size*.88,size*.56);
+      ctx.restore();return;
     }
     if(jerseyLayout(ctx,t,name,number,size,line)){ctx.restore();return;}
     if(t.mode==='number'){line(number,0,size,size*.8);ctx.restore();return;}
@@ -166,8 +195,18 @@
   }
   // A thumbnail is the approved physical panel, rotated upright by the server.
   // Use a single scale for glyphs even on tall legs and wide short sleeves.
+  // The gallery is the master blanket. The panel endpoint returns the
+  // first variant. Mirror blanket_print.project_letter on that crop only.
+  function blanketDetail(t,ratio){
+    const [w,h]=Math.abs(ratio-1.5)<.005?[6000,9000]:
+      Math.abs(ratio-9450/7950)<.005?[7950,9450]:[9376,12451];
+    const s=Math.min((w-600)/(9376-600),(h-600)/(12451-600));
+    const sx=s*9376/w,sy=s*12451/h;
+    return {...t,x:50+(t.x-50)*sx,y:50+(t.y-50)*sy,size:t.size*sx};
+  }
   function panelDetail(c,art,t,tile,name,digits,large,model){
     const ratio=art.naturalHeight/art.naturalWidth;
+    if(model==='AOP711'&&t.linkedBlanket)t=blanketDetail(t,ratio);
     const layer={...t,y:t.y*ratio};
     const tall=t.mode!=='name';
     // The bottom half of 458 folds inside. Keep the selected location visible, including the rear join.
@@ -637,6 +676,8 @@
           button.disabled=true; button.textContent='Loading preview…';
           try {
             t=JSON.parse(this.dataset.letter);
+            if(box.dataset.panelModel==='AOP711'&&this.hasAttribute('data-linked-blanket'))t.linkedBlanket=true;
+            if(!['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel))delete t.curve;
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
             const camo=letteringTile(t.fill);

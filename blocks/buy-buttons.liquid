@@ -187,7 +187,7 @@
                   <div class="ss-panel-group">
                     <strong>{{ ss_area | escape }}{% if ss_line.required %} · Required{% elsif ss_needs_text %} · Optional{% endif %}</strong>
                     {% if ss_preview_key != blank %}
-                      <ss-aop-preview data-panel="{{ ss_panel | escape }}" data-title="{{ ss_area | escape }}" data-letter="{{ ss_line | json | escape }}"></ss-aop-preview>
+                      <ss-aop-preview{% if ss_panel_model == 'AOP711' and aop_design.front.badge.linked %} data-linked-blanket{% endif %} data-panel="{{ ss_panel | escape }}" data-title="{{ ss_area | escape }}" data-letter="{{ ss_line | json | escape }}"></ss-aop-preview>
                     {% endif %}
                     <div class="ss-panel-fields">
                       {% if ss_line.mode != 'number' %}
