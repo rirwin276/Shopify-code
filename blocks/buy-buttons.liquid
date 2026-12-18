@@ -170,6 +170,13 @@
             endfor
           endif
         -%}
+        {%- if ss_tee and ss_panel_store and product.tags contains ss_panel_tag -%}
+          {%- assign ss_tee_map = product.variants.first.metafields.custom.print_map.value -%}
+          {%- if ss_tee_map != blank -%}
+            {%- unless ss_panel_form -%}<script src="{{ 'ss-aop-preview.js' | asset_url }}" defer></script>{%- endunless -%}
+            <ss-tee-sides hidden data-model="{{ ss_panel_model | escape }}" data-fabric="{{ aop_design.base | escape }}" data-source="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_tee_map | sha256 }}/"></ss-tee-sides>
+          {%- endif -%}
+        {%- endif -%}
         {%- if ss_panel_form or aop_text.mode == 'name' or aop_text.mode == 'both' or aop_left == 'name' or aop_right == 'name' or aop_front == 'name' -%}
           {%- assign ss_preview_key = '' -%}
           {%- assign ss_pilot_hoodie = false -%}
@@ -221,7 +228,7 @@
                       {% if ss_line.mode != 'number' %}
                         <label>{% if ss_tee_number and ss_line.required %}Name or #{% elsif ss_two_lines %}Name · Line 1{% else %}Name{% endif %}
                           <input name="properties[{{ ss_area | escape }} name]" aria-label="{{ ss_area | escape }} name{% if ss_tee_number and ss_line.required %} or player number{% endif %}"{% if ss_line.required %} required{% endif %} type="text" maxlength="18" autocomplete="off"
-                            placeholder="Up to 18 characters" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
+                            placeholder="{% if ss_tee_number %}Name{% else %}Up to 18 characters{% endif %}" pattern="[a-zA-Z0-9À-ÖØ-öø-ÿ .,&amp;’'!#\(\)\/:+_\-]*" title="Use letters, numbers or basic punctuation">
                         </label>
                       {% endif %}
                       {% if ss_two_lines %}
