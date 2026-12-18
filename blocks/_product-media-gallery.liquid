@@ -703,7 +703,9 @@
       }
     }
 
-    .product-media__drag-zoom-wrapper .product-media__image {
+    /* Photo and editable buyer lettering must share one pinch and pan transform. */
+    .product-media__drag-zoom-wrapper .product-media__image,
+    .product-media__drag-zoom-wrapper .ss-aop-photo > .ss-aop-ink {
       --product-media-fit: contain;
 
       object-fit: var(--product-media-fit);
