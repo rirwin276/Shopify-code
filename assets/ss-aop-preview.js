@@ -411,9 +411,9 @@
     },
     AOP257:{
       front:['All-over T-shirt, front view',200,120,3.29,4.22,50,40,0],
-      back:['All-over T-shirt, back view',199,216,3.10,4.04,50,50,0],
-      left:['All-over T-shirt, left sleeve profile',200,141,2.3,1.52,50,55,0],
-      right:['All-over T-shirt, right sleeve profile',200,141,2.3,1.52,50,55,0]
+      back:['All-over T-shirt, back view',199,104,3.10,4.04,50,30,0],
+      left:['All-over T-shirt, left sleeve profile',267,122,1.49,1.47,50,57,-.17],
+      right:['All-over T-shirt, right sleeve profile',145,122,1.49,1.47,50,57,.17]
     },
     AOP332:{
       frontLeft:['Athletic long shorts, left three-quarter view',201,260,3.46,4.45,53,66,.045],
@@ -480,6 +480,23 @@
         mirrored?400-shown:shown,y,scale,4.4,t.x,t.y,0];
     }
     const pose=cameraMap[model]?.[side];
+    if(model==='AOP257'&&side==='back'){
+      // Match the upper back registration in the 3D viewer, easing back
+      // to the original hem position between panel rows 44.5% and 85.5%.
+      const [label,x,y,k,h,ox,oy,a]=pose;
+      const f=Math.max(0,Math.min(1,(t.y-44.5)/41));
+      const upper=y+(t.y-oy)*h,lower=216+(t.y-50)*h;
+      return [label,x,upper+(lower-upper)*f*f*(3-2*f),k,h,ox,t.y,a];
+    }
+    if(model==='AOP257'&&(side==='left'||side==='right')){
+      // Printful 15713/15712: the outside of the arm is foreshortened.
+      // Position in the cuff's local axes; keep the name readable on both sides.
+      const [label,x,y,k,h,ox,oy,a]=pose;
+      const dy=(t.y-oy)*h,dx=(t.x-ox)*k;
+      const center=x-dy*Math.sin(a),half=Math.min(26,t.size*k/2);
+      const offset=Math.max(half-27,Math.min(27-half,dx));
+      return [label,center+offset,y+dy+offset*Math.sin(a),2*half/t.size,h,t.x,t.y,a,'tee-sleeve'];
+    }
     if(model==='AOP261'&&(side==='left'||side==='right')){
       // Travel along the same angled axes as the sleeve in the cropped photo.
       const [label,x,y,k,h,ox,oy,a]=pose,dx=(t.x-ox)*k,dy=(t.y-oy)*h;
@@ -494,7 +511,10 @@
     const [,x,y,k,h,ox,oy,angle]=pose;
     ctx.save();
     ctx.translate(x+(t.x-ox)*k,y+(t.y-oy)*h);
-    ctx.rotate(angle);ctx.scale(k,k);
+    ctx.rotate(angle);
+    // Sleeve sheets are 3000 x 1800. Keep the vertical print scale while
+    // projecting the width onto the narrower visible part of the sleeve.
+    ctx.scale(k,pose[8]==='tee-sleeve'?h*3000/1800:k);
     letter(ctx,{...t,x:0,y:0},name,digits,tile);
     ctx.restore();
   }
@@ -533,7 +553,10 @@
       const gallery=section.querySelector('media-gallery');
       for(const [img,c] of photos)if(!gallery?.contains(img)){c.remove();photos.delete(img);}
       if(!gallery)return;
-      for(const img of gallery.querySelectorAll('.product-media > img.product-media__image')){
+      const selector='.product-media > img.product-media__image';
+      const targets=box.dataset.panelModel==='AOP257'
+        ?selector+', .slideshow-controls__thumbnail img, .dialog-thumbnails-list__thumbnail img':selector;
+      for(const img of gallery.querySelectorAll(targets)){
         const layers=galleryLayers(box,img.alt);
         let c=photos.get(img);
         if(!layers.length){
@@ -608,8 +631,7 @@
       const images={},results={},originals=new Map();
       const gallery=()=>section.querySelector('media-gallery');
       const find=side=>section.querySelector('ss-aop-preview[data-panel="'+side+'"]');
-      // Keep Printful’s angled sleeve photos when there is no customer lettering.
-      if(model==='AOP257'&&!find('left')&&!find('right'))return;
+      if(model==='AOP257')return; // Preserve the supplier photos, including thumbnails and zoom.
       let chosen='',frame,bar;
       const slides=()=>Array.from(gallery()?.querySelectorAll('slideshow-slide')||[]);
       const choose=side=>{
@@ -1037,6 +1059,7 @@
         if(!box?.dataset.previewBase || (!panel&&!Object.hasOwn(boxes,side))) return;
         const sleeve=(side==='left'||side==='right')&&(hoodie||['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel));
         const teeSleeve=sleeve&&!hoodie;
+        const supplierSleeve=teeSleeve&&box.dataset.panelModel==='AOP257';
         const key=panel?this.dataset.title:titles[side];
         const field=box.querySelector('input[name="properties['+key+' name]"]');
         const second=panel?box.querySelector('input[name="properties['+key+' name line 2]"]'):null;
@@ -1148,7 +1171,7 @@
             button.style.aspectRatio=box.dataset.panelModel==='AOP458'?'26 / 20':t.mode==='both'?'60 / 72':
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
             const camo=letteringTile(t.fill);
-            pose=panel&&!teeSleeve?cameraFor(box.dataset.panelModel,side,t):null;
+            pose=panel&&(!teeSleeve||supplierSleeve)?cameraFor(box.dataset.panelModel,side,t):null;
             if(hoodie){
               const candidates=Object.keys(views).filter(alt=>views[alt][side]&&(!sleeve||alt.endsWith('sleeve profile')));
               const images=Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]);
@@ -1156,7 +1179,7 @@
               if(alt)pose=[alt];
             }
             const img=this.productImage();
-            const url=img?.currentSrc||img?.src;
+            const url=(supplierSleeve&&img?.getAttribute('data_max_resolution'))||img?.currentSrc||img?.src;
             folded=box.dataset.panelModel==='AOP458'&&side.endsWith('Side');
             // Do not hold up the gallery while the high-resolution print
             // sheet is being decoded for a close-up.
@@ -1165,10 +1188,11 @@
               camo?image(camo):null,
               url?image(url).catch(()=>null):null,font(jerseyArcFace(t)),loadDesign(t)]);
             if(!photo)art=await crop;
+            if(supplierSleeve&&!photo)detail=true; // Use the print crop if a listing lacks a photo.
             if(photo)dialog.append(galleryLink);
             if(!photo&&!art)throw Error('Image unavailable');
-            if(teeSleeve){button.before(switchView);}
-            else if(photo||folded||sleeve)crop.then(part=>{
+            if(teeSleeve&&!supplierSleeve)button.before(switchView);
+            else if(photo||folded||sleeve&&!supplierSleeve)crop.then(part=>{
               if(part&&this.isConnected&&ready){
                 art=part;
                 if(sleeve)button.before(switchView);
@@ -1245,12 +1269,12 @@
       form.addEventListener('click',e=>{if(e.target.closest('.ss-hoodie-tabs'))update()},{signal});
       signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);check.remove();api?.dispose()});
       btn.onclick=async()=>{
-        if(api){items().forEach(p=>p.readFields?.());api.open();return}
+        if(api){items().forEach(p=>p.readFields?.());if(tee)api.update(angle);api.open();return}
         btn.disabled=check.disabled=true;progress('Preparing your '+item+'…');
         try{
           const panels={};let loaded=0;
           const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'257-5':'48')),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'257-6':'48')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
@@ -1273,7 +1297,9 @@
               }
             }});
           if(signal.aborted){viewer.dispose();return}
-          api=viewer;mini.hidden=false;btn.textContent='Expand 3D view';update();api.open();
+          api=viewer;mini.hidden=false;btn.textContent='Expand 3D view';
+          if(tee)api.update(angle);
+          update();api.open();
         }catch(error){
           if(signal.aborted)return;
           note.textContent='3D is unavailable. Your photos and personalization still work.';
