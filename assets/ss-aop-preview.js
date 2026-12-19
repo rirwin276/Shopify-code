@@ -406,8 +406,8 @@
     AOP261:{
       front:["Women's all-over T-shirt, front view",202,194,3.23,3.91,50,50,0],
       back:["Women's all-over T-shirt, back view",202,194,3.15,3.90,50,50,0],
-      left:["Women's all-over T-shirt, left sleeve profile",289,108,1.63,1.34,50,50,-.14],
-      right:["Women's all-over T-shirt, right sleeve profile",110,116,1.94,1.46,50,50,.06]
+      left:["Women's all-over T-shirt, left sleeve profile",283,108,1.63,1.34,50,50,-.19],
+      right:["Women's all-over T-shirt, right sleeve profile",120,116,1.94,1.46,50,50,.08]
     },
     AOP257:{
       front:['All-over T-shirt, front view',200,120,3.29,4.22,50,40,0],
@@ -488,19 +488,14 @@
       const upper=y+(t.y-oy)*h,lower=216+(t.y-50)*h;
       return [label,x,upper+(lower-upper)*f*f*(3-2*f),k,h,ox,t.y,a];
     }
-    if(model==='AOP257'&&(side==='left'||side==='right')){
-      // Printful 15713/15712: the outside of the arm is foreshortened.
+    if(spinTees.includes(model)&&(side==='left'||side==='right')){
+      // Angled Printful views: the outside of the arm is foreshortened.
       // Position in the cuff's local axes; keep the name readable on both sides.
       const [label,x,y,k,h,ox,oy,a]=pose;
       const dy=(t.y-oy)*h,dx=(t.x-ox)*k;
       const center=x-dy*Math.sin(a),half=Math.min(26,t.size*k/2);
       const offset=Math.max(half-27,Math.min(27-half,dx));
-      return [label,center+offset,y+dy+offset*Math.sin(a),2*half/t.size,h,t.x,t.y,a,'tee-sleeve'];
-    }
-    if(model==='AOP261'&&(side==='left'||side==='right')){
-      // Travel along the same angled axes as the sleeve in the cropped photo.
-      const [label,x,y,k,h,ox,oy,a]=pose,dx=(t.x-ox)*k,dy=(t.y-oy)*h;
-      return [label,x+dx*Math.cos(a)-dy*Math.sin(a),y+dx*Math.sin(a)+dy*Math.cos(a),k,h,t.x,t.y,a];
+      return [label,center+offset,y+dy+offset*Math.sin(a),2*half/t.size,h,t.x,t.y,a,'tee-sleeve',model==='AOP261'?2475/1500:3000/1800];
     }
     if(model==='AOP458'&&side==='back'&&t.x>50)return [...pose.slice(0,5),95,36,0];
     return pose;
@@ -512,9 +507,9 @@
     ctx.save();
     ctx.translate(x+(t.x-ox)*k,y+(t.y-oy)*h);
     ctx.rotate(angle);
-    // Sleeve sheets are 3000 x 1800. Keep the vertical print scale while
+    // Keep the vertical print scale while
     // projecting the width onto the narrower visible part of the sleeve.
-    ctx.scale(k,pose[8]==='tee-sleeve'?h*3000/1800:k);
+    ctx.scale(k,pose[8]==='tee-sleeve'?h*pose[9]:k);
     letter(ctx,{...t,x:0,y:0},name,digits,tile);
     ctx.restore();
   }
@@ -554,7 +549,7 @@
       for(const [img,c] of photos)if(!gallery?.contains(img)){c.remove();photos.delete(img);}
       if(!gallery)return;
       const selector='.product-media > img.product-media__image';
-      const targets=box.dataset.panelModel==='AOP257'
+      const targets=spinTees.includes(box.dataset.panelModel)
         ?selector+', .slideshow-controls__thumbnail img, .dialog-thumbnails-list__thumbnail img':selector;
       for(const img of gallery.querySelectorAll(targets)){
         const layers=galleryLayers(box,img.alt);
@@ -607,6 +602,7 @@
   // moved in the builder stays registered to the fabric at every zoom.
   // A flat print sheet and buyer lettering travel through the same sleeve
   // projection. Keep the result independent of the angle of a catalog photo.
+  const spinTees=['AOP257','AOP261'];
   const teeModels=['AOP257','AOP261','AOP384','AOP385'];
   const sleeveArt=new WeakMap();
   function panelArt(section,url){
@@ -631,7 +627,7 @@
       const images={},results={},originals=new Map();
       const gallery=()=>section.querySelector('media-gallery');
       const find=side=>section.querySelector('ss-aop-preview[data-panel="'+side+'"]');
-      if(model==='AOP257')return; // Preserve the supplier photos, including thumbnails and zoom.
+      if(spinTees.includes(model))return; // Preserve the supplier photos, including thumbnails and zoom.
       let chosen='',frame,bar;
       const slides=()=>Array.from(gallery()?.querySelectorAll('slideshow-slide')||[]);
       const choose=side=>{
@@ -1059,7 +1055,7 @@
         if(!box?.dataset.previewBase || (!panel&&!Object.hasOwn(boxes,side))) return;
         const sleeve=(side==='left'||side==='right')&&(hoodie||['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel));
         const teeSleeve=sleeve&&!hoodie;
-        const supplierSleeve=teeSleeve&&box.dataset.panelModel==='AOP257';
+        const supplierSleeve=teeSleeve&&spinTees.includes(box.dataset.panelModel);
         const key=panel?this.dataset.title:titles[side];
         const field=box.querySelector('input[name="properties['+key+' name]"]');
         const second=panel?box.querySelector('input[name="properties['+key+' name line 2]"]'):null;
@@ -1228,8 +1224,8 @@
     connectedCallback(){
       if(this.controller)return;
       const controller=this.controller=new AbortController(),{signal}=controller;
-      const tee=this.dataset.model==='AOP257',item=tee?'shirt':'hoodie';
-      const selector=tee?'[data-panel-model="AOP257"]':'[data-ss-hoodie]';
+      const womensTee=this.dataset.model==='AOP261',tee=spinTees.includes(this.dataset.model),item=tee?'shirt':'hoodie';
+      const selector=tee?'[data-panel-model="'+this.dataset.model+'"]':'[data-ss-hoodie]';
       const shadow=this.shadowRoot||this.attachShadow({mode:'open'});
       shadow.innerHTML=`<style>
         :host{display:block;margin:12px 0}button{width:100%;min-height:46px;border:1px solid #29465e;border-radius:12px;background:#142e46;color:white;font:600 15px system-ui;cursor:pointer}
@@ -1274,13 +1270,13 @@
         try{
           const panels={};let loaded=0;
           const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'257-7':'48')),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-1':tee?'257-7':'48')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
           if(signal.aborted)return;
           for(const p of items()){p.readFields?.();if(!p.photoLayer)throw Error('Letters loading')}
-          const viewer=await module.mount(null,{tee,host:shadow,root:mini,black:this.dataset.thread==='black',
+          const viewer=await module.mount(null,{tee,womensTee,host:shadow,root:mini,black:this.dataset.thread==='black',
             key(n){
               const layer=items().find(p=>p.dataset.panel===n)?.photoLayer;
               return JSON.stringify([layer?.name,layer?.digits,layer?.t]);
@@ -1290,7 +1286,8 @@
               const l=items().find(p=>p.dataset.panel===n)?.photoLayer;
               if(l&&(l.name||l.digits)){
                 // The lettering engine measures widths in % of panel width.
-                const ratio=tee?(n==='front'||n==='back'?5400/4200:1800/3000):1;
+                const torso=n==='front'||n==='back';
+                const ratio=womensTee?(torso?4950/3900:1500/2475):tee?(torso?5400/4200:1800/3000):1;
                 g.save();g.scale(1,1/ratio);
                 letter(g,{...l.t,y:l.t.y*ratio},l.name,l.digits,l.tile);
                 g.restore();
