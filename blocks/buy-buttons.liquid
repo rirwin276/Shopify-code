@@ -175,7 +175,9 @@
           {%- if ss_tee_map != blank -%}
             {%- unless ss_panel_form -%}<script src="{{ 'ss-aop-preview.js' | asset_url }}" defer></script>{%- endunless -%}
             {%- if ss_panel_model == 'AOP257' -%}
-              <ss-hoodie-spin data-model="AOP257" data-source="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_tee_map | sha256 }}/"></ss-hoodie-spin>
+              {%- assign ss_stitch_option = ss_tee_map.options | where: 'id', 'stitch_color' | first -%}
+              {%- assign ss_tee_thread = ss_stitch_option.value | default: aop_design.stitchColor | default: 'white' -%}
+              <ss-hoodie-spin data-model="AOP257" data-thread="{{ ss_tee_thread | escape }}" data-source="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_tee_map | sha256 }}/"></ss-hoodie-spin>
             {%- endif -%}
             <ss-tee-sides hidden data-model="{{ ss_panel_model | escape }}" data-fabric="{{ aop_design.base | escape }}" data-source="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_tee_map | sha256 }}/"></ss-tee-sides>
           {%- endif -%}
