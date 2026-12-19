@@ -404,10 +404,11 @@
       back:juniorView('Youth all-over tee, back view',286,60.5,3150/4350)
     },
     AOP261:{
-      front:["Women's all-over T-shirt, front view",202,194,3.23,3.91,50,50,0],
-      back:["Women's all-over T-shirt, back view",202,194,3.15,3.90,50,50,0],
-      left:["Women's all-over T-shirt, left sleeve profile",283,108,1.63,1.34,50,50,-.19],
-      right:["Women's all-over T-shirt, right sleeve profile",120,116,1.94,1.46,50,50,.08]
+      // Projected panel centers and local axes from the four 261 ghost cameras.
+      front:["Women's all-over T-shirt, front view",195,193,3.42,4.10,50,50,0],
+      back:["Women's all-over T-shirt, back view",200,193,3.28,4.10,50,50,0],
+      left:["Women's all-over T-shirt, left sleeve profile",243,92,1.77,1.15,50,50,-.16],
+      right:["Women's all-over T-shirt, right sleeve profile",157,92,1.79,1.15,50,50,.16]
     },
     AOP257:{
       front:['All-over T-shirt, front view',200,120,3.29,4.22,50,40,0],
@@ -489,7 +490,7 @@
       return [label,x,upper+(lower-upper)*f*f*(3-2*f),k,h,ox,t.y,a];
     }
     if(spinTees.includes(model)&&(side==='left'||side==='right')){
-      // Angled Printful views: the outside of the arm is foreshortened.
+      // Angled views: the outside of the arm is foreshortened.
       // Position in the cuff's local axes; keep the name readable on both sides.
       const [label,x,y,k,h,ox,oy,a]=pose;
       const dy=(t.y-oy)*h,dx=(t.x-ox)*k;
@@ -1270,7 +1271,7 @@
         try{
           const panels={};let loaded=0;
           const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-1':tee?'257-7':'48')),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-2':tee?'257-7':'48')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
