@@ -410,7 +410,7 @@
       right:["Women's all-over T-shirt, right sleeve profile",110,116,1.94,1.46,50,50,.06]
     },
     AOP257:{
-      front:['All-over T-shirt, front view',200,210,2.70,3.78,50,55,0],
+      front:['All-over T-shirt, front view',200,120,3.29,4.22,50,40,0],
       back:['All-over T-shirt, back view',199,216,3.10,4.04,50,50,0],
       left:['All-over T-shirt, left sleeve profile',200,141,2.3,1.52,50,55,0],
       right:['All-over T-shirt, right sleeve profile',200,141,2.3,1.52,50,55,0]
@@ -1202,22 +1202,24 @@
     connectedCallback(){
       if(this.controller)return;
       const controller=this.controller=new AbortController(),{signal}=controller;
+      const tee=this.dataset.model==='AOP257',item=tee?'shirt':'hoodie';
+      const selector=tee?'[data-panel-model="AOP257"]':'[data-ss-hoodie]';
       const shadow=this.shadowRoot||this.attachShadow({mode:'open'});
       shadow.innerHTML=`<style>
         :host{display:block;margin:12px 0}button{width:100%;min-height:46px;border:1px solid #29465e;border-radius:12px;background:#142e46;color:white;font:600 15px system-ui;cursor:pointer}
         button:disabled{opacity:.72}#big3 button{width:auto}
         #mini{position:relative;aspect-ratio:1.24;background:radial-gradient(ellipse,#fff,#ebebe7);border-radius:14px;overflow:hidden;margin-bottom:8px}
         #mini canvas{pointer-events:none}#note{display:block;font:13px/1.4 system-ui;margin-top:6px}
-      </style><div id="mini" hidden></div><button type="button" id="spin" aria-haspopup="dialog">&#x26f6; View hoodie in 3D</button><span id="note" role="status"></span>`;
+      </style><div id="mini" hidden></div><button type="button" id="spin" aria-haspopup="dialog">&#x26f6; View ${item} in 3D</button><span id="note" role="status"></span>`;
       const mini=shadow.getElementById('mini'),btn=shadow.getElementById('spin'),note=shadow.getElementById('note');
-      const form=this.closest('form')||this.parentElement,items=()=>Array.from(form.querySelectorAll('[data-ss-hoodie] ss-aop-preview'));
+      const form=this.closest('form')||this.parentElement,items=()=>Array.from(form.querySelectorAll(selector+' ss-aop-preview'));
       let api,frame,angle=0;
-      const check=control('Review my hoodie in 3D',()=>btn.click());
+      const check=control('Review my '+item+' in 3D',()=>btn.click());
       check.setAttribute('aria-haspopup','dialog');
       check.style.cssText='min-height:44px;width:100%;border-radius:12px;background:#142e46;color:white;border:0;cursor:pointer;margin:10px 0;font:600 14px system-ui';
-      const placement=form.querySelector('[data-ss-hoodie] ss-hoodie-review');
+      const placement=form.querySelector(tee?selector+' ss-hoodie-review':'[data-ss-hoodie] ss-hoodie-review');
       const showCheck=()=>{
-        check.hidden=!Array.from(form.querySelectorAll('[data-ss-hoodie] input')).some(i=>i.value.trim());
+        check.hidden=!Array.from(form.querySelectorAll(selector+' input')).some(i=>i.value.trim());
       };
       if(placement){placement.before(check);showCheck();form.addEventListener('input',showCheck,{signal})}
       const progress=message=>{note.textContent=message;check.textContent=message};
@@ -1228,7 +1230,7 @@
           if(signal.aborted)return;
           items().forEach(p=>p.readFields?.());
           api.update(angle);
-          note.textContent=form.querySelector('[data-ss-hoodie][data-examples]')?'Sample text. Enter your own details below.':'Estimated placement. Check spelling before adding to cart.';
+          note.textContent=form.querySelector(selector+'[data-examples]')?'Sample text. Enter your own details below.':'Estimated placement. Check spelling before adding to cart.';
         });
       };
       const focus=e=>{
@@ -1242,25 +1244,31 @@
       signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);check.remove();api?.dispose()});
       btn.onclick=async()=>{
         if(api){items().forEach(p=>p.readFields?.());api.open();return}
-        btn.disabled=check.disabled=true;progress('Preparing your hoodie…');
+        btn.disabled=check.disabled=true;progress('Preparing your '+item+'…');
         try{
           const panels={};let loaded=0;
-          const names=['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v=48'),...names.map(async n=>{
+          const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'257-1':'48')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
-            if(!signal.aborted&&btn.disabled)progress(++loaded===6?'Opening 3D preview…':'Loading hoodie panels '+loaded+' / 6');
+            if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
           if(signal.aborted)return;
           for(const p of items()){p.readFields?.();if(!p.photoLayer)throw Error('Letters loading')}
-          const viewer=await module.mount(null,{host:shadow,root:mini,black:this.dataset.thread==='black',
+          const viewer=await module.mount(null,{tee,host:shadow,root:mini,black:this.dataset.thread==='black',
             key(n){
               const layer=items().find(p=>p.dataset.panel===n)?.photoLayer;
-              return JSON.stringify([layer?.name,layer?.digits]);
+              return JSON.stringify([layer?.name,layer?.digits,layer?.t]);
             },
             draw(n,g){
               g.drawImage(panels[n],0,0,100,100);
               const l=items().find(p=>p.dataset.panel===n)?.photoLayer;
-              if(l&&(l.name||l.digits))letter(g,l.t,l.name,l.digits,l.tile);
+              if(l&&(l.name||l.digits)){
+                // The lettering engine measures widths in % of panel width.
+                const ratio=tee?(n==='front'||n==='back'?5400/4200:1800/3000):1;
+                g.save();g.scale(1,1/ratio);
+                letter(g,{...l.t,y:l.t.y*ratio},l.name,l.digits,l.tile);
+                g.restore();
+              }
             }});
           if(signal.aborted){viewer.dispose();return}
           api=viewer;mini.hidden=false;btn.textContent='Expand 3D view';update();api.open();
@@ -1268,7 +1276,7 @@
           if(signal.aborted)return;
           note.textContent='3D is unavailable. Your photos and personalization still work.';
           btn.textContent='Retry 3D preview';
-        }finally{btn.disabled=check.disabled=false;check.textContent=api?'Review my hoodie in 3D':'Retry 3D preview'}
+        }finally{btn.disabled=check.disabled=false;check.textContent=api?'Review my '+item+' in 3D':'Retry 3D preview'}
       };
     }
     disconnectedCallback(){this.controller?.abort();this.controller=null}
