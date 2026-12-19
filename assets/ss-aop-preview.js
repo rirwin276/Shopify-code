@@ -862,7 +862,8 @@
     }
     box.addEventListener('ss-preview-ready',()=>{
       redraw();
-      if(!focused&&items.length===1){
+      // The personalized back becomes active on input or explicit gallery navigation.
+      if(!focused&&items.length===1&&box.dataset.panelModel!=='AOP261'){
         focused=true;
         customElements.whenDefined('media-gallery').then(()=>requestAnimationFrame(()=>{
           if(!signal.aborted&&!last)select(items[0]);
