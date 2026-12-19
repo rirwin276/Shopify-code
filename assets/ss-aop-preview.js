@@ -1049,7 +1049,7 @@
         const mini=canvas(1,1), big=canvas(1,1);
         const dialog=document.createElement('dialog');
         dialog.setAttribute('aria-label',key+' preview');
-        dialog.innerHTML='<header><strong></strong><button type="button">Done</button></header><p>Approximate placement · Check spelling before ordering.</p>';
+        dialog.innerHTML='<header><strong></strong><button type="button">Done</button></header><p>Approximate placement. Check spelling before ordering.</p>';
         dialog.querySelector('strong').textContent=key+' preview';
         dialog.querySelector('button').onclick=()=>dialog.close();
         dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
@@ -1197,6 +1197,83 @@
       });
     }
   }
+  // Lazy load only after a shopper requests this model. Never send form values.
+  class HoodieSpin extends HTMLElement {
+    connectedCallback(){
+      if(this.controller)return;
+      const controller=this.controller=new AbortController(),{signal}=controller;
+      const shadow=this.shadowRoot||this.attachShadow({mode:'open'});
+      shadow.innerHTML=`<style>
+        :host{display:block;margin:12px 0}button{width:100%;min-height:46px;border:1px solid #29465e;border-radius:12px;background:#142e46;color:white;font:600 15px system-ui;cursor:pointer}
+        button:disabled{opacity:.72}#big3 button{width:auto}
+        #mini{position:relative;aspect-ratio:1.24;background:radial-gradient(ellipse,#fff,#ebebe7);border-radius:14px;overflow:hidden;margin-bottom:8px}
+        #mini canvas{pointer-events:none}#note{display:block;font:13px/1.4 system-ui;margin-top:6px}
+      </style><div id="mini" hidden></div><button type="button" id="spin" aria-haspopup="dialog">&#x26f6; View hoodie in 3D</button><span id="note" role="status"></span>`;
+      const mini=shadow.getElementById('mini'),btn=shadow.getElementById('spin'),note=shadow.getElementById('note');
+      const form=this.closest('form')||this.parentElement,items=()=>Array.from(form.querySelectorAll('[data-ss-hoodie] ss-aop-preview'));
+      let api,frame,angle=0;
+      const check=control('Review my hoodie in 3D',()=>btn.click());
+      check.setAttribute('aria-haspopup','dialog');
+      check.style.cssText='min-height:44px;width:100%;border-radius:12px;background:#142e46;color:white;border:0;cursor:pointer;margin:10px 0;font:600 14px system-ui';
+      const placement=form.querySelector('[data-ss-hoodie] ss-hoodie-review');
+      const showCheck=()=>{
+        check.hidden=!Array.from(form.querySelectorAll('[data-ss-hoodie] input')).some(i=>i.value.trim());
+      };
+      if(placement){placement.before(check);showCheck();form.addEventListener('input',showCheck,{signal})}
+      const progress=message=>{note.textContent=message;check.textContent=message};
+      const update=()=>{
+        if(signal.aborted||!api)return;
+        cancelAnimationFrame(frame);
+        frame=requestAnimationFrame(()=>{
+          if(signal.aborted)return;
+          items().forEach(p=>p.readFields?.());
+          api.update(angle);
+          note.textContent=form.querySelector('[data-ss-hoodie][data-examples]')?'Sample text. Enter your own details below.':'Estimated placement. Check spelling before adding to cart.';
+        });
+      };
+      const focus=e=>{
+        const item=items().find(p=>p.owns?.(e.target));
+        if(item){angle=({back:Math.PI,left:-Math.PI/2,right:Math.PI/2})[item.dataset.panel]||0;update()}
+      };
+      form.addEventListener('input',focus,{signal});
+      form.addEventListener('focusin',focus,{signal});
+      form.addEventListener('ss-preview-ready',update,{signal});
+      form.addEventListener('click',e=>{if(e.target.closest('.ss-hoodie-tabs'))update()},{signal});
+      signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);check.remove();api?.dispose()});
+      btn.onclick=async()=>{
+        if(api){items().forEach(p=>p.readFields?.());api.open();return}
+        btn.disabled=check.disabled=true;progress('Preparing your hoodie…');
+        try{
+          const panels={};let loaded=0;
+          const names=['front','back','left','right','pocket','hood'];
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v=40'),...names.map(async n=>{
+            panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
+            if(!signal.aborted&&btn.disabled)progress(++loaded===6?'Opening 3D preview…':'Loading hoodie panels '+loaded+' / 6');
+          })]);
+          if(signal.aborted)return;
+          for(const p of items()){p.readFields?.();if(!p.photoLayer)throw Error('Letters loading')}
+          const viewer=await module.mount(null,{host:shadow,root:mini,black:this.dataset.thread==='black',
+            key(n){
+              const layer=items().find(p=>p.dataset.panel===n)?.photoLayer;
+              return JSON.stringify([layer?.name,layer?.digits]);
+            },
+            draw(n,g){
+              g.drawImage(panels[n],0,0,100,100);
+              const l=items().find(p=>p.dataset.panel===n)?.photoLayer;
+              if(l&&(l.name||l.digits))letter(g,l.t,l.name,l.digits,l.tile);
+            }});
+          if(signal.aborted){viewer.dispose();return}
+          api=viewer;mini.hidden=false;btn.textContent='Expand 3D view';update();api.open();
+        }catch(error){
+          if(signal.aborted)return;
+          note.textContent='3D is unavailable. Your photos and personalization still work.';
+          btn.textContent='Retry 3D preview';
+        }finally{btn.disabled=check.disabled=false;check.textContent=api?'Review my hoodie in 3D':'Retry 3D preview'}
+      };
+    }
+    disconnectedCallback(){this.controller?.abort();this.controller=null}
+  }
+  customElements.define('ss-hoodie-spin',HoodieSpin);
   customElements.define('ss-aop-preview',PanelPreview);
   customElements.define('ss-tee-sides',TeeSides);
 })();
