@@ -608,6 +608,8 @@
       const images={},results={},originals=new Map();
       const gallery=()=>section.querySelector('media-gallery');
       const find=side=>section.querySelector('ss-aop-preview[data-panel="'+side+'"]');
+      // Keep Printful’s angled sleeve photos when there is no customer lettering.
+      if(model==='AOP257'&&!find('left')&&!find('right'))return;
       let chosen='',frame,bar;
       const slides=()=>Array.from(gallery()?.querySelectorAll('slideshow-slide')||[]);
       const choose=side=>{
@@ -1248,7 +1250,7 @@
         try{
           const panels={};let loaded=0;
           const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'257-1':'48')),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'257-2':'48')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
