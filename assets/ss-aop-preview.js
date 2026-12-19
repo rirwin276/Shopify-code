@@ -1246,7 +1246,7 @@
         try{
           const panels={};let loaded=0;
           const names=['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v=47'),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v=48'),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===6?'Opening 3D preview…':'Loading hoodie panels '+loaded+' / 6');
           })]);
