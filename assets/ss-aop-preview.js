@@ -1278,7 +1278,7 @@
         try{
           const panels={};let loaded=0;
           const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-4':tee?'257-8':'51')),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-4':tee?'257-8':'52')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
