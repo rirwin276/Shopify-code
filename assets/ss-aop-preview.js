@@ -770,13 +770,13 @@
     ctx.save();
     if(hoodie){
       ctx.translate(200,215);ctx.scale(4.72,4.72);ctx.translate(-50,-41);
-      const arm=new Path2D('M38.5 16 Q40 9 50 9 Q60 9 61.5 16 L57.8 70 L57.6 76 Q50 77 42.4 76 L42.2 70Z');
+      const arm=new Path2D('M38.5 16 Q40 9 50 9 Q60 9 61.5 16 L57.8 73.43 L57.6 78 Q50 78 42.4 78 L42.2 73.43Z');
       ctx.clip(arm);
       ctx.drawImage(art,...boxes[side]);
       letter(ctx,t,name,digits,tile);
       shade(39,61,[[0,'#0007'],[.20,'#0001'],[.45,'#fff1'],[.76,'#0000'],[1,'#0007']]);
-      ctx.fillStyle='#0003';ctx.fillRect(41,70,18,.4);
-      for(let i=42;i<58;i+=.45)ctx.fillRect(i,70,.1,7);
+      ctx.fillStyle='#0003';ctx.fillRect(41,73.43,18,.4);
+      for(let i=42;i<58;i+=.45)ctx.fillRect(i,73.43,.1,4.57);
     }else{
       const ratio=art.naturalHeight/art.naturalWidth;
       // A short sleeve is viewed from the outside. Show the wide outer panel across
@@ -892,7 +892,7 @@
     const center=(v,start,span,view)=>Math.max(start+view/2,Math.min(start+span-view/2,v));
     d.translate(close?-center(t.x,x,w,width):-(x+w/2),close?-center(t.y,y,h,height):-(y+h/2));
     if(sleeve) {
-      const outline=new Path2D('M38.5 16 Q40 9 50 9 Q60 9 61.5 16 L57.8 70 L57.6 76 Q50 77 42.4 76 L42.2 70Z');
+      const outline=new Path2D('M38.5 16 Q40 9 50 9 Q60 9 61.5 16 L57.8 73.43 L57.6 78 Q50 78 42.4 78 L42.2 73.43Z');
       d.save(); d.shadowColor='#09142942'; d.shadowBlur=14; d.shadowOffsetY=6;
       d.fillStyle='#222'; d.fill(outline); d.restore();
       d.clip(outline);
@@ -903,18 +903,24 @@
       const wash=d.createLinearGradient(39,0,61,0);
       for(const [at,shade] of [[0,'#0006'],[.24,'#fff1'],[.6,'#0000'],[1,'#0006']]) wash.addColorStop(at,shade);
       d.fillStyle=wash; d.fillRect(x,y,w,h);
-      d.fillStyle='#0003'; d.fillRect(41,70,18,.4);
-      for(let i=42;i<58;i+=.45) d.fillRect(i,70,.1,7);
+      d.fillStyle='#0003'; d.fillRect(41,73.43,18,.4);
+      for(let i=42;i<58;i+=.45) d.fillRect(i,73.43,.1,4.57);
     }
   }
   // Coordinates for the four square Printful 388 ghost views. The files under
   // these transparent overlays always remain the original, unpersonalized photos.
+  // Register the outer sleeve cut (64..514 on the 700px template)
+  // to shoulder and cuff seam in each 460px camera. The anchor is row 41%.
+  function sleevePose(x,shoulder,cuff,sx,angle){
+    const sy=(cuff-shoulder)*7/450;
+    return [x,shoulder+(41-64/7)*sy,sx,sy,angle];
+  }
   const views = {
-    'Hoodie, front view': {front:[230,189,5.05,4.8,0],left:[366,245,3.65,4.52,-.025],right:[98,245,3.65,4.52,.025]},
+    'Hoodie, front view': {front:[230,189,5.05,4.8,0],left:sleevePose(366,91,399,3.65,-.025),right:sleevePose(98,91,399,3.65,.025)},
     // Rear artwork registration measured on the 1200 px camera at (50%, 37%).
-    'Hoodie, back view': {back:[232.6,203.7,4.89,4.94,0],left:[97,245,3.6,4.52,.025],right:[368,245,3.6,4.52,-.025]},
-    'Hoodie, left sleeve profile': {left:[346,231,4.45,4.55,-.045]},
-    'Hoodie, right sleeve profile': {right:[344,232,4.45,4.55,-.035]}
+    'Hoodie, back view': {back:[232.6,203.7,4.89,4.94,0],left:sleevePose(97,91,399,3.6,.025),right:sleevePose(368,91,399,3.6,-.025)},
+    'Hoodie, left sleeve profile': {left:sleevePose(346,65,413,5.1,-.045)},
+    'Hoodie, right sleeve profile': {right:sleevePose(344,65,413,5.1,-.035)}
   };
   const control=(label,fn)=>{
     const b=document.createElement('button');
@@ -1272,7 +1278,7 @@
         try{
           const panels={};let loaded=0;
           const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-3':tee?'257-7':'48')),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-3':tee?'257-7':'49')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
