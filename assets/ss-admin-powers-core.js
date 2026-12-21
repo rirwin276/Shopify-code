@@ -1009,6 +1009,10 @@
       var _pbTagsRaw = Array.isArray(product.tags) ? product.tags : String(product.tags || '').split(',');
       // The pin is a tag, so it survives the 60s silent refresh for free —
       // there is no client-side state to lose.
+      var catalogTag = _pbTagsRaw.map(function(t){return String(t).trim().toLowerCase();})
+        .find(function(t){return /^(?:model--|pro-shirt-)[a-z0-9_]+$/.test(t);});
+      if(catalogTag) row.dataset.catalogModel=catalogTag.replace(/^(?:model--|pro-shirt-)/,'');
+      else if(_pbTagsRaw.some(_isBc3413Tag)) row.dataset.catalogModel='bc3413';
       var _pinTag = ('pinned--' + (SSAP.shopHandle || '')).toLowerCase();
       var isPinned = _pbTagsRaw.some(function(t){ return String(t || '').trim().toLowerCase() === _pinTag; });
       var _pbBuilderMade = isCustom || _pbTagsRaw.some(function(t){

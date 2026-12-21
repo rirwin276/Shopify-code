@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'catalog-v16-youth';
+  var VERSION = 'catalog-v17-studio';
   var RAILWAY = 'https://printfulautomation-production.up.railway.app';
   var CDN = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/';
 
@@ -1236,6 +1236,118 @@
   var currentGallery = [], currentIdx = 0;
   var modalOpener = null, previousOverflow = '';
 
+  // Only public blank photos live here. A store example comes from the current
+  // store's rendered rows, never another store, and is never a garment color.
+  var colorPhotos = {"bc3413":[["Aqua Triblend","#33869f","162/6464_1792047962.jpg",""],["Athletic Grey Triblend","#a49895","162/6472_1792047966.jpg",""],["Berry Triblend","#bc437c","162/6480_1792047966.jpg",""],["Blue Triblend","#62749b","162/6488_1792047966.jpg",""],["Brown Triblend","#563e32","162/6496_1792047966.jpg",""],["Charcoal-Black Triblend","#171b19","162/6504_1792047966.jpg",""],["Clay Triblend","#9a5344","162/6512_1792047966.jpg",""],["Emerald Triblend","#142c1e","162/6520_1792047964.jpg",""],["Grey Triblend","#84817f","162/6536_1792047964.jpg",""],["Maroon Triblend","#744e5a","162/6544_1792047966.jpg",""],["Mauve Triblend","#cd8071","162/9761_1792047966.jpg",""],["Mustard Triblend","#e3ac56","162/16728_1792047964.jpg",""],["Navy Triblend","#464d7e","162/6552_1792047966.jpg",""],["Oatmeal Triblend","#e8decd","162/6821_1792047966.jpg",""],["Olive Triblend","#9c8861","162/17374_1792047966.jpg",""],["Purple Triblend","#846394","162/6568_1792047966.jpg",""],["Red Triblend","#da5154","162/6576_1792047966.jpg",""],["Solid Black Triblend","#101211","162/6584_1792047965.jpg",""],["Solid White Triblend","#ffffff","162/16792_1792047965.jpg",""],["Tan Triblend","#cdb9a6","162/16721_1792047965.jpg",""],["Teal Triblend","#156560","162/6592_1792047965.jpg",""],["True Royal Triblend","#2e4c86","162/6600_1792047966.jpg",""],["White Fleck Triblend","#eaeaea","162/6608_1792047966.jpg",""]],"bc3001":[["Aqua","#008db5","71/4021_1752236278.jpg",""],["Army","#5f5849","71/8440_1752236278.jpg",""],["Ash","#f0f1ea","71/4026_1752236278.jpg",""],["Asphalt","#52514f","71/4031_1752236278.jpg",""],["Athletic Heather","#cececc","71/6948_1752236278.jpg",""],["Autumn","#c85313","71/10383_1752236278.jpg",""],["Baby Blue","#c7d7ef","71/4036_1752236278.jpg",""],["Berry","#c02773","71/4041_1752236278.jpg",""],["Black","#0c0c0c","71/4016_1752236278.jpg",""],["Black Heather","#0b0b0b","71/8923_1752236278.jpg",""],["Brown","#322622","71/4046_1752236278.jpg",""],["Burnt Orange","#ed8043","71/4051_1752236278.jpg",""],["Cardinal","#890c1e","71/4061_1752236278.jpg",""],["Charity Pink","#FF6284","71/21569_1752236278.jpg",""],["Dark Grey","#2A2929","71/21577_1752236279.jpg",""],["Dark Grey Heather","#3E3C3D","71/8460_1752236278.jpg",""],["Forest","#223e25","71/8451_1752236278.jpg",""],["Gold","#ff9e00","71/4081_1752236278.jpg",""],["Heather Aqua","#27a8c8","71/22022_1752236278.jpg",""],["Heather Autumn","#D5743F","71/24358_1752236280.jpg",""],["Heather Brown","#6A513A","71/24330_1752236282.jpg",""],["Heather Carolina Blue","#ABC3EF","71/24310_1752236283.jpg",""],["Heather Clay","#994836","71/22031_1752236282.jpg",""],["Heather Columbia Blue","#7D95E8","71/21585_1752236280.jpg",""],["Heather Deep Teal","#447085","71/8481_1752236280.jpg",""],["Heather Dust","#e5d9c9","71/10359_1752236280.jpg",""],["Heather Emerald","#1E2C1C","71/24337_1752236283.jpg",""],["Heather Forest","#425040","71/8488_1752236282.jpg",""],["Heather Grass Green","#477749","71/24344_1752236282.jpg",""],["Heather Ice Blue","#e8fdff","71/21309_1752236280.jpg",""],["Heather Kelly","#00a263","71/18642_1752236280.jpg",""],["Heather Mauve","#B2736F","71/18634_1752236280.jpg",""],["Heather Midnight Navy","#302d4b","71/8495_1752236280.jpg",""],["Heather Mint","#b2ebcf","71/8502_1752236280.jpg",""],["Heather Natural","#F9E9CF","71/24365_1752236281.jpg",""],["Heather Navy","#303643","71/8509_1752236280.jpg",""],["Heather Olive","#5c5531","71/21301_1752236280.jpg",""],["Heather Orange","#ff6f4e","71/8516_1752236280.jpg",""],["Heather Orchid","#c2878e","71/10351_1752236282.jpg",""],["Heather Prism Dusty Blue","#a5c8bc","71/9388_1752236281.jpg",""],["Heather Prism Ice Blue","#c3e2e3","71/9360_1752236281.jpg",""],["Heather Prism Lilac","#deafcd","71/9374_1752236283.jpg",""],["Heather Prism Mint","#aad5b9","71/9381_1752236282.jpg",""],["Heather Raspberry","#d23d62","71/8523_1752236283.jpg",""],["Heather Red","#ed5359","71/20669_1752236283.jpg",""],["Heather Slate","#4C626E","71/18618_1752236281.jpg",""],["Heather Team Purple","#B680C1","71/21601_1752236281.jpg",""],["Heather True Royal","#536ba7","71/8530_1752236283.jpg",""],["Heather Yellow Gold","#FFB834","71/24372_1752236283.jpg",""],["Kelly","#1a9462","71/4086_1752236281.jpg",""],["Leaf","#5c9346","71/4091_1752236281.jpg",""],["Light Blue","#cfd5e1","71/4096_1752236281.jpg",""],["Lilac","#efbbe3","71/10367_1752236281.jpg",""],["Maroon","#721d37","71/4106_1752236282.jpg",""],["Mauve","#bf6e6e","71/9395_1752236282.jpg",""],["Military Green","#4d4c36","71/17202_1752236282.jpg",""],["Mint","#a5f4bd","71/22040_1752236282.jpg",""],["Mustard","#eda027","71/10375_1752236282.jpg",""],["Natural","#fef1d1","71/14681_1752236282.jpg",""],["Navy","#212642","71/4111_1752236282.jpg",""],["Ocean Blue","#a9dff6","71/4116_1752236282.jpg",""],["Olive","#5b642f","71/4121_1752236283.jpg",""],["Orange","#ff6f32","71/4126_1752236282.jpg",""],["Oxblood Black","#2c1013","71/9739_1752236282.jpg",""],["Pebble","#9a8479","71/4131_1752236282.jpg",""],["Pink","#fdbfc7","71/4136_1752236283.jpg",""],["Red","#d0071e","71/4141_1752236283.jpg",""],["Sage","#9eab96","71/22049_1752236283.jpg",""],["Silver","#e3e3dd","71/4146_1752236283.jpg",""]],"cc1467y":[["Black","#272727","1411/44172_1770974633.jpg",""],["Blue Jean","#9aa5b3","1411/44173_1770974633.jpg",""],["Chalky Mint","#a1f2dc","1411/44181_1770974633.jpg",""],["Crimson","#c25d57","1411/44196_1770974632.jpg",""],["Grey","#9e9a96","1411/44190_1770974633.jpg",""],["Ivory","#fff4d9","1411/44191_1770974633.jpg",""],["Peachy","#ffc7ad","1411/44178_1770974633.jpg",""]],"bc3001y":[["Athletic Heather","#AAA1A2","307/9597_1581517862.jpg",""],["Berry","#c02773","307/11210_1581517543.jpg",""],["Black","#131313","307/9431_1581517904.jpg",""],["Dark Grey Heather","#3e3c3d","307/11218_1581517587.jpg",""],["Forest","#1C3727","307/17601_1695108317.jpg",""],["Heather Columbia Blue","#6495ff","307/10621_1581517941.jpg",""],["Heather Dust","#e5d9c9","307/17605_1695108338.jpg",""],["Heather Forest","#4F5549","307/9598_1581517988.jpg",""],["Kelly","#0e7b4e","307/10629_1581518022.jpg",""],["Maroon","#581227","307/17609_1695108376.jpg",""],["Mustard","#E6A133","307/17613_1695108386.jpg",""],["Natural","#fff0d1","307/22321_1738935765.jpg",""],["Navy","#0d1529","307/9599_1581518075.jpg",""],["Pink","#ffcccf","307/10616_1738935713.jpg",""],["Red","#d0071e","307/10633_1581518149.jpg",""],["True Royal","#05499b","307/11222_1581517671.jpg",""],["White","#ffffff","307/9427_1581518188.jpg",""]],"g3719":[["Athletic Heather","#bdbdbb","294/9236_1769517742.jpg",""],["Black","#0c0c0c","294/9228_1769517742.jpg",""],["Black Heather","#121212","294/51462_1782885827.jpg",""],["Forest","#1b3720","294/34411_1769517742.jpg",""],["Heather Forest","#3f4a48","294/9244_1769517742.jpg",""],["Heather Navy","#2e3342","294/9253_1769517742.jpg",""],["Lilac","#fabbd8","294/34423_1769517742.jpg",""],["Maroon","#641524","294/34417_1769517742.jpg",""],["Team Purple","#5e2570","294/34412_1769517742.jpg",""],["True Royal","#2e4db0","294/34402_1769517742.jpg",""],["White","#ffffff","294/9220_1769517742.jpg",""]],"ls14003":[["Black","#1a1a1a","943/24275_1759146328.jpg",""],["Burgundy","#8c2f39","943/25706_1759146329.jpg",""],["Charcoal Heather","#4b4844","943/24264_1759146329.jpg",""],["Heather Grey","#cdcdcd","943/25691_1759146328.jpg",""],["Navy","#2b3339","943/25692_1759146330.jpg",""],["Oatmeal Heather","#f7f2eb","943/24273_1759146329.jpg",""],["Red","#ec262d","943/25712_1759146329.jpg",""],["Sandshell","#fff6e3","943/25724_1759146328.jpg",""],["Seafoam","#cde0cd","943/25718_1759146329.jpg",""],["White","#ffffff","943/25700_1759146328.jpg",""]],"cc1717":[["Bay","#b8bfab","586/17707_1787742610.jpg",""],["Berry","#8e5a7b","586/15156_1787742610.jpg",""],["Black","#1b1b1c","586/15114_1787742610.jpg",""],["Blossom","#ffd6e1","586/16541_1787742610.jpg",""],["Blue Jean","#707e8d","586/16511_1787742610.jpg",""],["Blue Spruce","#4c6151","586/17686_1787742611.jpg",""],["Brick","#8d4b54","586/15161_1787742610.jpg",""],["Burnt orange","#FF7842","586/22089_1787742610.jpg",""],["Butter","#ffe09e","586/15166_1787742610.jpg",""],["Chalky Mint","#a1f2dc","586/21513_1787742610.jpg",""],["Chambray","#d9f3ff","586/17648_1787742611.jpg",""],["Crimson","#bb5151","586/16547_1787742611.jpg",""],["Crunchberry","#ff748e","586/21250_1787742611.jpg",""],["Denim","#565a67","586/21520_1787742611.jpg",""],["Espresso","#87634a","586/21243_1787742611.jpg",""],["Flo Blue","#7888d2","586/15171_1787742611.jpg",""],["Granite","#a6abaa","586/17655_1787742612.jpg",""],["Grape","#644E6D","586/22096_1787742611.jpg",""],["Graphite","#3e3737","586/21264_1787742611.jpg",""],["Grey","#92928f","586/15176_1787742612.jpg",""],["Hemp","#4F5232","586/22103_1787742612.jpg",""],["Ice Blue","#7a9096","586/16517_1787742613.jpg",""],["Island Reef","#b8ffca","586/21527_1787742612.jpg",""],["Ivory","#fff4d9","586/16523_1787742612.jpg",""],["Khaki","#b3ab8b","586/21534_1787742612.jpg",""],["Lagoon Blue","#92dedb","586/17679_1787742613.jpg",""],["Light Green","#608267","586/16535_1787742613.jpg",""],["Midnight","#3a4e63","586/21541_1787742613.jpg",""],["Moss","#6b7053","586/17700_1787742614.jpg",""],["Mustard","#ffbc5a","586/21548_1787742613.jpg",""],["Mystic Blue","#5068AB","586/22076_1787742613.jpg",""],["Navy","#424150","586/21555_1787742613.jpg",""],["Orchid","#ead3f2","586/21257_1787742613.jpg",""],["Paprika","#fe4747","586/17669_1787742613.jpg",""],["Pepper","#514f4c","586/17693_1787742613.jpg",""],["Red","#bb1035","586/15119_1787742613.jpg",""],["Sage","#49482e","586/21562_1787742614.jpg",""],["Seafoam","#69a999","586/16529_1787742614.jpg",""],["Terracotta","#ff9364","586/17662_1787742614.jpg",""],["True Navy","#1e2c4a","586/15181_1787742614.jpg",""],["Violet","#9a8ad2","586/15186_1787742614.jpg",""],["Washed Denim","#98aed1","586/21506_1787742614.jpg",""],["Watermelon","#d15c68","586/15191_1787742614.jpg",""],["White","#ffffff","586/15124_1787742614.jpg",""],["Yam","#db642f","586/21271_1787742614.jpg",""]],"m2580":[["Adobe","#d06e26","380/24987_1791897782.jpg",""],["Black","#080808","380/10779_1791897782.jpg",""],["Bone","#f5e8ce","380/20284_1791897783.jpg",""],["Carbon Grey","#c7c3be","380/10784_1791897783.jpg",""],["Carolina Blue","#98b7ee","380/11496_1791897781.jpg",""],["Charcoal Heather","#463e3d","380/11481_1791897781.jpg",""],["Dusty Rose","#d27e6f","380/13887_1791897783.jpg",""],["Forest Green","#335231","380/16162_1791897782.jpg",""],["Khaki","#d2a26f","380/13899_1791897782.jpg",""],["Latte","#b28a68","380/24981_1791897781.jpg",""],["Lavender","#ffdcf3","380/25005_1791897783.jpg",""],["Light Pink","#ffd0cc","380/24993_1791897781.jpg",""],["Maroon","#7d263a","380/11486_1791897782.jpg",""],["Military Green","#5c4f32","380/13893_1791897781.jpg",""],["Navy Blazer","#171f2c","380/11491_1791897782.jpg",""],["Oatmeal Heather","#fbf2e1","380/24975_1791897781.jpg",""],["Purple","#623a7a","380/13911_1791897782.jpg",""],["Sky Blue","#d6edf7","380/13917_1791897781.jpg",""],["Team Gold","#ffa912","380/24999_1791897781.jpg",""],["Team Red","#FF2D41","380/20278_1791897782.jpg",""],["Team Royal","#1b43ae","380/13905_1791897782.jpg",""],["Vintage Black","#43413D","380/20272_1791897781.jpg",""],["White","#ffffff","380/10774_1791897781.jpg",""]],"m2480":[["Adobe","#d06e26","411/25532_1791983113.jpg",""],["Agave","#c0d7d2","411/13950_1791983114.jpg",""],["Black","#101010","411/11254_1791983114.jpg",""],["Bone","#f5e8ce","411/20352_1791983114.jpg",""],["Carbon Grey","#b2afaa","411/11244_1791983114.jpg",""],["Cardinal","#9E1510","411/13875_1791983114.jpg",""],["Charcoal Heather","#3a3a38","411/11259_1791983114.jpg",""],["Dusty Rose","#f59382","411/13863_1791983114.jpg",""],["Forest Green","#335231","411/16156_1791983114.jpg",""],["Khaki","#d2a26f","411/25556_1791983114.jpg",""],["Latte","#b28a68","411/25526_1791983114.jpg",""],["Lavender","#ffdcf3","411/25550_1791983114.jpg",""],["Light Pink","#ffd0cc","411/25544_1791983114.jpg",""],["Navy Blazer","#171f2c","411/13252_1791983114.jpg",""],["Sky Blue","#ddf7ff","411/25538_1791983115.jpg",""],["Team Red","#FF2D41","411/20364_1791983115.jpg",""],["Team Royal","#2d407d","411/13869_1791983115.jpg",""],["Vintage Black","#43413D","411/20358_1791983115.jpg",""],["White","#ffffff","411/11249_1791983115.jpg",""]],"nl6733":[["Heather White","#dfdfdf","163/6623_1581498982.jpg",""],["Premium Heather","#74716c","163/6638_1581499067.jpg",""],["Purple Rush","#3b1b6f","163/6643_1581499111.jpg",""],["Vintage Black","#000000","163/6653_1581499203.jpg",""],["Vintage Navy","#101825","163/6658_1642504108.jpg",""],["Vintage Red","#bd1425","163/6668_1581499328.jpg",""],["Vintage Royal","#0e448e","163/6673_1581499367.jpg",""],["Vintage Turquoise","#0292cb","163/6683_1581499446.jpg",""]],"hat39165":[["Black","#070707","627/15904_1748424908.jpg",""],["Black / White / Black","#ffffff","627/15908_1748424908.jpg","#070707"],["Blue / White / Blue","#009bce","627/16751_1748424908.jpg","#ffffff"],["Dark Green /White/Dark Green","#062611","627/23242_1748424910.jpg","#ffffff"],["Hot Pink/ White/ Hot Pink","#ff266f","627/23240_1748424909.jpg","#ffffff"],["Kelly/ White/ Kelly","#0f752c","627/23239_1748424910.jpg","#ffffff"],["Light Pink / White / Light Pink","#ffd7dd","627/16750_1748424908.jpg","#f5f5f5"],["Navy","#14162a","627/15907_1748424909.jpg",""],["Navy/ White/ Navy","#14162a","627/23243_1748424910.jpg","#ffffff"],["Red","#ca021c","627/15906_1778247142.jpg",""],["Royal/ White/ Royal","#154195","627/23244_1748424909.jpg","#ffffff"],["White","#ffffff","627/15905_1748424908.jpg",""],["Red / White / Royal","#ffffff","627/15909_1778247152.jpg","#4764f5"]],"mc1790":[["Athletic Heather","#a29da3","537/13566_1639047454.jpg",""],["Black","#0e0e0e","537/13592_1640175818.jpg",""],["Charcoal Heather","#423c3e","537/13598_1639047528.jpg",""],["Coral","#fa6a5a","537/13604_1639047558.jpg",""],["Harbor Blue","#3a3e5e","537/13610_1639058825.jpg",""],["Military Green","#847a53","537/13616_1663735889.jpg",""],["Mint","#a7fad5","537/13622_1639047732.jpg",""],["Navy","#202d3e","537/13628_1712918589.jpg",""],["Pacific Blue","#91f2ff","537/13634_1639047785.jpg",""],["Red","#b6001e","537/13640_1639047824.jpg",""],["Squash","#ffbf6e","537/13646_1640175849.jpg",""],["Team Royal","#002c7a","537/13652_1639047876.jpg",""],["White","#ffffff","537/13804_1640175869.jpg",""]],"bc3501":[["Athletic Heather","#b5b4b4","356/10087_1556619713.jpg",""],["Black","#131313","356/10095_1732542293.jpg",""],["Black Heather","#0e0e0e","356/12934_1732542315.jpg",""],["Dark Grey Heather","#3e3c3d","356/11199_1603780163.jpg",""],["Gold","#ffa107","356/14237_1644918512.jpg",""],["Heather Deep Teal","#335c6b","356/12946_1627544921.jpg",""],["Heather Forest","#28332e","356/16152_1664259911.jpg",""],["Heather Mauve","#c4736c","356/11205_1627544946.jpg",""],["Heather Navy","#44495b","356/16134_1664259942.jpg",""],["Maroon","#590a1d","356/10111_1556619715.jpg",""],["Military Green","#68664d","356/10117_1556619712.jpg",""],["Navy","#161324","356/10123_1556619717.jpg",""],["Red","#b9091d","356/10135_1556619716.jpg",""],["Storm","#9f9393","356/14249_1644918544.jpg",""],["True Royal","#0a4690","356/16140_1664260024.jpg",""],["White","#ffffff","356/10141_1556619718.jpg",""]],"ec8000":[["Black","#101010","367/10457_1582200790.jpg",""],["Oyster","#edcea5","367/10458_1642499411.jpg",""]],"g3321":[["Black","#141414","489/12610_1620637570.jpg",""],["Heather","#c2bfbd","489/12614_1620637621.jpg",""],["Hot Pink","#fe607a","489/12618_1620637647.jpg",""],["Light Blue","#d4ebff","489/12622_1620637663.jpg",""],["Navy","#1a1f2e","489/12626_1620637683.jpg",""],["White","#ffffff","489/12630_1620637690.jpg",""]],"bc3501y":[["Athletic Heather","#b5b5b7","511/12854_1626948422.jpg",""],["Black","#121212","511/12857_1626948436.jpg",""],["Navy","#24365d","511/12863_1626948486.jpg",""],["Red","#d20e2a","511/12866_1626948519.jpg",""],["White","#ffffff","511/12869_1626948534.jpg",""]],"ccsb0":[["Bay","#C3CFC1","1632/51576_1783005191.jpg",""],["Black","#000000","1632/51577_1783005201.jpg",""],["Chambray","#D9EDF5","1632/51578_1783005213.jpg",""],["Ivory","#FFF7E7","1632/51579_1783005213.jpg",""],["Rose Quartz","#f4b5da","1632/51580_1783005213.jpg",""]],"bc7502":[["Black","#0d0d0d","317/9633_1538486718.jpg",""],["Military Green","#6a6c54","317/9643_1538486719.jpg",""],["Peach","#f8bc9f","317/9638_1538486720.jpg",""],["Storm","#746e72","317/9648_1538486719.jpg",""]],"underarmour":[["Black","#1a1a1a","766/19494_1715066505.jpg",""],["Forest Green","#004224","766/19498_1715066538.jpg",""],["Grey","#5c5e5d","766/19497_1715066549.jpg",""],["Navy","#222745","766/19496_1715066561.jpg",""],["White","#ffffff","766/19495_1715066581.jpg",""]],"windbreaker":[["Aqua/White Zipper","#ade0d9","629/15912_1664536514.jpg",""],["Black","#050100","629/15919_1664536536.jpg",""],["Black Camo","#4c4d4e","629/15926_1664536556.jpg",""],["Blush/White Zipper","#fdc8ab","629/15933_1664536576.jpg",""],["Classic Navy","#122427","629/15940_1664536593.jpg",""],["Forest Camo","#4a4428","629/15947_1664536618.jpg",""],["Graphite","#4d4b3f","629/15954_1664536636.jpg",""],["Maroon","#6f0d2d","629/15961_1664536657.jpg",""],["Red","#c81e12","629/15968_1664536670.jpg",""],["White Camo","#ffffff","629/15989_1664536722.jpg",""]],"sasu005stsu179":[["Black","#242628","1661/52517_1787573730.jpg",""],["French Navy","#252e3e","1661/52518_1787573729.jpg",""],["Heather Grey","#b5b5b7","1661/52519_1787573731.jpg",""],["Khaki Green","#505149","1661/52538_1787573729.jpg",""],["Natural Raw","#ede7d8","1661/52539_1787573724.jpg",""]],"ind4000":[["Deadwood Tree Camo","#a5a3a1","1543/48826_1774858650.jpg","#b5afa7"],["Army","#7e7549","1543/48743_1774858647.jpg",""],["Black","#222222","1543/48744_1774858647.jpg",""],["Black Camo","#1a1a1a","1543/48823_1774858650.jpg","#343238"],["Charcoal Solid","#6a6a6a","1543/48825_1774858647.jpg",""],["Darkwood Tree Camo","#464646","1543/49869_1779190390.jpg","#706d6d"],["Duck Camo","#a68669","1543/48814_1774858650.jpg","#333a2f"],["Forest Camo","#484a38","1543/48789_1774858650.jpg","#756e5a"],["Grey Heather","#e6e6e6","1543/48777_1774858649.jpg",""],["Sandstone","#c0a481","1543/48767_1774858649.jpg",""],["Storm Blue","#8e9299","1543/48755_1774858649.jpg",""]],"g5000b":[["Navy","#16263f","732/18707_1704452007.jpg",""],["Black","#090909","732/18687_1704451905.jpg",""],["Sport Grey","#d1d1d1","732/18722_1704452079.jpg",""],["White","#ffffff","732/18727_1704452090.jpg",""],["Royal","#2665cc","732/18717_1704452048.jpg",""],["Red","#ff1b1b","732/18712_1704452028.jpg",""],["Charcoal","#74716b","732/18692_1704451935.jpg",""],["Azalea","#ff94ba","732/18682_1704451876.jpg",""],["Light Pink","#FFD4D5","732/22365_1739885608.jpg",""],["Light Blue","#C1D5E6","732/22370_1739885546.jpg",""],["Gold","#ffad20","732/18697_1704451957.jpg",""],["Lime","#A3E05A","732/22360_1739885669.jpg",""],["Natural","#f8eddc","732/18702_1704451986.jpg",""]],"st357":[["Black","#141414","903/23160_1764162220.jpg",""],["True Navy","#13162b","903/23191_1764162220.jpg",""],["Grey Concrete","#7b807a","903/23215_1764162220.jpg",""],["White","#ffffff","903/23212_1764162219.jpg",""],["Atomic Blue","#10b7e7","903/23159_1764162220.jpg",""],["True Red","#ad0e22","903/23192_1764162219.jpg",""],["True Royal","#173da2","903/23220_1764162220.jpg",""],["Iron Grey","#545354","903/23225_1764162220.jpg",""]]};
+  var leads = {bc3413:0,bc3001y:4,bc3001:0,cc1467y:3,m2580:6,g3719:5,m2480:1,ls14003:5,cc1717:4,nl6733:3,mc1790:4,bc3501:7,bc3501y:3,g3321:3,st357:4,windbreaker:0,hat39165:2,underarmour:1,sasu005stsu179:4,bc7502:2,ccsb0:4,ec8000:1};
+  var flatCards=['bc3413','cc1467y','ec8000','bc3001y','nl6733','mc1790','g3321','bc3501y','st357','m2580'];
+  var covers={ind4000:"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/ind4000_front_48774.png?v=1797524879",g5000b:"https://cdn.shopify.com/s/files/1/0798/2055/4490/files/g5000b-ghost-preview.webp?v=1797444791",m2480:IMG.m2480,g3719:IMG.g3719_f,ls14003:IMG.ls14003_f,bc3001:RAILWAY+'/editor/pro-shirt/bc3001/card-image',bc3501:RAILWAY+'/editor/pro-shirt/bc3501/card-image',bc7502:RAILWAY+'/editor/pro-shirt/bc7502/card-image',windbreaker:RAILWAY+'/editor/pro-shirt/windbreaker/card-image',underarmour:RAILWAY+'/editor/pro-shirt/underarmour/card-image'};
+  var aopPhotos={"aop384": "https://files.cdn.printful.com/o/upload/product-catalog-img/1c/1c17a67ab90975c4b8181db65b0f3363_l", "aop385": "https://files.cdn.printful.com/o/upload/product-catalog-img/9c/9cae2a92c633ef6c27528bcdf4522c05_l", "aop545": "https://files.cdn.printful.com/o/upload/product-catalog-img/e2/e27e7c277d9e21d1c66bca5be286bada_l"};
+  var lifestyle={"aop189": "https://files.cdn.printful.com/o/upload/product-catalog-img/82/82587e7c0ac9d8b21d50a8602aad1ad1_l", "aop322": "https://files.cdn.printful.com/o/upload/product-catalog-img/fe/fe5e329b1cfe60c38bbda31b2019b7cb_l", "aop332": "https://files.cdn.printful.com/o/upload/product-catalog-img/7a/7aacb9339e476e810b6a58652d49e93b_l", "aop571": "https://files.cdn.printful.com/o/upload/product-catalog-img/76/765cc9cc83cffb1c0e0aadaf9441d55d_l", "aop261": "https://files.cdn.printful.com/o/upload/product-catalog-img/fb/fb4e97cd91e6f9510cb02475ba3f8f7d_l", "aop257": "https://files.cdn.printful.com/o/upload/product-catalog-img/fd/fdb7214913fd3c6c56d683e1f8997c58_l", "aop388": "https://files.cdn.printful.com/o/upload/product-catalog-img/7c/7c6f71d3de5db0ef1f05f397fc497f0b_l", "sasu005stsu179": "https://files.cdn.printful.com/o/upload/product-catalog-img/5a/5a7e9ebee4c343fc1af2bb6b018c9b6d_l"};
+  function photoUrl(item){return 'https://files.cdn.printful.com/products/'+item[2];}
+  function swatch(row){
+    var dot=document.createElement('span');dot.className='ss-look-dot';
+    dot.style.background=row[3]?'linear-gradient(125deg,'+row[1]+' 50%,'+row[3]+' 50%)':row[1];
+    return dot;
+  }
+  function exampleFor(id){
+    if(!flatCards.includes(id))return '';
+    var image=document.querySelector('#apProductsAllContainer .ap-product-row[data-hidden="false"][data-catalog-model="'+id+'"] img.ap-product-thumb');
+    return image && image.src || '';
+  }
+  function updateExamples(){
+    flatCards.forEach(function(id){
+      var img=document.querySelector('#apCustomBuildersContainer [data-ss-builder-id="'+id+'"] .ss-cat__media img');
+      if(!img || !img.dataset.blankPhoto)return;
+      var example=exampleFor(id);
+      var src=example||img.dataset.blankPhoto;
+      if(img.getAttribute('src')!==src && img.dataset.failed!==src){
+        img.hidden=false;img.src=src;img.toggleAttribute('data-store-photo',!!example);
+        img.closest('.ss-cat').classList.toggle('ss-look-model',!example&&img.dataset.modelPhoto==='1');
+      }
+    });
+  }
+  var looks=[], colorRail, colorTitle,photoStage;
+  function buildLookPanel(side){
+    photoStage=document.createElement('div');photoStage.className='ss-look-stage';
+    side.prepend(photoStage);photoStage.append(heroImg);
+    var panel=document.createElement('div');panel.className='ss-look-panel';
+    panel.innerHTML='<div class="ss-look-caption"><button type="button" aria-label="Previous color">‹</button><span role="status"></span><button type="button" aria-label="Next color">›</button></div><div class="ss-look-rail" role="group" aria-label="Preview colors"></div>';
+    side.insertBefore(panel,thumbsEl);
+    colorTitle=panel.querySelector('[role=status]');colorRail=panel.lastElementChild;
+    panel.querySelectorAll('button').forEach(function(btn,i){btn.onclick=function(){setGalleryIdx(currentIdx+(i?1:-1));};});
+    var start=null;
+    photoStage.addEventListener('touchstart',function(e){start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+    photoStage.addEventListener('touchend',function(e){
+      if(!start||!looks.length)return;
+      var dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+      start=null;if(Math.abs(dx)>38&&Math.abs(dx)>1.4*Math.abs(dy))setGalleryIdx(currentIdx+(dx<0?1:-1));
+    },{passive:true});
+  }
+  function setupLooks(b){
+    var rows=colorPhotos[b.id],lead=leads[b.id]||0;
+    looks=[];
+    if(rows){
+      looks=rows.map(function(row){return {name:row[0],row:row,url:photoUrl(row)};});
+      looks.unshift(looks.splice(lead,1)[0]);
+    }else if(b.isAop && b.example){
+      var colors=['Original','Coral','Gold','Leaf','Lagoon','Indigo','Berry','Monochrome'];
+      var paints=['#ddd','#db5646','#d59a25','#65833c','#16878b','#4056aa','#b1458d','#474d56'];
+      // Rotate the photographed print only. Never filter a model photo.
+      var hue={aop458:32,aop262:211,aop388:97,aop189:218,aop322:282,aop332:218,aop257:215,aop261:221,aop571:178,aop711:195}[b.id];
+      if(hue!==undefined)looks=colors.map(function(name,i){
+        return {url:b.gallery[0],name:i===0?'Original print':i===7?'Monochrome':name+' tones',row:[name,paints[i]],filter:!i?'':i===7?'grayscale(1)':'hue-rotate('+([0,8,42,92,177,235,322][i]-hue)+'deg) saturate(1.25)'};
+      });
+    }else if(b.isAop&&aopPhotos[b.id]){
+      var tints=[['White','#ffffff'],['Sky','#91cce0'],['Sage','#99b49a'],['Rose','#e69baa'],['Lavender','#b0a7db'],['Sand','#d7bc94'],['Slate','#7389a4']];
+      looks=tints.map(function(row){return {url:aopPhotos[b.id],name:row[0],row:row,tint:row[1]};});
+    }
+    colorRail.replaceChildren();
+    colorRail.parentElement.hidden=!looks.length;
+    photoStage.className='ss-look-stage';photoStage.style.removeProperty('--tint');
+    heroImg.style.opacity='1';heroImg.style.filter='';heroImg.onerror=null;
+    modal.classList.toggle('ss-with-looks',!!looks.length);
+    if(!looks.length){if(photoStage.isConnected)photoStage.replaceWith(heroImg);return false;}
+    if(!photoStage.isConnected){colorRail.parentElement.before(photoStage);photoStage.append(heroImg);}
+    // Keep the existing alternate views accessible separately from color names.
+    var extra=b.gallery.slice(1).filter(Boolean);
+    if(lifestyle[b.id])looks.push({url:lifestyle[b.id],name:'On model'});
+    var example=exampleFor(b.id);
+    if(example)looks.unshift({url:example,name:'Your store example'});
+    extra.forEach(function(url,i){if(!looks.some(function(l){return l.url===url;}))looks.push({url:url,name:b.isAop?'Other view':b.id==='ind4000'?'View '+(i+2):'Back example'});});
+    looks.forEach(function(look,i){
+      var button=document.createElement('button');button.type='button';button.title=look.name;
+      button.setAttribute('aria-label',look.name);
+      if(look.row)button.append(swatch(look.row));
+      else{var mini=document.createElement('img');mini.alt='';mini.src=look.url;button.append(mini);}
+      button.onclick=function(){setGalleryIdx(i);};colorRail.append(button);
+    });
+    thumbsEl.replaceChildren();thumbsEl.style.display='none';
+    currentGallery=looks.map(function(x){return x.url;});
+    setGalleryIdx(0);return true;
+  }
+  function showLook(i){
+    var item=looks[i],b=currentProduct;
+    if(!b)return;
+    heroImg.onload=function(){heroImg.style.opacity='1';};
+    if(heroImg.getAttribute('src')!==item.url)heroImg.style.opacity='0.12';
+    heroImg.onerror=function(){
+      if(currentProduct!==b||currentIdx!==i)return;
+      heroImg.onerror=null;heroImg.style.opacity='1';heroImg.style.filter='';photoStage.className='ss-look-stage';
+      colorTitle.textContent='Photo unavailable · Example shown';heroImg.alt=b.name;heroImg.src=b.gallery[0];
+    };
+    if(heroImg.getAttribute('src')!==item.url)heroImg.src=item.url;
+    if(heroImg.complete&&heroImg.naturalWidth)heroImg.style.opacity='1';
+    heroImg.alt=b.name+' — '+item.name;
+    heroImg.style.filter=item.filter||'';
+    photoStage.className='ss-look-stage'+(item.tint?' tint-'+b.id:'');
+    photoStage.style.setProperty('--tint',item.tint||'transparent');
+    colorTitle.textContent=(b.isAop&&item.row?'Print preview · ':'')+item.name;
+    Array.from(colorRail.children).forEach(function(btn,index){btn.setAttribute('aria-pressed',String(i===index));});
+    var chip=colorRail.children[i];
+    colorRail.scrollLeft=chip.offsetLeft-(colorRail.clientWidth-chip.offsetWidth)/2;
+  }
+
   function buildModal() {
     overlay = document.createElement('div');
     overlay.className = 'ss-overlay';
@@ -1272,6 +1384,7 @@
 
     imgSide.appendChild(heroImg);
     imgSide.appendChild(thumbsEl);
+    buildLookPanel(imgSide);
 
     detailEl = document.createElement('div');
     detailEl.className = 'ss-modal__detail';
@@ -1299,6 +1412,7 @@
   function setGalleryIdx(n) {
     if (!currentGallery.length) return;
     currentIdx = (n + currentGallery.length) % currentGallery.length;
+    if(looks.length){showLook(currentIdx);return;}
     heroImg.src = currentGallery[currentIdx];
     thumbsEl.querySelectorAll('.ss-modal__thumb').forEach(function (th, i) {
       th.classList.toggle('on', i === currentIdx);
@@ -1310,6 +1424,8 @@
     currentProduct = b;
     modal.classList.toggle('ss-modal--aop', !!b.isAop);
     modal.scrollTop = 0;
+    modal.setAttribute('aria-label', b.name);
+    if(!setupLooks(b)){
     currentGallery = b.gallery;
     currentIdx = 0;
     heroImg.src = currentGallery[0];
@@ -1337,6 +1453,7 @@
       thumbsEl.style.display = 'none';
     }
 
+    }
     detailEl.innerHTML =
       '<div class="ss-modal__scroll">' + (b.isAop ? aopDetails(b) : proDetails(b)) + '</div>' +
       '<div class="ss-modal__foot">' +
@@ -1442,7 +1559,15 @@
     img.loading = 'lazy';
     img.decoding = 'async';
     // Catalog illustrations never enter the detail gallery or the editor.
-    img.src = b.stylePreview || b.gallery[0];
+    var rows=colorPhotos[b.id],lead=leads[b.id]||0;
+    var blank=lifestyle[b.id]&&!b.isAop?lifestyle[b.id]:covers[b.id] || (rows?photoUrl(rows[lead]):aopPhotos[b.id]) || b.stylePreview || b.gallery[0];
+    var example=exampleFor(b.id);
+    img.dataset.blankPhoto=blank;
+    img.dataset.modelPhoto=rows&&!covers[b.id]&&!['ec8000','cc1467y','hat39165','ccsb0'].includes(b.id)?'1':'0';
+    card.classList.toggle('ss-look-model',!example&&img.dataset.modelPhoto==='1');
+    if(example)img.dataset.storePhoto='yes';
+    if(rows)card.style.setProperty('--wash','color-mix(in srgb,'+rows[lead][1]+' 12%, #f5f6f4)');
+    img.src=example||blank;
     if (b.example) {
       media.style.background='#fff';
       img.style.cssText='object-fit:contain;box-sizing:border-box;padding:35px 6px 6px!important;background:white!important';
@@ -1453,6 +1578,13 @@
     }
     if (!b.example) img.alt = b.name + (b.stylePreview ? ' style illustration' : '');
     img.addEventListener('error',function(){
+      img.dataset.failed=img.getAttribute('src');
+      if(img.dataset.failed!==blank && img.dataset.failed!==b.gallery[0] && !img.dataset.triedBlank){
+        img.dataset.triedBlank='1';img.src=blank;return;
+      }
+      if(img.dataset.failed!==b.gallery[0]&&b.gallery[0]){
+        card.classList.remove('ss-look-model');img.src=b.gallery[0];return;
+      }
       if (b.stylePreview && img.getAttribute('src') === b.stylePreview && b.gallery[0] && b.gallery[0] !== b.stylePreview) {
         img.alt=b.name;
         img.src=b.gallery[0];
@@ -1490,6 +1622,28 @@
       '<div class="ss-cat__hint">' + esc(b.hint) + '</div>';
 
     if(catalog && pers)info.insertBefore(pers,info.querySelector('.ss-cat__price'));
+    if(rows){
+      var chips=document.createElement('div');chips.className='ss-look-dots';
+      var ordered=rows.slice();ordered.unshift(ordered.splice(lead,1)[0]);
+      ordered.slice(0,5).forEach(function(row){chips.append(swatch(row));});
+      if(rows.length>5){var count=document.createElement('small');count.textContent='+'+(rows.length-5);chips.append(count);}
+      info.insertBefore(chips,info.querySelector('.ss-cat__pers,.ss-cat__price'));
+    }else if(b.isAop){
+      var note=document.createElement('div');note.className='ss-look-print';note.textContent='Custom colors';
+      info.insertBefore(note,info.querySelector('.ss-cat__price'));
+    }
+    if(b.example&&lifestyle[b.id]){
+      var model=document.createElement('img');
+      model.alt='';model.className='ss-look-lifestyle';model.loading='lazy';model.decoding='async';model.src=lifestyle[b.id];
+      model.onerror=function(){model.remove();media.classList.remove('ss-pair');};
+      media.append(model);media.classList.add('ss-pair');
+    }
+    if(['ec8000','cc1467y'].includes(b.id)){
+      var second=document.createElement('img');second.alt='';second.loading='lazy';second.className='ss-look-second';
+      second.src=photoUrl(rows[b.id==='ec8000'?0:2]);
+      second.onerror=function(){second.remove();media.classList.remove('ss-stack');};
+      media.append(second);media.classList.add('ss-stack');
+    }
     card.appendChild(media);
     card.appendChild(info);
 
@@ -1694,7 +1848,57 @@
     if ($('#ss-catalog-css')) return;
     var s = document.createElement('style');
     s.id = 'ss-catalog-css';
-    s.textContent = CSS;
+    s.textContent = CSS + `.ap-workspace #apPanelAddProducts .ao-shop-head{padding:17px 20px;border-radius:16px;background:radial-gradient(ellipse at 92% -80%,#467f83,transparent 70%),linear-gradient(120deg,#102438,#1a3e56);color:white;margin-bottom:14px}
+.ap-workspace #apPanelAddProducts .ao-shop-head h2,.ap-workspace #apPanelAddProducts .ao-shop-head .ao-heading{color:white!important;line-height:1.12}
+.ap-workspace #apPanelAddProducts .ao-heading:before{content:'TEAM SHOP  /  DESIGN STUDIO';display:block;font:750 10px/1.2 system-ui;color:#efd598;letter-spacing:1.7px;margin-bottom:6px}
+.ap-workspace #apPanelAddProducts .ao-shop-head .ao-guide{background:#ffffff12;color:white!important;border:1px solid #ffffff50;padding:8px 12px;border-radius:24px}
+.ap-workspace #apPanelAddProducts .ss-cat{border-radius:18px!important;overflow:hidden;transition:box-shadow .2s,border-color .2s}
+.ap-workspace #apPanelAddProducts .ss-cat__media{aspect-ratio:1.04;background:linear-gradient(145deg,#fff,var(--wash,#edf3f4))!important}
+.ap-workspace #apPanelAddProducts .ss-cat .ss-cat__media img{padding:6px!important;mix-blend-mode:multiply;object-fit:contain!important;background:transparent!important}
+.ap-workspace #apPanelAddProducts .ss-cat.ss-look-model .ss-cat__media img{padding:0!important;object-fit:cover!important;object-position:50% 22%}
+.ap-workspace #apPanelAddProducts .ss-cat__info{gap:0}
+.ss-look-dots{display:flex;align-items:center;gap:4px;margin:8px 0 4px;font:650 11px/1.3 system-ui;color:#385167}
+.ss-look-dot{display:block;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px #172b4133}
+.ss-look-dots small{font:inherit;margin-left:2px}
+.ss-look-print{display:inline-flex;align-items:center;gap:5px;font:650 11px/1.3 system-ui;color:#24535c;margin:8px 0 4px}
+.ss-look-print:before{content:"";width:14px;height:14px;border-radius:50%;background:linear-gradient(130deg,#12495b 35%,#7cb5a9 35% 65%,#e9bb67 65%)}
+body .ss-overlay .ss-modal.ss-with-looks{width:min(950px,96vw)!important;height:min(690px,92dvh)!important;max-height:96dvh!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}
+body .ss-overlay .ss-with-looks .ss-modal__img{background:#f4f6f5;min-width:0;min-height:0;height:auto!important;display:flex;flex-direction:column}
+.ss-look-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y;isolation:isolate;container-type:size}
+body .ss-overlay .ss-with-looks .ss-modal__hero{width:100%;height:100%;padding:0!important;object-fit:contain;mix-blend-mode:multiply;object-position:center}
+.ss-look-stage[class*="tint-"]:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100cqw,100cqh);aspect-ratio:1;background:var(--tint);mix-blend-mode:multiply;clip-path:var(--cut);pointer-events:none}
+.tint-aop384{--cut:polygon(42% 31%,42% 36%,48% 37%,56% 32%,65% 38%,70% 53%,59% 56%,57% 71%,55% 86%,36% 83%,37% 67%,36% 51%,31% 49%,33% 36%)}
+.tint-aop385{--cut:polygon(44% 28%,50% 31%,58% 32%,59% 29%,66% 34%,71% 48%,67% 49%,65% 80%,60% 82%,44% 82%,41% 64%,42% 50%,32% 47%,37% 31%)}
+.tint-aop545{--cut:polygon(6% 47%,10% 23%,14% 18%,25% 16%,44% 18%,70% 24%,87% 31%,94% 36%,90% 61%,86% 66%,72% 69%,46% 65%,20% 58%,9% 52%)}
+.ss-look-panel{flex:none;padding:8px 14px 12px;background:#fff;border-block:1px solid #e1e6e7;min-width:0}
+.ss-look-panel[hidden]{display:none}
+.ss-look-caption{display:flex;align-items:center;gap:6px;justify-content:space-between;text-align:center;font:650 14px/1.2 system-ui;color:#132b41}
+.ss-look-caption button,.ss-look-rail button{appearance:none;display:grid;place-items:center;background:transparent;border:0;min-width:40px;width:40px;height:40px;border-radius:50%;padding:0;cursor:pointer;color:#132b41}
+.ss-look-caption button{background:#eff3f4;font:25px/1 system-ui}
+.ss-look-rail{position:relative;display:flex;gap:3px;overflow-x:auto;overscroll-behavior:contain;padding:5px 2px;scrollbar-width:thin}
+.ss-look-rail button:first-child{margin-left:auto}.ss-look-rail button:last-child{margin-right:auto}
+.ss-look-rail .ss-look-dot,.ss-look-rail img{width:31px;height:31px;border-radius:50%;object-fit:contain}
+.ss-look-rail [aria-pressed=true]{box-shadow:inset 0 0 0 2px #102c42}
+body .ss-overlay .ss-with-looks .ss-modal__detail{display:flex;min-height:0;overflow:hidden;flex-direction:column}
+body .ss-overlay .ss-with-looks .ss-modal__scroll{overflow-y:auto;min-height:0;flex:1}
+body .ss-overlay .ss-with-looks .ss-modal__foot{flex:none}
+@media(max-width:740px) and (orientation:portrait),(max-width:530px){
+body .ss-overlay .ss-modal.ss-with-looks{height:96dvh!important;grid-template-columns:100%!important;grid-template-rows:49% minmax(0,1fr)!important}
+body .ss-overlay .ss-with-looks .ss-modal__scroll{padding:14px 17px!important}
+body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(safe-area-inset-bottom))!important}
+.ss-look-panel{padding:4px 10px}.ss-look-rail{padding:3px 1px}
+.ap-workspace #apPanelAddProducts .ao-shop-head{padding:13px 12px}
+.ap-workspace #apPanelAddProducts .ao-heading:before{font-size:8px;letter-spacing:1px}
+.ap-workspace #apPanelAddProducts .ao-shop-head .ao-guide{font-size:11px;padding:7px 9px}
+.ss-look-dots{gap:3px}.ss-look-dot{width:13px;height:13px}
+}
+.ap-workspace #apPanelAddProducts .ss-cat .ss-pair img:first-child{position:absolute;inset:0 38% 0 0;width:62%;height:100%;object-fit:contain!important;padding:0 0 0 5px!important}
+.ap-workspace #apPanelAddProducts .ss-cat .ss-pair img.ss-look-lifestyle{position:absolute;right:0;bottom:0;width:39%;height:100%;object-fit:cover!important;object-position:center top;padding:0!important}
+.ap-workspace #apPanelAddProducts .ss-cat .ss-stack img:first-child{position:absolute;left:0;bottom:0;width:77%;height:100%;z-index:1;mix-blend-mode:multiply!important;padding:0!important;object-fit:contain!important}
+.ap-workspace #apPanelAddProducts .ss-cat .ss-stack img.ss-look-second{position:absolute;right:4%;top:5%;width:33%;height:33%;border-radius:50%;background:white!important;box-shadow:0 3px 15px #172e4421;mix-blend-mode:normal!important;z-index:2;transform:none}
+.ap-workspace #apPanelAddProducts .ss-cat .ss-stack:has([data-store-photo]) img:first-child{width:100%;height:100%;object-fit:contain!important}
+.ap-workspace #apPanelAddProducts .ss-cat .ss-stack:has([data-store-photo]) .ss-look-second{display:none}
+`;
     document.head.appendChild(s);
   }
 
@@ -1738,6 +1942,8 @@
   function boot() {
     if (window.SSAP && document.querySelector('[data-ss-quick][data-workspace]')) window.SSAP.openQuickPolo = openQuickPolo;
     if (shouldRun()) renderCards(false);
+    var productRows=$('#apProductsAllContainer');
+    if(productRows)new MutationObserver(updateExamples).observe(productRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-hidden','src']});
     window.addEventListener('ss:organizer-ready',function(){renderCategoryNav();applyCategoryFilter()},{once:true});
     loadBagPilot();
 
