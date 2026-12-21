@@ -16,13 +16,15 @@
   var palette=savedRaw.logo_primary_color&&savedRaw.logo_secondary_color?{primary:saved.logo_primary_color,secondary:saved.logo_secondary_color}:null;
   var stateFields=["theme_v3","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","catalog_enabled","featured_enabled"];
   function status(msg,error){var e=$("[data-a3-status]");e.textContent=msg;e.dataset.error=String(!!error)}
+  var syncDraft=function(){},syncMotion=function(){};
   function render(replay){
+   syncDraft();
    $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;if(el.type==="checkbox")el.checked=!!draft[k];else el.value=String(draft[k])});
    $$("[data-a3-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.a3Theme===draft.theme_v3))});
    $$("[data-a3-hex]").forEach(function(o){o.textContent=draft[o.dataset.a3Hex].toUpperCase()});
    if(frameReady){try{var doc=frame.contentDocument;if(doc&&doc.getElementById("ss-private-store-state")){UI.apply(doc,draft);if(replay)UI.replay(doc,draft.logo_animation,true)}}catch(e){}}
   }
-  function changed(replay){dirty=true;render(replay);status("Unsaved appearance changes")}
+  function changed(replay){dirty=!equal(saved,draft);render(replay);status(dirty?"Unsaved changes":"Current design")}
   function loadError(message){loaded=false;loading=false;status(message,true);$("[data-a3-refresh]").disabled=false;frame.setAttribute("aria-label",message)}
   function storeURL(){
    var u=new URL(root.dataset.storeUrl,location.origin);
@@ -118,7 +120,7 @@
   function endpoint(){return "/apps/ss/relay/store/"+encodeURIComponent(root.dataset.handle)+"/appearance"}
   function equal(a,b){return stateFields.every(function(k){return a[k]===b[k]})}
   async function save(){
-   if(busy)return;busy=true;var button=$("[data-a3-save]");button.disabled=true;button.textContent="Saving…";status("Saving appearance…");
+   if(busy)return;busy=true;root.classList.add("ao-saving");$("[data-a3-controls]").inert=true;var button=$("[data-a3-save]");button.disabled=true;button.textContent="Saving…";status("Saving appearance…");
    var pending=UI.normalize(draft);pending.welcome_message=pending.welcome_message.trim();pending.announcement=pending.announcement.trim();if(!pending.announcement)pending.show_announcement=false;
    try{
     if(outreach){if(!window.SSOutreach)throw Error("Demo session unavailable");await window.SSOutreach.ready;sessionStorage.setItem(UI.demoKey(),JSON.stringify(pending));var verify=UI.normalize(JSON.parse(sessionStorage.getItem(UI.demoKey())));if(!equal(verify,pending))throw Error("Demo save could not be verified");saved=verify;}
@@ -131,7 +133,7 @@
     }
     draft=Object.assign({},saved);dirty=false;render(false);status(outreach?"Saved for this demo only":"Appearance saved and verified.");
    }catch(e){dirty=true;status("Could not confirm save: "+e.message,true)}
-   finally{busy=false;button.disabled=false;button.textContent="Save appearance"}
+   finally{busy=false;root.classList.remove("ao-saving");$("[data-a3-controls]").inert=false;button.disabled=false;button.textContent=root.classList.contains("ao-studio")?"Save design":"Save appearance"}
   }
   // The private pilot updates only motion, preserving unsaved palette and layout edits.
   var pilot=root.dataset.handle==="stella-sage-3978"&&!outreach&&!prospect&&window.SSDesignHelp;
@@ -151,11 +153,90 @@
      current=await readCurrent();
     }
     if(current.logo_animation!==value)throw Error("Animation change not confirmed. Refresh to check.");
-    saved=UI.normalize(current);if(!dirty)draft=Object.assign({},saved);draft.logo_animation=value;
+    saved=UI.normalize(current);if(!dirty)draft=Object.assign({},saved);draft.logo_animation=value;syncMotion(value);
     render(value!=="off");status(dirty?"Animation saved. Other appearance changes are unsaved.":"Animation saved and verified.");
    }finally{busy=false;saveBtn.disabled=false}
   });
   $("[data-a3-save]").addEventListener("click",save);
+  if(panel && !outreach && !prospect && !root.closest('.ap-wrap--prospect-demo')){
+   root.classList.add('ao-studio');
+   const controls=$('[data-a3-controls]'),preview=$('.ss-a3-preview'),wrap=frame.parentElement;
+   const fields=Array.from(controls.querySelectorAll('fieldset'));
+   const specialLogo=controls.querySelector(':scope > .ssd-box');if(specialLogo)fields[2]=specialLogo;
+   const nav=document.createElement('div');
+   nav.className='ao-design-nav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Design controls');
+   controls.prepend(nav);
+   const labels=['Theme','Colors','Logo','Layout'];
+   function choose(index){
+    fields.forEach((el,i)=>{el.hidden=i!==index;nav.children[i].setAttribute('aria-pressed',String(index===i))});
+   }
+   fields.forEach((field,i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=labels[i];field.id='aoDesign'+i;
+    b.setAttribute('aria-controls',field.id);nav.append(b);b.onclick=()=>choose(i);
+   });
+   choose(0);
+   const head=$('.ss-a3-preview-head');
+   head.querySelector('h3').textContent='Preview';
+   head.insertAdjacentHTML('beforeend','<button type="button" class="ss-a3-btn ao-expand" aria-pressed="false">Expand</button>');
+   const expand=$('.ao-expand');
+   function enlarge(on){
+    root.classList.toggle('ao-large',on);
+    expand.textContent=on?'Done':'Expand';
+    expand.setAttribute('aria-pressed',String(on));
+    if(on)preview.scrollIntoView({block:'nearest'});
+    else expand.focus({preventScroll:true});
+   }
+   expand.onclick=()=>enlarge(!root.classList.contains('ao-large'));
+   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('ao-large'))enlarge(false)});
+   frame.addEventListener('load',()=>{try{frame.contentDocument.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('ao-large'))enlarge(false)})}catch(e){}});
+   function fitFrame(){
+    if(!wrap.clientWidth||!wrap.clientHeight)return;
+    const w=wrap.classList.contains('mobile')?390:1280;
+    const scale=Math.min(1,wrap.clientWidth/w);
+    frame.style.width=w+'px';frame.style.height=Math.ceil(wrap.clientHeight/scale)+'px';
+    frame.style.transform='scale('+scale+')';
+   }
+   if(matchMedia('(max-width: 950px)').matches)$('[data-a3-device="mobile"]').click();
+   if(window.ResizeObserver)new ResizeObserver(fitFrame).observe(wrap);
+   window.addEventListener('resize',fitFrame);
+   $$('[data-a3-device]').forEach(b=>b.addEventListener('click',fitFrame));
+   new MutationObserver(fitFrame).observe(panel,{attributes:true,attributeFilter:['class']});
+   fitFrame();
+   // Keep revision history local to the current page and store. Coalesce typing and color drags.
+   const footer=$('.ss-a3-footer'),saveBtn=$('[data-a3-save]');
+   const historyBar=document.createElement('div');
+   historyBar.className='ao-history';
+   historyBar.innerHTML='<button type="button" class="ss-a3-btn" data-back>Undo</button><button type="button" class="ss-a3-btn" data-forward>Redo</button><button type="button" class="ss-a3-btn" data-discard>Discard</button>';
+   footer.prepend(historyBar);
+   const undo=historyBar.children[0],redo=historyBar.children[1],discard=historyBar.children[2];
+   const past=[],future=[];
+   let current={...draft},lastField=null,lastTime=0;
+   syncMotion=value=>{for(const item of [...past,...future,current])item.logo_animation=value};
+   function move(from,to){
+    if(!from.length||busy)return;
+    to.push(current);current=from.pop();draft={...current};lastField=null;
+    changed(true);
+   }
+   undo.onclick=()=>move(past,future);redo.onclick=()=>move(future,past);
+   discard.onclick=()=>{if(!busy){lastField=null;draft={...saved};changed(true)}};
+   syncDraft=()=>{
+    if(!equal(current,draft)){
+     const focus=document.activeElement,now=Date.now();
+     const field=focus?.matches('input[type="text"],input[type="color"]')?focus:null;
+     if(!field||field!==lastField||now-lastTime>800){past.push(current);if(past.length>40)past.shift()}
+     future.length=0;current={...draft};lastTime=now;lastField=field;
+    }
+    undo.disabled=!past.length;redo.disabled=!future.length;discard.disabled=equal(saved,draft);
+    root.classList.toggle('ao-dirty',!equal(saved,draft));
+   };
+   const actions=$('.ss-a3-preview-actions');
+   actions.querySelector('[data-a3-edit]').hidden=true;
+   const defaults=$('[data-a3-reset]');controls.append(defaults);
+   const hint=document.createElement('p');hint.className='ao-hint';hint.textContent=specialLogo?'Logo animation requests and changes take effect separately.':'Changes stay in preview until you save.';
+   defaults.before(hint);
+   saveBtn.textContent='Save design';
+  }
+
   window.addEventListener("beforeunload",function(e){if(dirty&&!outreach){e.preventDefault();e.returnValue=""}});
   render(false);if(panel&&panel.classList.contains("active"))loadPreview(false);
  }

@@ -362,10 +362,6 @@
 
   function productTips(builder) {
     var id = String(builder.id || '').toLowerCase();
-    if (id === 'emb6606') return [
-      'Choose a bold logo with clear gaps and lettering at least ¼ inch tall.',
-      'The first order for each design may take longer. Stitching can change small details and thread colors.'
-    ];
     var text = [builder.name, builder.badge, builder.hint].concat(builder.specs || []).join(' ').toLowerCase();
     var tips = [];
     if (/zip/.test(text)) tips.push('Keep artwork and lettering clear of the zipper. Use the printable areas shown in the builder.');
@@ -375,7 +371,7 @@
     else if (/tote/.test(text)) tips.push('Center important details inside the printable area, clear of the handles and seams.');
     else tips.push('Check the size chart for this style. Artwork may be scaled down on smaller garment sizes.');
     if (id === 'bc3413' || id === 'nl6733') tips.push('DTG prints on this blended fabric have a softer, vintage finish.');
-    else if (id === 'hat39165') tips.push('This hat uses DTFlex printing, not embroidery. The print may feel firmer at first.');
+    else if (id === 'hat39165') tips.push('This hat uses DTFlex printing. The print may feel firmer at first.');
     else if (/dtflex|\bdtf\b/.test(text)) tips.push('DTFlex has a smooth transferred finish. Fine details need enough thickness, and large solid designs can feel firmer.');
     else tips.push('Print color and texture can vary with the fabric. Black ink may look lighter, especially on dark garments.');
     if (/eu sizing/.test(text)) tips.push('This style uses EU sizing. Check its size chart before choosing a size.');
@@ -429,6 +425,7 @@
       var b=byId.get(card.dataset.ssBuilderId), price=card.querySelector('.ss-cat__price');
       if (b && price) price.textContent=(b.fixedPrice?'':'From ')+fmtPrice(frontPrice(b));
     });
+    if($('#aoSortCatalog')?.value)applyCategoryFilter();
     if(currentProduct && detailEl){
       detailEl.querySelectorAll('.ss-modal__pv').forEach(function(row,index){
         row.textContent=fmtPrice(index ? backPrice(currentProduct) : frontPrice(currentProduct));
@@ -622,40 +619,6 @@
   }
 
   // The signed app proxy checks this store's live admin role on every request.
-  function loadEmbroideryPilot() {
-    var store = 'stella-sage-3978';
-    var base = '/apps/ss/admin/product-lab/embroidery/';
-    var query = '?store=' + store;
-    function inWorkspace() {
-      var s = ssap();
-      return s.shopHandle === store && !s.isProspectDemo && !s.isOutreachDemo &&
-        !s.isBoothDemo && !!$('#apCustomBuildersContainer');
-    }
-    if (!inWorkspace()) return;
-    fetch(base + 'available' + query, {cache: 'no-store', credentials: 'same-origin'})
-      .then(function (response) { return response.ok ? response.json() : null; })
-      .then(function (data) {
-        if (!inWorkspace() || !data || data.available !== true ||
-            !Number.isFinite(data.price) || data.price <= 0 ||
-            BUILDERS.some(function (b) {return b.id === 'emb6606';})) return;
-        BUILDERS.unshift({
-          id: 'emb6606', name: 'Embroidered Trucker Hat', badge: 'Yupoong 6606',
-          categories: ['hats', 'accessories'], personalize: false, fixedPrice: true,
-          hint: 'Logo review included',
-          desc: 'Choose approved artwork or submit a logo for us to check. Review your proof, then build and preview your hat before adding it to your store.',
-          specs: ['Front embroidery', 'Adjustable snapback'],
-          sizes: 'One size', colors: 'Choose a hat color in the builder',
-          pricing: [{label: 'Price per hat', note: 'Embroidery included. No setup fee.', price: fmtPrice(data.price)}],
-          gallery: [
-            CDN + 'Stella-Sage-6606-Front.png?v=1797450290',
-            CDN + 'Stella-Sage-6606-Angle.png?v=1797450290'
-          ],
-          builderUrl: base + 'library' + query
-        });
-        renderCards(true);
-      })
-      .catch(function () { /* Keep the private card hidden when access is unknown. */ });
-  }
 
   function loadBagPilot() {
     var marker = $('#apAllOverPrintPilot');
@@ -1378,7 +1341,7 @@
       '<div class="ss-modal__scroll">' + (b.isAop ? aopDetails(b) : proDetails(b)) + '</div>' +
       '<div class="ss-modal__foot">' +
         '<button type="button" class="ss-modal__cta" data-builder-id="' + esc(b.id) + '">' +
-          (b.id === 'emb6606' ? 'Open embroidery library →' : 'Customize this product →') + '</button>' +
+          'Start designing →' + '</button>' +
       '</div>';
     var chart = detailEl.querySelector('.ss-modal__size-guide');
     if (chart) chart.addEventListener('toggle', function () {
@@ -1526,6 +1489,7 @@
       '<div class="ss-cat__price">' + (b.fixedPrice ? '' : 'From ') + esc(fmtPrice(frontPrice(b))) + '</div>' +
       '<div class="ss-cat__hint">' + esc(b.hint) + '</div>';
 
+    if(catalog && pers)info.insertBefore(pers,info.querySelector('.ss-cat__price'));
     card.appendChild(media);
     card.appendChild(info);
 
@@ -1587,6 +1551,24 @@
     if (!container) return;
     var terms = normalizeSearch(builderSearch), visible = 0;
     var cards = container.querySelectorAll('.ss-cat');
+    var sort=$('#aoSortCatalog');
+    if(sort){
+      var positions=new Map(BUILDERS.map(function(b,i){return [b.id,i]}));
+      var sorted=Array.from(cards).sort(function(a,b){
+        var i=positions.get(a.dataset.ssBuilderId), j=positions.get(b.dataset.ssBuilderId);
+        if(i==null||j==null)return 0;
+        if(sort.value==='name')return BUILDERS[i].name.localeCompare(BUILDERS[j].name)||i-j;
+        if(sort.value==='low'||sort.value==='high'){
+          var priceA=parseFloat(String(frontPrice(BUILDERS[i])).replace(/[^0-9.]/g,''));
+          var priceB=parseFloat(String(frontPrice(BUILDERS[j])).replace(/[^0-9.]/g,''));
+          if(!isFinite(priceA)||!isFinite(priceB))return Number(!isFinite(priceA))-Number(!isFinite(priceB))||i-j;
+          return (sort.value==='low'?1:-1)*(priceA-priceB)||i-j;
+        }
+        return i-j;
+      });
+      if(sorted.some(function(c,i){return c!==cards[i]}))sorted.forEach(function(c){container.appendChild(c)});
+      $('#aoClearCatalog').hidden=!builderSearch && activeCategory==='all' && !sort.value;
+    }
     cards.forEach(function (card) {
       var categories = (card.getAttribute('data-ss-builder-categories') || '').split(/\s+/);
       var words = searchWords.get(card) || [];
@@ -1598,6 +1580,11 @@
       if (matches) visible++;
     });
     var nav = $('#apBuilderCategoryNav');
+    if(nav&&sort){
+      var current=nav.querySelector('[data-category="'+activeCategory+'"]');
+      var more=$('#aoMoreCategories');
+      if(current&&more&&current.dataset.extra==='true'){nav.classList.add('ao-expanded');more.setAttribute('aria-expanded','true');more.textContent='Fewer categories'}
+    }
     if (nav) nav.querySelectorAll('.ss-builder-category-tab').forEach(function (button) {
       var selected = button.getAttribute('data-category') === activeCategory;
       button.classList.toggle('is-active', selected);
@@ -1676,6 +1663,7 @@
         button.type = 'button';
         button.className = 'ss-builder-category-tab';
         button.setAttribute('data-category', category.id);
+        if(!['all','shirts','hoodies','aop','youth'].includes(category.id))button.dataset.extra='true';
         button.setAttribute('aria-controls', container.id);
         button.textContent = label;
         button.addEventListener('click', function () {
@@ -1692,6 +1680,13 @@
       }
     });
     bindCategoryControls(nav);
+    var sort=$('#aoSortCatalog');
+    if(sort && !boundControls.has(sort)){
+      boundControls.add(sort);
+      sort.addEventListener('change',applyCategoryFilter);
+      $('#aoClearCatalog').onclick=function(){sort.value='';$('#apCatalogReset').click()};
+      $('#apCatalogReset').addEventListener('click',function(){sort.value=''},true);
+    }
   }
 
   /* ─── Styles injection ──────────────────────────────────────────────────── */
@@ -1743,8 +1738,9 @@
   function boot() {
     if (window.SSAP && document.querySelector('[data-ss-quick][data-workspace]')) window.SSAP.openQuickPolo = openQuickPolo;
     if (shouldRun()) renderCards(false);
+    window.addEventListener('ss:organizer-ready',function(){renderCategoryNav();applyCategoryFilter()},{once:true});
     loadBagPilot();
-    loadEmbroideryPilot();
+
     var tries = 0;
     var pricesRequested = false;
     var catalogRequested = false;

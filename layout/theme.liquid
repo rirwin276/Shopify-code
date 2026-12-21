@@ -557,7 +557,7 @@
         {{ 'ss-store-messages.css' | asset_url | stylesheet_tag }}
         <script src="{{ 'ss-store-messages.js' | asset_url }}" defer></script>
       {%- endif -%}
-      {%- if customer.tags contains 'storefront-admin--stella-sage-3978' and request.page_type != 'checkout' and template.suffix != 'booth' -%}
+      {%- if customer.tags contains 'storefront-admin--stella-sage-3978' and request.page_type != 'checkout' and template.suffix != 'booth' and page.handle != 'admin-powers' -%}
         <style>
           #ss-embroidery-ready[hidden]{display:none!important}
           #ss-embroidery-ready{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9900;box-sizing:border-box;width:min(360px,calc(100vw - 24px));display:flex;align-items:start;justify-content:space-between;padding:12px 8px 4px 16px;border-radius:14px;background:#103d35;color:#fff;box-shadow:0 6px 26px #122a2338;font:600 15px/1.4 system-ui,sans-serif}

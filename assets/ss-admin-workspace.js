@@ -25,7 +25,7 @@
     const tabs = get('.ap-main-tabs');
     if (tabs) {
       const appearance = get('#apTabBtnAppearance .ap-tab-label');
-      if (appearance) appearance.textContent='Design';
+      if (appearance) appearance.textContent='Store design';
       const add = get('#apTabBtnAddProducts .ap-tab-label');
       if (add) add.textContent='Add products';
     }
@@ -50,19 +50,38 @@
     const kit = get('[data-ss-launch-kit]'), memberStatus=get('#apStatusMembers');
     if (kit && memberStatus) memberStatus.after(kit);
     const addHeading=get('#apPanelAddProducts > h2');
-    if(addHeading){addHeading.className='ao-heading';addHeading.textContent='Add products'}
+    if(addHeading){addHeading.className='ao-heading';addHeading.textContent='Choose a product'}
     get('#apPanelAppearance')?.insertAdjacentHTML('afterbegin','<h2 class="ao-heading">Storefront design</h2>');
     const catalog=get('.ap-catalog-tools'), controls=get('#apCatalogFilters');
     if(catalog && controls){
       catalog.prepend(controls);
-      const links=catalog.querySelectorAll('a.ap-print-guide-link');
-      if(links.length){
-        const tools=document.createElement('details');
-        tools.className='ao-art-tools';
-        tools.innerHTML='<summary>Embroidery tools</summary>';
-        tools.append(...links);
-        catalog.append(tools);
+      const guide=get('#apPrintGuideOpen');
+      if(guide && addHeading){
+        const head=document.createElement('div');
+        head.className='ao-shop-head';addHeading.before(head);head.append(addHeading,guide);
+        guide.textContent='Printing guide';guide.className='ao-guide';
       }
+      const find=get('#apBuilderSearch');
+      find.placeholder='Search the catalog';
+      controls.insertAdjacentHTML('beforeend','<select id="aoSortCatalog" aria-label="Sort products"><option value="">Recommended</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="name">Name A–Z</option></select>');
+      const count=get('#apBuilderProductCount'), section=get('#apCustomBuildersSection');
+      count.classList.remove('ap-visually-hidden');
+      const tools=document.createElement('div');
+      tools.className='ao-results';
+      tools.innerHTML='<button type="button" id="aoClearCatalog" hidden>Clear filters</button><button type="button" id="aoMoreCategories" aria-controls="apBuilderCategoryNav" aria-expanded="false">All categories</button>';
+      tools.prepend(count);
+      const grid=get('#apCustomBuildersContainer');
+      grid.before(tools);
+      const more=get('#aoMoreCategories');
+      more.onclick=()=>{
+        const nav=get('#apBuilderCategoryNav');
+        if(!nav)return;
+        const expanded=nav.classList.toggle('ao-expanded');
+        more.setAttribute('aria-expanded',String(expanded));
+        more.textContent=expanded?'Fewer categories':'All categories';
+      };
+      section.classList.add('ao-browse');
+      window.dispatchEvent(new Event('ss:organizer-ready'));
     }
     const icons = {
       grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -77,7 +96,7 @@
     toolbar.insertAdjacentHTML('afterend','<div id="aoOptions" hidden>'+
       '<label>Product type<select id="aoType"><option value="">All types</option></select></label>'+
       '<label>Fit<select id="aoFit"><option value="">All fits</option><option>Men’s</option><option>Women’s</option><option>Unisex</option><option>Kids’</option><option>Youth</option></select></label>'+
-      '<label>Design<select id="aoDesign"><option value="">All designs</option><option value="custom">Custom</option><option value="allover">All-over print</option><option value="embroidered">Embroidery</option><option value="names">Personalized</option><option value="both">Front &amp; back</option></select></label>'+
+      '<label>Design<select id="aoDesign"><option value="">All designs</option><option value="custom">Custom</option><option value="allover">All-over print</option><option value="names">Personalized</option><option value="both">Front &amp; back</option></select></label>'+
       '<label>Sort this view<select id="aoOrder"><option value="">Default order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="type">Product type</option></select></label>'+
       '<p>Sorting only changes your view. Pin products to show them first in the store.</p></div>'+
       '<div class="ao-summary" hidden><button type="button">Clear filters</button></div>');
@@ -156,7 +175,7 @@
         const custom=!!badges?.querySelector('.ap-product-badge:not(.ap-product-badge--includes)');
         const text=clean(full+' '+family+' '+label+(custom?' custom':''));
         const eligible=(!fit.value||fit.value===audience)&&terms.every(t=>['men','mens'].includes(t)?/\bmens?\b/.test(text):text.includes(t)) && (!type.value||type.value===family) &&
-          (!design.value||design.value==='custom'&&custom||design.value==='allover'&&/all ?over/.test(cut)||design.value==='embroidered'&&/embroider/.test(cut)||design.value==='names'&&/name/i.test(label)||design.value==='both'&&/front/i.test(label));
+          (!design.value||design.value==='custom'&&custom||design.value==='allover'&&/all ?over/.test(cut)||design.value==='names'&&/name/i.test(label)||design.value==='both'&&/front/i.test(label));
         if(eligible){counts.all++;counts[hidden?'hidden':'live']++;if(pinned)counts.pinned++}
         const show=eligible&&(selected==='all'||(selected==='pinned'?pinned:selected===(hidden?'hidden':'live')));
         if(row.hidden===show)row.hidden=!show;
