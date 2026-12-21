@@ -1111,7 +1111,7 @@
       signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);check.remove();api?.dispose()});
       const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
       const panels={},pending=new Map();
-      const moduleURL=location.origin+root+'hoodie388.js?v='+(tee?'tee-drape-04':'drape-4');
+      const moduleURL=location.origin+root+'hoodie388.js?v=drape-05';
       const viewerCode=()=>import(moduleURL);
       const panel=n=>{
         if(!pending.has(n))pending.set(n,image(this.dataset.source+'spin-'+n+'.jpg?v=40').then(img=>{
