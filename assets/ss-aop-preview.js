@@ -1232,7 +1232,13 @@
     connectedCallback(){
       if(this.controller)return;
       const controller=this.controller=new AbortController(),{signal}=controller;
-      const womensTee=this.dataset.model==='AOP261',tee=spinTees.includes(this.dataset.model),item=tee?'shirt':'hoodie';
+      const womensTee=this.dataset.model==='AOP261',tee=teeModels.includes(this.dataset.model),item=tee?'shirt':'hoodie';
+      const kids=this.dataset.model==='AOP384';
+      const body=kids?[2400,3600]:[3150,4350],arm=kids?[2250,1050]:[3150,1500];
+      const junior=kids||this.dataset.model==='AOP385'?{
+        product:kids?'kidstee':'youthtee',neck:kids?948:924,bottom:kids?3280:3980,
+        panels:{front:body,back:body,left:arm,right:arm}
+      }:null;
       const selector=tee?'[data-panel-model="'+this.dataset.model+'"]':'[data-ss-hoodie]';
       const shadow=this.shadowRoot||this.attachShadow({mode:'open'});
       shadow.innerHTML=`<style>
@@ -1278,13 +1284,13 @@
         try{
           const panels={};let loaded=0;
           const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(womensTee?'261-4':tee?'257-8':'hood-pose-2')),...names.map(async n=>{
+          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'tee-seam-1':'hood-pose-2')),...names.map(async n=>{
             panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
             if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
           })]);
           if(signal.aborted)return;
           for(const p of items()){p.readFields?.();if(!p.photoLayer)throw Error('Letters loading')}
-          const viewer=await module.mount(null,{tee,womensTee,host:shadow,root:mini,black:this.dataset.thread==='black',
+          const viewer=await module.mount(null,{tee,womensTee,junior,host:shadow,root:mini,black:this.dataset.thread==='black',
             key(n){
               const layer=items().find(p=>p.dataset.panel===n)?.photoLayer;
               return JSON.stringify([layer?.name,layer?.digits,layer?.t]);
@@ -1295,7 +1301,7 @@
               if(l&&(l.name||l.digits)){
                 // The lettering engine measures widths in % of panel width.
                 const torso=n==='front'||n==='back';
-                const ratio=womensTee?(torso?4950/3900:1500/2475):tee?(torso?5400/4200:1800/3000):1;
+                const ratio=junior?junior.panels[n][1]/junior.panels[n][0]:womensTee?(torso?4950/3900:1500/2475):tee?(torso?5400/4200:1800/3000):1;
                 g.save();g.scale(1,1/ratio);
                 letter(g,{...l.t,y:l.t.y*ratio},l.name,l.digits,l.tile);
                 g.restore();
