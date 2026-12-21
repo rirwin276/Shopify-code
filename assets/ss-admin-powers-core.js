@@ -180,6 +180,17 @@
 
   var _apEditorSrcOrigin = '';
   var _apEditorOpenId = '';
+  // The nested library and design dialog each own a close control.
+  function apLibraryVisible(active) {
+    if (apEditorClose) apEditorClose.style.visibility = active ? 'hidden' : '';
+  }
+  window.addEventListener('message', function(event) {
+    var msg = event.data;
+    if (!msg || msg.type !== 'pb:library-depth' || !_apEditorOpenId ||
+        event.source !== apEditorIframe.contentWindow || event.origin !== _apEditorSrcOrigin ||
+        (_apEditorWaitsForReady && msg.openId !== _apEditorOpenId)) return;
+    apLibraryVisible(['library','designs','upload'].includes(msg.depth));
+  });
   var _apEditorWaitsForReady = false;
   var _apEditorSlowTimer = null;
   var _apEditorSequence = 0;
@@ -252,6 +263,7 @@
     }
     if (!apEditorOverlay.classList.contains('open')) apReturnFocus = document.activeElement;
     _apEditorLaunchUrl = url;
+    apLibraryVisible(false);
     _apEditorOpenId = Date.now().toString(36) + '-' + (++_apEditorSequence);
     try {
       var editorUrl = new URL(url, window.location.href);
@@ -292,6 +304,7 @@
   function apCloseEditorModal() {
     if (!apEditorOverlay || !apEditorIframe) return;
     clearTimeout(_apEditorSlowTimer);
+    apLibraryVisible(false);
     _apEditorOpenId = '';
     _apEditorWaitsForReady = false;
     apEditorOverlay.classList.remove('ap-editor-loading');
