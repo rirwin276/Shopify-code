@@ -123,7 +123,7 @@
           el.dataset.ssFullTitle = (el.textContent || '').trim();
           if (el.dataset.ssFullTitle) el.setAttribute('title', el.dataset.ssFullTitle);
         }
-        var wanted = mq.matches ? compactProductName(el.dataset.ssFullTitle) : el.dataset.ssFullTitle;
+        var wanted = mq.matches && !el.closest(".ap-organized") ? compactProductName(el.dataset.ssFullTitle) : el.dataset.ssFullTitle;
         if ((el.textContent || '').trim() !== wanted) el.textContent = wanted;
       });
     }
