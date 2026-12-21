@@ -1176,6 +1176,15 @@
               ['down','up'].includes(t.direction)?'76 / 25':'1 / .48';
             const camo=letteringTile(t.fill);
             pose=panel&&(!teeSleeve||supplierSleeve)?cameraFor(box.dataset.panelModel,side,t):null;
+            if(box.dataset.panelModel==='AOP261'&&(side==='front'||side==='back')){
+              // 15791 and 15792 are cropped to 360/400. Keep the original
+              // flat and rendered galleries on their previous registration.
+              const rear="Women's all-over T-shirt, back view at a slight angle";
+              if(Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]).some(i=>i.alt===rear)){
+                pose=side==='back'?[rear,192,193,3.22,4.10,50,50,.055]:
+                  [pose[0],200,177,3.42,4.10,50,50,0];
+              }
+            }
             if(hoodie){
               const candidates=Object.keys(views).filter(alt=>views[alt][side]&&(!sleeve||alt.endsWith('sleeve profile')));
               const images=Array.from(section?.querySelectorAll('media-gallery .product-media img')||[]);
