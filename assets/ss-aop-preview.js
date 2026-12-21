@@ -1227,7 +1227,7 @@
       });
     }
   }
-  // Lazy load only after a shopper requests this model. Never send form values.
+  // Warm model files near the button. No shopper fields leave the browser.
   class HoodieSpin extends HTMLElement {
     connectedCallback(){
       if(this.controller)return;
@@ -1278,16 +1278,45 @@
       form.addEventListener('ss-preview-ready',update,{signal});
       form.addEventListener('click',e=>{if(e.target.closest('.ss-hoodie-tabs'))update()},{signal});
       signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);check.remove();api?.dispose()});
+      const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
+      const panels={},pending=new Map();
+      const moduleURL=location.origin+root+'hoodie388.js?v=spin-2';
+      const viewerCode=()=>import(moduleURL);
+      const panel=n=>{
+        if(!pending.has(n))pending.set(n,image(this.dataset.source+'spin-'+n+'.jpg?v=40').then(img=>{
+          panels[n]=img;
+          if(!signal.aborted&&btn.disabled){
+            const count=Object.keys(panels).length;
+            progress(count===names.length?'Opening 3D preview…':'Loading '+item+' panels '+count+' / '+names.length)
+          }
+        }).catch(e=>{pending.delete(n);throw e}));
+        return pending.get(n)
+      };
+      const warm=()=>{
+        if(signal.aborted||document.hidden||api)return;
+        viewerCode().then(m=>m.warmMesh?.(tee)).catch(()=>{});
+      };
+      const net=navigator.connection;
+      if(!net?.saveData&&!/2g/.test(net?.effectiveType||'')){
+        const intent=()=>{warm();if(!api&&!signal.aborted)Promise.all(names.map(panel)).catch(()=>{})};
+        for(const el of [btn,check])for(const event of ['pointerenter','focus','pointerdown'])el.addEventListener(event,intent,{signal,once:true});
+        form.addEventListener('input',intent,{signal,once:true});
+        const idle=()=>{
+          if(signal.aborted)return;
+          const queue=()=>window.requestIdleCallback?window.requestIdleCallback(warm,{timeout:1800}):setTimeout(warm,150);
+          if(!window.IntersectionObserver){queue();return}
+          const observer=new IntersectionObserver(entries=>{
+            if(entries.some(e=>e.isIntersecting)){observer.disconnect();queue()}
+          },{rootMargin:'640px'});
+          observer.observe(btn);signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
+        };
+        if(document.readyState==='complete')idle();else window.addEventListener('load',idle,{signal,once:true})
+      }
       btn.onclick=async()=>{
-        if(api){items().forEach(p=>p.readFields?.());if(tee)api.update(angle);api.open();return}
+        if(api){items().forEach(p=>p.readFields?.());api.open(angle);return}
         btn.disabled=check.disabled=true;progress('Preparing your '+item+'…');
         try{
-          const panels={};let loaded=0;
-          const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
-          const [module]=await Promise.all([import(location.origin+root+'hoodie388.js?v='+(tee?'tee-seam-1':'hood-pose-2')),...names.map(async n=>{
-            panels[n]=await image(this.dataset.source+'spin-'+n+'.jpg?v=40');
-            if(!signal.aborted&&btn.disabled)progress(++loaded===names.length?'Opening 3D preview…':'Loading '+item+' panels '+loaded+' / '+names.length);
-          })]);
+          const [module]=await Promise.all([viewerCode().then(async m=>{await m.warmMesh?.(tee);return m}),...names.map(panel)]);
           if(signal.aborted)return;
           for(const p of items()){p.readFields?.();if(!p.photoLayer)throw Error('Letters loading')}
           const viewer=await module.mount(null,{tee,womensTee,junior,host:shadow,root:mini,black:this.dataset.thread==='black',
@@ -1309,8 +1338,8 @@
             }});
           if(signal.aborted){viewer.dispose();return}
           api=viewer;mini.hidden=false;btn.textContent='Expand 3D view';
-          if(tee)api.update(angle);
-          update();api.open();
+          api.open(angle);
+          note.textContent=form.querySelector(selector+'[data-examples]')?'Sample text. Enter your own details below.':'Estimated placement. Check spelling before adding to cart.';
         }catch(error){
           if(signal.aborted)return;
           note.textContent='3D is unavailable. Your photos and personalization still work.';
