@@ -4,14 +4,6 @@
 (function () {
   'use strict';
 
-  var THUMBNAILS = {
-    bc3413: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3413-front-clay-triblend.png?v=1777937830',
-    bc3001y: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/bc3001y-front-natural_dd41b37c-8fb7-4aec-bb0d-9191145a77ca.png?v=1778476357',
-    m2580: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2580-front-latte.png?v=1778444002',
-    m2480: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2480_front_editor_background_style3433.png?v=1782189743',
-    ls14003: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/ls14003_front_editor_background_style28668.png?v=1779070307'
-  };
-
   function injectLayoutFixes() {
     if (document.getElementById('ss-admin-pro-builder-layout-fixes')) return;
 
@@ -22,8 +14,6 @@
       '#apCustomBuildersContainer{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;align-items:stretch!important;}',
       '.ss-cat{min-width:0!important;}',
       '.ss-cat__media{background:#f7f3ea!important;overflow:hidden!important;}',
-      '.ss-cat__media img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;padding:16px 18px 14px!important;box-sizing:border-box!important;background:#f7f3ea!important;transform:none!important;}',
-      '.ss-cat:hover .ss-cat__media img{transform:none!important;}',
       '.ss-cat__badge{top:9px!important;left:9px!important;right:auto!important;max-width:calc(100% - 18px)!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:8.8px!important;line-height:1!important;padding:5px 8px!important;z-index:3!important;}',
       '.ss-cat__pers{top:auto!important;right:9px!important;bottom:9px!important;left:auto!important;max-width:calc(100% - 18px)!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:0!important;line-height:1!important;padding:5px 8px!important;z-index:3!important;}',
       '.ss-cat__pers::after{content:"Name + #";font-size:8.8px!important;line-height:1!important;font-weight:950!important;letter-spacing:.06em;text-transform:uppercase;}',
@@ -88,7 +78,6 @@
 
       '@media(max-width:520px){',
         '#apCustomBuildersContainer{grid-template-columns:1fr 1fr!important;gap:11px!important;}',
-        '.ss-cat__media img{padding:12px 12px 10px!important;}',
         '.ss-cat__badge{font-size:7.8px!important;padding:4px 6px!important;max-width:calc(100% - 14px)!important;top:7px!important;left:7px!important;}',
         '.ss-cat__pers{right:7px!important;bottom:7px!important;padding:4px 6px!important;max-width:calc(100% - 14px)!important;}',
         '.ss-cat__pers::after{content:"Name + #";font-size:7.8px!important;}',
@@ -102,30 +91,9 @@
     document.head.appendChild(style);
   }
 
-  function applyThumbs() {
-    Object.keys(THUMBNAILS).forEach(function (id) {
-      document.querySelectorAll('[data-ss-builder-id="' + id + '"]').forEach(function (card) {
-        // Legacy selector — catalog cards use .ss-cat__media img now.
-        var img = card.querySelector('.ss-pro-builder-thumb img') || card.querySelector('.ss-catalog-card__img-wrap img') || card.querySelector('.ss-cat__media img');
-        if (!img) return;
-        if (img.src !== THUMBNAILS[id]) img.src = THUMBNAILS[id];
-        img.loading = 'lazy';
-        img.decoding = 'async';
-      });
-    });
-
-    document.querySelectorAll('.ss-cat__pers').forEach(function (badge) {
-      badge.textContent = '✦ Name + #';
-      badge.title = 'Buyers can add their own name and number to the back';
-    });
-  }
-
   function boot() {
     if (!document.querySelector('#apPanelAddProducts') && !document.querySelector('#apCustomBuildersContainer')) return;
     injectLayoutFixes();
-    applyThumbs();
-    window.setTimeout(function () { injectLayoutFixes(); applyThumbs(); }, 500);
-    window.setTimeout(function () { injectLayoutFixes(); applyThumbs(); }, 2000);
   }
 
   if (document.readyState === 'loading') {

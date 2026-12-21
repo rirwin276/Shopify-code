@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'catalog-v17-studio';
+  var VERSION = 'catalog-v18-single';
   var RAILWAY = 'https://printfulautomation-production.up.railway.app';
   var CDN = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/';
 
@@ -1255,17 +1255,41 @@
     var image=document.querySelector('#apProductsAllContainer .ap-product-row[data-hidden="false"][data-catalog-model="'+id+'"] img.ap-product-thumb');
     return image && image.src || '';
   }
-  function updateExamples(){
-    flatCards.forEach(function(id){
-      var img=document.querySelector('#apCustomBuildersContainer [data-ss-builder-id="'+id+'"] .ss-cat__media img');
-      if(!img || !img.dataset.blankPhoto)return;
-      var example=exampleFor(id);
-      var src=example||img.dataset.blankPhoto;
-      if(img.getAttribute('src')!==src && img.dataset.failed!==src){
-        img.hidden=false;img.src=src;img.toggleAttribute('data-store-photo',!!example);
-        img.closest('.ss-cat').classList.toggle('ss-look-model',!example&&img.dataset.modelPhoto==='1');
+  // One verified cover per style. Keep other views in the color dialog.
+  var featured = {
+    "bc3413": "https://cdn.shopify.com/s/files/1/0798/2055/4490/files/stella-sage-3978__BC3413_front__navy-triblend__front_mockup_e813b3de-26d3-4160-b7dc-915928a68352.jpg?v=1782973863",
+    "m2580": "https://cdn.shopify.com/s/files/1/0798/2055/4490/files/stella-sage-3978__M2580_front__khaki__front_mockup_6a47afe8-92a1-4c8f-9a32-11d5c79c97eb.jpg?v=1782974008",
+    "cc1467y": "https://cdn.shopify.com/s/files/1/0798/2055/4490/files/stella-sage-3978__CC1467Y_front__peachy__front_mockup_54a79cbb-1b60-4b6c-ae14-30aef09ebb38.jpg?v=1782973920",
+    "nl6733": "https://files.cdn.printful.com/o/upload/product-catalog-img/9e/9e1c303bed222d4347a80a56f3b33682_l",
+    "mc1790": "https://files.cdn.printful.com/o/upload/product-catalog-img/f1/f1a2114ae93247d9c839ab55e5300ba5_l",
+    "underarmour": "https://files.cdn.printful.com/o/upload/product-catalog-img/fc/fcb1355ef3ceb9a670a9072e5a3c4b96_l",
+    "bc3501": "https://files.cdn.printful.com/o/upload/product-catalog-img/81/81f6a07c7d89482446ca87dbd1489dd1_l",
+    "ls14003": "https://files.cdn.printful.com/o/upload/product-catalog-img/91/912b8f8c1dcad5fa46117b9af6a5f829_l",
+    "bc7502": "https://files.cdn.printful.com/o/upload/product-catalog-img/16/16546c8b251eacfbb2c22c5f31ddc557_l",
+    "g3719": "https://files.cdn.printful.com/o/upload/product-catalog-img/35/352d4f3cc9fbac9ee9173467bc7f200e_l"
+};
+  function setCardPhoto(card,img,b){
+    var rows=colorPhotos[b.id],lead=leads[b.id]||0;
+    var variant=rows&&photoUrl(rows[lead]);
+    var isModel=!!(lifestyle[b.id]||featured[b.id]&&!['bc3413','cc1467y','m2580'].includes(b.id));
+    var candidates=[featured[b.id],lifestyle[b.id],covers[b.id],variant,aopPhotos[b.id],b.stylePreview,b.gallery[0]];
+    var photos=Array.from(new Set(candidates.filter(Boolean)));
+    img.alt=b.name;
+    if(rows)card.style.setProperty('--wash','color-mix(in srgb,'+rows[lead][1]+' 12%, #f5f6f4)');
+    function next(){
+      var url=photos.shift();
+      if(!url){
+        img.hidden=true;
+        card.querySelector('.ss-cat__media')?.classList.add('ss-cat__media--unavailable');
+        return;
       }
-    });
+      var model=url===variant?!['ec8000','cc1467y','hat39165','ccsb0','ind4000','sasu005stsu179'].includes(b.id):
+        isModel&&(url===lifestyle[b.id]||url===featured[b.id]);
+      card.classList.toggle('ss-look-model',model);
+      img.src=url;
+    }
+    img.addEventListener('error',next);
+    next();
   }
   var looks=[], colorRail, colorTitle,photoStage;
   function buildLookPanel(side){
@@ -1314,6 +1338,9 @@
     if(lifestyle[b.id])looks.push({url:lifestyle[b.id],name:'On model'});
     var example=exampleFor(b.id);
     if(example)looks.unshift({url:example,name:'Your store example'});
+    if(featured[b.id]&&featured[b.id]!==example){
+      looks.unshift({url:featured[b.id],name:['bc3413','cc1467y','m2580'].includes(b.id)?'Stella & Sage example':'On model'});
+    }
     extra.forEach(function(url,i){if(!looks.some(function(l){return l.url===url;}))looks.push({url:url,name:b.isAop?'Other view':b.id==='ind4000'?'View '+(i+2):'Back example'});});
     looks.forEach(function(look,i){
       var button=document.createElement('button');button.type='button';button.title=look.name;
@@ -1560,40 +1587,7 @@
     img.decoding = 'async';
     // Catalog illustrations never enter the detail gallery or the editor.
     var rows=colorPhotos[b.id],lead=leads[b.id]||0;
-    var blank=lifestyle[b.id]&&!b.isAop?lifestyle[b.id]:covers[b.id] || (rows?photoUrl(rows[lead]):aopPhotos[b.id]) || b.stylePreview || b.gallery[0];
-    var example=exampleFor(b.id);
-    img.dataset.blankPhoto=blank;
-    img.dataset.modelPhoto=rows&&!covers[b.id]&&!['ec8000','cc1467y','hat39165','ccsb0'].includes(b.id)?'1':'0';
-    card.classList.toggle('ss-look-model',!example&&img.dataset.modelPhoto==='1');
-    if(example)img.dataset.storePhoto='yes';
-    if(rows)card.style.setProperty('--wash','color-mix(in srgb,'+rows[lead][1]+' 12%, #f5f6f4)');
-    img.src=example||blank;
-    if (b.example) {
-      media.style.background='#fff';
-      img.style.cssText='object-fit:contain;box-sizing:border-box;padding:35px 6px 6px!important;background:white!important';
-      img.alt = b.name + ' design example';
-    } else if(/^aop(257|261|262|388|458|545|571)$/.test(b.id)){
-      img.style.objectFit = 'contain';
-      img.style.objectPosition = 'center';
-    }
-    if (!b.example) img.alt = b.name + (b.stylePreview ? ' style illustration' : '');
-    img.addEventListener('error',function(){
-      img.dataset.failed=img.getAttribute('src');
-      if(img.dataset.failed!==blank && img.dataset.failed!==b.gallery[0] && !img.dataset.triedBlank){
-        img.dataset.triedBlank='1';img.src=blank;return;
-      }
-      if(img.dataset.failed!==b.gallery[0]&&b.gallery[0]){
-        card.classList.remove('ss-look-model');img.src=b.gallery[0];return;
-      }
-      if (b.stylePreview && img.getAttribute('src') === b.stylePreview && b.gallery[0] && b.gallery[0] !== b.stylePreview) {
-        img.alt=b.name;
-        img.src=b.gallery[0];
-        return;
-      }
-      img.hidden=true;
-      media.classList.add('ss-cat__media--unavailable');
-    });
-
+    setCardPhoto(card,img,b);
 
     var badge = document.createElement('span');
     badge.className = 'ss-cat__badge';
@@ -1631,18 +1625,6 @@
     }else if(b.isAop){
       var note=document.createElement('div');note.className='ss-look-print';note.textContent='Custom colors';
       info.insertBefore(note,info.querySelector('.ss-cat__price'));
-    }
-    if(b.example&&lifestyle[b.id]){
-      var model=document.createElement('img');
-      model.alt='';model.className='ss-look-lifestyle';model.loading='lazy';model.decoding='async';model.src=lifestyle[b.id];
-      model.onerror=function(){model.remove();media.classList.remove('ss-pair');};
-      media.append(model);media.classList.add('ss-pair');
-    }
-    if(['ec8000','cc1467y'].includes(b.id)){
-      var second=document.createElement('img');second.alt='';second.loading='lazy';second.className='ss-look-second';
-      second.src=photoUrl(rows[b.id==='ec8000'?0:2]);
-      second.onerror=function(){second.remove();media.classList.remove('ss-stack');};
-      media.append(second);media.classList.add('ss-stack');
     }
     card.appendChild(media);
     card.appendChild(info);
@@ -1855,7 +1837,7 @@
 .ap-workspace #apPanelAddProducts .ss-cat{border-radius:18px!important;overflow:hidden;transition:box-shadow .2s,border-color .2s}
 .ap-workspace #apPanelAddProducts .ss-cat__media{aspect-ratio:1.04;background:linear-gradient(145deg,#fff,var(--wash,#edf3f4))!important}
 .ap-workspace #apPanelAddProducts .ss-cat .ss-cat__media img{padding:6px!important;mix-blend-mode:multiply;object-fit:contain!important;background:transparent!important}
-.ap-workspace #apPanelAddProducts .ss-cat.ss-look-model .ss-cat__media img{padding:0!important;object-fit:cover!important;object-position:50% 22%}
+.ap-workspace #apPanelAddProducts .ss-cat.ss-look-model .ss-cat__media img{padding:0!important;object-fit:cover!important;object-position:50% 10%}
 .ap-workspace #apPanelAddProducts .ss-cat__info{gap:0}
 .ss-look-dots{display:flex;align-items:center;gap:4px;margin:8px 0 4px;font:650 11px/1.3 system-ui;color:#385167}
 .ss-look-dot{display:block;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px #172b4133}
@@ -1892,12 +1874,6 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
 .ap-workspace #apPanelAddProducts .ao-shop-head .ao-guide{font-size:11px;padding:7px 9px}
 .ss-look-dots{gap:3px}.ss-look-dot{width:13px;height:13px}
 }
-.ap-workspace #apPanelAddProducts .ss-cat .ss-pair img:first-child{position:absolute;inset:0 38% 0 0;width:62%;height:100%;object-fit:contain!important;padding:0 0 0 5px!important}
-.ap-workspace #apPanelAddProducts .ss-cat .ss-pair img.ss-look-lifestyle{position:absolute;right:0;bottom:0;width:39%;height:100%;object-fit:cover!important;object-position:center top;padding:0!important}
-.ap-workspace #apPanelAddProducts .ss-cat .ss-stack img:first-child{position:absolute;left:0;bottom:0;width:77%;height:100%;z-index:1;mix-blend-mode:multiply!important;padding:0!important;object-fit:contain!important}
-.ap-workspace #apPanelAddProducts .ss-cat .ss-stack img.ss-look-second{position:absolute;right:4%;top:5%;width:33%;height:33%;border-radius:50%;background:white!important;box-shadow:0 3px 15px #172e4421;mix-blend-mode:normal!important;z-index:2;transform:none}
-.ap-workspace #apPanelAddProducts .ss-cat .ss-stack:has([data-store-photo]) img:first-child{width:100%;height:100%;object-fit:contain!important}
-.ap-workspace #apPanelAddProducts .ss-cat .ss-stack:has([data-store-photo]) .ss-look-second{display:none}
 `;
     document.head.appendChild(s);
   }
@@ -1942,8 +1918,6 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
   function boot() {
     if (window.SSAP && document.querySelector('[data-ss-quick][data-workspace]')) window.SSAP.openQuickPolo = openQuickPolo;
     if (shouldRun()) renderCards(false);
-    var productRows=$('#apProductsAllContainer');
-    if(productRows)new MutationObserver(updateExamples).observe(productRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-hidden','src']});
     window.addEventListener('ss:organizer-ready',function(){renderCategoryNav();applyCategoryFilter()},{once:true});
     loadBagPilot();
 
