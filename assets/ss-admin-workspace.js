@@ -12,7 +12,200 @@
 
   function rows() { return products ? Array.from(products.querySelectorAll('.ap-product-row')) : []; }
   function title(row) { var node = row.querySelector('.ap-product-title'); return node ? (node.dataset.ssFullTitle || node.textContent).trim() : 'Store product'; }
+  // Keep all writes, permissions, build placeholders and confirmations in the original controller.
+  function organize(){
+    const get = selector => root.querySelector(selector);
+    const panel = get('#apPanelProducts'), toolbar = get('.ap-product-toolbar');
+    if (!panel || !toolbar || !search || !products || !root.matches('.ap-workspace-v3:not(.ap-wrap--prospect-demo)')) return;
+    root.classList.add('ap-organized');
+    const storeName = get('.ap-hero-info h1')?.textContent.trim() || '';
+    get('.ap-hero-info')?.insertAdjacentHTML('afterbegin','<span class="ao-kicker">Admin powers</span>');
+    const nav = get('.ap-main-tabs-wrap');
+    nav?.insertAdjacentHTML('afterbegin','<span class="ao-caption">Manage store</span>');
+    const tabs = get('.ap-main-tabs');
+    if (tabs) {
+      const appearance = get('#apTabBtnAppearance .ap-tab-label');
+      if (appearance) appearance.textContent='Design';
+      const add = get('#apTabBtnAddProducts .ap-tab-label');
+      if (add) add.textContent='Add products';
+    }
+    // Keep the existing buttons and anchors so launch links, permissions and uploads still work.
+    const settings = get('#apPanelSettings'), identity = get('.ap-identity');
+    if (settings && identity){
+      const heading = (node, text) => {
+        const h = document.createElement('h3'); h.className='ao-group'; h.textContent=text; node.before(h);
+      };
+      heading(identity,'Name & logo');
+      const library = get('.ap-settings-library');
+      if (library) heading(library,'Artwork libraries');
+      const quick = get('[data-qb-settings]');
+      if (quick) quick.insertAdjacentHTML('afterbegin','<h3 class="ao-group">Quick Build</h3>');
+      const advanced=get('.ap-v3-advanced');
+      if (advanced) {
+        advanced.querySelector('summary').textContent='Sleep, wake or delete store';
+        advanced.insertAdjacentHTML('beforebegin','<div class="ao-links"><h3 class="ao-group">More store settings</h3><button type="button" data-ap-open-tab="apTabBtnAppearance">Storefront design <span>Colors & layout →</span></button><button type="button" data-ap-open-tab="apTabBtnMembers">Member access <span>Invites & roles →</span></button><button type="button" data-ap-open-tab="apTabBtnMessages">Messages <span>Welcome & updates →</span></button></div>');
+      }
+    }
+    // Put access changes ahead of the optional marketing kit.
+    const kit = get('[data-ss-launch-kit]'), memberStatus=get('#apStatusMembers');
+    if (kit && memberStatus) memberStatus.after(kit);
+    const addHeading=get('#apPanelAddProducts > h2');
+    if(addHeading){addHeading.className='ao-heading';addHeading.textContent='Add products'}
+    get('#apPanelAppearance')?.insertAdjacentHTML('afterbegin','<h2 class="ao-heading">Storefront design</h2>');
+    const catalog=get('.ap-catalog-tools'), controls=get('#apCatalogFilters');
+    if(catalog && controls){
+      catalog.prepend(controls);
+      const links=catalog.querySelectorAll('a.ap-print-guide-link');
+      if(links.length){
+        const tools=document.createElement('details');
+        tools.className='ao-art-tools';
+        tools.innerHTML='<summary>Embroidery tools</summary>';
+        tools.append(...links);
+        catalog.append(tools);
+      }
+    }
+    const icons = {
+      grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+      list:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',
+      filters:'M3 7h5m4 0h9M3 17h10m4 0h4M8 4h4v6H8zM13 14h4v6h-4z',
+      find:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM15 15l6 6'
+    };
+    const icon = key => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
+    toolbar.querySelector('.ap-product-search').insertAdjacentHTML('afterbegin',icon('find'));
+    toolbar.insertAdjacentHTML('beforeend','<button type="button" id="aoFilter" aria-expanded="false" aria-controls="aoOptions">'+icon('filters')+'<span>Filters</span></button>'+
+      '<div class="ao-views" role="group" aria-label="Product view">'+['grid','list'].map(v=>'<button type="button" data-view="'+v+'" aria-label="'+v+' view" title="'+v+' view">'+icon(v)+'</button>').join('')+'</div>');
+    toolbar.insertAdjacentHTML('afterend','<div id="aoOptions" hidden>'+
+      '<label>Product type<select id="aoType"><option value="">All types</option></select></label>'+
+      '<label>Fit<select id="aoFit"><option value="">All fits</option><option>Men’s</option><option>Women’s</option><option>Unisex</option><option>Kids’</option><option>Youth</option></select></label>'+
+      '<label>Design<select id="aoDesign"><option value="">All designs</option><option value="custom">Custom</option><option value="allover">All-over print</option><option value="embroidered">Embroidery</option><option value="names">Personalized</option><option value="both">Front &amp; back</option></select></label>'+
+      '<label>Sort this view<select id="aoOrder"><option value="">Default order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="type">Product type</option></select></label>'+
+      '<p>Sorting only changes your view. Pin products to show them first in the store.</p></div>'+
+      '<div class="ao-summary" hidden><button type="button">Clear filters</button></div>');
+    const fit=get('#aoFit'), type=get('#aoType'), design=get('#aoDesign'), order=get('#aoOrder'), options=get('#aoOptions'), toggle=get('#aoFilter');
+    const summary=get('.ao-summary');
+    summary.prepend(result); result.classList.remove('ap-visually-hidden');
+    toggle.onclick=()=>{options.hidden=!options.hidden;toggle.setAttribute('aria-expanded',String(!options.hidden))};
+    function view(mode){
+      panel.dataset.layout=mode==='list'?'list':'grid';
+      toolbar.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===panel.dataset.layout)));
+    }
+    try{view(localStorage.getItem('ss-admin-layout'))}catch(e){view('grid')}
+    toolbar.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+      view(b.dataset.view);try{localStorage.setItem('ss-admin-layout',b.dataset.view)}catch(e){}
+    });
+    const groups=[
+      ['Hoodies',/\b(hoodie|hooded|pullover)\b/i],['Sweatshirts',/sweatshirt|crewneck/i],
+      ['Headwear',/\b(hat|cap|beanie|visor|snapback|trucker|headband)\b/i],
+      ['Outerwear',/jacket|windbreaker|vest/i],['Tanks',/\btank\b/i],['Polos',/\bpolo\b/i],
+      ['Long sleeves',/long[ -]?sleeve/i],['T-shirts',/\b(tees?|t[ -]?shirts?|shirt)\b/i],
+      ['Bottoms',/shorts|pants|leggings|trunks|joggers/i],['Bags',/bag|tote|backpack/i],
+      ['Blankets',/blanket/i]
+    ];
+    const original=new WeakMap();
+    let serial=0, previousTypes='';
+    const clean=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[-–—]/g,' ').trim();
+    const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+    function run(){
+      const counts={all:0,live:0,hidden:0,pinned:0}, types=new Set();
+      const terms=clean(search.value).split(/\s+/);
+      const items=rows().map(row=>{
+        const full=title(row);
+        const name=storeName && full.startsWith(storeName+' ')?full.slice(storeName.length+1):full;
+        const cut=clean(name);
+        const audience=/\b(youth|junior)\b/.test(cut)?'Youth':/\b(kids?|toddler|children|baby)\b/.test(cut)?'Kids’':
+          /\bwomen(s)?\b/.test(cut)?'Women’s':/\bmen(s)?\b/.test(cut)?'Men’s':/\bunisex\b/.test(cut)?'Unisex':'';
+        const family=groups.find(g=>g[1].test(name))?.[0] || 'Other';
+        types.add(family);
+        if(!original.has(row)){
+          original.set(row,serial++);
+          const bar=row.querySelector('.ap-product-row__actions');
+          // Older listings may have no editor. Keep removal behind the same disclosure.
+          if(bar && !bar.querySelector('.ap-product-actions') && bar.querySelector('.ap-btn--danger-sm')){
+            const trigger=document.createElement('button'), menu=document.createElement('div');
+            trigger.type='button';trigger.className='ap-more-actions';trigger.textContent='•••';
+            trigger.setAttribute('aria-label','More actions for '+full);
+            menu.className='ap-product-actions';
+            menu.append(...bar.querySelectorAll('.ap-btn--pin-sm,.ap-btn--outline-sm,.ap-btn--danger-sm'));
+            function expand(open){menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))}
+            expand(false);
+            trigger.onclick=()=>expand(menu.hidden);
+            bar.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){expand(false);trigger.focus()}});
+            const preview=row.querySelector('.ap-product-preview-trigger');
+            if(preview){
+              const button=document.createElement('button');
+              button.type='button';button.textContent='Preview';button.className='ao-preview';
+              button.onclick=()=>openDetail(row,button);bar.append(button);
+            }
+            bar.classList.add('ap-has-more');bar.append(trigger,menu);
+          }
+          const more=row.querySelector('.ap-product-actions');
+          if(more){
+            const pin=more.querySelector('.ap-btn--pin-sm'), hide=more.querySelector('.ap-btn--outline-sm');
+            if(pin && hide){
+              const quick=document.createElement('div');quick.className='ao-actions';
+              quick.append(pin,hide);more.closest('.ap-product-row__actions').before(quick);
+            }
+          }
+        }
+        const pin=row.querySelector('.ap-btn--pin-sm'), hide=row.querySelector('.ap-btn--outline-sm[data-hidden]');
+        const pinned=!!pin?.classList.contains('is-pinned'), hidden=row.dataset.hidden==='true';
+        if(pin)pin.setAttribute('aria-label',(pinned?'Unpin ':'Pin ')+full);
+        if(hide)hide.setAttribute('aria-label',(hidden?'Show ':'Hide ')+full);
+        const badges=row.querySelector('.ap-product-badges');
+        const label=badges?.querySelector('.ap-product-badge--includes')?.textContent||'';
+        const custom=!!badges?.querySelector('.ap-product-badge:not(.ap-product-badge--includes)');
+        const text=clean(full+' '+family+' '+label+(custom?' custom':''));
+        const eligible=(!fit.value||fit.value===audience)&&terms.every(t=>['men','mens'].includes(t)?/\bmens?\b/.test(text):text.includes(t)) && (!type.value||type.value===family) &&
+          (!design.value||design.value==='custom'&&custom||design.value==='allover'&&/all ?over/.test(cut)||design.value==='embroidered'&&/embroider/.test(cut)||design.value==='names'&&/name/i.test(label)||design.value==='both'&&/front/i.test(label));
+        if(eligible){counts.all++;counts[hidden?'hidden':'live']++;if(pinned)counts.pinned++}
+        const show=eligible&&(selected==='all'||(selected==='pinned'?pinned:selected===(hidden?'hidden':'live')));
+        if(row.hidden===show)row.hidden=!show;
+        return {row,name,family};
+      });
+      if(type.value)types.add(type.value);
+      const names=Array.from(types).sort(), key=names.join('|');
+      if(key!==previousTypes){
+        previousTypes=key;const value=type.value;
+        type.replaceChildren(new Option('All types',''),...names.map(n=>new Option(n,n)));type.value=value;
+      }
+      const sorted=items.slice().sort((a,b)=>{
+        if(order.value==='type'){const diff=collator.compare(a.family,b.family);if(diff)return diff}
+        if(order.value){const diff=collator.compare(a.name,b.name);if(diff)return order.value==='za'?-diff:diff}
+        return original.get(a.row)-original.get(b.row);
+      });
+      if(sorted.some((item,i)=>item!==items[i]))sorted.forEach(item=>products.append(item.row));
+      toolbar.querySelectorAll('[data-ap-filter]').forEach(b=>{
+        let num=b.querySelector('span');if(!num){num=document.createElement('span');b.append(num)}
+        num.textContent=counts[b.dataset.apFilter];
+      });
+      const filters=[fit.value,type.value,design.value,order.value].filter(Boolean).length;
+      toggle.querySelector('span').textContent=filters?'Filters ('+filters+')':'Filters';
+      summary.hidden=!filters&&!search.value.trim()&&selected==='all';
+      const applied=[type,fit,design,order].filter(el=>el.value).map(el=>el.selectedOptions[0].textContent);
+      const msg=counts[selected]+' of '+items.length+' products'+(applied.length?' · '+applied.join(' · '):'');
+      if(result.textContent!==msg)result.textContent=msg;
+      empty.hidden=!items.length||counts[selected]>0;
+    }
+    options.addEventListener('change',run);
+    const clear=get('[data-ap-clear-products]');
+    clear.addEventListener('click',()=>{fit.value=type.value=design.value=order.value=''});
+    summary.querySelector('button').onclick=()=>clear.click();
+    // Show feedback near the viewport even when the catalog is long.
+    const status=get('#apStatusProducts');
+    if(status){
+      let timer;
+      new MutationObserver(()=>{
+        clearTimeout(timer);
+        status.classList.toggle('ao-notice',!!status.textContent.trim());
+        timer=setTimeout(()=>status.classList.remove('ao-notice'),4500);
+      }).observe(status,{childList:true,subtree:true,characterData:true});
+    }
+    return run;
+  }
+  const organizedFilter=organize();
+
   function filter() {
+    if(organizedFilter)return organizedFilter();
     var list = rows(), visible = 0, term = String(search && search.value || '').trim().toLowerCase();
     list.forEach(function (row) {
       var hidden = row.dataset.hidden === 'true';
@@ -62,7 +255,7 @@
     var redesign = editor && editor.dataset.redesign === 'true';
     detail.querySelector('[data-ap-edit-help]').textContent = redesign
       ? 'Edit the saved design. Selecting Replace product deletes the current listing and builds its replacement.'
-      : 'Use the editor to adjust artwork, placement, and available colors. Find pin and visibility controls under More actions on the product card.';
+      : 'Use the editor to adjust artwork, placement, and available colors. Use the product card to pin an item or change its visibility.';
     detail.querySelector('.ap-detail-edit').disabled = !editor || editor.disabled;
     detail.querySelector('.ap-detail-edit').textContent = (window.SSAP || {}).isProspectDemo ? 'Editing unlocks after claim' : editor ? 'Edit product' : 'Editor unavailable';
     if ((window.SSAP || {}).isProspectDemo) detail.querySelector('[data-ap-detail-state]').textContent = 'Preview product · claim the store to manage it.';
