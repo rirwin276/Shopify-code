@@ -598,11 +598,6 @@
     letter(ctx,layer.t,layer.name,layer.digits,layer.tile);
     ctx.restore();
   }
-  // Some Printful galleries (notably kids' and youth tees) only include
-  // front and back. Wrap the approved sheet and text together, so a name
-  // moved in the builder stays registered to the fabric at every zoom.
-  // A flat print sheet and buyer lettering travel through the same sleeve
-  // projection. Keep the result independent of the angle of a catalog photo.
   const spinTees=['AOP257','AOP261'];
   const teeModels=['AOP257','AOP261','AOP384','AOP385'];
   const sleeveArt=new WeakMap();
@@ -617,116 +612,8 @@
     const pair=!number&&name.match(/^(.+?)[ ]+#?([0-9]{1,3})$/);
     return pair?[pair[1].trim(),pair[2]]:[name,number];
   }
-  class TeeSides extends HTMLElement {
-    connectedCallback(){
-      this.controller?.abort();
-      const {signal}=this.controller=new AbortController();
-      const section=this.closest('.shopify-section, dialog')||this.closest('main');
-      if(!section)return;
-      const source=this.dataset.source,model=this.dataset.model;
-      this.edges=null;
-      const images={},results={},originals=new Map();
-      const gallery=()=>section.querySelector('media-gallery');
-      const find=side=>section.querySelector('ss-aop-preview[data-panel="'+side+'"]');
-      if(spinTees.includes(model))return; // Preserve the supplier photos, including thumbnails and zoom.
-      let chosen='',frame,bar;
-      const slides=()=>Array.from(gallery()?.querySelectorAll('slideshow-slide')||[]);
-      const choose=side=>{
-        const alt=cameraMap[model]?.[side]?.[0];
-        const index=slides().findIndex(s=>Array.from(s.querySelectorAll('img')).some(i=>i.alt===alt));
-        chosen=index<0?side:'';
-        const current=gallery()?.slideshow;
-        if(current&&current.current!==Math.max(0,index))current.select?.(Math.max(0,index),undefined,{animate:false});
-        schedule();
-      };
-      this.choose=choose;
-      const restore=img=>{
-        const attrs=originals.get(img);
-        if(!attrs)return;
-        for(const [k,v] of Object.entries(attrs))v==null?img.removeAttribute(k):img.setAttribute(k,v);
-        originals.delete(img);
-      };
-      const replace=(img,url)=>{
-        if(!originals.has(img))originals.set(img,{src:img.getAttribute('src'),srcset:img.getAttribute('srcset'),data_max_resolution:img.getAttribute('data_max_resolution')});
-        if(img.getAttribute('src')===url)return;
-        img.removeAttribute('srcset');img.removeAttribute('data_max_resolution');img.src=url;
-      };
-      const render=()=>{
-        frame=0;
-        const media=gallery();if(!media||signal.aborted)return;
-        const all=Array.from(media.querySelectorAll('img'));
-        const missing=[];
-        for(const side of ['left','right']){
-          const art=images[side];if(!art)continue;
-          const layer=find(side)?.photoLayer||{side,t:{},name:'',digits:''};
-          const sig=JSON.stringify([layer.name,layer.digits,layer.t.sleeveSpan,layer.t.sleevePairNumber,!!layer.tile,!!this.edges]);
-          if(results[side]?.sig!==sig){
-            const c=canvas(900,900),ctx=c.getContext('2d');
-            ctx.scale(2.25,2.25);
-            sleeveProfile(ctx,art,layer,this.dataset.fabric,this.edges);
-            results[side]={sig,url:c.toDataURL('image/jpeg',.94)};
-            c.width=c.height=1;
-          }
-          const alt=cameraMap[model]?.[side]?.[0];
-          const views=all.filter(i=>i.alt===alt);
-          if(!views.length){missing.push(side);continue;}
-          // Thumbnail alt text may be blank. Match by original filename too.
-          const path=i=>(originals.get(i)?.src||i.getAttribute('src')||'').split('?')[0].split('/').pop();
-          const files=views.map(path).filter(Boolean);
-          for(const img of all)if(views.includes(img)||files.includes(path(img)))replace(img,results[side].url);
-        }
-        if(missing.length){
-          if(!bar?.isConnected){
-            bar=document.createElement('div');
-            bar.style.cssText='display:flex;gap:6px;justify-content:center;margin:8px auto;flex-wrap:wrap';
-            media.after(bar);
-          }
-          if(bar.dataset.list!==missing.join()){
-            bar.dataset.list=missing.join();bar.replaceChildren();
-            for(const s of ['',...missing]){
-              const b=control(s?s==='left'?'Left sleeve':'Right sleeve':'Shirt',()=>choose(s));
-              b.value=s;b.style.cssText='border-radius:24px;min-height:44px;font-size:14px;padding:8px 14px;border:1px solid #c3c9cd';
-              bar.append(b);
-            }
-          }
-          for(const b of bar.children){
-            b.setAttribute('aria-pressed',String(chosen===b.value));
-            b.style.background=chosen===b.value?'#13263d':'#fff';
-            b.style.color=chosen===b.value?'#fff':'#13263d';
-          }
-        }
-        for(const img of all.filter(i=>i.alt===cameraMap[model]?.front[0]&&i.closest('.product-media'))){
-          if(chosen&&results[chosen])replace(img,results[chosen].url);
-          else restore(img);
-          const ink=img.parentElement.querySelector('.ss-aop-ink');
-          if(ink)ink.style.visibility=chosen?'hidden':'';
-        }
-      };
-      const schedule=()=>{if(!frame&&!signal.aborted)frame=requestAnimationFrame(render)};
-      this.refresh=schedule;
-      const observer=new MutationObserver(mutations=>{
-        if(mutations.some(m=>[...m.addedNodes].some(n=>n.matches?.('media-gallery,img')||n.querySelector?.('img'))))schedule();
-      });
-      observer.observe(section,{subtree:true,childList:true});
-      signal.addEventListener('abort',()=>{
-        observer.disconnect();cancelAnimationFrame(frame);bar?.remove();
-        for(const img of originals.keys())restore(img);
-      },{once:true});
-      panelArt(section,source+'tee-edges.jpg?v=1').then(edges=>{
-        if(signal.aborted)return;
-        this.edges=edges;
-        for(const side of ['left','right'])find(side)?.redraw?.();
-        schedule();
-      }).catch(()=>{});
-      for(const side of ['left','right']){
-        panelArt(section,source+side+'.jpg?v=1').then(art=>{images[side]=art;schedule()}).catch(()=>{});
-      }
-    }
-    disconnectedCallback(){this.controller?.abort()}
-  }
-
-  function sleeveProfile(ctx,art,layer,base,sheets) {
-    const {side,t,name,digits,tile,hoodie}=layer;
+  function hoodieSleeve(ctx,art,layer,base) {
+    const {side,t,name,digits,tile}=layer;
     const mirror=side==='right'?-1:1;
     const fabric=/^#[\da-f]{6}$/i.test(base)?base:'#c2c3c1';
     const shade=(from,to,stops)=>{
@@ -742,87 +629,28 @@
     ctx.fillStyle='#f4f3ef';ctx.fillRect(0,0,400,400);
     ctx.save();
     if(mirror<0){ctx.translate(400,0);ctx.scale(-1,1);}
-    const body=new Path2D(hoodie?
-      'M79 405Q88 330 80 178Q82 100 102 79L151 52L170 22Q203 5 290 21Q315 27 320 66L299 100Q323 159 311 400Z':
-      'M52 405C65 348 48 305 46 268C44 221 64 193 69 145C77 87 105 66 136 45L151 26Q159 21 185 21Q218 21 236 16Q248 13 251 20L253 28C322 62 335 107 338 155C344 231 336 295 352 405Z');
+    const body=new Path2D('M79 405Q88 330 80 178Q82 100 102 79L151 52L170 22Q203 5 290 21Q315 27 320 66L299 100Q323 159 311 400Z');
     ctx.fillStyle=fabric;ctx.fill(body);ctx.clip(body);
-    // Where both approved torso previews are available, use the fabric
-    // near the side seams. Keep artwork upright even on the opposite arm.
-    if(!hoodie&&sheets){
-      ctx.save();
-      if(mirror<0){ctx.translate(400,0);ctx.scale(-1,1);}
-      const seamX=mirror<0?209:191;
-      ctx.drawImage(sheets,mirror<0?480:160,0,160,400,seamX-160,0,161,400);
-      ctx.drawImage(sheets,mirror<0?0:320,0,160,400,seamX,0,160,400);
-      ctx.restore();
-    }
     shade(36,352,[[0,'#0003'],[.12,'#ffffff11'],[.35,'#070b1955'],[.7,'#040b1860'],[.92,'#ffffff13'],[1,'#0004']]);
-    if(hoodie)seam('M151 52Q215 59 299 100','#0003',2);
-    else {
-      seam('M136 42Q193 47 257 29','#06132355',3);
-      seam('M134 44Q193 49 259 31','#fff2');
-      seam('M146 29Q201 35 253 18','#fff2',1.5);
-      seam('M251 29Q263 45 263 96','#0002',2);
-    }
+    seam('M151 52Q215 59 299 100','#0003',2);
     seam('M197 220Q187 338 190 402','#0002',2);
     seam('M199 220Q189 338 192 402','#fff1');
     ctx.restore();
     ctx.save();
-    if(hoodie){
-      ctx.translate(200,215);ctx.scale(4.72,4.72);ctx.translate(-50,-41);
-      const arm=new Path2D('M38.5 16 Q40 9 50 9 Q60 9 61.5 16 L57.8 73.43 L57.6 78 Q50 78 42.4 78 L42.2 73.43Z');
-      ctx.clip(arm);
-      ctx.drawImage(art,...boxes[side]);
-      letter(ctx,t,name,digits,tile);
-      shade(39,61,[[0,'#0007'],[.20,'#0001'],[.45,'#fff1'],[.76,'#0000'],[1,'#0007']]);
-      ctx.fillStyle='#0003';ctx.fillRect(41,73.43,18,.4);
-      for(let i=42;i<58;i+=.45)ctx.fillRect(i,73.43,.1,4.57);
-    }else{
-      const ratio=art.naturalHeight/art.naturalWidth;
-      // A short sleeve is viewed from the outside. Show the wide outer panel across
-      // the shoulder, with the far edges foreshortened. The torso faces the
-      // other way for the right sleeve but artwork never flips.
-      const density=ctx.canvas.width/400;
-      const radius=115;
-      const half=Math.round(radius*density);
-      const strip=canvas(Math.round(2.25*half),Math.round(320*density));
-      const d=strip.getContext('2d',{willReadFrequently:true});
-      d.scale(strip.width/70,strip.height/(100*ratio));d.translate(-15,0);
-      d.drawImage(art,0,0,100,100*ratio);
-      if(name||digits)letter(d,{...t,y:t.y*ratio},name,digits,tile);
-      const path=new Path2D('M-106 0Q-104 -33 -105 -66Q-101 -114 -99 -160C-96 -224 -62 -263 -12 -265C52 -270 89 -241 96 -176Q102 -124 103 -100L108 0Q9 15 -106 0Z');
-      ctx.save();ctx.translate(200,317);ctx.scale(radius/108,1);
-      ctx.shadowColor='#09132380';ctx.shadowBlur=9*density;ctx.shadowOffsetY=9*density;
-      ctx.fillStyle='#111';ctx.fill(path);ctx.restore();
-      ctx.translate(200,317);ctx.scale(radius/108,1);ctx.clip(path);
-      ctx.save();ctx.setTransform(1,0,0,1,0,0);
-      const u=i=>strip.width*(.5+.5*Math.asin(.82*i/half)/Math.asin(.82));
-      // Narrow strips at the curved edges, broad ones in the middle.
-      // Keep the projected boundaries on whole pixels to avoid fine gaps.
-      for(let i=-half,j;i<half;i=j){
-        j=Math.min(half,i+Math.max(1,Math.round(density*(4-3*Math.abs(i)/half))));
-        const a=u(i),b=u(j);
-        const y=326-8*((i+j)/(2*half))**2;
-        ctx.drawImage(strip,a,0,b-a,strip.height,ctx.canvas.width/2+i,y*density-.9*strip.height,j-i,strip.height);
-      }
-      ctx.restore();
-      strip.width=strip.height=1;
-      ctx.translate(-200,-317);
-      shade(92,308,[[0,'#0009'],[.10,'#090a1628'],[.26,'#fff1'],[.52,'#ffffff08'],[.84,'#090a1618'],[1,'#0008']]);
-      const cap=ctx.createLinearGradient(0,50,0,174);
-      cap.addColorStop(0,'#090a1644');cap.addColorStop(.38,'#ffffff23');cap.addColorStop(1,'#fff0');
-      ctx.fillStyle=cap;ctx.fillRect(90,50,220,126);
-      seam('M90 299Q200 314 310 299','#0004',1.6);
-      seam('M90 301Q200 316 310 301','#fff5');
-      seam('M90 305Q200 320 310 305','#0003');
-    }
+    ctx.translate(200,215);ctx.scale(4.72,4.72);ctx.translate(-50,-41);
+    const arm=new Path2D('M38.5 16 Q40 9 50 9 Q60 9 61.5 16 L57.8 73.43 L57.6 78 Q50 78 42.4 78 L42.2 73.43Z');
+    ctx.clip(arm);
+    ctx.drawImage(art,...boxes[side]);
+    letter(ctx,t,name,digits,tile);
+    shade(39,61,[[0,'#0007'],[.20,'#0001'],[.45,'#fff1'],[.76,'#0000'],[1,'#0007']]);
+    ctx.fillStyle='#0003';ctx.fillRect(41,73.43,18,.4);
+    for(let i=42;i<58;i+=.45)ctx.fillRect(i,73.43,.1,4.57);
     ctx.restore();ctx.restore();
   }
   function previewControls(box,inputs,signal){
     const items=Array.from(box.querySelectorAll('ss-aop-preview'));
     if(!items.length)return ()=>{};
     const gallery=productGallery(box,signal);
-    const sides=()=>box.closest('.shopify-section, dialog, main')?.querySelector('ss-tee-sides');
     const row=document.createElement('div');
     row.className='ss-hoodie-tabs';row.role='group';row.setAttribute('aria-label','Personalization preview');
     const sample=control('Sample text',()=>refresh(true));
@@ -832,7 +660,7 @@
     let last,focused=false;
     function redraw(){
       items.forEach(p=>p.readFields?.());
-      gallery?.();sides()?.refresh?.();
+      gallery?.();
       items.forEach(p=>p.redraw?.());
     }
     function refresh(show){
@@ -850,10 +678,6 @@
       });
     },{signal});
     function select(p){
-      if(teeModels.includes(box.dataset.panelModel)){
-        if(['left','right'].includes(p.dataset.panel)&&sides()?.choose){sides().choose(p.dataset.panel);return;}
-        sides()?.choose?.('');
-      }
       const media=p?.productImage?.()?.closest('media-gallery');
       const slide=p?.productImage?.()?.closest('slideshow-slide');
       if(!media||!slide)return;
@@ -863,7 +687,7 @@
     box.addEventListener('ss-preview-ready',()=>{
       redraw();
       // The personalized back becomes active on input or explicit gallery navigation.
-      if(!focused&&items.length===1&&box.dataset.panelModel!=='AOP261'){
+      if(!focused&&items.length===1&&!teeModels.includes(box.dataset.panelModel)){
         focused=true;
         customElements.whenDefined('media-gallery').then(()=>requestAnimationFrame(()=>{
           if(!signal.aborted&&!last)select(items[0]);
@@ -1120,7 +944,7 @@
           const ctx=c.getContext('2d',{willReadFrequently:sleeve&&!photo&&!hoodie});
           ctx.setTransform(size/400,0,0,size/400,0,0);ctx.clearRect(0,0,400,400);
           if(folded){foldedSide(ctx,side,art,layer);return;}
-          if(sleeve&&!photo){sleeveProfile(ctx,art,layer,box.dataset.fabric,section?.querySelector('ss-tee-sides')?.edges);return;}
+          if(hoodie&&sleeve&&!photo){hoodieSleeve(ctx,art,layer,box.dataset.fabric);return;}
           ctx.drawImage(photo,0,0,400,400);
           drawLayers(ctx,pose[0],galleryLayers(box,pose[0]));
         };
@@ -1153,8 +977,7 @@
         const redraw=()=>{
           if(!ready)return;
           const {name,digits,words,t:style}=this.photoLayer;
-          const edges=section?.querySelector('ss-tee-sides')?.edges;
-          const frame=sleeve&&JSON.stringify([detail,name,digits,style.sleeveSpan,style.sleevePairNumber,!!edges]);
+          const frame=sleeve&&JSON.stringify([detail,name,digits,style.sleeveSpan,style.sleevePairNumber]);
           for(const c of dialog.open?[mini,big]:[mini]) {
             if(frame&&painted.get(c)===frame)continue;
             if((photo||folded||sleeve)&&!detail)whole(c,this.photoLayer);
@@ -1201,11 +1024,10 @@
               camo?image(camo):null,
               url?image(url).catch(()=>null):null,font(jerseyArcFace(t)),loadDesign(t)]);
             if(!photo)art=await crop;
-            if(supplierSleeve&&!photo)detail=true; // Use the print crop if a listing lacks a photo.
+            if(teeSleeve&&!photo)detail=true; // Use the print crop if a listing lacks a photo.
             if(photo)dialog.append(galleryLink);
             if(!photo&&!art)throw Error('Image unavailable');
-            if(teeSleeve&&!supplierSleeve)button.before(switchView);
-            else if(photo||folded||sleeve&&!supplierSleeve)crop.then(part=>{
+            if(photo||folded||(hoodie&&sleeve))crop.then(part=>{
               if(part&&this.isConnected&&ready){
                 art=part;
                 if(sleeve)button.before(switchView);
@@ -1255,7 +1077,7 @@
         button:disabled{opacity:.72}#big3 button{width:auto}
         #mini{position:relative;aspect-ratio:1.24;background:radial-gradient(ellipse,#fff,#ebebe7);border-radius:14px;overflow:hidden;margin-bottom:8px}
         #mini canvas{pointer-events:none}#note{display:block;font:13px/1.4 system-ui;margin-top:6px}
-      </style><div id="mini" hidden></div><button type="button" id="spin" aria-haspopup="dialog">&#x26f6; View ${item} in 3D</button><span id="note" role="status"></span>`;
+      </style><div id="mini" hidden></div><button type="button" id="spin" aria-haspopup="dialog">&#x26f6; ${tee?'See your shirt in 3D':'View hoodie in 3D'}</button><span id="note" role="status"></span>`;
       const mini=shadow.getElementById('mini'),btn=shadow.getElementById('spin'),note=shadow.getElementById('note');
       const form=this.closest('form')||this.parentElement,items=()=>Array.from(form.querySelectorAll(selector+' ss-aop-preview'));
       let api,frame,angle=0;
@@ -1289,7 +1111,7 @@
       signal.addEventListener('abort',()=>{cancelAnimationFrame(frame);check.remove();api?.dispose()});
       const names=tee?['front','back','left','right']:['front','back','left','right','pocket','hood'];
       const panels={},pending=new Map();
-      const moduleURL=location.origin+root+'hoodie388.js?v=spin-2';
+      const moduleURL=location.origin+root+'hoodie388.js?v=drape-3';
       const viewerCode=()=>import(moduleURL);
       const panel=n=>{
         if(!pending.has(n))pending.set(n,image(this.dataset.source+'spin-'+n+'.jpg?v=40').then(img=>{
@@ -1306,7 +1128,7 @@
         viewerCode().then(m=>m.warmMesh?.(tee)).catch(()=>{});
       };
       const net=navigator.connection;
-      if(!net?.saveData&&!/2g/.test(net?.effectiveType||'')){
+      if(!tee&&!net?.saveData&&!/2g/.test(net?.effectiveType||'')){
         const intent=()=>{warm();if(!api&&!signal.aborted)Promise.all(names.map(panel)).catch(()=>{})};
         for(const el of [btn,check])for(const event of ['pointerenter','focus','pointerdown'])el.addEventListener(event,intent,{signal,once:true});
         form.addEventListener('input',intent,{signal,once:true});
@@ -1346,7 +1168,7 @@
               }
             }});
           if(signal.aborted){viewer.dispose();return}
-          api=viewer;mini.hidden=false;btn.textContent='Expand 3D view';
+          api=viewer;mini.hidden=tee;btn.textContent=tee?'See your shirt in 3D':'Expand 3D view';
           api.open(angle);
           note.textContent=form.querySelector(selector+'[data-examples]')?'Sample text. Enter your own details below.':'Estimated placement. Check spelling before adding to cart.';
         }catch(error){
@@ -1360,5 +1182,4 @@
   }
   customElements.define('ss-hoodie-spin',HoodieSpin);
   customElements.define('ss-aop-preview',PanelPreview);
-  customElements.define('ss-tee-sides',TeeSides);
 })();

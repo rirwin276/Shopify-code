@@ -179,7 +179,6 @@
               {%- assign ss_tee_thread = ss_stitch_option.value | default: aop_design.stitchColor | default: 'white' -%}
               <ss-hoodie-spin data-model="{{ ss_panel_model | escape }}" data-thread="{{ ss_tee_thread | escape }}" data-source="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_tee_map | sha256 }}/"></ss-hoodie-spin>
             {%- endif -%}
-            <ss-tee-sides hidden data-model="{{ ss_panel_model | escape }}" data-fabric="{{ aop_design.base | escape }}" data-source="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_tee_map | sha256 }}/"></ss-tee-sides>
           {%- endif -%}
         {%- endif -%}
         {%- if ss_panel_store and product.tags contains 'model--AOP388' and aop_design != blank -%}
