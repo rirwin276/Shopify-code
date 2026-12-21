@@ -269,3 +269,145 @@
   .ap-workspace-v3 .ap-settings-choice{padding:11px}
   .ap-workspace-v3 .ap-logo-draft-head{flex-wrap:wrap}
 }
+/* Admin Powers. These rules activate only after the organizer has mounted. */
+.ap-organized.ap-workspace{--ink:#132c41;--line:#dce2e3;--muted:#546573;--admin-gap:14px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.ap-organized.ap-workspace .ap-hero{background:linear-gradient(112deg,#10283d,#1c3e54)!important;border:none!important;border-radius:18px!important;padding:20px 23px!important;grid-template-columns:62px minmax(0,1fr) minmax(0,410px)!important;gap:16px!important;margin-bottom:18px!important}
+.ap-organized.ap-workspace .ap-hero .ap-hero-logo{height:62px!important;width:62px!important;border-radius:14px!important}
+.ap-organized.ap-workspace .ap-hero .ap-hero-info h1{color:#fff!important;overflow-wrap:anywhere;font:650 clamp(24px,2.4vw,32px)/1.15 Georgia,serif!important}
+.ap-organized .ao-kicker,.ap-organized .ao-caption,.ap-organized .ao-group{display:block;letter-spacing:.13em;font-size:11px;font-weight:750;line-height:1.4;text-transform:uppercase}
+.ap-organized .ao-kicker{font-size:11px;font-weight:750;color:#efd294;flex-basis:100%}
+.ap-organized.ap-workspace .ap-hero .ap-hero-meta .ap-hero-pill--status{display:inline-flex!important;color:#edf4f4!important;background:#ffffff12!important;padding:4px 8px!important;border-radius:30px!important}
+.ap-organized .ap-hero .ap-hero-pill--status[data-state=active]::before{background:#6fddb0}
+.ap-organized.ap-workspace .ap-hero .ap-hero-actions .ap-btn--glass{background:#ffffff0a!important;border-color:#ffffff52!important;color:white!important}
+.ap-organized.ap-workspace .ap-hero #apBtnShareStore{color:#132c41!important;background:#efd398!important;border:1px solid #efd398!important}
+.ap-organized.ap-workspace .ap-hero .ap-hero-actions #apFrZone{grid-column:1/-1!important}
+.ap-organized.ap-workspace .ap-hero #apFrLaunchBtn{background:transparent!important;color:#e9eff2!important;border:0!important;min-height:36px!important}
+.ap-organized.ap-workspace .ap-main-tabs-wrap{padding:10px!important;border-radius:15px!important;border-color:var(--line)!important}
+.ap-organized.ap-workspace .ao-caption{font-size:11px;font-weight:750;color:var(--muted);margin:9px 10px 13px}
+.ap-organized.ap-workspace .ap-main-tabs .ap-main-tab-btn.active{background:var(--ink)!important;color:white!important;border-color:var(--ink)!important}
+.ap-organized.ap-workspace .ap-main-tab-btn.active svg{color:#efd398}
+.ap-organized.ap-workspace .ap-main-panel{border-color:var(--line)!important;background:white!important;border-radius:16px!important;padding:22px!important;min-width:0}
+.ap-organized.ap-workspace .ao-heading,.ap-organized.ap-workspace .ap-settings-heading,.ap-organized.ap-workspace .ap-panel-head h2{color:var(--ink)!important;font:700 28px/1.2 Georgia,serif!important;letter-spacing:-.025em!important;margin:0 0 18px}
+.ap-organized .ap-panel-head--products .ap-btn{background:var(--ink)!important;border-radius:10px!important}
+.ap-organized .ap-product-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px 8px;margin-bottom:14px}
+.ap-organized .ap-product-toolbar .ap-product-filters{grid-area:1/1/2/-1;display:flex;align-items:stretch;width:100%;gap:18px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0}
+.ap-organized .ap-product-filters button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:none!important;box-shadow:none!important;border-radius:0;border-bottom:3px solid transparent;padding:5px 4px;color:var(--muted);font-size:14px}
+.ap-organized .ap-product-filters button[aria-pressed=true]{color:var(--ink);border-color:#bd9146}
+.ap-organized .ap-product-filters span{border-radius:6px;font-size:12px;background:#f1f4f5;padding:3px 6px;font-variant-numeric:tabular-nums}
+.ap-organized .ap-product-filters button[aria-pressed=true] span{background:#fbefd4;color:#745019}
+.ap-organized .ap-product-toolbar .ap-product-search{max-width:none;min-width:0;position:relative;margin:0}
+.ap-organized .ap-product-search>svg{position:absolute;left:12px;top:13px;color:#5b6d76;pointer-events:none}
+.ap-organized .ap-product-toolbar #apProductSearch,.ap-organized #aoOptions select,.ap-organized #aoFilter,.ap-organized .ao-views{border:1px solid #cfd8dc;background:white;color:var(--ink);border-radius:10px;height:44px;min-width:0;box-sizing:border-box}
+.ap-organized .ap-product-toolbar #apProductSearch{padding:0 8px 0 38px;font-size:16px}
+.ap-organized .ao-views,.ap-organized #aoFilter,.ap-organized .ao-views button{display:flex;align-items:center;justify-content:center}
+.ap-organized .ao-views{padding:2px}
+.ap-organized #aoFilter,.ap-organized .ao-views button,.ap-organized .ao-actions button,.ap-organized .ao-summary button{cursor:pointer;font-size:14px;font-weight:650}
+.ap-organized #aoFilter{gap:7px;padding:0 14px}
+.ap-organized #aoFilter[aria-expanded=true],.ap-organized .ao-views button[aria-pressed=true]{background:#e6edf0;color:#10283d}
+.ap-organized .ao-views button{width:42px;height:38px;border:0;border-radius:7px;background:white;color:var(--muted)}
+.ap-organized #aoOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;background:#f4f7f7;border-radius:12px;margin-bottom:12px}
+.ap-organized #aoOptions label{font-size:13px;font-weight:650;min-width:0}
+.ap-organized #aoOptions select{display:block;margin-top:5px;width:100%;font:inherit;font-weight:450;padding:0 8px}
+.ap-organized #aoOptions p{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.ap-organized .ao-summary{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.ap-organized .ao-summary .ap-product-results{font-size:14px;margin:0;min-height:0}
+.ap-organized .ao-summary button{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:#21566e;padding:8px 2px}
+.ap-organized #apProductsAllContainer .ap-product-row{border:1px solid var(--line)!important;border-radius:14px!important;min-width:0}
+.ap-organized #apProductsAllContainer .ap-product-badges{display:flex;gap:4px;flex-wrap:wrap;align-items:center;background:white;padding:10px 10px 0;min-height:0}
+.ap-organized #apProductsAllContainer .ap-product-badges::after{content:none}
+.ap-organized #apProductsAllContainer .ap-product-badges>*{position:static!important;font-weight:650!important;line-height:1.25!important;font-size:11px!important}
+.ap-organized .ap-product-preview-trigger{background:white}
+.ap-organized #apProductsAllContainer .ap-product-thumb{background:white!important;border-radius:0!important;display:block!important;max-height:236px!important;object-fit:contain!important}
+.ap-organized #apProductsAllContainer .ap-product-title{display:block;white-space:normal!important;line-height:1.35!important;min-height:0;padding:6px 12px 0!important}
+.ap-organized #apProductsAllContainer .ap-product-row__actions{margin:0!important;padding:4px 9px 9px!important}
+.ap-organized #apProductsAllContainer .ap-product-row:not(:has(.ao-actions)) .ap-product-row__actions{margin-top:auto!important}
+.ap-organized #apProductsAllContainer .ao-actions{display:flex;margin-top:auto;align-items:center;gap:2px;padding:6px 8px 0}
+.ap-organized #apProductsAllContainer .ao-actions button{background:transparent!important;min-height:42px!important;min-width:0!important;flex:1!important;border:none!important;color:#425969!important;padding:4px 0!important;border-radius:8px!important;font:650 13px/1.2 system-ui!important;cursor:pointer}
+.ap-organized #apProductsAllContainer .ao-actions button.is-pinned{color:#805419!important;background:#fff4db!important}
+.ap-organized #apProductsAllContainer .ao-actions button:hover{background:#eef3f5!important}
+.ap-organized #apProductsAllContainer .ap-product-actions{grid-template-columns:1fr}
+.ap-organized #apProductsAllContainer .ap-product-actions[hidden]{display:none!important}
+.ap-organized #apProductsAllContainer .ap-more-actions{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important}
+.ap-organized #apProductsAllContainer .ap-product-preview-trigger:focus-visible{outline-offset:-4px}
+.ap-organized #apPanelProducts[data-layout=list] #apProductsAllContainer{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+.ap-organized [data-layout=list] #apProductsAllContainer .ap-product-row:not([hidden]):has(.ao-actions){display:grid!important;grid-template-columns:94px minmax(0,1fr) 150px 190px;grid-template-areas:"image badges quick edit" "image title quick edit";align-items:center!important;padding:10px!important;gap:5px 12px!important}
+.ap-organized [data-layout=list] #apProductsAllContainer .ap-product-badges{grid-area:badges;align-self:end;padding:0}
+.ap-organized [data-layout=list] #apProductsAllContainer .ap-product-title{grid-area:title;align-self:start;padding:0!important}
+.ap-organized [data-layout=list] #apProductsAllContainer .ap-product-preview-trigger{grid-area:image}
+.ap-organized [data-layout=list] #apProductsAllContainer .ao-actions{grid-area:quick;margin:0;padding:0}
+.ap-organized [data-layout=list] #apProductsAllContainer .ap-product-row__actions{grid-area:edit;padding:0!important}
+.ap-organized .ao-group{color:#536675;font:750 12px/1.45 system-ui;margin:24px 0 0;padding:12px 0 9px;border-top:1px solid var(--line)}
+.ap-organized .ap-identity-row{border:0;padding:13px 0}
+.ap-organized .ao-links button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;background:white;border:none;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:650;text-align:left;cursor:pointer;padding:10px 0}
+.ap-organized .ao-links span{font-weight:450;color:var(--muted);text-align:right;font-size:14px}
+.ap-organized .ap-v3-advanced{padding:16px;margin-top:24px;font-size:15px}
+.ap-organized .ssq-settings .ao-group{margin:0;border:0;padding-top:0}
+@media(min-width:851px){
+ .ap-organized.ap-workspace .ap-main-card{grid-template-columns:204px minmax(0,1fr)!important;gap:20px!important}
+ .ap-organized.ap-workspace #apTabBtnAppearance,.ap-organized.ap-workspace #apTabBtnSettings{margin-bottom:8px!important}
+ .ap-organized.ap-workspace #apTabBtnMembers,.ap-organized.ap-workspace #apTabBtnSettings{border-top:1px solid var(--line)!important}
+}
+@media(max-width:1080px){
+ .ap-organized [data-layout=list] #apProductsAllContainer .ap-product-row:not([hidden]):has(.ao-actions){grid-template-columns:90px minmax(0,1fr) 170px;grid-template-areas:"image badges quick" "image title edit"}
+}
+@media(max-width:850px){
+ .ap-organized.ap-workspace .ap-hero{grid-template-columns:48px minmax(0,1fr)!important;padding:14px!important;gap:10px!important;margin-bottom:10px!important}
+ .ap-organized.ap-workspace .ap-hero .ap-hero-logo{width:48px!important;height:48px!important}
+ .ap-organized.ap-workspace .ap-hero .ap-hero-actions{grid-column:1/-1;grid-row:2}
+ .ap-organized.ap-workspace .ap-main-panel{padding:14px!important}
+ .ap-organized.ap-workspace .ap-main-tabs-wrap{padding:4px!important}
+ .ap-organized.ap-workspace .ao-caption{display:none}
+ .ap-organized.ap-workspace .ap-main-tabs .ap-main-tab-btn{margin:0!important;min-height:44px!important;gap:4px!important}
+}
+@media(max-width:610px){
+ .ap-organized.ap-workspace{--admin-gap:8px}
+ .ap-organized.ap-workspace .ap-main-panel{padding:10px!important}
+ .ap-organized.ap-workspace .ap-panel-head h2{font-size:23px!important}
+ .ap-organized .ap-product-toolbar{gap:10px 6px}
+ .ap-organized .ap-product-filters button{font-size:13px;gap:4px;padding:4px 0}
+ .ap-organized .ap-product-toolbar .ap-product-filters{gap:4px}
+ .ap-organized .ap-product-filters span{font-size:11px;padding:3px 4px}
+ .ap-organized #aoFilter{padding:0 9px;gap:4px;font-size:13px}
+ .ap-organized #aoOptions{grid-template-columns:1fr;gap:9px}
+ .ap-organized #aoOptions select{font-size:16px}
+ .ap-organized .ao-views button{width:36px}
+ .ap-organized #apProductsAllContainer .ap-product-title{padding:4px 8px 0!important;font-size:13px!important}
+ .ap-organized #apProductsAllContainer .ap-product-row__actions{padding:4px 6px 6px!important}
+ .ap-organized #apProductsAllContainer .ao-actions{padding:6px 4px 0}
+ .ap-organized [data-layout=list] #apProductsAllContainer .ap-product-row:not([hidden]):has(.ao-actions){grid-template-columns:32% minmax(0,1fr);grid-template-areas:"image badges" "image title" "quick edit";gap:6px 10px!important;padding:8px!important}
+ .ap-organized [data-layout=list] #apProductsAllContainer .ao-actions{padding:0}
+}
+@media(max-width:395px){
+ .ap-organized #aoFilter svg{display:none}
+ .ap-organized .ap-product-toolbar #apProductSearch{padding:0 4px 0 10px;font-size:16px}
+ .ap-organized .ap-product-search>svg{display:none}
+ .ap-organized [data-layout=list] #apProductsAllContainer .ap-product-row:not([hidden]):has(.ao-actions){grid-template-areas:"image badges" "image title" "quick quick" "edit edit"}
+}
+.ap-organized #apProductsAllContainer .ap-product-row .ap-has-more{grid-template-columns:minmax(0,1fr) 44px!important}
+.ap-organized #apProductsAllContainer .ao-preview{min-height:44px;cursor:pointer;background:#edf2f4;border:0;border-radius:8px;color:var(--ink);font-size:13px;font-weight:650}
+.ap-organized #apProductsAllContainer .ap-product-row:has(.is-pinned){border-color:#cba765!important}
+.ap-organized .ao-notice{position:fixed!important;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;z-index:25;pointer-events:none;padding:12px 18px!important;border-radius:14px;background:var(--ink)!important;color:white!important;box-shadow:0 4px 20px #10283d30;font-size:14px!important}
+.ap-organized #aoOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ap-organized.ap-workspace .ap-hero .ap-hero-logo span{font-size:24px!important;line-height:1!important}
+@media(min-width:1150px){.ap-organized #aoOptions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){.ap-organized #aoOptions{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:355px){
+ .ap-organized .ap-product-filters button{flex-direction:column;gap:2px}
+ .ap-organized #aoFilter{font-size:12px;padding:0 5px}
+ .ap-organized.ap-workspace .ap-panel-head--products h2{font-size:19px!important}
+ .ap-organized .ap-product-toolbar #apProductSearch{padding-left:6px}
+}
+.ap-organized .ao-summary{gap:12px}
+.ap-organized .ao-summary button{flex-shrink:0;min-height:44px}
+.ap-organized #apPanelAddProducts .ap-catalog-tools #apCatalogFilters{flex-basis:100%}
+.ap-organized #apPanelAddProducts .ao-art-tools{flex:1 1 220px;min-width:0}
+.ap-organized .ao-art-tools summary{padding:14px;font-weight:650;color:var(--ink);cursor:pointer;border-radius:9px;background:#f0f4f5;font-size:14px}
+.ap-organized #apPanelAddProducts .ao-art-tools a{margin-top:8px}
+.ap-organized #apPanelMembers .ss-launch-kit{margin-top:24px}
+.ap-organized #apPanelMembers>.ap-label{display:block;margin-top:24px;font-size:17px!important;color:var(--ink)!important}
+.ap-organized .ap-product-filters button:focus-visible,.ap-organized .ao-views button:focus-visible{outline-offset:-2px}
+.ap-organized #apProductsAllContainer .ap-product-row .ap-product-actions:not([hidden]){display:grid!important}
+.ap-organized #apProductsAllContainer .ap-product-actions button{width:100%!important}
+@media(min-width:396px) and (max-width:610px){
+ .ap-organized [data-layout=list] #apProductsAllContainer .ap-product-row:not([hidden]):has(.ao-actions){grid-template-columns:40% minmax(0,1fr)}
+}
