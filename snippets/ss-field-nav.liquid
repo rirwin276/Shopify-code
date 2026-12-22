@@ -1,0 +1,14 @@
+<nav class="dug-nav" aria-label="Team shop">
+  {% if team == 'harbor-hawks-baseball-1690' %}{% assign root = '/pages/harbor-hawks-baseball-demo?view=field-preview' %}{% assign label = 'Harbor Hawks' %}
+  {% else %}{% assign root = '/pages/surge-softball-demo?view=field-preview' %}{% assign label = 'Surge Softball' %}{% endif %}
+  {% if template.name == 'product' %}<a href="{{ root }}#gear">← {{ label }}</a>{% else %}<a href="/pages/baseball-softball-spirit-wear?view=field-preview">← Team stores</a>{% endif %}
+  <a class="dug-brand" href="/">Stella &amp; Sage</a>
+  <button type="button" data-bag-open>Demo bag (<span data-count>0</span>)</button>
+</nav>
+<dialog class="dug-bag" data-bag="{{ team | escape }}" aria-label="Demo bag">
+ <div><button type="button" aria-label="Close bag" data-bag-close>×</button>
+ <h2>Your demo bag</h2><p>Try an order here. No payment or order will go through.</p>
+ <div data-bag-lines></div><strong data-bag-total></strong>
+ <a class="dug-cta" href="{{ root }}#gear" data-continue>Keep browsing</a>
+ <a class="dug-start" href="/pages/request-storefront-form?view=start-team-store">Start a free team store →</a></div>
+</dialog>

@@ -1,0 +1,233 @@
+{
+  "sections": {
+    "main": {
+      "type": "product-information",
+      "blocks": {
+        "media-gallery": {
+          "type": "_product-media-gallery",
+          "static": true,
+          "settings": {
+            "media_presentation": "carousel",
+            "media_columns": "one",
+            "image_gap": 0,
+            "large_first_image": true,
+            "icons_style": "chevron",
+            "slideshow_controls_style": "thumbnails",
+            "slideshow_mobile_controls_style": "thumbnails",
+            "thumbnail_position": "bottom",
+            "thumbnail_width": 60,
+            "aspect_ratio": "1",
+            "constrain_to_viewport": true,
+            "media_fit": "contain",
+            "media_radius": 16,
+            "extend_media": false,
+            "zoom": true,
+            "video_loop": false,
+            "hide_variants": false,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "product-details": {
+          "type": "_product-details",
+          "static": true,
+          "settings": {
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "details_position": "flex-start",
+            "gap": 0,
+            "sticky_details_desktop": false,
+            "inherit_color_scheme": true,
+            "color_scheme": "scheme-2",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product_title_iwVFet": {
+              "type": "ss-product-heading",
+              "settings": {}
+            },
+            "custom_liquid_fRk8bW": {
+              "type": "custom-liquid",
+              "name": "t:names.custom_liquid",
+              "disabled": true,
+              "settings": {
+                "custom_liquid": "{%- liquid\n  assign pos = product.metafields.custom.logo_position\n  assign store_handle = ''\n\n  # -------------------------------------------------------\n  # 1. URL SCRAPING (Finds ?sh=xxxxx)\n  # -------------------------------------------------------\n  assign _cfh = content_for_header\n  assign _pageurl = _cfh | split: '\"pageurl\":\"' | last | split: '\"' | first\n  assign _pageurl = _pageurl | replace: '\\u0026', '&'\n\n  if _pageurl contains 'sh='\n    assign store_handle = _pageurl | split: 'sh=' | last | split: '&' | first\n  endif\n\n  # -------------------------------------------------------\n  # 2. PIXELCUT ONLY (No Old Logo Allowed)\n  # -------------------------------------------------------\n  assign logo_url = ''\n  if store_handle != blank\n    assign shop_entry = shop.metaobjects.custom_shop[store_handle]\n    if shop_entry != blank\n      # Pull ONLY the clean URL.\n      assign logo_url = shop_entry.logo_clean_url.value | default: shop_entry.logo_clean_url\n    endif\n  endif\n\n  # -------------------------------------------------------\n  # 3. ZONE LOGIC\n  # -------------------------------------------------------\n  assign zone_style = \"top: 20%; left: 20%; width: 60%; height: 60%;\"\n  for tag in product.tags\n    if tag contains 'zone:'\n      assign zone_parts = tag | remove: 'zone:' | split: '-'\n      if zone_parts.size == 4\n        capture zone_style\n          echo \"top:\" | append: zone_parts[0] | append: \"%; \"\n          echo \"left:\" | append: zone_parts[1] | append: \"%; \"\n          echo \"width:\" | append: zone_parts[2] | append: \"%; \"\n          echo \"height:\" | append: zone_parts[3] | append: \"%;\"\n        endcapture\n        break\n      endif\n    endif\n  endfor\n-%}\n\n{%- if logo_url != blank -%}\n<style>\n  .ss-master-box {\n    position: relative !important;\n    display: flex !important;\n    justify-content: center !important;\n    align-items: flex-start !important;\n    width: 100% !important;\n    padding: 0 0 20px 0 !important;\n    background: transparent !important; /* Force Clear */\n  }\n\n  .ss-inner-wrap {\n    position: relative !important;\n    width: 85% !important;\n    max-width: 550px !important;\n    display: block !important;\n    background: transparent !important; /* Force Clear */\n  }\n\n  .ss-shirt-static {\n    position: relative !important;\n    display: block !important;\n    width: 100% !important;\n    height: auto !important;\n    z-index: 1;\n  }\n\n  .ss-zone-box {\n    position: absolute !important;\n    {{ zone_style }}\n    z-index: 10;\n    pointer-events: none;\n    overflow: hidden !important;\n    background: transparent !important; /* Force Clear */\n    border: none !important;\n    box-shadow: none !important;\n  }\n\n  .ss-logo-img {\n    position: absolute !important;\n    width: auto !important;\n    max-width: 100% !important;\n    height: auto !important;\n    {{ pos | replace: '|', ';' }} !important;\n    \n    /* THE CSS NUKE: Forces the image to have NO background color */\n    background: transparent !important; \n    background-color: transparent !important;\n    box-shadow: none !important;\n    border: none !important;\n  }\n</style>\n\n<script>\n  (function() {\n    // Timestamp forces browser to fetch the new image, not the cached one\n    const rawUrl = {{ logo_url | json }};\n    const LOGO_URL = rawUrl.includes('?') ? `${rawUrl}&v=${Date.now()}` : `${rawUrl}?v=${Date.now()}`;\n\n    function initMasterSync() {\n      const wrappers = document.querySelectorAll('.product__media, .product-media, .product-single__media');\n\n      wrappers.forEach(wrapper => {\n        const img = wrapper.querySelector('img');\n        if (!img || wrapper.querySelector('.ss-master-box')) return;\n\n        const altText = img.getAttribute('alt') || '';\n        if (!altText.toLowerCase().includes('front')) return;\n\n        const src = img.getAttribute('src') || img.getAttribute('data-src');\n        if(!src) return;\n\n        const masterBox = document.createElement('div');\n        masterBox.className = 'ss-master-box';\n        masterBox.innerHTML = `\n          <div class=\"ss-inner-wrap\">\n            <img src=\"${src}\" class=\"ss-shirt-static\" alt=\"${altText}\">\n            <div class=\"ss-zone-box\">\n              <img src=\"${LOGO_URL}\" class=\"ss-logo-img\" alt=\"\" crossorigin=\"anonymous\">\n            </div>\n          </div>\n        `;\n\n        Array.from(wrapper.children).forEach(c => c.style.display = 'none');\n        wrapper.appendChild(masterBox);\n      });\n    }\n\n    // The product image can arrive after this script does, and the theme\n    // swaps it again on a variant change, so one pass is not enough. This\n    // used to re-scan the whole page ten times a second for as long as the\n    // tab stayed open — on a phone that is a background drain for no gain.\n    // Watching for the DOM change instead costs nothing while idle.\n    function watchForMedia() {\n      if (typeof MutationObserver === 'undefined') return;\n      const target = document.querySelector('main') || document.body;\n      if (!target) return;\n      let queued = false;\n      new MutationObserver(() => {\n        if (queued) return;   // collapse a burst of mutations into one pass\n        queued = true;\n        requestAnimationFrame(() => { queued = false; initMasterSync(); });\n      }).observe(target, { childList: true, subtree: true });\n    }\n\n    function start() { initMasterSync(); watchForMedia(); }\n\n    if (document.readyState === 'loading') {\n      document.addEventListener('DOMContentLoaded', start);\n    } else {\n      start();\n    }\n  })();\n</script>\n{%- endif -%}"
+              },
+              "blocks": {}
+            },
+            "variant_picker_aBteJ8": {
+              "type": "variant-picker",
+              "name": "t:names.product_variant_picker",
+              "settings": {
+                "variant_style": "buttons",
+                "show_swatches": false,
+                "alignment": "left",
+                "padding-block-start": 18,
+                "padding-block-end": 14,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "group_icgrde": {
+              "type": "group",
+              "name": "Header",
+              "settings": {
+                "content_direction": "column",
+                "vertical_on_mobile": true,
+                "horizontal_alignment": "flex-start",
+                "vertical_alignment": "center",
+                "align_baseline": false,
+                "horizontal_alignment_flex_direction_column": "flex-start",
+                "vertical_alignment_flex_direction_column": "center",
+                "gap": 12,
+                "width": "fill",
+                "custom_width": 100,
+                "width_mobile": "fill",
+                "custom_width_mobile": 100,
+                "height": "fit",
+                "custom_height": 100,
+                "inherit_color_scheme": true,
+                "color_scheme": "",
+                "background_media": "none",
+                "video_position": "cover",
+                "background_image_position": "cover",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "toggle_overlay": false,
+                "overlay_color": "#00000026",
+                "overlay_style": "solid",
+                "gradient_direction": "to top",
+                "link": "",
+                "open_in_new_tab": false,
+                "placeholder": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {
+                "price_tVjtKg": {
+                  "type": "price",
+                  "settings": {
+                    "show_sale_price_first": true,
+                    "show_installments": false,
+                    "show_tax_info": false,
+                    "type_preset": "h4",
+                    "width": "100%",
+                    "alignment": "left",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "color": "var(--color-foreground)",
+                    "padding-block-start": 4,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "price_tVjtKg"
+              ]
+            },
+            "divider_VJhene": {
+              "type": "_divider",
+              "name": "t:names.divider",
+              "settings": {
+                "thickness": 1,
+                "corner_radius": "square",
+                "width_percent": 100,
+                "padding-block-start": 0,
+                "padding-block-end": 0
+              },
+              "blocks": {}
+            },
+            "buy_buttons_eYQEYi": {
+              "type": "buy-buttons",
+              "settings": {
+                "stacking": false,
+                "show_pickup_availability": false,
+                "gift_card_form": true,
+                "padding-block-start": 12,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {
+                "quantity": {
+                  "type": "quantity",
+                  "static": true,
+                  "settings": {},
+                  "blocks": {}
+                },
+                "add-to-cart": {
+                  "type": "add-to-cart",
+                  "static": true,
+                  "settings": {
+                    "style_class": "button"
+                  },
+                  "blocks": {}
+                },
+                "accelerated-checkout": {
+                  "type": "accelerated-checkout",
+                  "static": true,
+                  "settings": {},
+                  "blocks": {}
+                }
+              },
+              "block_order": []
+            },
+            "text_aEtTtq": {
+              "type": "ss-product-details",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "product_title_iwVFet",
+            "custom_liquid_fRk8bW",
+            "group_icgrde",
+            "variant_picker_aBteJ8",
+            "divider_VJhene",
+            "buy_buttons_eYQEYi",
+            "text_aEtTtq"
+          ]
+        }
+      },
+      "settings": {
+        "content_width": "content-full-width",
+        "desktop_media_position": "left",
+        "equal_columns": false,
+        "limit_details_width": false,
+        "gap": 24,
+        "color_scheme": "scheme-1",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

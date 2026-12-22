@@ -1,0 +1,18 @@
+{%- comment -%}Only plain starter styles in the non-orderable sample use this preview. Pro designs retain their own placement.{%- endcomment -%}
+{%- liquid
+  if item.tags contains 'design--front' and item.metafields.custom.personalization.value == blank and item.metafields.custom.area_personalization.value == blank and item.metafields.custom.aop_design.value == blank
+    if item.tags contains 'model--BC3001'
+      echo 'bc3001,32.6,6.7,34.8,47'
+    elsif item.tags contains 'model--BC3001Y'
+      echo 'bc3001y,31.9,10.2,35.7,47.7'
+    elsif item.tags contains 'model--M2580'
+      echo 'm2580,31.6,26.5,37,50.1'
+    elsif item.tags contains 'model--BC3413'
+      echo 'bc3413,29.7,8.1,41.1,54.6'
+    elsif item.tags contains 'model--CC1467Y'
+      echo 'cc1467y,29.9,18.1,40.2,54.2'
+    elsif item.tags contains 'model--G3719'
+      echo 'g3719,33,12.1,33.6,44.4'
+    endif
+  endif
+-%}

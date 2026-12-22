@@ -48,15 +48,30 @@
   {%- endif -%}
 {%- endunless -%}
 
+{% liquid
+  assign ss_field_demo = false
+  if template.name == 'product' and template.suffix == 'field-shop'
+    assign ss_field_demo = true
+  elsif template.suffix == 'field-preview'
+    assign ss_field_demo = true
+  endif
+%}
 <!doctype html>
 <html class="no-js{% if request.design_mode %} shopify-design-mode{% endif %}" lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
+    {% if ss_field_demo %}
+      {{ 'ss-dugout.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'ss-dugout.js' | asset_url }}" defer></script>
+      {% if template.name == 'product' %}
+        <script>document.addEventListener('submit',function(e){if(e.target.matches('form[action*="/cart/add"],form[data-type="add-to-cart-form"]')){e.preventDefault();e.stopImmediatePropagation()}},true)</script>
+      {% endif %}
+    {% endif %}
     {% if template.suffix == 'outreach' %}{% render 'ss-outreach-session' %}{% endif %}
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">
-    {% unless template.suffix == 'outreach' %}{% render "ss-booth-kiosk-header" %}{% endunless %}
+    {% unless ss_field_demo or template.suffix == 'outreach' %}{% render "ss-booth-kiosk-header" %}{% endunless %}
     {%- liquid
       assign is_private_store_collection = false
       assign is_private_store_product = false
@@ -86,7 +101,7 @@
     {%- if request.page_type == 'page' and page.handle == 'stella-sage-shop' -%}
       <link rel="canonical" href="{{ shop.url }}/">
       <meta name="robots" content="noindex,follow">
-    {%- elsif is_private_store_collection or is_private_store_product or ss_seo_is_utility or request.page_type == 'list-collections' -%}
+    {%- elsif ss_field_demo or is_private_store_collection or is_private_store_product or ss_seo_is_utility or request.page_type == 'list-collections' -%}
       <link rel="canonical" href="{{ canonical_url }}">
       <meta name="robots" content="noindex,follow">
     {%- else -%}
@@ -200,7 +215,7 @@
 
     {{ content_for_header }}
 
-    {%- if customer and template.suffix != 'outreach' -%}
+    {%- if customer and ss_field_demo == false and template.suffix != 'outreach' -%}
       <script>
         (function () {
           var portalUrl = "{{ pages['portal'].url | default: '/pages/portal' }}";
@@ -259,7 +274,7 @@
         endif
       endif
     -%}
-    {%- if ss_account_surface and template.suffix != 'outreach' -%}
+    {%- if ss_account_surface and ss_field_demo == false and template.suffix != 'outreach' -%}
       <style>
         @font-face {
           font-family: "SS Barlow";
@@ -323,7 +338,7 @@
     {%- endif -%}
 
     {% # theme-check-disable ParserBlockingScript %}
-    {% unless template.suffix == 'outreach' %}<script src="{{ 'storefront-context.js' | asset_url }}"></script>{% endunless %}
+    {% unless ss_field_demo or template.suffix == 'outreach' %}<script src="{{ 'storefront-context.js' | asset_url }}"></script>{% endunless %}
     {% # theme-check-enable ParserBlockingScript %}
 
     {%- comment -%}
@@ -370,7 +385,7 @@
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     <div id="header-group">
-      {% unless template.suffix == 'outreach' %}{% if request.page_type == 'index' and customer == nil %}{% render 'ss-guest-home-nav' %}{% else %}{% sections 'header-group' %}{% endif %}{% endunless %}
+      {% unless ss_field_demo or template.suffix == 'outreach' %}{% if request.page_type == 'index' and customer == nil %}{% render 'ss-guest-home-nav' %}{% else %}{% sections 'header-group' %}{% endif %}{% endunless %}
     </div>
 
     <script src="{{ 'critical.js' | asset_url }}" type="module" async blocking="render"></script>
@@ -387,10 +402,10 @@
         {% render 'ss-anonymous-home-return' %}
       {%- endif -%}
       {{ content_for_layout }}
-      {% unless template.suffix == 'outreach' %}{% render 'site-session-tracker' %}{% endunless %}
+      {% unless ss_field_demo or template.suffix == 'outreach' %}{% render 'site-session-tracker' %}{% endunless %}
     </main>
 
-    {% unless template.suffix == 'outreach' %}{% sections 'footer-group' %}{% endunless %}
+    {% unless ss_field_demo or template.suffix == 'outreach' %}{% sections 'footer-group' %}{% endunless %}
 
     {% render 'search-modal' %}
     <script src="{{ 'ss-area-personalize.js' | asset_url }}" defer></script>
@@ -399,6 +414,7 @@
       <script src="{{ 'ss-mobile-personalization-preview.js' | asset_url }}" defer></script>
     {% endif %}
 
+    {% unless ss_field_demo %}
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
@@ -531,6 +547,7 @@
       </script>
     {% endif %}
 
+    {% endunless %}
     {%- comment -%}
       Rendered from the layout, not from a section, and deliberately so.
 
@@ -543,12 +560,12 @@
       Inert unless the URL asks: ?layoutdebug=1
     {%- endcomment -%}
     {% render 'storefront-paint-report' %}
-    {%- unless template.suffix == 'outreach' -%}
+    {%- unless ss_field_demo or template.suffix == 'outreach' -%}
     <script src="{{ 'ss-anonymous-demo-conversion.js' | asset_url }}" defer></script>
     <script>window.__SS_VFW_BOOTH_EVENT_ENABLED__ = {{ settings.ss_vfw_booth_enabled | json }};</script>
     <script src="{{ 'ss-booth-browse-only.js' | asset_url }}" defer></script>
     <script src="{{ 'ss-booth-kiosk-return.js' | asset_url }}" defer></script>
-    {%- if customer and template.suffix != 'outreach' -%}
+    {%- if customer and ss_field_demo == false and template.suffix != 'outreach' -%}
       {%- assign ss_can_message = false -%}
       {%- for tag in customer.tags -%}
         {%- if tag == 'super-admin' or tag contains 'storefront-admin--' or tag contains 'b2b-admin-' -%}{%- assign ss_can_message = true -%}{%- endif -%}

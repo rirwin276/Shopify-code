@@ -433,32 +433,42 @@
           </style>
         {%- endif -%}
         {%- assign ss_pers = product.metafields.custom.personalization.value -%}
-        {%- if ss_pers and ss_pers.enabled -%}
-          {%- assign ss_pers_model = ss_pers.model | default: 'ec8000' -%}
+        {%- assign trial = '' -%}
+        {% if template.suffix == 'field-shop' %}
+          {% capture trial %}{% render 'ss-field-player', item: product %}{% endcapture %}
+          {% assign trial = trial | strip %}
+          {% if trial != blank %}
+            {% assign dimensions = trial | split: ',' %}
+            <p class="dug-note">Try a sample back print on this style.</p>
+          {% endif %}
+          <span id="player"></span>
+        {% endif %}
+        {%- if trial != blank or ss_pers and ss_pers.enabled -%}
+          {%- assign ss_pers_model = ss_pers.model | default: dimensions[0] | default: 'ec8000' -%}
           <div
             class="ss-pers"
             data-ss-pers
             data-initial-color="{{ product.selected_or_first_available_variant.option1 | escape }}"
-            data-font-family="{{ ss_pers.font_family | escape }}"
+            data-font-family="{% if trial != blank %}Big Shoulders{% else %}{{ ss_pers.font_family | escape }}{% endif %}"
             data-font-style="{{ ss_pers.style | default: 'normal' | escape }}"
             data-ink-fit="{{ ss_pers.ink_fit | default: false }}"
             data-ink-stroke-ratio="{{ ss_pers.ink_stroke_ratio | default: 0 }}"
             data-name-stroke-min="{{ ss_pers.name_stroke_min | default: 0 }}"
             data-name-stroke-cap="{{ ss_pers.name_stroke_cap | default: 0 }}"
             data-font-weight="{{ ss_pers.font_weight | default: 700 }}"
-            data-color-hex="{{ ss_pers.color_hex | default: '#141414' | escape }}"
-            data-outline-color-hex="{{ ss_pers.outline_color_hex | escape }}"
-            data-outline-ratio="{{ ss_pers.outline_ratio | default: 0 }}"
+            data-color-hex="{% if trial != blank %}#FFFFFF{% else %}{{ ss_pers.color_hex | default: '#141414' | escape }}{% endif %}"
+            data-outline-color-hex="{% if trial != blank %}#081D3D{% else %}{{ ss_pers.outline_color_hex | escape }}{% endif %}"
+            data-outline-ratio="{% if trial != blank %}0.055{% else %}{{ ss_pers.outline_ratio | default: 0 }}{% endif %}"
             data-color-pattern="{{ ss_pers.color_pattern | escape }}"
             data-color-tile="{{ ss_pers.color_tile | escape }}"
             data-camo-repeats="{{ ss_pers.camo_repeats | default: 4.5 | escape }}"
             data-max-name="{{ ss_pers.max_name_len | default: 14 }}"
             data-max-number="{{ ss_pers.max_number_len | default: 3 }}"
             data-mockups-url="https://printfulautomation-production.up.railway.app/editor/pro-shirt/{{ ss_pers_model }}/mockups-public"
-            data-bbox-left="{{ ss_pers.bbox_pct.left | default: 31.6 }}"
-            data-bbox-top="{{ ss_pers.bbox_pct.top | default: 45.4 }}"
-            data-bbox-width="{{ ss_pers.bbox_pct.width | default: 37.0 }}"
-            data-bbox-height="{{ ss_pers.bbox_pct.height | default: 37.0 }}"
+            data-bbox-left="{{ ss_pers.bbox_pct.left | default: dimensions[1] | default: 31.6 }}"
+            data-bbox-top="{{ ss_pers.bbox_pct.top | default: dimensions[2] | default: 45.4 }}"
+            data-bbox-width="{{ ss_pers.bbox_pct.width | default: dimensions[3] | default: 37.0 }}"
+            data-bbox-height="{{ ss_pers.bbox_pct.height | default: dimensions[4] | default: 37.0 }}"
             data-name-zone-pct="{{ ss_pers.name_zone_pct | default: 0.28 }}"
             data-name2-zone-pct="{{ ss_pers.name2_zone_pct | default: 0.21 }}"
             data-line-gap-pct="{{ ss_pers.line_gap_pct | default: 0.02 }}"
@@ -516,7 +526,7 @@
               </div>
             </div>
             {% unless ss_pers.name_only %}
-            <p class="ss-pers-note">Up to three digits, or two joined by / or &ndash; if a shirt is shared (2/9). Leave the name or the number blank if you don't want it — the preview is exactly what gets printed.</p>
+            <p class="ss-pers-note">Up to three digits, or two joined by / or &ndash; if a shirt is shared (2/9). Leave the name or the number blank if you don't want it — {% if template.suffix == 'field-shop' %}this preview is for practice only.{% else %}the preview is exactly what gets printed.{% endif %}</p>
             {% endunless %}
           </div>
           {%- comment -%}
@@ -656,6 +666,13 @@
             </span>
           {%- endunless -%}
 
+          {% if template.suffix == 'field-shop' %}
+            <button type="button" class="dug-cta" data-sample-add {% unless product.available %}disabled{% endunless %}>Add to demo bag</button>
+            <span role="status" data-sample-info></span>
+            <script type="application/json" data-dug-variants>[
+            {% for choice in product.variants %}{"id":"{{ choice.id }}","name":{{ choice.title | json | replace: '<', '\u003c' }},"price":{{ choice.price }},"ok":{{ choice.available }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+            </script>
+          {% else %}
           {% content_for 'block',
             type: 'add-to-cart',
             id: 'add-to-cart',
@@ -669,6 +686,7 @@
             can_add_to_cart: can_add_to_cart,
             form_obj: form
           %}
+          {% endif %}
         </div>
       {%- endform -%}
     </product-form-component>

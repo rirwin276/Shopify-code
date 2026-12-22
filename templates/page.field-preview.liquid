@@ -1,0 +1,10 @@
+{% if customer and customer.tags contains 'storefront-admin--harbor-hawks-baseball-1690' and customer.tags contains 'storefront-admin--surge-softball-1690' %}
+  {% case page.handle %}
+    {% when 'baseball-softball-spirit-wear' %}{% section 'ss-trial-gallery' %}
+    {% when 'team-stores-parents-order-individually' %}{% section 'ss-trial-parents' %}
+    {% when 'harbor-hawks-baseball-demo', 'surge-softball-demo' %}{% render 'ss-team-catalog' %}
+    {% else %}<a href="/">Return home</a>
+  {% endcase %}
+{% else %}
+ <p class="dug-note">This preview is private. <a href="/customer_authentication/login?return_to={{ request.path | append: '?view=field-preview' | url_encode }}">Sign in to preview</a> or <a href="{{ request.path | escape }}">see the public page</a>.</p>
+{% endif %}

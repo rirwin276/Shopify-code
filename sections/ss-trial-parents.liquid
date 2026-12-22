@@ -1,0 +1,71 @@
+{{ 'ss-dugout.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss-dugout.js' | asset_url }}" defer></script>
+<link rel="stylesheet" href="{{ 'ss-field.css' | asset_url }}">
+<script src="{{ 'ss-field.js' | asset_url }}" defer></script>
+<ss-field class="sf" data-page="parents">
+<div class="sf-wrap sf-hero">
+ <div><p class="sf-tag">How parents order</p>
+ <h1>{{ section.settings.headline | escape }}</h1>
+ <p class="sf-intro">{{ section.settings.intro | escape }}</p>
+ <div class="sf-actions"><a class="sf-btn" href="/pages/request-storefront-form?view=start-team-store">Start a free store <span aria-hidden="true">→</span></a><a class="sf-link" href="#shops">Shop the demos</a></div></div>
+ <div data-inning class="dug-photo-frame baseball">
+ {% if section.settings.photo != blank %}{{ section.settings.photo | image_url: width: 1400 | image_tag: class: 'sf-photo', widths: '480,750,1100,1400', sizes: '(max-width: 760px) 100vw, 46vw', loading: 'eager' }}{% else %}<img class="sf-photo" src="{{ 'ss-field-parents.webp' | asset_url }}" alt="Two baseball fans wearing Harbor Hawks spirit wear in the bleachers" width="810" height="540" fetchpriority="high">{% endif %}
+ {% render 'ss-field-motion', sport: 'baseball' %}</div>
+</div>
+<div class="sf-band"><div class="sf-wrap"><span>Free store setup</span><span>No order minimums</span><span>Free U.S. shipping</span></div></div>
+<div class="sf-wrap">
+
+<div class="sf-body sp-start"><h2>How families get their gear</h2>
+<ol class="sf-steps">
+<li><b>01 &nbsp; / &nbsp; You</b><h3>Share your private link</h3><p>We build the store from your team name, logo and colors. Review the gear, then send the private link to your families.</p></li>
+<li><b>02 &nbsp; / &nbsp; Parents</b><h3>Sign in with Shop</h3><p>Parents open the link, sign in with their Shop account and join the store. They can also use a one-time email code.</p></li>
+<li><b>03 &nbsp; / &nbsp; Each family</b><h3>Choose, personalize and pay</h3><p>Families pick sizes and colors, add a name and number on eligible gear, and pay for their own order. We ship directly to them.</p></li>
+</ol></div>
+<div class="sp-chart" id="compare">
+<p class="sf-tag">Compare your options</p>
+<h2>What comes off your to-do list?</h2>
+<p class="sp-intro">A new player joins in June. With Stella &amp; Sage, you send the same link you shared in March.</p>
+<table aria-label="Team store and group order comparison">
+<thead><tr><th scope="col">Task</th><th scope="col">Group order with a deadline</th><th scope="col">Stella &amp; Sage</th></tr></thead>
+<tbody>
+<tr><th scope="row">Getting started</th><td>Choose products and finish the designs before opening the order.</td><td>Upload your logo. We automatically build your store and starter gear, usually in about 15 minutes.</td></tr>
+<tr><th scope="row">Design changes</th><td>Set the artwork and colors for that order.</td><td>Keep the starter designs or edit each shirt in Pro Builder. Add logos, choose colors and browse new premade designs.</td></tr>
+<tr><th scope="row">Names &amp; numbers</th><td>For a bulk order, you may need to collect a roster.</td><td>Turn on personalization for eligible items. Each family enters its own details.</td></tr>
+<tr><th scope="row">Payments</th><td>Families can pay individually on many order forms.</td><td>Families pay directly. You never have to collect money.</td></tr>
+<tr><th scope="row">Delivery</th><td>Production may wait until the order window closes.</td><td>Each order goes ahead on its own, with free U.S. shipping to each home.</td></tr>
+<tr><th scope="row">Late arrivals</th><td>A missed deadline can mean waiting for another order.</td><td>Keep your store open year-round. One shirt is enough to order.</td></tr>
+</tbody></table>
+<p class="sf-note">This compares a deadline-based group order with a Stella &amp; Sage store. Other providers may also offer year-round stores and individual shipping.</p>
+</div>
+<div class="sp-explore" id="shops"><h2>See what parents can do</h2><p class="sp-intro">Go straight to the gear. Pick a size, try a name and number, and fill a demo bag. No sign-in or payment needed.</p><div class="sd-links" aria-label="Team store demos"><a href="/pages/harbor-hawks-baseball-demo?view=field-preview"><img width="52" height="52" src="{{ 'ss-field-hawks.webp' | asset_url }}" alt=""><span><small>Shop the demo</small>Harbor Hawks Baseball</span><b aria-hidden="true">→</b></a><a href="/pages/surge-softball-demo?view=field-preview"><img width="52" height="52" src="{{ 'ss-field-surge.webp' | asset_url }}" alt=""><span><small>Shop the demo</small>Surge Softball</span><b aria-hidden="true">→</b></a></div></div>
+<div class="sf-body sf-qa"><h2>Questions from families</h2><div>
+<details><summary>How do I find the store again?</summary><p>Use the same private link or sign in with the account you used to join and open your <a href="/pages/portal">dashboard</a>.</p></details>
+<details><summary>Can I buy just one shirt?</summary><p>Yes. There’s no minimum order, and your order doesn’t have to wait for other families to buy.</p></details>
+<details><summary>What if we join midseason?</summary><p>Ask the organizer for the store link. As long as the store is open, you can place an order, even if the rest of the team already has gear.</p></details>
+<details><summary>Where do I enter a player’s number?</summary><p>Look for personalization on the item you choose. If it’s available, enter the name or number and check the spelling and digits before placing your order.</p></details>
+<details><summary>Will the coach hand out orders?</summary><p>We ship to the address you enter at checkout. For help with an existing order, visit <a href="/pages/support">order support</a>.</p></details>
+</div></div>{% render 'ss-field-design', mark: 'ss-field-hawks.webp', brand: 'Harbor Hawks' %}</div><div class="sf-finish"><div><h2>Spend game day in the stands.</h2><p>Your store handles orders all season, even when a family needs just one more shirt.</p></div><div class="sf-actions"><a class="sf-btn" href="/pages/request-storefront-form?view=start-team-store">Start a free store <span aria-hidden="true">→</span></a><a class="sf-link" href="/pages/baseball-softball-spirit-wear?view=field-preview">Browse the designs</a></div></div></div></ss-field>
+{% schema %}
+{
+  "name": "Parent ordering",
+  "settings": [
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Heading",
+      "default": "One private link for the whole team."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Once your store is ready, send families the private link. Parents sign in with Shop, choose their gear and pay online. We ship to each home, so you can skip the spreadsheet and the handout line."
+    },
+    {
+      "type": "image_picker",
+      "id": "photo",
+      "label": "Feature photo"
+    }
+  ]
+}
+{% endschema %}

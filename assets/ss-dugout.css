@@ -1,0 +1,128 @@
+.dug-nav,.dug-bag,.dug-note,.dug-cta{font:500 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#102341;letter-spacing:0}
+.dug-nav,.dug .dug-row,.dug .dug-filters,.dug .dug-bottom,.dug .dug-caption,.dug-line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dug-nav{grid-column:1/-1;width:min(1160px,100% - 40px);margin:auto;padding:13px 0;min-height:63px}
+.dug-nav :is(a,button),.dug-bag button,.dug .dug-bottom a{cursor:pointer;text-decoration:none;color:inherit;font:inherit;font-weight:700;font-size:15px;background:none;border:0;padding:6px 0}
+.dug-nav a.dug-brand{font:italic bold 24px Georgia,serif;letter-spacing:-1px}
+.dug-nav button{padding:8px 14px;border:1px solid #ccd3da;border-radius:30px}
+.dug-note{grid-column:1/-1;margin:0 auto;padding:10px 20px;background:#edf3f8;color:#1b3655;text-align:center;font-size:14px;width:100%}
+.dug-bag{border:none;border-radius:20px;width:min(455px,94vw);max-height:85dvh;background:#fff;margin:auto;padding:0;box-shadow:0 18px 100px #0004}
+.dug-bag::backdrop{background:#06142aaa}
+.dug-bag>div{padding:28px}
+.dug-bag h2{font-weight:700;line-height:1.1;font-family:inherit;font-size:26px;margin:0}
+.dug-bag p,.dug-bag small{margin:8px 0 15px;font-size:15px;line-height:1.5;color:#526179;display:block}
+.dug-bag [data-bag-close]{float:right;font-size:30px;line-height:1;width:40px}
+.dug-line{border-top:1px solid #d8dfe2;padding:14px 0;overflow-wrap:anywhere}
+.dug-line button{font-size:14px;text-decoration:underline;margin-right:12px;min-width:24px}
+.dug-line small{margin:2px 0}
+.dug-line b{white-space:nowrap}
+.dug-bag [data-bag-total]{display:block;border-top:1px solid #d8dfe2;padding:16px 0}
+.dug-bag .dug-cta,.product-form-buttons .dug-cta,.dug-bag .dug-start{display:block;width:100%;padding:14px;border-radius:32px;text-decoration:none;border:none;cursor:pointer;text-align:center;font-weight:700;background:#11253f;color:white}
+.dug-bag .dug-start{margin-top:8px;background:#ead4a6;color:#11253f}
+#player{display:block;scroll-margin-top:75px}
+.sf .dug-photo-frame{position:relative;min-width:0;height:100%;overflow:hidden;border-radius:18px;isolation:isolate}
+.sf .dug-photo-frame .sf-photo{height:100%}
+.dug.baseball,.dug-photo-frame.baseball,.dug-play.baseball{--team:#ffbc22;--tint:#143c78;--ball:#fffdfa}
+.dug.softball,.dug-photo-frame.softball,.dug-play.softball{--team:#27f0ef;--tint:#006279;--ball:#f3ff16}
+.sf .dug-head{position:relative;background:radial-gradient(ellipse at 20% 10%,var(--tint),#081936 66%);color:#fff;overflow:hidden;border-bottom:5px solid var(--team);isolation:isolate}
+.dug-head:before{content:"";position:absolute;inset:-50% 40% -70% -20%;background:repeating-linear-gradient(122deg,transparent 0 55px,#fff1 56px 57px,transparent 58px 74px);opacity:.44;z-index:-1}
+.dug-head .dug-photo{position:absolute;inset:0 0 0 auto;width:50%;height:100%;object-fit:cover;object-position:center 51%;mask-image:linear-gradient(90deg,transparent,#000 66%);opacity:.9;z-index:-1}
+.sf .dug-head .sf-wrap{display:flex;align-items:center;min-height:300px;gap:clamp(24px,4vw,60px);padding:32px 0}
+.sf .dug-badge{position:relative;width:clamp(190px,22vw,290px);flex:none;text-align:center}
+.dug-mark{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 12px #0005);transform-origin:50% 60%}
+.sf .dug-replay{font-size:12px;color:#fff;letter-spacing:.05em;padding:10px 16px 6px}
+.dug .dug-word{max-width:51%;text-shadow:0 2px 12px #071c36}
+.dug .dug-word h1{font-weight:900;font-size:clamp(48px,5.5vw,84px);line-height:.97}
+.dug .dug-word h1 span{display:block;color:var(--team);font-style:italic}
+.dug .dug-word .sf-tag{color:#fff;font-size:12px}
+.dug .dug-word .sf-tag:before{background:var(--team)}
+.dug .dug-word h1+p{margin-top:18px;max-width:36ch;font-size:18px;line-height:1.45}
+.dug-play{pointer-events:none;position:absolute;inset:auto 0 0;height:40%;color:var(--team);opacity:0;z-index:2;--diam:clamp(48px,6vw,84px)}
+.dug-badge .dug-play{width:235%;height:68%;inset:15% auto auto -135%}
+.dug-flight{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px #fff8)}
+.dug-flight path{stroke-dasharray:1;stroke-dashoffset:1}
+.dug-ball{position:absolute;top:0;left:0;width:var(--diam);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 24%,#fff8,transparent 37%,#04183226 65%,#08163270 95%),var(--ball);box-shadow:inset 2px 0 6px #fff9,2px 8px 15px #06142a45}
+.dug-ball svg{display:block;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+ .dug-live .dug-play{animation:dug-in 1.12s both}
+ .dug-live .dug-flight path{animation:dug-streak 1.05s ease-out both}
+ .dug-live .dug-ball{animation:dug-toss 1.04s linear both}
+ .dug-live .dug-ball svg{animation:dug-roll 1.04s linear both}
+ .dug-live .dug-mark{animation:dug-hit 1.42s cubic-bezier(.22,.76,.3,1) both}
+ .softball.dug-live .dug-mark{animation-name:dug-surge}
+ .dug-live.dug-photo-frame img{animation:dug-focus 2s ease-out both}
+ .sf .dug-tile img{transition:transform .38s ease}
+ .sf .dug-tile:is(:hover,:focus-visible) img{transform:scale(1.05)}
+ .sf .sd-links a{transition:transform .25s ease}
+ .sf .sd-links a:hover{transform:translateY(-4px)}
+}
+@keyframes dug-in{0%,100%{opacity:0}10%,72%{opacity:1}}
+@keyframes dug-streak{0%{stroke-dashoffset:1}85%,100%{stroke-dashoffset:0}}
+@keyframes dug-toss{
+ 0%{transform:translate(-50%,-50%) scale(.28);left:-2%;top:91%}
+ 20%{left:13%;top:46%}40%{left:29%;top:20%}
+ 55%{left:41%;top:14%;transform:translate(-50%,-50%) scale(.85)}
+ 70%{left:54%;top:17%}85%{left:67%;top:32%}
+ 100%{left:80%;top:59%;transform:translate(-50%,-50%) scale(1.32)}
+}
+@keyframes dug-roll{to{transform:rotate(630deg)}}
+@keyframes dug-focus{from{transform:scale(1.055)}to{transform:none}}
+@keyframes dug-hit{0%{opacity:0;transform:translate(25%,-25%) rotate(-14deg) scale(.6)}45%{opacity:1;transform:translate(4%,-4%) rotate(-4deg) scale(.94)}68%{transform:translate(-3%,2%) rotate(3deg) scale(1.09)}100%{transform:none}}
+@keyframes dug-surge{0%{opacity:0;transform:translateY(26%) rotate(10deg) scale(.6)}50%{opacity:1;transform:translateY(-2%) rotate(-5deg) scale(.96)}69%{transform:translateY(-5%) scale(1.09)}100%{transform:none}}
+.sf .dug-stock{padding-block:44px 64px;scroll-margin-top:20px}
+.dug .dug-row p{margin-top:9px;color:var(--muted)}
+.dug .dug-filters{position:relative;margin:25px 0 20px;gap:10px;flex-wrap:wrap}
+.dug-filters>div{display:flex;gap:7px;flex-wrap:wrap}
+.sf .dug-filters :is(button,select){font:650 14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);padding:10px 15px;border-radius:24px;background:#fff;border:1px solid #d9dbde;min-height:42px;cursor:pointer}
+.sf .dug-filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dug-count{position:absolute;clip-path:inset(100%);width:1px;height:1px}
+.dug-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px}
+.sf a.dug-tile{text-decoration:none;display:block;overflow-wrap:anywhere}
+.dug-shot{position:relative;border-radius:16px;background:#fff;aspect-ratio:1;overflow:hidden;border:1px solid #14223812}
+.dug-shot img{width:100%;height:100%;object-fit:contain;display:block}
+.dug-shot span{position:absolute;bottom:9px;left:9px;border-radius:16px;font-size:12px;font-weight:750;line-height:1.25;background:var(--team);color:#071932;padding:6px 10px;max-width:94%}
+.dug .dug-caption{margin:14px 1px 3px;line-height:1.3;align-items:start;gap:6px;font-size:17px}
+.dug-caption b{white-space:nowrap;font-size:15px}
+.dug-tile small{color:#4b6079;font-size:14px;font-weight:500}
+.sf .dug-make a.sf-btn{background:#f4d69d;color:#13203a;margin-top:10px}
+.dug .dug-bottom{padding:0 0 38px;flex-wrap:wrap}
+.dug .dug-pending{padding:32px 0}
+@media(max-width:960px){
+ .dug-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dug-head .dug-photo{opacity:.45}
+ .dug .dug-row{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:700px){
+ .dug-nav a.dug-brand{display:none}
+ .dug-nav :is(a,button){font-size:14px}
+ .dug-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+ .dug .dug-caption{display:block;margin-top:10px;font-size:15px}
+ .dug-caption b{display:block;font-size:14px;margin-top:3px}
+ .dug-tile small{font-size:12px}
+ .dug-shot span{font-size:11px;padding:4px 7px;bottom:6px;left:6px}
+ .dug-head .dug-photo{width:100%;opacity:.25;mask-image:linear-gradient(90deg,transparent,#000)}
+ .sf .dug-head .sf-wrap{gap:12px;min-height:0;padding:27px 0}
+ .sf .dug-badge{width:37%}
+ .dug .dug-word{max-width:62%;flex:1}
+ .dug .dug-word .sf-tag{font-size:10px;letter-spacing:.08em;margin-bottom:10px}
+ .dug .dug-word .sf-tag:before{display:none}
+ .dug .dug-word h1{font-size:clamp(30px,8.6vw,52px)}
+ .dug .dug-word h1+p{font-size:14px;line-height:1.35;margin-top:12px}
+ .sf .dug-stock{padding:26px 0 40px}
+ .dug .dug-filters{margin-top:18px}
+ .sf .dug-filters :is(button,select){font-size:13px;min-height:40px;padding:8px 11px}
+ .sf .dug-photo-frame{height:auto}
+ .dug-nav button{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){.sf .dug-replay,.dug-play{display:none}}
+@media(max-width:700px){
+ .dug-filters>div{display:grid;width:100%;grid-template-columns:1fr 1.4fr 1fr;gap:6px}
+ .sf .dug-filters button{padding:7px 3px;line-height:1.25}
+ .dug .dug-filters{display:grid;grid-template-columns:1fr auto;margin:16px 0}
+ .dug .dug-filters>div{grid-column:1/-1}
+ .dug .dug-filters select{grid-column:2;grid-row:2}
+ .dug .dug-count{position:static;clip-path:none;width:auto;height:auto;grid-row:2;grid-column:1;font-weight:650;font-size:14px;color:#4b6079}
+}
+.dug .dug-mark{max-width:100%}
+.dug-line span{padding-right:10px}
+.dug-bag button{min-height:40px}
+.dug-bag .dug-line button{min-width:32px}
