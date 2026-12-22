@@ -5,6 +5,10 @@
     assign product = collections.all.products.first
   endif
 
+  assign ss_sample_only = false
+  if product.tags contains 'harbor-hawks-baseball-1690' or product.tags contains 'store:harbor-hawks-baseball-1690' or product.tags contains 'surge-softball-1690' or product.tags contains 'store:surge-softball-1690'
+    assign ss_sample_only = true
+  endif
   assign variant = closest.product.selected_or_first_available_variant
   assign inventory_quantity = variant.inventory_quantity
   assign inventory_policy = variant.inventory_policy
@@ -57,13 +61,15 @@
   class="buy-buttons-block buy-buttons-block--{{ block.id }}"
   {{ block.shopify_attributes }}
 >
-  {%- if product != blank -%}
+  {%- if ss_sample_only and template.suffix != 'field-shop' -%}
+    <p role="note">Demo only. Checkout is off.</p>
+  {%- elsif product != blank -%}
     {%- assign product_form_id = 'BuyButtons-ProductForm-' | append: section.id -%}
     <product-form-component
       data-section-id="{{ section.id }}"
       data-product-id="{{ product.id }}"
       data-product-url="{{ product.url }}"
-      on:submit="/handleSubmit"
+      {% unless ss_sample_only %}on:submit="/handleSubmit"{% endunless %}
       data-quantity-default="{% if product.selected_or_first_available_variant.quantity_rule.min %}{{ product.selected_or_first_available_variant.quantity_rule.min }}{% else %}1{% endif %}"
       data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
     >
@@ -89,7 +95,7 @@
       {%- form 'product', product, id: product_form_id, data-type: 'add-to-cart-form' -%}
         <input
           type="hidden"
-          name="id"
+          name="id" {% if ss_sample_only %}disabled{% endif %}
           ref="variantId"
           value="{{ product.selected_or_first_available_variant.id }}"
         >
@@ -439,7 +445,7 @@
           {% assign trial = trial | strip %}
           {% if trial != blank %}
             {% assign dimensions = trial | split: ',' %}
-            <p class="dug-note">Try a sample back print on this style.</p>
+
           {% endif %}
           <span id="player"></span>
         {% endif %}
@@ -526,7 +532,7 @@
               </div>
             </div>
             {% unless ss_pers.name_only %}
-            <p class="ss-pers-note">Up to three digits, or two joined by / or &ndash; if a shirt is shared (2/9). Leave the name or the number blank if you don't want it — {% if template.suffix == 'field-shop' %}this preview is for practice only.{% else %}the preview is exactly what gets printed.{% endif %}</p>
+            <p class="ss-pers-note">Up to three digits, or two joined by / or &ndash; if a shirt is shared (2/9). Leave the name or the number blank if you don't want it{% unless template.suffix == 'field-shop' %} — the preview is exactly what gets printed{% endunless %}.</p>
             {% endunless %}
           </div>
           {%- comment -%}
@@ -667,10 +673,10 @@
           {%- endunless -%}
 
           {% if template.suffix == 'field-shop' %}
-            <button type="button" class="dug-cta" data-sample-add {% unless product.available %}disabled{% endunless %}>Add to demo bag</button>
+            <button type="button" class="dug-cta" data-sample-add>Add to demo bag</button>
             <span role="status" data-sample-info></span>
             <script type="application/json" data-dug-variants>[
-            {% for choice in product.variants %}{"id":"{{ choice.id }}","name":{{ choice.title | json | replace: '<', '\u003c' }},"price":{{ choice.price }},"ok":{{ choice.available }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+            {% for choice in product.variants %}{"id":"{{ choice.id }}","name":{{ choice.title | json | replace: '<', '\u003c' }},"price":{{ choice.price }},"ok":true}{% unless forloop.last %},{% endunless %}{% endfor %}]
             </script>
           {% else %}
           {% content_for 'block',

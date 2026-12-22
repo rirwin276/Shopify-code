@@ -51,6 +51,10 @@
     endif
   endunless
 
+  assign ss_sample_only = false
+  if product.tags contains 'harbor-hawks-baseball-1690' or product.tags contains 'store:harbor-hawks-baseball-1690' or product.tags contains 'surge-softball-1690' or product.tags contains 'store:surge-softball-1690'
+    assign ss_sample_only = true
+  endif
   if variant_to_use.available
     assign can_add_to_cart = true
   else
@@ -92,7 +96,7 @@
   endif
 %}
 
-{% unless ss_booth_lock_value == 'true' or ss_needs_product_page %}
+{% unless ss_booth_lock_value == 'true' or ss_needs_product_page or ss_sample_only %}
 <quick-add-component
   class="quick-add color-{{ settings.quick_add_color_scheme }} "
   ref="quickAdd"

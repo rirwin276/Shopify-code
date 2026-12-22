@@ -28,13 +28,12 @@
 <ss-field class="sf dug {{ sport }}">
 <header class="dug-head" data-inning>
  <img class="dug-photo" src="{{ photo | asset_url }}" alt="" width="810" height="540" fetchpriority="high">
+ {% render 'ss-field-motion', sport: sport %}
  <div class="sf-wrap">
   <div class="dug-badge">
-   {% render 'ss-field-motion', sport: sport %}
    <img class="dug-mark" src="{{ mark | asset_url }}" width="400" height="400" alt="">
-   <button class="dug-replay" type="button" aria-label="Replay {{ brand }} logo animation">↻ Replay</button>
   </div>
-  <div class="dug-word"><p class="sf-tag">Team store demo</p><h1>{{ brand }} <span>{{ sport | capitalize }}</span></h1>
+  <div class="dug-word"><p class="sf-tag">Team store</p><h1>{{ brand }} <span>{{ sport | capitalize }}</span></h1>
    <p>Pick your gear. Try a name and number. See it on the back before you decide.</p>
   </div>
  </div>
@@ -42,7 +41,13 @@
 <div class="sf-wrap">
  {% if roster != blank and profile.status.value == 'active' %}
  {% paginate roster.products by 48 %}
- {% capture tiles %}
+ {% liquid
+   assign pinned_tiles = ''
+   assign players = ''
+   assign youth = ''
+   assign layers = ''
+   assign other = ''
+ %}
   {% for item in roster.products %}
    {% unless item.tags contains team and item.featured_image != blank %}{% continue %}{% endunless %}
    {% capture badge %}{% render 'pro-listing-includes', product: item %}{% endcapture %}
@@ -65,7 +70,7 @@
    {% elsif cat contains 'youth' %}{% assign priority = 2 %}
    {% elsif cat == 'layers' %}{% assign priority = 3 %}{% endif %}
    {% if item.tags contains pinned %}{% assign priority = 0 %}{% endif %}
-   <a class="dug-tile" data-category="{{ cat }}" href="{{ href | escape }}" data-rank="{{ priority }}" data-price="{{ item.price }}">
+   {% capture tile %}<a class="dug-tile" data-category="{{ cat }}" href="{{ href | escape }}" data-rank="{{ priority }}" data-price="{{ item.price }}">
     <div class="dug-shot">
      {% assign load_mode = 'lazy' %}{% if forloop.index <= 4 or priority < 2 %}{% assign load_mode = 'eager' %}{% endif %}
      {{ item.featured_image | image_url: width: 740 | image_tag: widths: '260,380,540,740', sizes: '(max-width: 700px) 47vw, (max-width: 960px) 31vw, 280px', loading: load_mode, alt: '' }}
@@ -73,11 +78,17 @@
     </div>
     <div class="dug-caption"><strong>{% render 'ss-gear-name', product: item, display_title: name %}</strong><b>{% if item.price_varies %}From {% endif %}{{ item.price | money_without_trailing_zeros }}</b></div>
     <small>{% for opt in item.options_with_values %}{% if opt.name == 'Color' and opt.values.size > 1 %}{{ opt.values.size }} colors · {% endif %}{% endfor %}View gear →</small>
-   </a>
+   </a>{% endcapture %}
+   {% case priority %}
+     {% when 0 %}{% assign pinned_tiles = pinned_tiles | append: tile %}
+     {% when 1 %}{% assign players = players | append: tile %}
+     {% when 2 %}{% assign youth = youth | append: tile %}
+     {% when 3 %}{% assign layers = layers | append: tile %}
+     {% else %}{% assign other = other | append: tile %}
+   {% endcase %}
   {% endfor %}
- {% endcapture %}
  <section id="gear" class="dug-stock">
-  <div class="dug-row"><div><h2>Game day gear</h2><p>Explore the full lineup. Checkout is off for this demo.</p></div>
+  <div class="dug-row"><div><h2>Game day gear</h2></div>
   {% if first_player != blank %}<a class="sf-btn" href="{{ first_player | escape }}#player">Try your name &amp; number →</a>{% endif %}</div>
   <div class="dug-filters">
    <div role="group" aria-label="Filter the lineup">
@@ -90,11 +101,11 @@
    <select data-sort aria-label="Sort gear"><option value="rank">Featured</option><option value="low">Lowest price</option><option value="high">Highest price</option></select>
    <span class="dug-count" role="status"></span>
   </div>
-  <div class="dug-grid">{{ tiles }}</div>
+  <div class="dug-grid">{{ pinned_tiles }}{{ players }}{{ youth }}{{ layers }}{{ other }}</div>
   {% if paginate.pages > 1 %}{{ paginate | default_pagination }}{% endif %}
  </section>
  {% endpaginate %}
- {% else %}<p class="dug-pending">The team is updating its lineup. Try the design preview below.</p>{% endif %}
+ {% else %}<p class="dug-pending">New gear coming soon.</p>{% endif %}
  {% render 'ss-field-design', mark: mark, brand: brand %}
  <div class="dug-bottom"><a href="{{ sibling }}">Explore {{ counterpart }} →</a><a href="/pages/team-stores-parents-order-individually?view=field-preview">How families order →</a></div>
 </div>

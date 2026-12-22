@@ -3,6 +3,7 @@ if(!customElements.get('ss-field'))customElements.define('ss-field',class extend
   if(this.dataset.loaded)return;
   this.dataset.loaded='true';
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const film=this.querySelector("[data-team-film]");
   const fly=logo=>{
    if(motion.matches||!logo.animate)return;
    const hawk=logo.getAttribute('src').includes('hawks')||logo.closest('.hawks')||logo.closest('a')?.textContent.includes('Hawks');
@@ -12,7 +13,7 @@ if(!customElements.get('ss-field'))customElements.define('ss-field',class extend
    logo.getAnimations().forEach(a=>a.cancel());
    logo.animate(frames.map(transform=>({transform})),{duration:720,easing:'cubic-bezier(.24,.65,.32,1)'});
   };
-  const marks=[...this.querySelectorAll('.sd-brand .sd-mark,.sd-links img')];
+  const marks=film?[]:[...this.querySelectorAll('.sd-brand .sd-mark,.sd-links img')];
   if(window.IntersectionObserver&&marks.length){
    const enter=new IntersectionObserver(items=>items.forEach(e=>{
     if(e.isIntersecting){fly(e.target);enter.unobserve(e.target)}
@@ -37,7 +38,7 @@ if(!customElements.get('ss-field'))customElements.define('ss-field',class extend
    const print=studio.querySelector('.sf-print');
    buttons(studio,'mark',(src,title)=>{
     print.src=src;print.alt=title+' tee preview';
-    if(!motion.matches&&print.animate)print.animate([{scale:'.78',opacity:.65},{scale:'1',opacity:1}],{duration:270,easing:'ease-out'});
+    if(!film&&!motion.matches&&print.animate)print.animate([{scale:'.78',opacity:.65},{scale:'1',opacity:1}],{duration:270,easing:'ease-out'});
    });
    buttons(studio,'tone',tone=>studio.dataset.shade=tone);
    buttons(studio,'position',pos=>studio.dataset.pos=pos);

@@ -36,38 +36,6 @@
 .dug .dug-word .sf-tag{color:#fff;font-size:12px}
 .dug .dug-word .sf-tag:before{background:var(--team)}
 .dug .dug-word h1+p{margin-top:18px;max-width:36ch;font-size:18px;line-height:1.45}
-.dug-play{pointer-events:none;position:absolute;inset:auto 0 0;height:40%;color:var(--team);opacity:0;z-index:2;--diam:clamp(48px,6vw,84px)}
-.dug-badge .dug-play{width:235%;height:68%;inset:15% auto auto -135%}
-.dug-flight{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px #fff8)}
-.dug-flight path{stroke-dasharray:1;stroke-dashoffset:1}
-.dug-ball{position:absolute;top:0;left:0;width:var(--diam);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 24%,#fff8,transparent 37%,#04183226 65%,#08163270 95%),var(--ball);box-shadow:inset 2px 0 6px #fff9,2px 8px 15px #06142a45}
-.dug-ball svg{display:block;width:100%;height:100%}
-@media(prefers-reduced-motion:no-preference){
- .dug-live .dug-play{animation:dug-in 1.12s both}
- .dug-live .dug-flight path{animation:dug-streak 1.05s ease-out both}
- .dug-live .dug-ball{animation:dug-toss 1.04s linear both}
- .dug-live .dug-ball svg{animation:dug-roll 1.04s linear both}
- .dug-live .dug-mark{animation:dug-hit 1.42s cubic-bezier(.22,.76,.3,1) both}
- .softball.dug-live .dug-mark{animation-name:dug-surge}
- .dug-live.dug-photo-frame img{animation:dug-focus 2s ease-out both}
- .sf .dug-tile img{transition:transform .38s ease}
- .sf .dug-tile:is(:hover,:focus-visible) img{transform:scale(1.05)}
- .sf .sd-links a{transition:transform .25s ease}
- .sf .sd-links a:hover{transform:translateY(-4px)}
-}
-@keyframes dug-in{0%,100%{opacity:0}10%,72%{opacity:1}}
-@keyframes dug-streak{0%{stroke-dashoffset:1}85%,100%{stroke-dashoffset:0}}
-@keyframes dug-toss{
- 0%{transform:translate(-50%,-50%) scale(.28);left:-2%;top:91%}
- 20%{left:13%;top:46%}40%{left:29%;top:20%}
- 55%{left:41%;top:14%;transform:translate(-50%,-50%) scale(.85)}
- 70%{left:54%;top:17%}85%{left:67%;top:32%}
- 100%{left:80%;top:59%;transform:translate(-50%,-50%) scale(1.32)}
-}
-@keyframes dug-roll{to{transform:rotate(630deg)}}
-@keyframes dug-focus{from{transform:scale(1.055)}to{transform:none}}
-@keyframes dug-hit{0%{opacity:0;transform:translate(25%,-25%) rotate(-14deg) scale(.6)}45%{opacity:1;transform:translate(4%,-4%) rotate(-4deg) scale(.94)}68%{transform:translate(-3%,2%) rotate(3deg) scale(1.09)}100%{transform:none}}
-@keyframes dug-surge{0%{opacity:0;transform:translateY(26%) rotate(10deg) scale(.6)}50%{opacity:1;transform:translateY(-2%) rotate(-5deg) scale(.96)}69%{transform:translateY(-5%) scale(1.09)}100%{transform:none}}
 .sf .dug-stock{padding-block:44px 64px;scroll-margin-top:20px}
 .dug .dug-row p{margin-top:9px;color:var(--muted)}
 .dug .dug-filters{position:relative;margin:25px 0 20px;gap:10px;flex-wrap:wrap}
@@ -113,7 +81,7 @@
  .sf .dug-photo-frame{height:auto}
  .dug-nav button{padding:8px}
 }
-@media(prefers-reduced-motion:reduce){.sf .dug-replay,.dug-play{display:none}}
+
 @media(max-width:700px){
  .dug-filters>div{display:grid;width:100%;grid-template-columns:1fr 1.4fr 1fr;gap:6px}
  .sf .dug-filters button{padding:7px 3px;line-height:1.25}
@@ -126,3 +94,29 @@
 .dug-line span{padding-right:10px}
 .dug-bag button{min-height:40px}
 .dug-bag .dug-line button{min-width:32px}
+/* Keep the replay independent of the grid and all shopping controls. */
+.sf [data-inning] .dug-film{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:0}
+.sf .dug-head .sf-wrap{position:relative;z-index:1;pointer-events:none}
+.sf .dug-head .dug-word{pointer-events:auto}
+.sf [data-inning] .dug-replay{position:absolute;bottom:12px;right:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06162cdb;color:white;line-height:1;font:650 13px/1 system-ui;border:1px solid #ffffff62;padding:0 14px;border-radius:30px;min-height:40px;z-index:2}
+.sf [data-inning] .dug-replay:hover{background:#153658}
+.sf [data-inning] .dug-replay:focus-visible{outline:3px solid white;outline-offset:2px}
+.sf .dug-head.dug-live .dug-mark{visibility:hidden}
+.sf .dug-head .dug-mark{aspect-ratio:1}
+.sf .dug-head .dug-badge{width:clamp(225px,24vw,308px)}
+.sf .dug-head .sf-wrap{padding-block:38px}
+@media(max-width:700px){
+ .sf .dug-head .sf-wrap{flex-direction:column;gap:14px;padding-block:24px;text-align:center}
+ .sf .dug-head .dug-badge{width:min(54vw,224px)}
+ .sf .dug-head .dug-word{max-width:100%}
+ .sf .dug-head .dug-word .sf-tag{display:none}
+ .sf .dug-head .dug-word h1{font-size:clamp(24px,7.25vw,35px)}
+ .sf .dug-head .dug-word h1 span{display:inline}
+ .sf .dug-head .dug-word h1+p{margin:9px auto 0;font-size:15px}
+ .sf .dug-head .dug-replay{top:9px;bottom:auto;right:9px;padding-inline:11px;font-size:12px}
+ .sf .dug-head .dug-photo{mask-image:linear-gradient(#000,transparent)}
+}
+@media(prefers-reduced-motion:reduce){.sf [data-inning] :is(.dug-replay,.dug-film){display:none}.sf .dug-head.dug-live .dug-mark{visibility:visible}}
+
+.sf .dug-live .dug-replay:not(:focus){opacity:0;pointer-events:none}
+.sf .dug-live .dug-replay:focus-visible{opacity:1}

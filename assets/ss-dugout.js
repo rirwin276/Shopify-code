@@ -2,15 +2,6 @@
   'use strict';
   const one = (s, el = document) => el.querySelector(s);
   const all = (s, el = document) => [...el.querySelectorAll(s)];
-  for (const stage of all('[data-inning]')) {
-    const play = () => {
-      stage.classList.remove('dug-live');
-      void stage.offsetWidth;
-      stage.classList.add('dug-live');
-    };
-    play();
-    one('.dug-replay',stage)?.addEventListener('click',play);
-  }
   const grid = one('.dug-grid');
   if (grid) {
     const tiles = all('.dug-tile',grid);
@@ -21,10 +12,10 @@
     const update = () => {
       let seen = 0;
       const score = tile => select.value === 'rank' ? +tile.dataset.rank : +tile.dataset.price*(select.value === 'low'?1:-1);
-      [...tiles].sort((a,b)=>score(a)-score(b)).forEach(tile=>{
+      [...tiles].sort((a,b)=>score(a)-score(b)).forEach((tile,index)=>{
         tile.hidden = !matches(tile,active);
         if (!tile.hidden) seen++;
-        grid.append(tile);
+        if (grid.children[index] !== tile) grid.insertBefore(tile,grid.children[index]);
       });
       filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cat===active)));
       one('.dug-count').textContent = seen+' items';

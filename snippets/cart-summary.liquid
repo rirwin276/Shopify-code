@@ -87,6 +87,18 @@
   </div>
 </div>
 
+{% liquid
+  assign field_item_in_cart = false
+  for line_item in cart.items
+    if line_item.product.tags contains 'harbor-hawks-baseball-1690' or line_item.product.tags contains 'store:harbor-hawks-baseball-1690' or line_item.product.tags contains 'surge-softball-1690' or line_item.product.tags contains 'store:surge-softball-1690'
+      assign field_item_in_cart = true
+      break
+    endif
+  endfor
+%}
+{% if field_item_in_cart %}
+  <p role="alert">Remove demo items to check out.</p>
+{% else %}
 <div class="cart__ctas">
   <button
     type="submit"
@@ -112,6 +124,7 @@
     </div>
   {% endif %}
 </div>
+{% endif %}
 
 {% stylesheet %}
   .cart-actions {

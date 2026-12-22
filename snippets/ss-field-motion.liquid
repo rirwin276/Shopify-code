@@ -1,10 +1,14 @@
-<div class="dug-play {{ sport }}" aria-hidden="true">
-  <svg class="dug-flight" viewBox="0 0 600 170" preserveAspectRatio="none" fill="none">
-    <path d="M-10 155 Q205 -76 482 100" stroke="currentColor" stroke-width="3" pathLength="1"/>
-    <path d="M12 158 Q219 -64 474 103" stroke="white" stroke-width="1" pathLength="1"/>
-  </svg>
-  <span class="dug-ball"><svg viewBox="0 0 100 100" fill="none" stroke="#d91d42" stroke-width="3">
-    <path d="M17 9 Q54 50 17 91 M83 9 Q46 50 83 91" stroke-width="1.2"/>
-    <path d="M18 17l9 -7M23 24l9 -6M27 31l10 -5M29 38l11 -3M30 45l11 -2M30 52h11M30 59l11 2M28 66l11 4M25 73l10 5M21 80l9 6M17 86l8 6M82 17l-9 -7M77 24l-9 -6M73 31l-10 -5M71 38l-11 -3M70 45l-11 -2M70 52H59M70 59l-11 2M72 66l-11 4M75 73l-10 5M79 80l-9 6M83 86l-8 6"/>
-  </svg></span>
-</div>
+{%- liquid
+  assign badge = 'ss-field-hawks.webp'
+  assign team_name = 'Harbor Hawks'
+  if sport == 'softball'
+    assign badge = 'ss-field-surge.webp'
+    assign team_name = 'Surge'
+  endif
+-%}
+<canvas class="dug-film" aria-hidden="true" data-team-film="{{ sport }}" data-art="{{ badge | asset_url }}" hidden></canvas>
+<button class="dug-replay" type="button" aria-label="Replay {{ team_name }} logo animation" hidden>
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
+  Replay
+</button>
+<script src="{{ 'ss-dugout-film.js' | asset_url }}" defer></script>
