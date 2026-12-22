@@ -1,0 +1,94 @@
+<link rel="stylesheet" href="{{ 'ss-field.css' | asset_url }}">
+<script src="{{ 'ss-field.js' | asset_url }}" defer></script>
+<ss-field class="sf" data-page="gallery">
+<div class="sf-wrap sf-hero">
+ <div><p class="sf-tag">Baseball & softball spirit wear</p>
+ <h1>{{ section.settings.headline | escape }}</h1>
+ <p class="sf-intro">{{ section.settings.intro | escape }}</p>
+ <div class="sf-actions"><a class="sf-btn" href="/pages/request-storefront-form?view=start-team-store">Start a free store <span aria-hidden="true">→</span></a><a class="sf-link" href="#designs">Explore demo stores</a></div></div>
+ {% if section.settings.photo != blank %}{{ section.settings.photo | image_url: width: 1400 | image_tag: class: 'sf-photo', widths: '480,750,1100,1400', sizes: '(max-width: 760px) 100vw, 46vw', loading: 'eager' }}{% else %}<img class="sf-photo" src="{{ 'ss-field-bench.webp' | asset_url }}" alt="Surge Softball hoodie beside a glove and softball on the dugout bench" width="810" height="540" fetchpriority="high">{% endif %}
+</div>
+<div class="sf-band"><div class="sf-wrap"><span>Free store setup</span><span>No order minimums</span><span>Free U.S. shipping</span></div></div>
+<div class="sf-wrap">
+<div class="sf-body" id="designs">
+<p class="sf-tag">Try it before you start</p><h2>Step inside a team store</h2>
+<p class="sp-intro">Open a demo, change the tee color and try your player’s name and number. You can explore without signing in.</p>
+<div class="sd-links" aria-label="Team store demos"><a href="/pages/harbor-hawks-baseball-demo"><img width="52" height="52" src="{{ 'ss-field-hawks.webp' | asset_url }}" alt=""><span><small>Explore demo store</small>Harbor Hawks Baseball</span><b aria-hidden="true">→</b></a><a href="/pages/surge-softball-demo"><img width="52" height="52" src="{{ 'ss-field-surge.webp' | asset_url }}" alt=""><span><small>Explore demo store</small>Surge Softball</span><b aria-hidden="true">→</b></a></div>
+<div class="sp-gallery-heading"><h2>Baseball &amp; softball design gallery</h2></div>
+<div class="sf-filters"><div class="sf-options" role="group" aria-label="Filter by sport">
+<button type="button" data-filter="all" aria-pressed="true">All</button>
+<button type="button" data-filter="baseball" aria-pressed="false">Baseball</button>
+<button type="button" data-filter="softball" aria-pressed="false">Softball</button></div>
+<input type="search" placeholder="Search tees, hoodies or teams" aria-label="Search designs"></div>
+<div class="sf-total"><span role="status" data-result>6 designs</span><button data-clear type="button" hidden>Clear filters</button></div>
+<div class="sf-grid">
+<article class="sf-card" data-sport="baseball" data-demo="/pages/harbor-hawks-baseball-demo" data-team="Harbor Hawks" data-gear="baseball harbor hawks shirt t-shirt tshirt tees adult gray grey heather parents fans" data-note="A heather tee keeps the gold lettering easy to spot across the baseball field.">
+ <button type="button" aria-label="Enlarge Harbor Hawks adult tee" aria-haspopup="dialog"><span class="sf-look hawks tee">
+ <span class="sf-shirt"><img class="sf-blank" src="{{ 'ss-field-kit.webp' | asset_url }}" width="1600" height="533" alt=""><img class="sf-print" src="{{ 'ss-field-hawks.webp' | asset_url }}" alt="Harbor Hawks baseball design on a heather gray adult tee" width="400" height="400"></span><span class="sf-zoom" aria-hidden="true">+</span></span></button>
+ <h3>Harbor Hawks adult tee</h3><p>Baseball · Heather gray</p>
+</article>
+<article class="sf-card" data-sport="softball" data-demo="/pages/surge-softball-demo" data-team="Surge" data-gear="softball surge sweatshirt pullover navy blue hoodies" data-note="A navy pullover makes the bright softball pop at chilly evening games.">
+ <button type="button" aria-label="Enlarge Surge pullover hoodie" aria-haspopup="dialog"><span class="sf-look surge hoodie">
+ <span class="sf-shirt"><img class="sf-blank" src="{{ 'ss-field-kit.webp' | asset_url }}" width="1600" height="533" alt=""><img class="sf-print" src="{{ 'ss-field-surge.webp' | asset_url }}" alt="Surge softball design on a navy pullover hoodie" width="400" height="400"></span><span class="sf-zoom" aria-hidden="true">+</span></span></button>
+ <h3>Surge pullover hoodie</h3><p>Softball · Navy</p>
+</article>
+<article class="sf-card" data-sport="baseball" data-demo="/pages/harbor-hawks-baseball-demo" data-team="Harbor Hawks" data-gear="baseball harbor hawks kids tees shirt t-shirt tshirt players youth white" data-note="A white youth tee gives siblings a way to match the baseball crowd.">
+ <button type="button" aria-label="Enlarge Harbor Hawks youth tee" aria-haspopup="dialog"><span class="sf-look hawks youth">
+ <span class="sf-shirt"><img class="sf-blank" src="{{ 'ss-field-kit.webp' | asset_url }}" width="1600" height="533" alt=""><img class="sf-print" src="{{ 'ss-field-hawks.webp' | asset_url }}" alt="Harbor Hawks baseball design on a white youth tee" width="400" height="400"></span><span class="sf-zoom" aria-hidden="true">+</span></span></button>
+ <h3>Harbor Hawks youth tee</h3><p>Baseball · White</p>
+</article>
+<article class="sf-card" data-sport="softball" data-demo="/pages/surge-softball-demo" data-team="Surge" data-gear="softball surge shirt t-shirt tshirt tees adult gray grey heather parents fans" data-note="An adult tee for softball parents spending a weekend at the tournament.">
+ <button type="button" aria-label="Enlarge Surge adult tee" aria-haspopup="dialog"><span class="sf-look surge tee">
+ <span class="sf-shirt"><img class="sf-blank" src="{{ 'ss-field-kit.webp' | asset_url }}" width="1600" height="533" alt=""><img class="sf-print" src="{{ 'ss-field-surge.webp' | asset_url }}" alt="Surge softball design on a heather gray adult tee" width="400" height="400"></span><span class="sf-zoom" aria-hidden="true">+</span></span></button>
+ <h3>Surge adult tee</h3><p>Softball · Heather gray</p>
+</article>
+<article class="sf-card" data-sport="baseball" data-demo="/pages/harbor-hawks-baseball-demo" data-team="Harbor Hawks" data-gear="baseball harbor hawks sweatshirt pullover navy blue hoodies" data-note="A pullover for early batting practice and cool nights in the stands.">
+ <button type="button" aria-label="Enlarge Harbor Hawks pullover hoodie" aria-haspopup="dialog"><span class="sf-look hawks hoodie">
+ <span class="sf-shirt"><img class="sf-blank" src="{{ 'ss-field-kit.webp' | asset_url }}" width="1600" height="533" alt=""><img class="sf-print" src="{{ 'ss-field-hawks.webp' | asset_url }}" alt="Harbor Hawks baseball design on a navy pullover hoodie" width="400" height="400"></span><span class="sf-zoom" aria-hidden="true">+</span></span></button>
+ <h3>Harbor Hawks pullover hoodie</h3><p>Baseball · Navy</p>
+</article>
+<article class="sf-card" data-sport="softball" data-demo="/pages/surge-softball-demo" data-team="Surge" data-gear="softball surge kids tees shirt t-shirt tshirt players youth white" data-note="Try a bright team graphic on a white youth tee for a summer softball camp.">
+ <button type="button" aria-label="Enlarge Surge youth tee" aria-haspopup="dialog"><span class="sf-look surge youth">
+ <span class="sf-shirt"><img class="sf-blank" src="{{ 'ss-field-kit.webp' | asset_url }}" width="1600" height="533" alt=""><img class="sf-print" src="{{ 'ss-field-surge.webp' | asset_url }}" alt="Surge softball design on a white youth tee" width="400" height="400"></span><span class="sf-zoom" aria-hidden="true">+</span></span></button>
+ <h3>Surge youth tee</h3><p>Softball · White</p>
+</article></div>
+<p class="sf-note">These sample designs show placement ideas. You’ll upload your own logo when you start a store. <a href="/pages/resources">Get help preparing a logo</a>.</p>
+<dialog aria-label="Design preview"><div><button type="button" data-close class="sf-close" aria-label="Close preview">×</button><div data-sample></div><h2></h2><p></p><div class="sf-actions"><a class="sf-btn" data-visit href="#designs">Explore demo store</a><a class="sf-link" href="/pages/request-storefront-form?view=start-team-store">Start my store</a></div></div></dialog>
+</div>
+<div class="sp-design">
+<div><p class="sf-tag">Your call</p><h2>Keep the starter gear or design every shirt.</h2><p>Use the collection we build for you, or open Pro Builder to give each piece its own look.</p>
+<ul><li><strong>More logos.</strong> Add a second team mark, a tournament logo or a sponsor design.</li>
+<li><strong>More shirt colors.</strong> Choose which colors to offer for each style. Try a dark tee for coaches and a light one for fans.</li>
+<li><strong>Fresh artwork.</strong> Browse our premade design library. We keep adding styles to follow new trends.</li></ul></div>
+<div class="sp-sampler" data-studio>
+ <div class="sf-look tee"><div class="sf-shirt"><img class="sf-blank" src="{{ 'ss-field-kit.webp' | asset_url }}" width="1600" height="533" alt=""><img class="sf-print" src="{{ 'ss-field-hawks.webp' | asset_url }}" width="400" height="400" alt="Harbor Hawks tee preview"></div></div>
+ <div class="sp-switch" role="group" aria-label="Choose a sample logo"><button type="button" aria-pressed="true" data-mark="{{ 'ss-field-hawks.webp' | asset_url }}">Harbor Hawks</button><button type="button" aria-pressed="false" data-mark="{{ 'ss-field-surge.webp' | asset_url }}">Surge</button></div>
+ <div class="sp-colors" role="group" aria-label="Sample tee color">
+<button type="button" data-tone="gray" aria-pressed="true">Gray</button><button type="button" data-tone="navy" aria-pressed="false">Navy</button><button type="button" data-tone="white" aria-pressed="false">White</button></div>
+ <div class="sp-switch" role="group" aria-label="Logo placement"><button type="button" data-position="center" aria-pressed="true">Center chest</button><button type="button" data-position="left" aria-pressed="false">Left chest</button></div>
+</div></div>
+<div class="sf-finish"><div><h2>Ready to see your logo on the lineup?</h2><p>Start with one logo. Share your store when you’re happy with the gear.</p></div><div class="sf-actions"><a class="sf-btn" href="/pages/request-storefront-form?view=start-team-store">Start a free store <span aria-hidden="true">→</span></a><a class="sf-link" href="/pages/team-stores-parents-order-individually">How parents order</a></div></div></div></ss-field>
+{% schema %}
+{
+  "name": "Team apparel gallery",
+  "settings": [
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Heading",
+      "default": "Your logo. A whole team store."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Upload your logo and choose a shirt color. We automatically build a private store with gear for players, parents and fans. Most stores are ready to review in about 15 minutes."
+    },
+    {
+      "type": "image_picker",
+      "id": "photo",
+      "label": "Feature photo"
+    }
+  ]
+}
+{% endschema %}
