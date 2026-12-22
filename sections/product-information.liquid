@@ -93,8 +93,7 @@
     for source in product.collections
       if source.handle == 'harbor-hawks-baseball-1690' or source.handle == 'surge-softball-1690'
         assign demo_profile = shop.metaobjects.custom_shop[source.handle]
-        assign field_role = 'storefront-admin--' | append: source.handle
-        if customer and customer.tags contains field_role and product.tags contains source.handle and source.template_suffix == 'private-store' and demo_profile.status.value == 'active'
+        if product.tags contains source.handle and source.template_suffix == 'private-store' and demo_profile.status.value == 'active'
           assign has_private_store_access = true
           assign private_store_handle = source.handle
           break
