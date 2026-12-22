@@ -50,9 +50,17 @@
 
 {% liquid
   assign ss_field_demo = false
+  assign ss_field_catalog = false
+  if template.name == 'page'
+    if page.handle == 'harbor-hawks-baseball-demo' and template.suffix == 'ss-field-hawks'
+      assign ss_field_catalog = true
+    elsif page.handle == 'surge-softball-demo' and template.suffix == 'ss-field-surge'
+      assign ss_field_catalog = true
+    endif
+  endif
   if template.name == 'product' and template.suffix == 'field-shop'
     assign ss_field_demo = true
-  elsif template.suffix == 'field-preview'
+  elsif template.suffix == 'field-preview' or ss_field_catalog
     assign ss_field_demo = true
   endif
 %}
@@ -101,7 +109,7 @@
     {%- if request.page_type == 'page' and page.handle == 'stella-sage-shop' -%}
       <link rel="canonical" href="{{ shop.url }}/">
       <meta name="robots" content="noindex,follow">
-    {%- elsif ss_field_demo or is_private_store_collection or is_private_store_product or ss_seo_is_utility or request.page_type == 'list-collections' -%}
+    {%- elsif template.suffix == 'field-preview' or template.suffix == 'field-shop' or is_private_store_collection or is_private_store_product or ss_seo_is_utility or request.page_type == 'list-collections' -%}
       <link rel="canonical" href="{{ canonical_url }}">
       <meta name="robots" content="noindex,follow">
     {%- else -%}

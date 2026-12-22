@@ -6,7 +6,7 @@
       assign sport = 'baseball'
       assign mark = 'ss-field-hawks.webp'
       assign photo = 'ss-field-parents.webp'
-      assign sibling = '/pages/surge-softball-demo?view=field-preview'
+      assign sibling = '/pages/surge-softball-demo'
       assign counterpart = 'Surge Softball'
     when 'surge-softball-demo'
       assign team = 'surge-softball-1690'
@@ -14,7 +14,7 @@
       assign sport = 'softball'
       assign mark = 'ss-field-surge.webp'
       assign photo = 'ss-field-bench.webp'
-      assign sibling = '/pages/harbor-hawks-baseball-demo?view=field-preview'
+      assign sibling = '/pages/harbor-hawks-baseball-demo'
       assign counterpart = 'Harbor Hawks Baseball'
   endcase
   assign roster = collections[team]
@@ -107,7 +107,7 @@
  {% endpaginate %}
  {% else %}<p class="dug-pending">New gear coming soon.</p>{% endif %}
  {% render 'ss-field-design', mark: mark, brand: brand %}
- <div class="dug-bottom"><a href="{{ sibling }}">Explore {{ counterpart }} →</a><a href="/pages/team-stores-parents-order-individually?view=field-preview">How families order →</a></div>
+ <div class="dug-bottom"><a href="{{ sibling }}">Explore {{ counterpart }} →</a><a href="/pages/team-stores-parents-order-individually">How families order →</a></div>
 </div>
 </ss-field>
 {% endif %}

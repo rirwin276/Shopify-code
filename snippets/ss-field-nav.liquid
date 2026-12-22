@@ -1,6 +1,6 @@
 <nav class="dug-nav" aria-label="Team shop">
-  {% if team == 'harbor-hawks-baseball-1690' %}{% assign root = '/pages/harbor-hawks-baseball-demo?view=field-preview' %}{% assign label = 'Harbor Hawks' %}
-  {% else %}{% assign root = '/pages/surge-softball-demo?view=field-preview' %}{% assign label = 'Surge Softball' %}{% endif %}
+  {% if team == 'harbor-hawks-baseball-1690' %}{% assign root = '/pages/harbor-hawks-baseball-demo' %}{% assign label = 'Harbor Hawks' %}
+  {% else %}{% assign root = '/pages/surge-softball-demo' %}{% assign label = 'Surge Softball' %}{% endif %}
   {% if template.name == 'product' %}<a href="{{ root }}#gear">← {{ label }}</a>{% else %}<a href="/">← Home</a>{% endif %}
   <a class="dug-brand" href="/">Stella &amp; Sage</a>
   <button type="button" data-bag-open>Demo bag (<span data-count>0</span>)</button>

@@ -1,3 +1,4 @@
+{{ 'ss-dugout.css' | asset_url | stylesheet_tag }}
 <link rel="stylesheet" href="{{ 'ss-field.css' | asset_url }}">
 <script src="{{ 'ss-field.js' | asset_url }}" defer></script>
 <ss-field class="sf" data-page="gallery">
@@ -5,15 +6,17 @@
  <div><p class="sf-tag">Baseball & softball spirit wear</p>
  <h1>{{ section.settings.headline | escape }}</h1>
  <p class="sf-intro">{{ section.settings.intro | escape }}</p>
- <div class="sf-actions"><a class="sf-btn" href="/pages/request-storefront-form?view=start-team-store">Start a free store <span aria-hidden="true">→</span></a><a class="sf-link" href="#designs">Explore demo stores</a></div></div>
+ <div class="sf-actions"><a class="sf-btn" href="/pages/request-storefront-form?view=start-team-store">Start a free store <span aria-hidden="true">→</span></a><a class="sf-link" href="#designs">Shop the demos</a></div></div>
+ <div data-inning class="dug-photo-frame softball">
  {% if section.settings.photo != blank %}{{ section.settings.photo | image_url: width: 1400 | image_tag: class: 'sf-photo', widths: '480,750,1100,1400', sizes: '(max-width: 760px) 100vw, 46vw', loading: 'eager' }}{% else %}<img class="sf-photo" src="{{ 'ss-field-bench.webp' | asset_url }}" alt="Surge Softball hoodie beside a glove and softball on the dugout bench" width="810" height="540" fetchpriority="high">{% endif %}
+ {% render 'ss-field-motion', sport: 'softball' %}</div>
 </div>
 <div class="sf-band"><div class="sf-wrap"><span>Free store setup</span><span>No order minimums</span><span>Free U.S. shipping</span></div></div>
 <div class="sf-wrap">
 <div class="sf-body" id="designs">
 <p class="sf-tag">Try it before you start</p><h2>Step inside a team store</h2>
-<p class="sp-intro">Open a demo, change the tee color and try your player’s name and number. You can explore without signing in.</p>
-<div class="sd-links" aria-label="Team store demos"><a href="/pages/harbor-hawks-baseball-demo"><img width="52" height="52" src="{{ 'ss-field-hawks.webp' | asset_url }}" alt=""><span><small>Explore demo store</small>Harbor Hawks Baseball</span><b aria-hidden="true">→</b></a><a href="/pages/surge-softball-demo"><img width="52" height="52" src="{{ 'ss-field-surge.webp' | asset_url }}" alt=""><span><small>Explore demo store</small>Surge Softball</span><b aria-hidden="true">→</b></a></div>
+<p class="sp-intro">Pick a team to see the full lineup. Choose a color, try a name and number, and fill a demo bag without signing in.</p>
+<div class="sd-links" aria-label="Team store demos"><a href="/pages/harbor-hawks-baseball-demo"><img width="52" height="52" src="{{ 'ss-field-hawks.webp' | asset_url }}" alt=""><span><small>Shop the demo</small>Harbor Hawks Baseball</span><b aria-hidden="true">→</b></a><a href="/pages/surge-softball-demo"><img width="52" height="52" src="{{ 'ss-field-surge.webp' | asset_url }}" alt=""><span><small>Shop the demo</small>Surge Softball</span><b aria-hidden="true">→</b></a></div>
 <div class="sp-gallery-heading"><h2>Baseball &amp; softball design gallery</h2></div>
 <div class="sf-filters"><div class="sf-options" role="group" aria-label="Filter by sport">
 <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -53,7 +56,7 @@
  <h3>Surge youth tee</h3><p>Softball · White</p>
 </article></div>
 <p class="sf-note">These sample designs show placement ideas. You’ll upload your own logo when you start a store. <a href="/pages/resources">Get help preparing a logo</a>.</p>
-<dialog aria-label="Design preview"><div><button type="button" data-close class="sf-close" aria-label="Close preview">×</button><div data-sample></div><h2></h2><p></p><div class="sf-actions"><a class="sf-btn" data-visit href="#designs">Explore demo store</a><a class="sf-link" href="/pages/request-storefront-form?view=start-team-store">Start my store</a></div></div></dialog>
+<dialog aria-label="Design preview"><div><button type="button" data-close class="sf-close" aria-label="Close preview">×</button><div data-sample></div><h2></h2><p></p><div class="sf-actions"><a class="sf-btn" data-visit href="#designs">Shop the demo</a><a class="sf-link" href="/pages/request-storefront-form?view=start-team-store">Start my store</a></div></div></dialog>
 </div>
 <div class="sp-design">
 <div><p class="sf-tag">Your call</p><h2>Keep the starter gear or design every shirt.</h2><p>Use the collection we build for you, or open Pro Builder to give each piece its own look.</p>

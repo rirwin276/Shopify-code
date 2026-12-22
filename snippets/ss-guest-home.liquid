@@ -12,25 +12,7 @@
 <a class="btn ghost" href="/collections/clearwater-sharks-3978?view=outreach&amp;walkthrough=store">See sample store</a>
 </div>
 <div class="perks"><span><svg><use href="#ss-ico-truck"/></svg>Free U.S. shipping</span><span><svg><use href="#ss-ico-box"/></svg>No minimums</span><span><svg><use href="#ss-ico-clock"/></svg>No deadlines</span></div>
-{%- assign ss_gallery_page = pages['baseball-softball-spirit-wear'] -%}
-{%- assign ss_order_page = pages['team-stores-parents-order-individually'] -%}
-{%- if ss_gallery_page.url != blank and ss_order_page.url != blank -%}
-<style>
-#ss-guest-home .ss-team-guides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 0;width:min(100%,520px)}
-#ss-guest-home .ss-team-guides a{display:flex;align-items:center;text-align:left;min-height:70px;gap:11px;background:#102741;color:white;border:1px solid #ffffff38;padding:9px 12px 9px 9px;border-radius:10px;font:700 15px/1.22 Arial,sans-serif}
-#ss-guest-home .ss-team-guides a:hover,#ss-guest-home .ss-team-guides a:focus-visible{background:#193858;border-color:var(--gold)}
-#ss-guest-home .ss-team-guides img{flex:none;width:53px;height:53px;object-fit:cover;border-radius:6px}
-#ss-guest-home .ss-team-guides b{margin-left:auto;color:var(--gold);font-size:19px}
-@media(max-width:1040px){#ss-guest-home .ss-team-guides a{font-size:14px;gap:7px;padding:8px;min-height:62px}#ss-guest-home .ss-team-guides img{width:42px;height:46px}}
-@media(max-width:760px){#ss-guest-home .ss-team-guides{margin:18px auto 0;gap:8px}}
-@media(max-width:480px),(min-width:761px) and (max-width:880px){#ss-guest-home .ss-team-guides img{display:none}#ss-guest-home .ss-team-guides a{min-height:56px;padding:8px 11px}}
-@media(max-width:355px){#ss-guest-home .ss-team-guides a{font-size:13px;padding:8px}#ss-guest-home .ss-team-guides b{font-size:15px}}
-</style>
-<div class="ss-team-guides" role="group" aria-label="Team store guides">
-  <a href="{{ ss_gallery_page.url | escape }}"><img src="{{ 'ss-field-bench.webp' | asset_url }}" width="53" height="53" alt="" decoding="async" fetchpriority="low"><span>Baseball &amp; softball gear</span><b aria-hidden="true">→</b></a>
-  <a href="{{ ss_order_page.url | escape }}"><img src="{{ 'ss-field-parents.webp' | asset_url }}" width="53" height="53" alt="" decoding="async" fetchpriority="low"><span>How parents order</span><b aria-hidden="true">→</b></a>
-</div>
-{%- endif -%}
+
 
 </div>
 <div class="art">
@@ -49,6 +31,22 @@
 <p id="status" role="status">A transparent PNG works best. JPG and WebP work too.</p>
 <div id="products"></div>
 <div class="cw-demo"><a href="/collections/clearwater-sharks-3978?view=outreach&amp;walkthrough=store" class="btn">Explore the sample store</a><a href="/pages/portal?view=outreach&amp;walkthrough=restart">Tour the admin tools <span aria-hidden="true">→</span></a><span>No sign-in needed</span></div>
+{%- assign ss_gallery_page = pages['baseball-softball-spirit-wear'] -%}
+{%- assign ss_order_page = pages['team-stores-parents-order-individually'] -%}
+{%- if ss_gallery_page.url != blank or ss_order_page.url != blank -%}
+<style>
+#ss-guest-home .ss-team-guides{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 32px;margin:28px auto 0;background:#fff;border:1px solid #16283b24;border-radius:14px;padding:14px 16px;max-width:768px}
+#ss-guest-home .ss-team-guides a{display:flex;align-items:center;text-align:left;gap:12px;color:#142941;min-height:52px;font:700 16px/1.3 system-ui,sans-serif}
+#ss-guest-home .ss-team-guides img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+#ss-guest-home .ss-team-guides b{font-size:19px;color:#326266;margin-left:auto}
+#ss-guest-home .ss-team-guides a:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:680px){#ss-guest-home .ss-team-guides{display:grid;grid-template-columns:minmax(0,1fr);max-width:380px;gap:12px}#ss-guest-home .ss-team-guides a{font-size:15px}#ss-guest-home .ss-team-guides img{width:44px;height:44px}}
+</style>
+<div class="ss-team-guides" role="group" aria-label="Team store guides">
+  {% if ss_gallery_page.url != blank %}<a href="{{ ss_gallery_page.url | escape }}"><img src="{{ 'ss-field-bench.webp' | asset_url }}" width="53" height="53" alt="" loading="lazy" decoding="async" fetchpriority="low"><span>Baseball &amp; softball spirit wear</span><b aria-hidden="true">→</b></a>{% endif %}
+  {% if ss_order_page.url != blank %}<a href="{{ ss_order_page.url | escape }}"><img src="{{ 'ss-field-parents.webp' | asset_url }}" width="53" height="53" alt="" loading="lazy" decoding="async" fetchpriority="low"><span>How parents order individually</span><b aria-hidden="true">→</b></a>{% endif %}
+</div>
+{%- endif -%}
 </div></div>
 </section>
 <section id="how"><div class="bound steps">
