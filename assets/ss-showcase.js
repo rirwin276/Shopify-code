@@ -182,7 +182,8 @@ if(sport){
    baseball:['#1864aa','#edf5fe','#c4d9ee','#133967','#8de6ff'],
    softball:['#754791','#fcf1fb','#ead5e8','#562856','#ffadcb'],
    hockey:['#087b72','#e9f6f2','#c1ddd8','#0b493d','#a0f2de'],
-   swim:['#087ba1','#e3f6fa','#bcdde8','#064b69','#61efff']
+   swim:['#087ba1','#e3f6fa','#bcdde8','#064b69','#61efff'],
+   soccer:['#246b45','#e9f3eb','#cddfcc','#063c2b','#f2c14b']
  };
  stores.splice(0,stores.length,{name:home.dataset.teamName,label:home.dataset.category,colors:colors[sport]||colors.baseball});
 }
@@ -802,9 +803,9 @@ function playIntro(){
  }
  const g=fx?.getContext('2d');
  if(!g)return;
- const ice=sport==='hockey',soft=sport==='softball';
+ const ice=sport==='hockey',soft=sport==='softball',football=sport==='soccer';
  const began=performance.now(),pi=Math.PI;
- const tint=ice?'#acfaff':soft?'#ffdc77':'#ffc661';
+ const tint=ice?'#acfaff':soft?'#ffdc77':football?'#eecd64':'#ffc661';
  const clamp=v=>Math.min(1,Math.max(0,v));
  entrance=scene.querySelector('.ss-badges').animate([
    {opacity:0,transform:'scale(.77)',offset:0},
@@ -814,8 +815,8 @@ function playIntro(){
  ],{duration:1160,fill:'both'});
  function draw(timestamp){
    const t=(timestamp-began)/1000,u=clamp(t/.51);
-   const x=ice?710-360*u:-40+390*u;
-   const y=ice?390-115*u:325-50*u-340*u*(1-u);
+   const x=football?740-390*u:ice?710-360*u:-40+390*u;
+   const y=football?445-170*u-245*u*(1-u):ice?390-115*u:325-50*u-340*u*(1-u);
    g.save();g.setTransform(1.5,0,0,1.5,0,0);g.clearRect(0,0,700,550);
    if(t<.62){
      g.globalAlpha=clamp((.62-t)/.15);
@@ -824,7 +825,7 @@ function playIntro(){
        g.beginPath();
        for(let j=0;j<15;j++){
          const a=Math.max(0,u-(.24+.026*i)*j/14);
-         g.lineTo(ice?710-360*a:-40+390*a,(ice?390-115*a:325-50*a-340*a*(1-a))+6*i-9)
+         g.lineTo(football?740-390*a:ice?710-360*a:-40+390*a,(football?445-170*a-245*a*(1-a):ice?390-115*a:325-50*a-340*a*(1-a))+6*i-9)
        }
        g.lineWidth=1+i;g.strokeStyle=['#d2ffff44',tint+'77','#ffffffad','#d2ffff33'][i];g.stroke()
      }
@@ -835,6 +836,20 @@ function playIntro(){
        g.fillStyle='#1d303b';g.strokeStyle='#aad9ee';g.lineWidth=1.5;
        g.beginPath();g.ellipse(0,-7,44,18,0,0,2*pi);g.fill();g.stroke();
        g.strokeStyle='#627784';g.beginPath();g.ellipse(0,-7,36,14,0,0,2*pi);g.stroke()
+     }else if(football){
+       // A shaded, spinning soccer ball with recognizable pentagonal panels.
+       const shade=g.createRadialGradient(-12,-15,4,0,0,39);
+       shade.addColorStop(0,'#fffdf5');shade.addColorStop(.65,'#eeeae0');shade.addColorStop(1,'#7c8a85');
+       g.beginPath();g.arc(0,0,34,0,pi*2);g.fillStyle=shade;g.fill();g.clip();g.rotate(-u*7.2);
+       const poly=(x,y,r,n,rot)=>{
+        g.beginPath();for(let j=0;j<n;j++){const a=rot+j*pi*2/n;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()
+       };
+       g.fillStyle='#10201c';poly(0,0,13,5,-pi/2);g.fill();
+       g.strokeStyle='#334039';g.lineWidth=1.15;
+       for(let j=0;j<5;j++){
+         const a=-pi/2+j*pi*2/5;g.beginPath();g.moveTo(Math.cos(a)*13,Math.sin(a)*13);g.lineTo(Math.cos(a)*33,Math.sin(a)*33);g.stroke();
+         const v=a+pi/5;poly(Math.cos(v)*32,Math.sin(v)*32,10,5,v);g.fill()
+       }
      }else{
        const shade=g.createRadialGradient(-9,-13,4,0,0,35);
        shade.addColorStop(0,soft?'#ffffba':'#fff');shade.addColorStop(.7,soft?'#f5fe42':'#f7ede0');shade.addColorStop(1,soft?'#af9f0e':'#8193a7');

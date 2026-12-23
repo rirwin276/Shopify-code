@@ -9,7 +9,7 @@
 {% endcomment %}
 
 {% assign handle = collection.handle | downcase | strip %}
-{% assign ss_demo_teams = 'riptide-swim-club-1690|harbor-hawks-baseball-1690|surge-softball-1690|iron-pines-hockey-club-1690' | split: '|' %}
+{% assign ss_demo_teams = 'riptide-swim-club-1690|harbor-hawks-baseball-1690|surge-softball-1690|iron-pines-hockey-club-1690|summit-city-fc-1690' | split: '|' %}
 {% assign member_tag = 'storefront-member--' | append: handle %}
 {% assign admin_tag  = 'storefront-admin--'  | append: handle %}
 {% capture ps_access %}{% render 'private-store-access', handle: handle %}{% endcapture %}

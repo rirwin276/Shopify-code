@@ -35,7 +35,7 @@
   endif
 
   assign ss_swim_card = false
-  assign ss_demo_teams = 'riptide-swim-club-1690|harbor-hawks-baseball-1690|surge-softball-1690|iron-pines-hockey-club-1690' | split: '|'
+  assign ss_demo_teams = 'riptide-swim-club-1690|harbor-hawks-baseball-1690|surge-softball-1690|iron-pines-hockey-club-1690|summit-city-fc-1690' | split: '|'
   if template.suffix == 'outreach' and ss_demo_teams contains collection.handle and p.tags contains collection.handle
     assign ss_swim_card = true
   endif
