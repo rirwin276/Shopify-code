@@ -113,6 +113,7 @@
       safeLink('[data-open-admin]', validHandle ? '/pages/admin-powers?shop=' + encodeURIComponent(storeHandle) + (phase === 'ready' ? '&prospect_demo=1' : '') : waitingRoom, waitingRoom);
       safeLink('[data-claim-store]', validHandle ? '/pages/join-store?shop=' + encodeURIComponent(storeHandle) : waitingRoom, waitingRoom);
       visible($('[data-demo-ready-actions]'), true);
+      window.ssPreviewOutcome?.(phase, current.journeyAt);
       if (phase === 'claimed') {
         text('[data-open-preview]', 'Open my store →');
         visible($('[data-open-admin]'), false); visible($('[data-claim-store]'), false); visible($('[data-demo-expiry]'), false);
@@ -191,7 +192,9 @@
       var data = await response.json().catch(function () { return {}; });
       if (!response.ok || !data.resume_token) throw new Error(data.error || 'Unable to save your request. Please try again.');
       record('create_accepted');
-      stop(); save({token:data.resume_token,handle:data.storefront_handle,storeName:form.elements.storefront_name.value,createdAt:Date.now(),readyReported:false,logoThumb:logoThumb,apiBase:api,startUrl:location.pathname+location.search});
+      var journeyAt = Date.now();
+      window.ssPreviewOutcome?.('accepted', journeyAt);
+      stop(); save({journeyAt:journeyAt,token:data.resume_token,handle:data.storefront_handle,storeName:form.elements.storefront_name.value,createdAt:Date.now(),readyReported:false,logoThumb:logoThumb,apiBase:api,startUrl:location.pathname+location.search});
       history.replaceState(null, '', location.pathname + location.search); panel(waitPanel); status({phase:'queued',build_stage:'saved'}); poll();
       event('anonymous_demo_started', {storefront_handle:data.storefront_handle});
     } catch (err) { record('create_failed'); error(err.message); } finally { submit.disabled = false; submit.textContent = 'Build my free store →'; }
@@ -236,6 +239,8 @@
         visible($('[data-demo-ready-actions]'), false);
       },
       accepted: function (details) {
+        details.journeyAt = details.createdAt;
+        window.ssPreviewOutcome?.('accepted', details.journeyAt);
         stop(); save(details);
         var url = '/pages/request-storefront-form?view=start-team-store';
         if (window.SSRequestWait) window.SSRequestWait.record(url);

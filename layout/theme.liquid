@@ -421,7 +421,7 @@
         {% render 'ss-anonymous-home-return' %}
       {%- endif -%}
       {{ content_for_layout }}
-      {% unless ss_field_demo or template.suffix == 'outreach' %}{% render 'site-session-tracker' %}{% endunless %}
+      {% unless ss_field_demo %}{% render 'site-session-tracker' %}{% endunless %}
     </main>
 
     {% unless ss_field_demo or template.suffix == 'outreach' %}{% sections 'footer-group' %}{% endunless %}

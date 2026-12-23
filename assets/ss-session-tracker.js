@@ -24,7 +24,11 @@
       return !!privacy && privacy.analyticsProcessingAllowed() === true;
     } catch (_) { return false; }
   }
+  var demo = document.documentElement.dataset.ssDemo;
+  var receiptKey = key + '-preview';
   function safePath() {
+    if (demo) return '/demo/' + demo + (/^\/products\//.test(location.pathname) ? '/product' :
+      /^\/collections\//.test(location.pathname) ? '/store' : location.pathname === '/pages/portal' ? '/dashboard' : '/admin');
     var path = location.pathname;
     if (/^\/(account|authentication|customer_authentication)/.test(path)) return '/account';
     if (/^\/checkout/.test(path)) return '/checkout';
@@ -42,10 +46,12 @@
     page = { id: id(), path: safePath(), active_seconds: 0, events: ['page_view','conversion_v1'] };
     if (excluded()) { save(); return; }
     var marker = document.querySelector('[data-storefront-activity-tracker]');
-    if (marker) page.store_handle = marker.getAttribute('data-storefront-activity-tracker');
+    if (demo === 'browse' || demo === 'guided') page.events.push('demo_' + demo);
+    if (document.querySelector('#ss-guest-home.ss-show')) page.events.push('paths_home');
+    if (!demo && marker) page.store_handle = marker.getAttribute('data-storefront-activity-tracker');
     if (document.getElementById('ss-guest-home')) page.events.push('guest_home');
     var main = document.getElementById('MainContent');
-    if (main && /^product(\.|$)/.test(main.dataset.template) &&
+    if (!demo && main && /^product(\.|$)/.test(main.dataset.template) &&
         main.querySelector('.product-information__grid form[data-type="add-to-cart-form"]') &&
         !main.querySelector('.ss-demo-checkout-lock') && !document.documentElement.classList.contains('ps-is-preview')) {
       page.events.push('product_viewed');
@@ -59,6 +65,7 @@
   }
   function sync() {
     var stored = read();
+    if (stored && stored.id !== state.id) return;
     if (stored && stored.id === state.id && Array.isArray(stored.pages)) {
       var map = new Map(stored.pages.map(function(p) { return [p.id, p]; }));
       state.pages.forEach(function(p) { if (!map.has(p.id)) map.set(p.id, p); });
@@ -81,10 +88,10 @@
     // A long build can finish after the visitor has stopped interacting.
     if (name === 'create_ready' || name === 'create_accepted' || name === 'create_failed') schedule();
   }
-  function accountTime() {
+  function accountTime(wasVisible) {
     if (!active) return;
     var now = Date.now();
-    if (!document.hidden && now - lastInput < 60000) {
+    if ((wasVisible || !document.hidden) && now - lastInput < 60000) {
       page.active_seconds += Math.min(5, (now - tickAt) / 1000);
       dirty = true;
     }
@@ -115,7 +122,7 @@
         clearInterval(sendTimer);
         page = state = null;
       }
-      try { localStorage.removeItem(key); } catch (_) {}
+      try { localStorage.removeItem(key); localStorage.removeItem(receiptKey); } catch (_) {}
       return;
     }
     if (active) return;
@@ -129,8 +136,33 @@
 
   // The public hook accepts fixed milestone names only. Never include form
   // fields, receipt identifiers, activation links, artwork or cart data.
+  // Match a status response to the page that accepted this preview, even
+  // after the session ends. The local timestamp never leaves this browser.
+  window.ssPreviewOutcome = function(name, stamp) {
+    try {
+      if (!active || !allowed() || excluded() || navigator.webdriver || !Number.isFinite(stamp)) return;
+      if (name === 'accepted') {
+        if (!page.events.includes('create_accepted') || !page.events.includes('preview_form')) return;
+        localStorage.setItem(receiptKey, JSON.stringify({stamp:stamp, sid:state.id, pid:page.id}));
+        send(true);
+        return;
+      }
+      var ref = JSON.parse(localStorage.getItem(receiptKey));
+      if (!ref || ref.stamp !== stamp || Date.now() - stamp > 48*3600000 ||
+          !['ready','claimed'].includes(name) || ref.reported === name || ref.reported === 'claimed') return;
+      fetch('/apps/ss/relay/activity/session', { method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({session_id:ref.sid, pages:[], receipt_page:ref.pid, outcome:'preview_' + name}),
+        keepalive:true, credentials:'same-origin', referrerPolicy:'no-referrer' }).then(function(r) {
+          if (!r.ok || !allowed() || excluded()) return;
+          var latest = JSON.parse(localStorage.getItem(receiptKey));
+          if (latest && latest.stamp === stamp && latest.reported !== 'claimed') {
+            latest.reported = name; localStorage.setItem(receiptKey, JSON.stringify(latest));
+          }
+        }).catch(function(){});
+    } catch (_) {}
+  };
   window.ssJourneyEvent = function(name) {
-    try { if (formEvents.includes(name)) event(name); } catch (_) {}
+    try { if (formEvents.includes(name) || name === 'account_ready') event(name); } catch (_) {}
   };
   // This opt-out marker also works on the standalone owner dashboard, which
   // omits storefront scripts. It contains no session or account identifier.
@@ -181,6 +213,11 @@
       lastInput = state.last_input = Date.now();
     }, { passive: true });
   });
+  window.addEventListener('pageshow', function(e) {
+    if (!e.persisted || !active || !allowed()) return;
+    // Restoring a previous page is a new visit to that step, in order.
+    start(); schedule();
+  });
   window.addEventListener('pagehide', function() { accountTime(); send(true); });
-  document.addEventListener('visibilitychange', function() { if (document.hidden) send(true); tickAt = Date.now(); });
+  document.addEventListener('visibilitychange', function() { if (document.hidden) { accountTime(true); send(true); } tickAt = Date.now(); });
 })();

@@ -1,6 +1,12 @@
 (function(){
 'use strict';
 const home=document.getElementById('ss-guest-home');if(!home||home.dataset.ready)return;home.dataset.ready='true';
+// Outreach uses a strict referrer policy. Save only the public landing path.
+function rememberLanding() {
+ try { sessionStorage.setItem('ss-outreach-session-v1-landing',location.pathname); } catch (_) {}
+}
+rememberLanding();
+window.addEventListener('pageshow',rememberLanding);
 const mascots=(() => {
 'use strict';
 const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>sat(x)**2*(3-2*sat(x));
@@ -453,7 +459,7 @@ const zoomLink=viewer.querySelector('.desc a'),demoURL=zoomLink.getAttribute('hr
 function updateBuild(){
  build.hidden=!logoFile;
  zoomLink.href=logoFile?builderPath:demoURL;
- zoomLink.textContent=logoFile?'Build with this logo':'Tour the admin tools';
+ zoomLink.textContent=logoFile?'Build with this logo':'Guided tour · Clearwater Sharks';
 }
 document.addEventListener('click',async e=>{
  const a=e.target.closest?.('#ss-guest-nav a,#ss-guest-home a');

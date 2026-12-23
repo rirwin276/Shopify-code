@@ -160,7 +160,8 @@ function loadPerformance() {
 
 function ccMilestones(events) {
   var labels = {
-    guest_home:'Guest homepage', sample_clicked:'Sample link', build_clicked:'Build link',
+    demo_browse:'Sample store', demo_guided:'Guided tour', preview_claimed:'Store claimed',
+    preview_ready:'Preview built', account_ready:'Store built', guest_home:'Guest homepage', sample_clicked:'Sample link', build_clicked:'Build link',
     preview_form:'Guest preview', account_form:'Signed-in build', create_opened:'Form opened',
     create_started:'Form started', create_submitted:'Submitted', create_accepted:'Accepted',
     create_ready:'Ready screen', create_validation_failed:'Validation error', create_failed:'Request error',
@@ -195,6 +196,28 @@ function ccConversions(data) {
     Number(counts.inconclusive) + ' single-page visits with no recorded time or action are listed separately from the totals.';
   box.innerHTML = '<p class="gm-muted">' + sample +
     (ccSessionHandle ? ' The filter includes entire sessions that visited this store. Actions can span stores.' : '') + '</p>';
+  if (data.demo_paths) {
+    var paths = data.demo_paths;
+    function pathCard(title, path) {
+      var n = Number(path.visits);
+      return group(title, row('Finished visits', n) +
+        row('Median active demo time', n ? path.median + 's' : '—') +
+        row('Active for 60s or more', path.minute) +
+        row('Tried both paths', path.switched) + row('Opened setup', path.opened) +
+        row('Build accepted', path.accepted) + row('Guest preview built', path.previews) +
+        row('Store built or claimed', path.stores) +
+        row('Store conversion', n ? (100 * path.stores / n).toFixed(1) + '%' : '—'));
+    }
+    box.insertAdjacentHTML('afterbegin',
+      '<h3 class="gm-section-title">Which demo leads to a store?</h3>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin:12px 0">' +
+      pathCard('Browse sample store', paths.browse) + pathCard('Guided dashboard tour', paths.guided) + '</div>' +
+      '<p class="gm-muted">Each visit counts under the first demo opened before setup. Active time stops at setup or a switch. ' +
+      'Conversion is the share of finished visits with a signed-in store ready during the visit or a guest claim observed in the same browser within 48 hours. ' +
+      'An unclaimed preview doesn’t count. Recent results can change. Visitors choose their path, so differences may reflect intent.</p>' +
+      '<p class="gm-muted">From a landing page straight to setup without a demo: ' + Number(paths.direct) +
+      '. Still within the 30-minute inactivity window: ' + Number(paths.pending) + '. These visits are outside the comparison.</p>');
+  }
   if (!counts.observed) return;
   var home = counts.home, shop = counts.shopping, guest = counts.preview_form, account = counts.account_form;
   box.insertAdjacentHTML('beforeend',

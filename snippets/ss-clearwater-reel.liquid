@@ -26,7 +26,7 @@
             {%- endfor -%}
           ]
         {%- endcapture -%}
-        <a class="cw-slide" data-gallery="{{ gallery | strip | escape }}" href="{{ sample.url | escape }}?sh=clearwater-sharks-3978&amp;view=outreach"
+        <a class="cw-slide" data-gallery="{{ gallery | strip | escape }}" href="{{ sample.url | escape }}?sh=clearwater-sharks-3978&amp;view=outreach&amp;demo=browse"
           data-label="{{ labels[forloop.index0] | escape }}" data-slot="{{ forloop.index0 }}"
           data-price="{% if sample.price_varies %}From {% endif %}{{ sample.price | money_without_trailing_zeros | escape }}"
           data-front="{{ sample.featured_image | image_url: width: 900 | escape }}"

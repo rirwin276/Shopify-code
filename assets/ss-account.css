@@ -355,3 +355,19 @@ body.ap-workspace-page .ss-overlay .ss-modal__x { width: 44px; height: 44px; bor
   #MainContent .ss-portal[data-ss-portal] .ss-h1 { font-size: clamp(36px,11.2vw,44px) !important; }
   #MainContent .ap-workspace-v3 .ap-hero .ap-hero-actions .ap-btn { font-size: 12px !important; padding-left: 4px !important; padding-right: 4px !important; }
 }
+
+/* The signed-in workspace uses a white header, unlike the navy demo. */
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-actions a.ap-btn--glass {
+  color: #10283d !important;
+  background: #f1f6f9 !important;
+  border: 1px solid #8194a2 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-actions a.ap-btn--glass:is(:hover,:focus-visible) {
+  color: white !important;
+  background: #132c41 !important;
+}
+#MainContent .ap-workspace-v3 .ap-hero .ao-kicker { color: #805917 !important; }
+#MainContent .ap-workspace-v3 .ap-hero #apFrLaunchBtn,
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-pill--status { color: #244358 !important; }
+#MainContent .ap-workspace-v3 .ap-hero .ap-hero-pill--status[data-state=active] { color: #106344 !important; }

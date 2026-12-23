@@ -6,6 +6,45 @@
   var KEY = 'ss-outreach-session-v1';
   var swim = !!document.currentScript?.hasAttribute('data-swim-visit');
   var ADMIN = 'clearwater-sharks-3978';
+  var browse = swim || (/^\/(collections|products)\//.test(location.pathname) &&
+    new URLSearchParams(location.search).get('demo') === 'browse');
+  document.documentElement.dataset.ssDemo = browse ? 'browse' : 'guided';
+  // Only return to a known public landing page. Keep the origin local to this tab.
+  var back = '/', originKey = KEY + '-landing';
+  function landing(path) {
+    return /^\/pages\/(?:(?:baseball|softball|hockey|swim)-team-spirit-wear|baseball-softball-spirit-wear|team-stores-parents-order-individually)$/.test(path);
+  }
+  try {
+    var ref = document.referrer && new URL(document.referrer);
+    if (ref && ref.origin === location.origin && landing(ref.pathname)) back = ref.pathname;
+    else if ((ref && ref.origin === location.origin) || history.state?.ssLanding) {
+      var saved = history.state?.ssLanding || sessionStorage.getItem(originKey);
+      if (landing(saved)) back = saved;
+    }
+    sessionStorage.setItem(originKey, back);
+    history.replaceState(Object.assign({},history.state,{ssLanding:back}),'',location.href);
+  } catch (_) {}
+  function prepareDemo() {
+    var labels = document.querySelectorAll('.ps-meta-row span');
+    labels.forEach(function(el){
+      if(el.textContent.trim()==='Direct checkout') el.textContent='Checkout disabled';
+      if(el.textContent.trim()==='Reorder anytime') el.textContent='Sample store';
+    });
+    if (!browse) return;
+    document.querySelectorAll('.ps-shop-anchor').forEach(function(a) {
+      a.href=location.pathname+location.search+'#ProductGridContainer';
+    });
+    document.querySelectorAll('.ps-btn-ghost[href="/"],.ps-btn-ghost[href^="/pages/portal"],.ss-pdp-nav .ss-backbtn--solid').forEach(function(a){
+      a.textContent = back === '/' ? '← Home' : '← Exit demo';
+      a.href = back; a.dataset.outreachExit='true';
+    });
+    document.querySelectorAll('a[href*="/products/"],a[href*="/collections/"]').forEach(function(a){
+      var u=new URL(a.href,location.origin);
+      if(u.origin===location.origin && /^\/(products|collections)\//.test(u.pathname)){
+        u.searchParams.set('view','outreach'); u.searchParams.set('demo','browse'); a.href=u.href;
+      }
+    });
+  }
   var shareCopy='In your own store, send the invite link or show the QR code. Families sign in to join as members and shop. Each store they join appears on their dashboard. Admin access is separate.';
   var CREATE = '/pages/request-storefront-form';
   var state, auth, catalog, modal, previousFocus;
@@ -20,7 +59,7 @@
     var node = document.createElement(tag); if (text) node.textContent = text;
     if (className) node.className = className; return node;
   }
-  function url(path) { var u = new URL(path, location.origin); u.searchParams.set('view', 'outreach'); return u.pathname+u.search+u.hash; }
+  function url(path) { var u = new URL(path, location.origin); if(browse && /^\/(products|collections)\//.test(u.pathname))u.searchParams.set('demo','browse'); u.searchParams.set('view', 'outreach'); return u.pathname+u.search+u.hash; }
   function show(title, text, offerStore) {
     if (!modal) {
       modal = element('dialog', '', 'ss-outreach-dialog ap-detail-dialog');
@@ -58,7 +97,7 @@
     var headers=Object.assign({},options.headers||{}, {'Authorization':'Bearer '+auth.token,'X-Outreach-CSRF':auth.csrf});
     if(typeof options.body==='string')headers['Content-Type']='application/json';
     var response=await fetch(BASE+'/outreach/api/'+path,Object.assign({},options,{headers:headers,credentials:'omit',cache:'no-store'}));
-    if(!response.ok){var data=await response.json();if(response.status===401){localStorage.removeItem(KEY);location.replace(url('/pages/portal'));}throw Error(data.detail||'Please try again.');}
+    if(!response.ok){var data=await response.json();if(response.status===401){localStorage.removeItem(KEY);location.replace(browse ? location.pathname+location.search : url('/pages/portal'));}throw Error(data.detail||'Please try again.');}
     return response;
   }
   async function api(path,options){return (await request(path,options)).json();}
@@ -255,12 +294,12 @@
       }else{return offTrack();}
     }else if(step==='finish'&&page==='storefront'&&location.pathname==='/collections/'+ADMIN){
       title='Your shirt is ready to share';
-      copy='Use Share Store in the subtle administrator toolbar above the logo.';
+      copy='Select Share store to see how families join. No invitations will be sent.';
       target='#psShareStoreBtn,#psShareStoreBtnMobile';actionText='Share Store';
     }else if(step==='sharing'&&page==='storefront'){
       title='One invite brings the team together';
       copy=shareCopy;
-      label='Explore freely';action=function(){remember('done');clearGuide();};
+      label='Build my free store';action=function(){remember('done');location.assign(CREATE);};
     }else{if(step&&step!=='done')offTrack();return;}
     panel=element('aside','','ss-guide-result ss-tour-panel');panel.setAttribute('aria-label','Personal demo walkthrough');
     var heading=element('strong',title);panel.append(heading,element('p',copy));
@@ -273,7 +312,7 @@
       guideButton.disabled=!action;guideButton.onclick=action||activateGuide;controls.append(guideButton);
     }
     if(label){var next=element('button',label,'ss-guide-done');next.type='button';next.onclick=action;controls.append(next);}
-    var stop=element('button','Skip tour','ss-tour-skip');stop.type='button';
+    var stop=element('button',step==='sharing'?'Keep exploring':'Skip tour','ss-tour-skip');stop.type='button';
     stop.onclick=function(){remember('done');clearGuide();};if(stage()!=='done')controls.append(stop);
     document.body.append(panel);placePointer();scheduleGuide();
   }
@@ -287,13 +326,15 @@
     if(onDashboard)home.dataset.outreachExit='true';
     var help=element('button','Restart tour','button button-secondary');help.type='button';help.setAttribute('aria-label','Restart walkthrough');help.addEventListener('click',restart);
     var create=element('a','Build my store','button');create.href=CREATE;create.dataset.outreachExit='true';
-    var guide=element('a','How it works','button button-secondary');
-    guide.href='/pages/private-storefronts#the-process';
-    if(swim){
-      home.textContent='← Home';home.href='/';home.dataset.outreachExit='true';
-      nav.append(home,create);document.body.prepend(nav);return nav;
+    prepareDemo();
+    var guide=element('a','Exit tour','button button-secondary');
+    guide.href=back;guide.dataset.outreachExit='true';
+    if(browse){
+      home.textContent=back==='/'?'← Home':'← Exit demo';home.href=back;home.dataset.outreachExit='true';
+      nav.append(home,element('span','Sample store','ss-demo-label'),create);document.body.prepend(nav);return nav;
     }
-    nav.append(home,guide,help,create);document.body.prepend(nav);return nav;
+    if(onDashboard) nav.append(guide,help,create);
+    else nav.append(home,guide,help,create);document.body.prepend(nav);return nav;
   }
   async function start(){
     if(swim){
@@ -317,6 +358,7 @@
     catalog=initial[1];demo.catalog=catalog;
     await domReady;toolbar();
     document.documentElement.classList.remove('ss-outreach-pending');
+    if(browse)return demo;
     // The public homepage is the welcome screen. The booth keeps its own cover.
     if(Array.isArray(state.tutorials)&&!state.tutorials.includes('welcome')){
       api('tutorials/welcome',{method:'POST'}).then(function(){if(!state.tutorials.includes('welcome'))state.tutorials.push('welcome');}).catch(function(){});
@@ -326,7 +368,7 @@
     if(walkthrough==='restart')remember('intro');
     else if(walkthrough==='store'&&currentPage()==='storefront'&&location.pathname==='/collections/'+ADMIN)remember('browse');
     if(walkthrough==='restart'||walkthrough==='store'||entry.searchParams.has('cover')){
-      entry.searchParams.delete('walkthrough');entry.searchParams.delete('cover');history.replaceState(null,'',entry);
+      entry.searchParams.delete('walkthrough');entry.searchParams.delete('cover');history.replaceState(history.state,'',entry);
     }
     renderTour();
     // Observe only visibility/overlay changes, not guide DOM itself.
@@ -409,6 +451,8 @@
     }
     if(node.tagName==='A'){
       var target=new URL(node.href,location.origin);
+      if(target.origin===location.origin && target.pathname===location.pathname && target.hash && target.search===location.search)return;
+      if(browse && target.origin===location.origin && /^\/(products|collections)\//.test(target.pathname))target.searchParams.set('demo','browse');
       if(swim && target.origin===location.origin && target.pathname==='/')return;
       if(node.dataset.outreachExit||target.origin===location.origin&&(target.pathname===CREATE||target.pathname==='/pages/private-storefronts'))return;
       if(target.origin!==location.origin){e.preventDefault();e.stopImmediatePropagation();restricted();return;}

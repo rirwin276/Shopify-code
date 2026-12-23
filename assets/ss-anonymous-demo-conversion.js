@@ -12,6 +12,7 @@
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(function (state) {
       if (!state) return;
+      window.ssPreviewOutcome?.(state.phase, saved.journeyAt);
       if (state.phase === 'claimed') {
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
