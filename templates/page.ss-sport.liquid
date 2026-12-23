@@ -1,0 +1,3 @@
+{% if page.handle == 'swim-team-spirit-wear' or page.handle == 'hockey-team-spirit-wear' %}
+<article style="padding:3rem 1rem;text-align:center"><h1>{{ page.title | escape }}</h1>{{ page.content }}</article>
+{% else %}{{ page.content }}{% endif %}
