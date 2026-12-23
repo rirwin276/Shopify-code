@@ -3,11 +3,19 @@
 {% enddoc %}
 {%- assign examples = 'clearwater-sharks-3978-aop-hoodie-8c47d479d3de82b3c369738c,clearwater-sharks-3978-aop-tee-5bd7dcb786ff864a8e57b66d,clearwater-sharks-3978-swim-trunks-968e65a9483e5807cfbf7413,bella-canvas-youth-staple-tee-15,comfort-colors-heavyweight-t-shirt,clearwater-sharks-3978-performance-quarter-zip' | split: ',' -%}
 {%- assign labels = 'Shark Drip Hoodie|Blue Camo Tee|Tide Swim Trunks|Youth Team Tee|Name & Number Tee|Performance Quarter-Zip' | split: '|' -%}
-<div class="cw-reel" hidden role="region" aria-roledescription="carousel" aria-label="Clearwater Sharks gear">
+<div class="cw-reel" hidden role="region" aria-roledescription="carousel" aria-label="{{ team_name | default: 'Clearwater Sharks' | escape }} gear">
   <button type="button" class="cw-play" aria-label="Pause slideshow">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
   </button>
   <div class="cw-stage">
+    {% if team != blank %}
+      {% if sport_key == 'field' %}
+        {% render 'ss-sport-slides', team: team, models: 'G3719|BC3001Y|39165', offset_index: 0 %}
+        {% render 'ss-sport-slides', team: 'surge-softball-1690', models: 'BC3001|NL6733|BC3413', offset_index: 3 %}
+      {% else %}
+        {% render 'ss-sport-slides', team: team, models: 'G3719|BC3001Y|BC3001|39165|NL6733|BC3413', offset_index: 0 %}
+      {% endif %}
+    {% else %}
     {%- for handle in examples -%}
       {%- assign sample = all_products[handle] -%}
       {%- if sample != blank and sample.tags contains 'clearwater-sharks-3978' and sample.featured_image != blank -%}
@@ -36,11 +44,12 @@
           tabindex="-1" aria-hidden="true" aria-label="View {{ labels[forloop.index0] | escape }} in the sample store"></a>
       {%- endif -%}
     {%- endfor -%}
+    {% endif %}
   </div>
   <button type="button" class="cw-side" hidden>View back</button>
   <div class="cw-deck">
     <button type="button" data-move="-1" aria-label="Previous product"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 5 7 12l7.5 7"/></svg></button>
-    <div class="cw-detail" aria-live="off"><span class="cw-team">Clearwater Sharks</span><a class="cw-current"></a></div>
+    <div class="cw-detail" aria-live="off"><span class="cw-team">{{ team_name | default: 'Clearwater Sharks' | escape }}</span><a class="cw-current"></a></div>
     <button type="button" data-move="1" aria-label="Next product"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7.5 7L9 19"/></svg></button>
   </div>
 </div>

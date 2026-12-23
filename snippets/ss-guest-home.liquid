@@ -1,70 +1,100 @@
-{% doc %}Guest-only homepage. Keep the member landing, saved preview and theme analytics outside this snippet.{% enddoc %}
-<div class="ss-show" id="ss-guest-home">
+{%- liquid
+  assign demo_url = '/collections/clearwater-sharks-3978?view=outreach&walkthrough=store'
+  assign demo_name = 'Clearwater Sharks'
+  assign demo_cta = 'See sample store'
+  assign heading = 'Free private team stores'
+  if sport_key != blank
+    assign demo_name = collections[team].title
+    assign demo_url = '/collections/' | append: team | append: '?view=outreach'
+    assign heading = 'Free ' | append: sport | downcase | append: ' team stores' | capitalize
+    if sport_key == 'field'
+      assign heading = 'Baseball & softball stores'
+      assign demo_name = 'Baseball & softball'
+      assign demo_url = '#gear'
+      assign demo_cta = 'See sample stores'
+      if parents
+        assign heading = 'Parents order individually'
+      endif
+    endif
+  endif
+-%}
+<div class="ss-show" id="ss-guest-home"{% if sport_key != blank %} data-sport="{{ sport_key }}" data-team-name="{{ demo_name | escape }}" data-category="{{ sport | escape }}"{% endif %}>
 
 <section id="showcase" data-team="0">
 <div class="hero"><div class="bound layout">
 <div class="copy">
-<p class="label">Free private team stores</p>
+<p class="label">{{ heading | escape }}</p>
 <h1>Your team.<br><em>Your store.</em></h1>
-<p class="intro">We’ll turn your logo into a team store in about 15 minutes. Share the link with families and we’ll handle orders and shipping.</p>
+<p class="intro">{% if lead != blank %}{{ lead | escape }}{% else %}We’ll turn your logo into a team store in about 15 minutes. Share the link with families and we’ll handle orders and shipping.{% endif %}</p>
 <div class="actions">
 <a class="btn gold" href="/pages/request-storefront-form">Build my free store</a>
-<a class="btn ghost" href="/collections/clearwater-sharks-3978?view=outreach&amp;walkthrough=store">See sample store</a>
+<a class="btn ghost" href="{{ demo_url | escape }}">{{ demo_cta }}</a>
 </div>
 <div class="perks"><span><svg><use href="#ss-ico-truck"/></svg>Free U.S. shipping</span><span><svg><use href="#ss-ico-box"/></svg>No minimums</span><span><svg><use href="#ss-ico-clock"/></svg>No deadlines</span></div>
 
 
 </div>
 <div class="art">
-{% render 'ss-clearwater-reel' %}
+{% render 'ss-clearwater-reel', team: team, team_name: demo_name, sport_key: sport_key %}
 <div class="stage">
-<div class="aura"></div><img class="water" alt="" width="1536" height="1024" src="{{ 'ss-show-surge.webp' | asset_url }}"><canvas id="fx" width="1250" height="1000" aria-hidden="true"></canvas>
+<div class="aura"></div>
+{% if sport_key != blank %}
+  {% render 'ss-sport-art', sport_key: sport_key, team: team, team_name: demo_name %}
+{% else %}
+<img class="water" alt="" width="1536" height="1024" src="{{ 'ss-show-surge.webp' | asset_url }}"><canvas id="fx" width="1250" height="1000" aria-hidden="true"></canvas>
 <div id="scene" role="img" aria-label="Clearwater Sharks apparel"><span class="piece lead"><img width="900" height="900" src="{{ 'ss-show-0-02.webp' | asset_url }}" fetchpriority="high" alt=""></span></div>
 <div class="arrival" aria-hidden="true"><canvas width="620" height="620" id="logo"></canvas></div>
+{% endif %}
 </div>
 <div class="caption"><span id="now" aria-live="polite"></span><button type="button" id="replay" aria-label="Replay store animation"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.4 7M4 4v6h6"/></svg>Replay</button></div>
 </div></div></div>
-<div class="rail"><div class="bound picker"><div class="pick-title">Pick a store</div><div role="group" aria-label="Choose an example store" id="teams"></div></div></div>
+<div class="rail"><div class="bound picker"><div class="pick-title">{% if sport_key != blank %}Pick a style{% else %}Pick a store{% endif %}</div><div role="group" aria-label="{% if sport_key != blank %}Choose a product{% else %}Choose an example store{% endif %}" id="teams"></div></div></div>
 <div id="gear" class="shop"><div class="bound">
 <div class="shophead"><div><p id="kind" class="label"></p><h2 id="shopname"></h2></div>
 <div class="controls"><button type="button" id="try" class="btn"><svg><use href="#ss-ico-upload"/></svg>Try your logo</button><input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" hidden id="reset" class="btn">Remove logo</button></div></div>
 <p id="status" role="status">A transparent PNG works best. JPG and WebP work too.</p>
 <div id="products"></div>
-<div class="cw-demo"><a href="/collections/clearwater-sharks-3978?view=outreach&amp;walkthrough=store" class="btn">Explore the sample store</a><a href="/pages/portal?view=outreach&amp;walkthrough=restart">Tour the admin tools <span aria-hidden="true">→</span></a><span>No sign-in needed</span></div>
-{%- assign ss_gallery_page = pages['baseball-softball-spirit-wear'] -%}
-{%- assign ss_order_page = pages['team-stores-parents-order-individually'] -%}
-{%- if ss_gallery_page.url != blank or ss_order_page.url != blank -%}
-<style>
-#ss-guest-home .ss-team-guides{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 32px;margin:28px auto 0;background:#fff;border:1px solid #16283b24;border-radius:14px;padding:14px 16px;max-width:768px}
-#ss-guest-home .ss-team-guides a{display:flex;align-items:center;text-align:left;gap:12px;color:#142941;min-height:52px;font:700 16px/1.3 system-ui,sans-serif}
-#ss-guest-home .ss-team-guides img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
-#ss-guest-home .ss-team-guides b{font-size:19px;color:#326266;margin-left:auto}
-#ss-guest-home .ss-team-guides a:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:680px){#ss-guest-home .ss-team-guides{display:grid;grid-template-columns:minmax(0,1fr);max-width:380px;gap:12px}#ss-guest-home .ss-team-guides a{font-size:15px}#ss-guest-home .ss-team-guides img{width:44px;height:44px}}
-</style>
-<div class="ss-team-guides" role="group" aria-label="Team store guides">
-  {% if ss_gallery_page.url != blank %}<a href="{{ ss_gallery_page.url | escape }}"><img src="{{ 'ss-field-bench.webp' | asset_url }}" width="53" height="53" alt="" loading="lazy" decoding="async" fetchpriority="low"><span>Baseball &amp; softball spirit wear</span><b aria-hidden="true">→</b></a>{% endif %}
-  {% if ss_order_page.url != blank %}<a href="{{ ss_order_page.url | escape }}"><img src="{{ 'ss-field-parents.webp' | asset_url }}" width="53" height="53" alt="" loading="lazy" decoding="async" fetchpriority="low"><span>How parents order individually</span><b aria-hidden="true">→</b></a>{% endif %}
+<div class="cw-demo">
+  {% if sport_key == 'field' %}
+    <a class="btn" href="/collections/harbor-hawks-baseball-1690?view=outreach">Harbor Hawks Baseball</a>
+    <a class="btn" href="/collections/surge-softball-1690?view=outreach">Surge Softball</a>
+  {% else %}
+    <a href="{{ demo_url | escape }}" class="btn">{% if sport_key != blank %}Explore {{ demo_name | escape }}{% else %}Explore the sample store{% endif %}</a>
+  {% endif %}
+  <a href="/pages/portal?view=outreach&amp;walkthrough=restart">{% if sport_key != blank %}Tour Clearwater’s admin tools{% else %}Tour the admin tools{% endif %} <span aria-hidden="true">→</span></a>
+  <span>No sign-in needed</span>
 </div>
-{%- endif -%}
 </div></div>
 </section>
 <section id="how"><div class="bound steps">
 <div><p class="label">How it works</p><h2>One link.<br>Everyone’s covered.</h2><a href="/pages/request-storefront-form" class="btn gold">Build my free store</a></div>
 <div class="howlist">
+{% if parents %}
+<div><svg><use href="#ss-ico-upload"/></svg><div><h3>Share your private link</h3><p>Upload your logo and choose colors. Once the store is built, review the gear and send your link to families.</p></div></div>
+<div><svg><use href="#ss-ico-user"/></svg><div><h3>Parents sign in with Shop</h3><p>Families open the link and join with their Shop account. They can also sign in with a one-time email code.</p></div></div>
+<div><svg><use href="#ss-ico-truck"/></svg><div><h3>Each family orders separately</h3><p>Parents pick sizes, add a name and number on eligible items and pay for their own order. We ship directly to them.</p></div></div>
+{% else %}
 <div><svg><use href="#ss-ico-upload"/></svg><div><h3>Start with your logo</h3><p>Give your store a name, upload your artwork and choose colors. The form takes about two minutes.</p></div></div>
 <div><svg><use href="#ss-ico-box"/></svg><div><h3>Make the gear yours</h3><p>Review your collection, add products and adjust designs. Let families add names and numbers on eligible items.</p></div></div>
-<div><svg><use href="#ss-ico-truck"/></svg><div><h3>Share one link or QR code</h3><p>Invite your group. They pick sizes and pay individually. We make each order and ship it directly to them.</p></div></div>
+<div><svg><use href="#ss-ico-truck"/></svg><div><h3>Share one link or QR code</h3><p>{% if sport_key != blank %}Send your private link. Families sign in with Shop, pick sizes and pay individually. We ship each order to their home.{% else %}Invite your group. They pick sizes and pay individually. We make each order and ship it directly to them.{% endif %}</p></div></div>
+{% endif %}
 </div></div></section>
 <section id="reviews" hidden><div class="bound"><p class="label">Customer reviews</p><h2>From the people who organize it all.</h2><div class="quotes"></div></div></section>
 <section id="faq"><div class="bound questions"><h2>Common questions</h2><div>
 <details><summary>What does it cost to open a store?</summary><p>It’s free to set up. Your group buys only the gear they want, with no minimum order and free U.S. shipping.</p></details>
 <details><summary>How soon can I share my store?</summary><p>Allow about 15 minutes for the store to build. Review the gear, then share the invite link or QR code from your dashboard.</p></details>
 <details><summary>Do we need to place a group order?</summary><p>No. Each person chooses, pays and gets their order delivered individually. Late arrivals can order later using the same store.</p></details>
+{% if sport_key != blank %}
+<details><summary>{{ question | escape }}</summary><p>{{ answer | escape }}</p></details>
+<details><summary>Can I try it before I sign up?</summary><p>Yes. {% if sport_key == 'field' %}Explore <a href="/collections/harbor-hawks-baseball-1690?view=outreach">Harbor Hawks Baseball</a> or <a href="/collections/surge-softball-1690?view=outreach">Surge Softball</a>{% else %}Open <a href="{{ demo_url | escape }}">{{ demo_name | escape }}</a>{% endif %} and try a name and number on a youth tee. To see the organizer’s dashboard, <a href="/pages/portal?view=outreach&amp;walkthrough=restart">take the guided Clearwater Sharks tour</a>.</p></details>
+{% if parents %}{% render 'ss-parent-answers' %}{% endif %}
+{% else %}
 <details><summary>Is this just for sports teams?</summary><p>Clubs, small businesses, military units and families can set up private stores too. Try the coffee shop and fictional rescue unit examples in the <a href="#showcase">store showcase</a>.</p></details>
 <details><summary>Can I try it before I sign up?</summary><p>Yes. <a href="/pages/portal?view=outreach&amp;walkthrough=restart">Open the Clearwater Sharks demo</a> to explore a store and its admin tools without signing in. You can also <a href="/collections/clearwater-sharks-3978?view=outreach&amp;walkthrough=store">go straight to the sample store</a>.</p></details>
+{% endif %}
 </div></div></section>
 
+{% if sport_key == blank or sport_key == 'field' %}{% render 'ss-sport-links' %}{% endif %}
 <footer aria-label="Company links"><div class="bound"><a class="brand" href="{{ routes.root_url }}"><span class="mark"></span>STELLA &amp; SAGE</a><span>Veteran-owned small business</span><a href="/pages/portal">My dashboard</a><a href="/pages/about-us">About us</a><a href="/pages/resources">Resources</a><a href="/pages/private-storefronts">Store guide</a></div></footer>
 <dialog id="view"><button type="button" class="close" aria-label="Close product preview"><svg><use href="#ss-ico-close"/></svg></button><div class="enlarge"></div><div class="desc"><p class="label">Store preview</p><h3></h3><p id="pd"></p><a class="btn gold" href="/pages/portal?view=outreach&amp;walkthrough=restart">Tour the admin tools</a></div></dialog>
 

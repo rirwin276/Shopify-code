@@ -160,6 +160,7 @@ return {shark,basketball,bulldog,sapphire,paint};})();
 'use strict';
 const $=s=>home.querySelector(s)||document.getElementById('ss-guest-nav').querySelector(s);
 const media=JSON.parse(home.querySelector('[data-show-assets]').textContent);
+const sport=home.dataset.sport;
 const stores=[
  {name:'Clearwater Sharks',short:'Clearwater<br>Sharks',label:'Swim team',mark:'shark.webp',colors:['#087ba1','#e3f6fa','#bcdde8','#064b69','#61efff'],items:['0-02','plain1-00','0-09'],names:['Heather gray hoodie','Black team tee','Trucker hat']},
  {name:'Cashmere Dawgs',short:'Cashmere<br>Dawgs',label:'Basketball',mark:'dawg.webp',colors:['#dc590e','#fff0df','#eadaca','#863008','#ff9330'],items:['1-03','1-05','1-00'],names:['Black pullover hoodie','White logo tee','Black logo tee']},
@@ -168,6 +169,17 @@ const stores=[
  {name:'Pine Ridge Coffee Co.',short:'Pine Ridge<br>Coffee',label:'Small business · sample',mark:'ridge.svg',colors:['#13816b','#e9f3e9','#c8d9cf','#0e4439','#7bffbd'],items:['plain3-07','plain1-00','plain0-09'],names:['Sand café tee','Black café tee','Trucker hat']},
  {name:'Night Watch',short:'Night<br>Watch',label:'47th Rescue · Fictional military unit',mark:'watch.webp',colors:['#7f803d','#f3f1e4','#cecdb9','#333e24','#ffce65'],items:['plain1-00','plain3-07','plain0-09'],names:['Black unit tee','Sand unit tee','Trucker hat']}
 ];
+if(sport){
+ // The public sport pages have a single collection. They never rotate through
+ // the six different businesses available on the general homepage.
+ const colors={
+   baseball:['#1864aa','#edf5fe','#c4d9ee','#133967','#8de6ff'],
+   softball:['#754791','#fcf1fb','#ead5e8','#562856','#ffadcb'],
+   hockey:['#087b72','#e9f6f2','#c1ddd8','#0b493d','#a0f2de'],
+   swim:['#087ba1','#e3f6fa','#bcdde8','#064b69','#61efff']
+ };
+ stores.splice(0,stores.length,{name:home.dataset.teamName,label:home.dataset.category,colors:colors[sport]||colors.baseball});
+}
 const host=$('#showcase'),scene=$('#scene'),stage=$('.stage'),teams=$('#teams'),arrival=$('.arrival'),water=$('.water'),logo=$('#logo'),fx=$('#fx'),viewer=$('#view');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let current=0,upload='',generation=0,frame,request=0;
@@ -179,7 +191,7 @@ function makeReel(){
  const art=showcase.closest('.art'),play=showcase.querySelector('.cw-play');
  const activeLink=showcase.querySelector('.cw-current');
  const deck=showcase.querySelector('.cw-stage'),side=showcase.querySelector('.cw-side');
- const samples=sampleLinks.filter(b=>Number(b.dataset.slot)<3);
+ const samples=sport?sampleLinks:sampleLinks.filter(b=>Number(b.dataset.slot)<3);
  const loaded=new Map();
  let selected=0,active=[],visible=false,paused=reduce.matches,focus=false,hover=false;
  let timer=0,opening=0,sequence=0,startX=null,startY=null,drag=false,intersecting=true;
@@ -197,11 +209,15 @@ function makeReel(){
      g.drawImage(img,0,0);
      const raw=g.getImageData(0,0,w,h),pixels=raw.data;
      if(pixels[3]){
+       const studio=sport&&Math.abs(pixels[0]-238)<6&&Math.abs(pixels[1]-242)<6&&Math.abs(pixels[2]-243)<6;
        const queue=new Uint32Array(w*h);
        let first=0,last=0;
        const visit=n=>{
          const at=n*4;
-         if(pixels[at+3]===0||Math.min(pixels[at],pixels[at+1],pixels[at+2])<235)return;
+         if(!pixels[at+3])return;
+         if(studio){
+           if(Math.max(Math.abs(pixels[at]-238),Math.abs(pixels[at+1]-242),Math.abs(pixels[at+2]-243))>14)return
+         }else if(Math.min(pixels[at],pixels[at+1],pixels[at+2])<235)return;
          pixels[at+3]=0;queue[last++]=n;
        };
        for(let i=0;i<w;i++){visit(i);visit(w*(h-1)+i)}
@@ -212,6 +228,17 @@ function makeReel(){
          if(i%w)visit(i-1);if(i%w!==w-1)visit(i+1)
        }
        if(last<w*h*.09||last>w*h*.88)throw Error('No reliable studio edge');
+       if(studio){
+         // Ease the outside edge into the stage, keeping even pale artwork intact.
+         for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+           const at=(y*w+x)*4;
+           if(!pixels[at+3])continue;
+           if(!pixels[at-1]||!pixels[at+7]||!pixels[at+3-w*4]||!pixels[at+3+w*4]){
+             const dist=Math.max(Math.abs(pixels[at]-238),Math.abs(pixels[at+1]-242),Math.abs(pixels[at+2]-243));
+             pixels[at+3]=Math.min(255,(dist-11)*2+1);
+           }
+         }
+       }
        g.putImageData(raw,0,0)
      }
      return c
@@ -232,6 +259,7 @@ function makeReel(){
  function stopMotion(){clearTimeout(timer)}
  function reset(){
    stopMotion();clearTimeout(opening);sequence++;
+   if(sport)teamButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
    visible=false;startX=null;hover=false;focus=false;drag=false;
    if(showcase.contains(document.activeElement))$('#replay').focus({preventScroll:true});
    art.classList.remove('has-reel','cw-prepared');showcase.hidden=true;scene.removeAttribute('aria-hidden');
@@ -242,7 +270,7 @@ function makeReel(){
  }
  function schedule(){
    stopMotion();
-   if(!visible||paused||hover||focus||document.hidden||!intersecting||startX!=null)return;
+   if(!visible||active.length<2||paused||hover||focus||document.hidden||!intersecting||startX!=null)return;
    timer=setTimeout(()=>step(1),5600)
  }
  function pause(value){
@@ -276,12 +304,21 @@ function makeReel(){
      next.animate([{opacity:0,transform:'translateX('+offset+')'},{opacity:1,transform:'translateX(0)'}],
        {duration:660,easing:'cubic-bezier(.22,.61,.34,1)'})
    }
+   if(sport){
+     showcase.querySelector('.cw-team').textContent=next.dataset.teamName;
+     teamButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(sampleLinks[i]===next)));
+   }
    activeLink.href=next.href;
    activeLink.textContent=displayName(next);
    updateSide();label();schedule()
  }
  function show(items,token){
-   if(token!==sequence||current!==0||upload)return;
+   if(token!==sequence||current!==0||(!sport&&upload))return;
+   if(sport){
+     stopIntro();
+     play.hidden=items.length<2;
+     showcase.querySelectorAll('[data-move]').forEach(b=>b.hidden=play.hidden);
+   }
    active=items;selected=0;visible=true;showcase.hidden=false;scene.setAttribute('aria-hidden','true');
    step(0);pause(paused);
    requestAnimationFrame(()=>{if(visible&&token===sequence)art.classList.add('has-reel')});
@@ -294,7 +331,56 @@ function makeReel(){
      }catch{}
    })
  }
+ // Each sport photo can load independently. Use the requested style first
+ // and allow a delayed CDN image to join once it has decoded.
+ async function showStyle(first,delay){
+   if(!first)return;
+   const token=++sequence,started=performance.now();
+   clearTimeout(opening);
+   const target=await preload(first);
+   if(token!==sequence)return;
+   if(!target){
+     if(!delay&&first!==samples[0]){previewSample(first);return}
+     for(const b of samples){
+       if(await preload(b)){if(token===sequence)show([b],token);return}
+       if(token!==sequence)return
+     }
+     return
+   }
+   const ready=[target];
+   opening=setTimeout(()=>{
+     if(token!==sequence)return;
+     const index=ready.indexOf(target);
+     show(ready.slice(index).concat(ready.slice(0,index)),token)
+   },Math.max(0,delay-(performance.now()-started)));
+   const add=async b=>{
+     if(b===target||!await preload(b)||token!==sequence)return;
+     ready.push(b);ready.sort((a,b)=>samples.indexOf(a)-samples.indexOf(b));
+     if(!visible)return;
+     const currentSlide=active[selected];
+     active=[...ready];selected=active.indexOf(currentSlide);
+     if(active.length===2){
+       play.hidden=false;showcase.querySelectorAll('[data-move]').forEach(el=>el.hidden=false);schedule()
+     }
+     if(b.dataset.back&&!b.querySelector('.cw-back')){
+       try{
+         const back=await photo(b.dataset.back);
+         if(!b.querySelector('.cw-back')){back.className='cw-back';b.append(back)}
+         if(visible&&active[selected]===b)updateSide()
+       }catch{}
+     }
+   };
+   samples.forEach(add)
+ }
+ function choose(link){
+   pause(true);
+   const i=active.indexOf(link);
+   if(visible&&i!==-1){step(i-selected);return}
+   if(visible){previewSample(link);return}
+   showStyle(link,0)
+ }
  async function open(delay){
+   if(sport){showStyle(samples[0],delay);return}
    if(samples.length!==3)return;
    const token=++sequence,started=performance.now();
    const items=await Promise.all(samples.map(preload));
@@ -340,13 +426,19 @@ function makeReel(){
  document.addEventListener('visibilitychange',schedule);
  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{intersecting=entries[0].isIntersecting;schedule()}).observe(art);
  reduce.addEventListener('change',()=>pause(reduce.matches));
- return {reset,open}
+ return {reset,open,choose}
 }
 const reel=makeReel();
 
 const sprite=(src,signature,where='')=>'<span class="piece '+where+(src.endsWith('0-09')?' hat':'')+'"><img alt="" draggable="false" src="'+media[src+'.webp']+'">'+(src.startsWith('plain')&&signature?'<img alt="" draggable="false" class="print" src="'+signature+'">':'')+'</span>';
 const badge=s=>media[s.mark];
-const teamButtons=stores.map((s,i)=>{
+const teamButtons=sport?sampleLinks.map(link=>{
+ const b=document.createElement('button'),img=new Image(),label=document.createElement('span');
+ b.type='button';b.className='team';b.setAttribute('aria-pressed','false');
+ b.setAttribute('aria-label','Show '+link.dataset.teamName+' '+link.dataset.label);
+ img.alt='';img.width=62;img.height=62;img.src=link.dataset.thumb;label.textContent=link.dataset.short;
+ b.append(img,label);b.onclick=()=>reel.choose(link);teams.append(b);return b
+}):stores.map((s,i)=>{
  const b=document.createElement('button');b.className='team';b.type='button';
  b.setAttribute('aria-label',s.name+(i>3?' sample store':''));b.innerHTML='<img src="'+badge(s)+'" alt=""><span>'+s.short+'</span>';
  b.onclick=()=>select(i);teams.append(b);return b;
@@ -417,8 +509,8 @@ function previewSample(link){
    choose(first)
  }
  viewer.querySelector('.desc h3').textContent=displayName(link);
- $('#pd').textContent='Clearwater Sharks · Free U.S. shipping';
- zoomLink.href=link.href;zoomLink.textContent='View in sample store';
+ $('#pd').textContent=(d.teamName||'Clearwater Sharks')+' · Free U.S. shipping';
+ zoomLink.href=link.href;zoomLink.textContent=d.personal==='true'?'Try a name and number':'View in sample store';
  viewer.showModal()
 }
 function catalog(){
@@ -430,11 +522,11 @@ function catalog(){
  $('#status').textContent=upload?'Previewed on this device. You can remove the background on the next page.':'A transparent PNG works best. JPG and WebP work too.';
  $('#reset').hidden=!upload;$('#try').lastChild.textContent=upload?'Change logo':'Try your logo';
  const grid=$('#products');
- const featured=current===0&&!upload&&sampleLinks.length>2;
+ const featured=current===0&&!upload&&(sport||sampleLinks.length>2);
  grid.classList.toggle('cw-grid',featured);
  $('.cw-demo').hidden=Boolean(upload);
  if(featured){
-   const order=[3,0,4,1,2,5];
+   const order=sport?sampleLinks.map(b=>+b.dataset.slot):[3,0,4,1,2,5];
    grid.replaceChildren(...order.map(k=>sampleLinks.find(e=>+e.dataset.slot===k)).filter(Boolean).map(link=>{
      const b=document.createElement('button'),d=link.dataset;
      b.type='button';b.className='product';
@@ -461,14 +553,14 @@ viewer.onclose=()=>{
  viewer.querySelector('.enlarge').replaceChildren()
 };
 function clearLogo(){request++;logoFile=null;if(upload)URL.revokeObjectURL(upload);upload='';$('#file').value=''}
-$('#reset').onclick=()=>{clearLogo();catalog();if(current===0)reel?.open(0);$('#try').focus()};
+$('#reset').onclick=()=>{clearLogo();catalog();if(!sport&&current===0)reel?.open(0);$('#try').focus()};
 $('#try').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  const stamp=++request;e.target.value='';
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024){$('#status').textContent='Choose a PNG, JPG or WebP up to 12 MB.';return}
  const url=URL.createObjectURL(file),test=new Image();test.src=url;
- try{await test.decode();if(request!==stamp){URL.revokeObjectURL(url);return}clearLogo();reel?.reset();logoFile=file;upload=url;catalog()}
+ try{await test.decode();if(request!==stamp){URL.revokeObjectURL(url);return}clearLogo();if(!sport)reel?.reset();logoFile=file;upload=url;catalog()}
  catch{URL.revokeObjectURL(url);if(stamp===request)$('#status').textContent='This image could not be read. Try another PNG or JPG.'}
 };
 
@@ -593,8 +685,102 @@ function enter(i,icon,lead,side,third){
  };
  paint();
 }
+// Draw a short, one-shot pitch or slap shot in the existing showcase stage.
+// Timing is tied to real elapsed time. Replay and reduced motion use the same cleanup.
+let introFrame=0,entrance=null;
+const clip=scene.querySelector('video');
+function stopIntro(){
+ cancelAnimationFrame(introFrame);
+ entrance?.cancel();
+ if(clip){clip.onplaying=null;clip.pause();clip.classList.remove('playing')}
+ if(sport&&fx)fx.getContext('2d')?.clearRect(0,0,fx.width,fx.height);
+}
+function playIntro(){
+ if(clip){
+   if(!clip.getAttribute('src'))clip.src=clip.dataset.src;
+   clip.currentTime=0;clip.muted=true;
+   clip.onplaying=()=>clip.classList.add('playing');
+   clip.play().catch(()=>clip.classList.remove('playing'));
+   return
+ }
+ const g=fx?.getContext('2d');
+ if(!g)return;
+ const ice=sport==='hockey',soft=sport==='softball';
+ const began=performance.now(),pi=Math.PI;
+ const tint=ice?'#acfaff':soft?'#ffdc77':'#ffc661';
+ const clamp=v=>Math.min(1,Math.max(0,v));
+ entrance=scene.querySelector('.ss-badges').animate([
+   {opacity:0,transform:'scale(.77)',offset:0},
+   {opacity:0,transform:'scale(.77)',offset:.36},
+   {opacity:1,transform:'scale(1.045)',offset:.62,easing:'ease-out'},
+   {opacity:1,transform:'scale(1)',offset:1}
+ ],{duration:1160,fill:'both'});
+ function draw(timestamp){
+   const t=(timestamp-began)/1000,u=clamp(t/.51);
+   const x=ice?710-360*u:-40+390*u;
+   const y=ice?390-115*u:325-50*u-340*u*(1-u);
+   g.save();g.setTransform(1.5,0,0,1.5,0,0);g.clearRect(0,0,700,550);
+   if(t<.62){
+     g.globalAlpha=clamp((.62-t)/.15);
+     g.lineCap='round';
+     for(let i=0;i<4;i++){
+       g.beginPath();
+       for(let j=0;j<15;j++){
+         const a=Math.max(0,u-(.24+.026*i)*j/14);
+         g.lineTo(ice?710-360*a:-40+390*a,(ice?390-115*a:325-50*a-340*a*(1-a))+6*i-9)
+       }
+       g.lineWidth=1+i;g.strokeStyle=['#d2ffff44',tint+'77','#ffffffad','#d2ffff33'][i];g.stroke()
+     }
+     g.save();g.translate(x,y);g.scale(.36+u*.92,.36+u*.92);
+     if(ice){
+       g.rotate(-.19);
+       g.fillStyle='#030b14';g.beginPath();g.ellipse(0,6,44,17,0,0,2*pi);g.fill();g.fillRect(-44,-7,88,14);
+       g.fillStyle='#1d303b';g.strokeStyle='#aad9ee';g.lineWidth=1.5;
+       g.beginPath();g.ellipse(0,-7,44,18,0,0,2*pi);g.fill();g.stroke();
+       g.strokeStyle='#627784';g.beginPath();g.ellipse(0,-7,36,14,0,0,2*pi);g.stroke()
+     }else{
+       const shade=g.createRadialGradient(-9,-13,4,0,0,35);
+       shade.addColorStop(0,soft?'#ffffba':'#fff');shade.addColorStop(.7,soft?'#f5fe42':'#f7ede0');shade.addColorStop(1,soft?'#af9f0e':'#8193a7');
+       g.beginPath();g.arc(0,0,34,0,pi*2);g.fillStyle=shade;g.fill();g.clip();g.rotate(u*5);
+       g.strokeStyle='#b91b34';g.lineWidth=1.8;
+       for(const sign of [-1,1]){
+         g.beginPath();g.moveTo(sign*27,-27);g.quadraticCurveTo(sign*1,0,sign*27,27);g.stroke();
+         for(let k=-7;k<=7;k++){const a=k*3.8,b=sign*(14+a*a/56);g.beginPath();g.moveTo(b-3*sign,a-1.7);g.lineTo(b+3*sign,a+1.7);g.stroke()}
+       }
+     }
+     g.restore()
+   }
+   const p=clamp((t-.45)/.93);
+   if(p>0&&p<1){
+     g.globalCompositeOperation='lighter';g.translate(350,275);
+     const flash=g.createRadialGradient(0,0,1,0,0,88+185*p);
+     flash.addColorStop(0,'#ffffff');flash.addColorStop(1,tint+'00');
+     g.globalAlpha=clamp(1-p*3.8);g.fillStyle=flash;g.fillRect(-260,-260,520,520);
+     for(let i=0;i<64;i++){
+       const a=i*2.39996,r=(110+(i*53%230))*(1-(1-p)**3);
+       g.globalAlpha=(1-p)**1.3;g.beginPath();
+       g.moveTo(Math.cos(a)*r,Math.sin(a)*r*.78+36*p*p);
+       const start=r-(6+i%11)*(1-p);
+       g.lineTo(Math.cos(a)*start,Math.sin(a)*start*.78+36*p*p);g.strokeStyle=i%3?'#ffffff':tint;g.lineWidth=1+i%3;g.stroke()
+     }
+   }
+   g.restore();
+   if(t<1.45)introFrame=requestAnimationFrame(draw)
+ }
+ introFrame=requestAnimationFrame(draw)
+}
+
 async function run(replay=false){
  reel?.reset();
+ if(sport){
+   $('#now').textContent=stores[0].name;
+   $('.rail').hidden=!sampleLinks.length;
+   const motion=(!reduce.matches||replay)&&typeof stage.animate==='function';
+   stopIntro();
+   if(motion)playIntro();
+   reel?.open(motion?(sport==='swim'?5350:1850):0);
+   return
+ }
  const id=++generation,i=current,s=stores[i],icon=teamButtons[i].querySelector('img');
  const motion=(!reduce.matches||replay)&&typeof stage.animate==='function';
  const next=document.createElement('div');
@@ -624,7 +810,7 @@ async function run(replay=false){
 function select(i){
  current=i;const s=stores[i];host.dataset.team=i;
  ['ss-sheen','paper','surface','tone','spark'].forEach((n,k)=>host.style.setProperty('--'+n,s.colors[k]));
- teamButtons.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+ if(!sport)teamButtons.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
  catalog();run();
 }
 $('#replay').onclick=()=>run(true);

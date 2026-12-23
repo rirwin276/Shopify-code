@@ -1,0 +1,84 @@
+{% comment %}
+  Read only the selected demo. Prefer the personalized or two-sided version, regardless
+  of collection order. A missing model drops out instead of borrowing another team's item.
+{% endcomment %}
+{%- assign demo = collections[team] -%}
+{%- assign model_list = models | split: '|' -%}
+{%- for model in model_list -%}
+  {%- liquid
+    assign slot = forloop.index0 | plus: offset_index
+    assign tag = 'model--' | append: model
+    assign sample = nil
+    for item in demo.products
+      if item.tags contains team and item.tags contains tag and item.featured_image != blank
+        if sample == nil
+          assign sample = item
+        endif
+        if item.tags contains 'personalized-back' or item.tags contains 'team-pro-extra' or item.tags contains 'riptide-pro-extra'
+          assign sample = item
+          break
+        endif
+      endif
+    endfor
+    if sample == nil
+      continue
+    endif
+    assign personalized = false
+    if sample.tags contains 'personalized-back'
+      assign personalized = true
+    endif
+    case model
+      when 'G3719'
+        assign label = 'Team Hoodie'
+        assign short = 'Hoodie'
+      when 'BC3001Y'
+        assign short = 'Youth tee'
+        assign label = 'Youth Team Tee'
+        if personalized
+          assign label = 'Youth Name & Number Tee'
+        endif
+      when 'BC3001'
+        assign short = 'Adult tee'
+        assign label = 'Adult Team Tee'
+        if personalized
+          assign label = 'Name & Number Tee'
+        endif
+      when '39165'
+        assign label = 'Trucker Hat'
+        assign short = 'Hat'
+      when 'NL6733'
+        assign label = 'Racerback Tank'
+        assign short = 'Tank'
+      when 'BC3413'
+        assign label = 'Triblend Tee'
+        assign short = 'Triblend'
+    endcase
+    assign cover = sample.featured_image
+    assign rear = nil
+    assign front_alt = cover.alt | downcase
+    assign rear_alt = front_alt | replace: 'front view:', 'back view:'
+    assign shown = 0
+  -%}
+  {%- capture gallery -%}
+    [
+      {%- for photo in sample.images -%}
+        {%- assign desc = photo.alt | downcase -%}
+        {%- if desc contains 'back view' -%}
+          {%- if personalized -%}{% continue %}{%- endif -%}
+          {%- if desc == rear_alt -%}{%- assign rear = photo -%}{%- endif -%}
+        {%- endif -%}
+        {%- if shown > 0 -%},{%- endif -%}
+        [{{ photo | image_url: width: 900 | json }},{{ photo | image_url: width: 144 | json }},{{ photo.alt | default: label | json }}]
+        {%- assign shown = shown | plus: 1 -%}
+        {%- if shown == 4 -%}{% break %}{%- endif -%}
+      {%- endfor -%}
+    ]
+  {%- endcapture -%}
+  <a class="cw-slide" href="{{ sample.url | split: '?' | first | escape }}?view=outreach&amp;sh={{ team | url_encode }}"
+    data-team-name="{{ demo.title | escape }}" data-label="{{ label | escape }}" data-short="{{ short | escape }}" data-slot="{{ slot }}"
+    data-gallery="{{ gallery | strip | escape }}" data-personal="{{ personalized }}"
+    data-price="{% if sample.price_varies %}From {% endif %}{{ sample.price | money_without_trailing_zeros | escape }}"
+    data-thumb="{{ cover | image_url: width: 144 | escape }}" data-front="{{ cover | image_url: width: 900 | escape }}"
+    {% if rear != blank %}data-back="{{ rear | image_url: width: 900 | escape }}"{% endif %}
+    aria-label="View {{ label | escape }} in {{ demo.title | escape }}" tabindex="-1" aria-hidden="true"></a>
+{%- endfor -%}

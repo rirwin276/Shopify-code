@@ -49,6 +49,17 @@
 {%- endunless -%}
 
 {% liquid
+  assign ss_sport_landing = false
+  if template.name == 'page' and template.suffix == 'ss-sport'
+    case page.handle
+      when 'baseball-team-spirit-wear', 'softball-team-spirit-wear', 'swim-team-spirit-wear', 'hockey-team-spirit-wear', 'baseball-softball-spirit-wear', 'team-stores-parents-order-individually'
+        assign ss_sport_landing = true
+    endcase
+  endif
+  assign ss_public_home = ss_sport_landing
+  if request.page_type == 'index' and customer == nil
+    assign ss_public_home = true
+  endif
   assign ss_field_demo = false
   assign ss_field_catalog = false
   if template.name == 'page'
@@ -117,7 +128,7 @@
     {%- endif -%}
 
     {%- comment -%}The homepage loads its own styles up front. Other routes can briefly hold their main content while section styles load.{%- endcomment -%}
-    {%- unless request.page_type == 'index' or request.page_type == 'product' -%}
+    {%- unless ss_sport_landing or request.page_type == 'index' or request.page_type == 'product' -%}
     <script>
       (function () {
         document.documentElement.className += ' ss-internal-booting ss-route-booting';
@@ -215,7 +226,7 @@
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-schemes' -%}
-    {% if request.page_type == 'index' and customer == nil %}{{ 'ss-guest-home.css' | asset_url | stylesheet_tag }}{% endif %}
+    {% if ss_public_home %}{{ 'ss-guest-home.css' | asset_url | stylesheet_tag }}{% endif %}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -294,7 +305,10 @@
       </style>
       {{ 'ss-account.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
-    {% if request.page_type == 'page' %}
+    {% if ss_public_home %}
+      {% comment %}The public showcase uses the same-tab logo transfer helper bundled here.{% endcomment %}
+      <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
+    {% elsif request.page_type == 'page' %}
       {% assign ss_page_prefix = page.handle | split: '-' | first %}
       {% if page.handle == 'admin-powers' or page.handle == 'private-storefronts' or ss_page_prefix == 'storefront' or ss_page_prefix == 'request' %}
         {{ 'ss-request-form-v2.css' | asset_url | stylesheet_tag }}
@@ -302,9 +316,6 @@
         {{ 'ss-request-form-v2-compact.css' | asset_url | stylesheet_tag }}
         <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
       {% endif %}
-    {% elsif request.page_type == 'index' and customer == nil %}
-      {% comment %}Guest showcase uses the same-tab logo transfer helper bundled here.{% endcomment %}
-      <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
     {% endif %}
 
     {%- comment -%} SS mobile dashboard onboarding scroll hotfix {%- endcomment -%}
@@ -393,7 +404,7 @@
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     <div id="header-group">
-      {% unless ss_field_demo or template.suffix == 'outreach' %}{% if request.page_type == 'index' and customer == nil %}{% render 'ss-guest-home-nav' %}{% else %}{% sections 'header-group' %}{% endif %}{% endunless %}
+      {% unless ss_field_demo or template.suffix == 'outreach' %}{% if ss_public_home %}{% render 'ss-guest-home-nav', sport_landing: ss_sport_landing %}{% else %}{% sections 'header-group' %}{% endif %}{% endunless %}
     </div>
 
     <script src="{{ 'critical.js' | asset_url }}" type="module" async blocking="render"></script>

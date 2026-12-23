@@ -1,0 +1,30 @@
+{% liquid
+  assign sports = 'Baseball,Softball,Hockey,Swim' | split: ','
+  assign handles = 'harbor-hawks-baseball-1690,surge-softball-1690,iron-pines-hockey-club-1690,riptide-swim-club-1690' | split: ','
+  assign gallery = pages['baseball-softball-spirit-wear']
+  assign ordering = pages['team-stores-parents-order-individually']
+%}
+<section class="ss-guides" aria-label="Team stores by sport"><div class="bound">
+  <p class="label">Find your sport</p>
+  <div class="ss-sports">
+    {% for sport in sports %}
+      {% liquid
+        assign page_key = sport | downcase | append: '-team-spirit-wear'
+        assign destination = pages[page_key]
+        assign team = handles[forloop.index0]
+        assign mark = shop.metaobjects.custom_shop[team].logo.value
+      %}
+      {% if destination.url != blank %}
+        <a href="{{ destination.url | escape }}">
+          {% if mark != blank %}{{ mark | image_url: width: 144 | image_tag: loading: 'lazy', width: 66, height: 66, alt: '' }}{% endif %}
+          <span>{{ sport }}<small>Team spirit wear</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="ss-other">
+    {% if gallery.url != blank and gallery.handle != page.handle %}<a href="{{ gallery.url | escape }}">Baseball &amp; softball gallery</a>{% endif %}
+    {% if ordering.url != blank and ordering.handle != page.handle %}<a href="{{ ordering.url | escape }}">How parents order individually</a>{% endif %}
+  </div>
+</div></section>

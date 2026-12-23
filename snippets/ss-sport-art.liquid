@@ -1,0 +1,37 @@
+{%- assign crest = shop.metaobjects.custom_shop[team].logo.value -%}
+{% if sport_key == 'swim' %}
+  <img class="water" alt="" width="1536" height="1024" src="{{ 'ss-show-surge.webp' | asset_url }}">
+{% else %}
+  <svg class="ss-lines" viewBox="0 0 700 550" aria-hidden="true">
+    {% if sport_key == 'hockey' %}
+      <g transform="rotate(-23 350 275)">
+        <path d="M350 -100V650" stroke="#ff8382" stroke-width="8" opacity=".58"/>
+        <path d="M109 -100V650M591 -100V650" stroke-width="11"/>
+        <circle cx="350" cy="275" r="159" stroke-width="4"/><circle cx="350" cy="275" r="165"/>
+        <circle cx="350" cy="275" r="14" fill="currentColor"/>
+        <path d="M30 18Q330 292 679 40M29 23Q323 297 679 44M33 540Q355 240 704 446M33 543Q355 244 704 450" opacity=".5" stroke-width=".85"/>
+      </g>
+    {% else %}
+      <g transform="translate(350 292)">
+        <path d="M-331 -118L0 213 331 -118M-160 53L0 -107 160 53M-285 -72A403 403 0 0 1 285 -72" stroke-width="3"/>
+        <path d="M-180 73Q0 -214 180 73M-160 53Q0 -189 160 53" opacity=".55"/>
+        <g fill="currentColor"><path d="M-12 205V193H12V205L0 217Z"/><path id="ss-bag" d="M-13 0L0 -13 13 0 0 13Z" transform="translate(0 -107)"/><use href="#ss-bag" x="-160" y="160"/><use href="#ss-bag" x="160" y="160"/></g>
+        <path d="M-259 -46L-229 -68M-238 -73L-208 -94M-214 -98L-184 -117M259 -46L229 -68M238 -73L208 -94M214 -98L184 -117" stroke-width="5"/>
+      </g>
+    {% endif %}
+  </svg>
+{% endif %}
+<div id="scene" role="img" aria-label="{{ team_name | escape }} apparel">
+  <div class="ss-badges">
+    {% if crest != blank %}{{ crest | image_url: width: 820 | image_tag: class: 'ss-crest', loading: 'eager', fetchpriority: 'high', alt: '' }}{% endif %}
+    {% if sport_key == 'field' %}
+      {% assign surge = shop.metaobjects.custom_shop['surge-softball-1690'].logo.value %}
+      {% if surge != blank %}{{ surge | image_url: width: 600 | image_tag: class: 'ss-crest', loading: 'eager', alt: '' }}{% endif %}
+    {% endif %}
+  </div>
+  {% if sport_key == 'swim' %}
+    <video aria-hidden="true" playsinline muted preload="none" data-src="https://cdn.shopify.com/videos/c/vp/ea250ea3f6cf4eb3a22fc35560684c7f/ea250ea3f6cf4eb3a22fc35560684c7f.HD-720p-3.0Mbps-106293540.mp4"></video>
+  {% else %}
+    <canvas id="fx" width="1050" height="825" aria-hidden="true"></canvas>
+  {% endif %}
+</div>

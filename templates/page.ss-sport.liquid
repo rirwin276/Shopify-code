@@ -1,79 +1,52 @@
+{%- comment -%}
+  Public pages share the guest home. Never derive a demo collection from a query parameter.
+{%- endcomment -%}
 {%- liquid
-  assign rink = false
   case page.handle
+    when 'baseball-team-spirit-wear'
+      assign theme_key = 'baseball'
+      assign team = 'harbor-hawks-baseball-1690'
+      assign sport = 'Baseball'
+      assign intro = 'Turn your logo into a private baseball store in about 15 minutes. Share one link for dugout hoodies, team tees and hats. We handle orders and shipping.'
+      assign question = 'Can we add a design for a weekend tournament?'
+      assign answer = 'Yes. Keep your regular season gear and add a tournament tee in Pro Builder. Upload another logo, choose shirt colors or pick a design from our growing library.'
+    when 'softball-team-spirit-wear'
+      assign theme_key = 'softball'
+      assign team = 'surge-softball-1690'
+      assign sport = 'Softball'
+      assign intro = 'Turn your logo into a private softball store in about 15 minutes. Share one link for team tees, tanks and hoodies. We handle orders and shipping.'
+      assign question = 'Can players and families wear different designs?'
+      assign answer = 'Yes. Keep the starter gear or use Pro Builder to give the team and the cheering section their own shirts. Add a second logo, change colors or browse the latest premade designs.'
     when 'hockey-team-spirit-wear'
-      assign rink = true
-      assign handle = 'iron-pines-hockey-club-1690'
-      assign lead = 'Give your hockey families one place to order, from the first practice through the playoffs. You share a link and skip the handouts at the rink.'
-      assign line = 'From the bench to the bleachers'
-      assign tip = 'Put a small crest on the chest and a full club logo on the back. Add a tournament design whenever you want.'
+      assign theme_key = 'hockey'
+      assign team = 'iron-pines-hockey-club-1690'
+      assign sport = 'Hockey'
+      assign intro = 'Turn your crest into a private hockey store in about 15 minutes. Share one link for rink hoodies, club tees and hats. We handle orders and shipping.'
+      assign question = 'Can we put a club crest on the front and a larger logo on the back?'
+      assign answer = 'Yes. Use Pro Builder on a shirt or hoodie that supports both sides. Start with your crest, add a second logo or choose from our growing design library.'
     when 'swim-team-spirit-wear'
-      assign handle = 'riptide-swim-club-1690'
-      assign lead = 'Outfit swimmers, coaches and families with one private team store. Send one link and skip sorting shirts on the pool deck.'
-      assign line = 'From morning practice to meet day'
-      assign tip = 'Give coaches their own design, add a meet logo to a hoodie or build a tee for the whole relay team.'
+      assign theme_key = 'swim'
+      assign team = 'riptide-swim-club-1690'
+      assign sport = 'Swim'
+      assign intro = 'Turn your logo into a private swim team store in about 15 minutes. Share one link for meet tees, tanks and poolside hoodies. We handle orders and shipping.'
+      assign question = 'Can we add meet shirts during the season?'
+      assign answer = 'Yes. Keep your everyday team gear and add a meet design in Pro Builder. Upload event artwork, choose new colors or browse the latest premade designs.'
+    when 'baseball-softball-spirit-wear', 'team-stores-parents-order-individually'
+      assign theme_key = 'field'
+      assign team = 'harbor-hawks-baseball-1690'
+      assign sport = 'Baseball & softball'
+      assign intro = 'Turn your logo into a private store in about 15 minutes. Explore baseball and softball gear, then share one link so families can order on their own.'
+      assign question = 'Can I design the gear myself?'
+      assign answer = 'Yes. Keep your starter designs or edit individual shirts in Pro Builder. Upload more logos, switch colors or start with one of the latest designs from the library.'
+      if page.handle == 'team-stores-parents-order-individually'
+        assign parents = true
+        assign intro = 'Share one private team link. Parents sign in, pick sizes and pay for their own gear. We ship to each home, so you can skip collecting money and sorting shirts.'
+      endif
   endcase
-  assign lineup = collections[handle]
-  assign badge = shop.metaobjects.custom_shop[handle].logo.value
-  assign request_url = '/pages/request-storefront-form?view=start-team-store'
 -%}
-{% if handle != blank and lineup != blank %}
-{{ 'ss-sport.css' | asset_url | stylesheet_tag }}
-<article class="ss-sport{% if rink %} ice{% endif %}">
-  <div class="ss-lead">
-    <div class="ss-lead-copy">
-      <strong>Free team stores</strong>
-      <h1>{{ page.title | escape }}</h1>
-      <p>{{ lead }}</p>
-      <a class="ss-visit" href="{{ lineup.url }}?view=outreach">Explore {{ lineup.title | escape }} <span aria-hidden="true">→</span></a>
-      <a class="ss-start" href="{{ request_url }}">Start my free store</a>
-    </div>
-    <a class="ss-emblem" href="{{ lineup.url }}?view=outreach" aria-label="Visit {{ lineup.title | escape }}">
-      {% if rink %}
-        <svg aria-hidden="true" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice">
-          <defs><pattern id="ss-scratch" width="560" height="260" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><path d="M0 30Q220 70 560 30M0 33Q220 73 560 33M0 215Q400 40 560 215M0 217Q400 42 560 217" fill="none" stroke="#8ba8b4" opacity=".25"/></pattern></defs>
-          <path fill="url(#ss-scratch)" d="M0 0H640V420H0Z"/>
-          <g opacity=".38" transform="rotate(-19 320 210)" fill="none">
-            <path stroke="#be433e" stroke-width="9" d="M320 -100V530"/>
-            <path stroke="#518ab2" stroke-width="12" d="M85 -100V530M555 -100V530"/>
-            <circle stroke="#4884a5" stroke-width="5" cx="320" cy="210" r="165"/>
-            <circle stroke="#4884a5" stroke-width="2" cx="320" cy="210" r="172"/>
-          </g>
-          <g class="ss-breakaway"><ellipse cx="0" cy="0" rx="31" ry="22" fill="#081718"/><ellipse cx="0" cy="-6" rx="31" ry="21" fill="#293739" stroke="#64777b"/><ellipse cx="0" cy="-6" rx="24" ry="15" fill="none" stroke="#a6aa99"/></g>
-        </svg>
-        <span class="ss-flurry" aria-hidden="true">{% for i in (1..34) %}<i style="--x:{{ i | times: 79 | modulo: 330 | minus: 165 }}px;--y:{{ i | times: 63 | modulo: 210 | minus: 105 }}px"></i>{% endfor %}</span>
-      {% endif %}
-      {% if badge != blank %}{{ badge | image_url: width: 860 | image_tag: class: 'ss-crest', loading: 'eager', alt: lineup.title }}{% endif %}
-      {% unless rink %}<video aria-hidden="true" playsinline muted preload="metadata" onplaying="this.style.opacity=1" style="opacity:0" onerror="this.remove()"><source src="https://cdn.shopify.com/videos/c/vp/ea250ea3f6cf4eb3a22fc35560684c7f/ea250ea3f6cf4eb3a22fc35560684c7f.HD-720p-3.0Mbps-106293540.mp4" type="video/mp4" media="(prefers-reduced-motion:no-preference)"></video><script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const clip=document.currentScript.previousElementSibling;clip.play().catch(()=>clip.remove())}</script>{% endunless %}
-    </a>
-  </div>
-  <div class="ss-strip"><span>Free setup</span><span>No minimums</span><span>Free U.S. shipping</span></div>
-  <section class="ss-shelf">
-    <strong>{{ lineup.title | escape }}</strong>
-    <h2>{{ line }}</h2>
-    <div class="ss-row">
-    {% assign found = 0 %}
-    {% for item in lineup.products %}
-      {% unless item.tags contains handle and item.featured_image != blank %}{% continue %}{% endunless %}
-      {% if item.tags contains 'team-pro-extra' or item.tags contains 'riptide-pro-extra' %}
-      <a href="{{ item.url }}?view=outreach&amp;sh={{ handle }}">
-        {{ item.featured_image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '240,440,700', sizes: '(max-width: 700px) 45vw, 310px' }}
-        <b>{% if item.metafields.custom.personalization.value.enabled %}Try a name &amp; number{% else %}Front &amp; back{% endif %}</b>
-        {{ item.title | split: ' — ' | first | escape }} · {{ item.price | money }}
-      </a>
-      {% assign found = found | plus: 1 %}
-      {% if found == 3 %}{% break %}{% endif %}
-      {% endif %}
-    {% endfor %}
-    </div>
-    <a class="ss-all" href="{{ lineup.url }}?view=outreach">See all {{ lineup.products_count }} items →</a>
-  </section>
-  <section class="ss-next">
-    <h2>One logo gets you started.</h2>
-    <div><p>Upload your logo and team colors. We build your store automatically. Keep the lineup or edit it in Pro Builder. {{ tip }}</p>
-    <p>Share the private link. Families sign in with Shop, choose their sizes and pay directly. Names and numbers are included on personalized styles. We ship each order to the family.</p>
-    <a class="ss-visit" href="{{ request_url }}">Start my free store →</a>
-    <a class="ss-start" href="/pages/team-stores-parents-order-individually">How parents order</a></div>
-  </section>
-</article>
-{% else %}<article style="padding:3rem 1rem;text-align:center"><h1>{{ page.title | escape }}</h1>{{ page.content }}</article>{% endif %}
+{% if theme_key %}
+  <div hidden data-show-review-api="https://social-engine-production-68da.up.railway.app/"></div>
+  {% render 'ss-guest-home', sport_key: theme_key, team: team, sport: sport, lead: intro, question: question, answer: answer, parents: parents %}
+{% else %}
+  <article class="page-width"><h1>{{ page.title | escape }}</h1>{{ page.content }}</article>
+{% endif %}

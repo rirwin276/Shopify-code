@@ -1,14 +1,16 @@
 {% doc %}Public homepage navigation and the local type and image resources for the store showcase.{% enddoc %}
+{% unless sport_landing %}
 <link rel="preload" as="image" href="{{ 'ss-show-0-02.webp' | asset_url }}">
 <link rel="preload" as="image" href="{{ 'ss-show-shark.webp' | asset_url }}">
 <link rel="preload" as="image" href="{{ 'ss-show-surge.webp' | asset_url }}">
+{% endunless %}
 <style>
 @font-face{font-family:"SS Barlow";font-style:italic;font-weight:900;font-display:swap;src:url("{{ 'ss-show-barlow.woff' | asset_url }}")}
 @font-face{font-family:"SS Graduate";font-weight:400;font-display:swap;src:url("{{ 'ss-show-grad.woff' | asset_url }}")}
 .ss-show{--ss-brand:url("{{ 'ss-show-brand.webp' | asset_url }}")}
 </style>
 {{ 'ss-showcase.css' | asset_url | stylesheet_tag }}
-<div class="ss-show" id="ss-guest-nav">
+<div class="ss-show" id="ss-guest-nav"{% if sport_landing %} data-sport-nav{% endif %}>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="ss-ico-truck" viewBox="0 0 24 24"><path d="M5 17H2V5H15V17H9M15 9H20L23 13V17H21M15 17H17"/><circle cx="7" cy="17" r="2.3"/><circle cx="19" cy="17" r="2.3"/></symbol>
 <symbol id="ss-ico-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8L16 12 10 16Z" fill="currentColor" stroke-width="1"/></symbol>
@@ -21,7 +23,7 @@
 </defs></svg>
 <header><div class="bound bar">
 <a class="brand" href="{{ routes.root_url }}"><span class="mark"></span><span>STELLA <i>&amp;</i> SAGE<small>COMPANY</small></span></a>
-<nav id="links" aria-label="Main navigation"><a href="#gear">See the gear</a><a href="/pages/portal?view=outreach&amp;walkthrough=restart">Admin tour</a><a href="/pages/private-storefronts#the-process">How it works</a><a href="#reviews" hidden>Reviews</a><a href="#faq">FAQ</a></nav>
+<nav id="links" aria-label="Main navigation"><a href="#gear">See the gear</a><a href="/pages/portal?view=outreach&amp;walkthrough=restart">{% if sport_landing %}Clearwater admin tour{% else %}Admin tour{% endif %}</a><a href="{% if sport_landing %}#how{% else %}/pages/private-storefronts#the-process{% endif %}">How it works</a><a href="#reviews" hidden>Reviews</a><a href="#faq">FAQ</a></nav>
 <a class="signin" href="/customer_authentication/login?return_to=%2Fpages%2Fportal"><svg><use href="#ss-ico-user"/></svg>Sign in</a>
 <a class="btn gold compact" href="/pages/request-storefront-form">Build my store</a>
 <button type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
