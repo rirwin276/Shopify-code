@@ -12,10 +12,6 @@
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(function (state) {
       if (!state) return;
-      if ((state.phase === 'ready' || state.phase === 'claimed') &&
-          (!saved.handle || !state.storefront_handle || saved.handle === state.storefront_handle)) {
-        window.ssPreviewOutcome?.(state.phase, saved.journeyAt);
-      }
       if (state.phase === 'claimed') {
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({

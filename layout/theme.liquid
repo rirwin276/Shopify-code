@@ -580,7 +580,7 @@
     {%- endcomment -%}
     {% render 'storefront-paint-report' %}
     {%- unless ss_field_demo or template.suffix == 'outreach' -%}
-    <script src="{{ 'ss-anonymous-demo-conversion.js' | asset_url }}" defer></script>
+    <script src="{{ 'ss-preview-status.js' | asset_url }}" defer></script>
     <script>window.__SS_VFW_BOOTH_EVENT_ENABLED__ = {{ settings.ss_vfw_booth_enabled | json }};</script>
     <script src="{{ 'ss-booth-browse-only.js' | asset_url }}" defer></script>
     <script src="{{ 'ss-booth-kiosk-return.js' | asset_url }}" defer></script>
