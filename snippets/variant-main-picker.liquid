@@ -8,8 +8,10 @@
 {% assign block_settings = block.settings %}
 {% liquid
   assign ss_sample_option = false
-  if template.suffix == 'outreach' and product_resource.tags contains 'riptide-swim-club-1690'
-    assign ss_sample_option = true
+  if template.suffix == 'outreach'
+    if product_resource.tags contains 'riptide-swim-club-1690' or product_resource.tags contains 'harbor-hawks-baseball-1690' or product_resource.tags contains 'surge-softball-1690' or product_resource.tags contains 'iron-pines-hockey-club-1690'
+      assign ss_sample_option = true
+    endif
   elsif template.suffix == 'field-shop'
     if product_resource.tags contains 'harbor-hawks-baseball-1690' or product_resource.tags contains 'store:harbor-hawks-baseball-1690' or product_resource.tags contains 'surge-softball-1690' or product_resource.tags contains 'store:surge-softball-1690'
       assign ss_sample_option = true

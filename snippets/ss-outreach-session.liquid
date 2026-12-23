@@ -6,10 +6,29 @@
 {{ 'ss-outreach-session.css' | asset_url | stylesheet_tag }}
 {% liquid
   assign ss_swim_visit = false
-  if template.name == 'collection' and collection.handle == 'riptide-swim-club-1690' and collection.id == 521504162042
-    assign ss_swim_visit = true
-  elsif template.name == 'product' and product.tags contains 'riptide-swim-club-1690'
-    assign ss_swim_visit = true
+  if template.name == 'collection'
+    case collection.handle
+      when 'riptide-swim-club-1690'
+        if collection.id == 521504162042
+          assign ss_swim_visit = true
+        endif
+      when 'harbor-hawks-baseball-1690'
+        if collection.id == 521478799610
+          assign ss_swim_visit = true
+        endif
+      when 'surge-softball-1690'
+        if collection.id == 521478897914
+          assign ss_swim_visit = true
+        endif
+      when 'iron-pines-hockey-club-1690'
+        if collection.id == 521517007098
+          assign ss_swim_visit = true
+        endif
+    endcase
+  elsif template.name == 'product'
+    if product.tags contains 'riptide-swim-club-1690' or product.tags contains 'harbor-hawks-baseball-1690' or product.tags contains 'surge-softball-1690' or product.tags contains 'iron-pines-hockey-club-1690'
+      assign ss_swim_visit = true
+    endif
   endif
 %}
 <script src="{{ 'ss-outreach-session.js' | asset_url }}"{% if ss_swim_visit %} data-swim-visit{% endif %}></script>

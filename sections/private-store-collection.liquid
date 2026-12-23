@@ -9,6 +9,7 @@
 {% endcomment %}
 
 {% assign handle = collection.handle | downcase | strip %}
+{% assign ss_demo_teams = 'riptide-swim-club-1690|harbor-hawks-baseball-1690|surge-softball-1690|iron-pines-hockey-club-1690' | split: '|' %}
 {% assign member_tag = 'storefront-member--' | append: handle %}
 {% assign admin_tag  = 'storefront-admin--'  | append: handle %}
 {% capture ps_access %}{% render 'private-store-access', handle: handle %}{% endcapture %}
@@ -277,7 +278,7 @@
             <a class="ps-btn ps-btn-ghost" href="{{ join_link }}">
               {% if prospect_owner == 'unclaimed' %}Claim this store{% else %}Join this store{% endif %}
             </a>
-          {% elsif ps_access == 'outreach' and handle == 'riptide-swim-club-1690' %}
+          {% elsif ps_access == 'outreach' and ss_demo_teams contains handle %}
             <a class="ps-btn ps-btn-ghost" href="/">← Home</a>
           {% else %}
             <a class="ps-btn ps-btn-ghost" href="/pages/portal">

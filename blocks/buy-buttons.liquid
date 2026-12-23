@@ -6,7 +6,7 @@
   endif
 
   assign ss_swim_sample = false
-  if product.tags contains 'riptide-swim-club-1690' or product.tags contains 'store:riptide-swim-club-1690'
+  if product.tags contains 'riptide-swim-club-1690' or product.tags contains 'store:riptide-swim-club-1690' or product.tags contains 'harbor-hawks-baseball-1690' or product.tags contains 'store:harbor-hawks-baseball-1690' or product.tags contains 'surge-softball-1690' or product.tags contains 'store:surge-softball-1690' or product.tags contains 'iron-pines-hockey-club-1690' or product.tags contains 'store:iron-pines-hockey-club-1690'
     assign ss_swim_sample = true
   endif
   assign ss_sample_only = false
@@ -65,7 +65,7 @@
   class="buy-buttons-block buy-buttons-block--{{ block.id }}"
   {{ block.shopify_attributes }}
 >
-  {%- if ss_sample_only and template.suffix != 'field-shop' -%}
+  {%- if ss_sample_only and template.suffix != 'field-shop' and template.suffix != 'outreach' -%}
     <p role="note">Demo only. Checkout is off.</p>
   {%- elsif product != blank -%}
     {%- assign product_form_id = 'BuyButtons-ProductForm-' | append: section.id -%}

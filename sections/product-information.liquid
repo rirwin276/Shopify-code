@@ -72,7 +72,8 @@
     assign has_private_store_access = false
     assign is_private_store_product = true
     assign private_store_preview = false
-    assign outreach_allow = '|riptide-swim-club-1690|clearwater-sharks-3978|sapphire-shooters-3978|the-freedom-250-shop-3978|raptors-3978|cashmere-youth-football-1722|'
+    assign ss_demo_teams = 'riptide-swim-club-1690|harbor-hawks-baseball-1690|surge-softball-1690|iron-pines-hockey-club-1690' | split: '|'
+    assign outreach_allow = '|riptide-swim-club-1690|harbor-hawks-baseball-1690|surge-softball-1690|iron-pines-hockey-club-1690|clearwater-sharks-3978|sapphire-shooters-3978|the-freedom-250-shop-3978|raptors-3978|cashmere-youth-football-1722|'
     for source_collection in product.collections
       assign outreach_needle = '|' | append: source_collection.handle | append: '|'
       if outreach_allow contains outreach_needle
@@ -267,7 +268,7 @@
       {% endif %}
       <span>{{ ss_return_label | escape }}</span>
     </a>
-    {% if template.suffix == 'outreach' and private_store_handle == 'riptide-swim-club-1690' %}
+    {% if template.suffix == 'outreach' and ss_demo_teams contains private_store_handle %}
       <a class="ss-backbtn ss-backbtn--solid" href="/">Home</a>
     {% else %}
       <a class="ss-backbtn ss-backbtn--solid" href="/pages/portal">Dashboard</a>
