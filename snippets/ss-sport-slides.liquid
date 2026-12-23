@@ -1,5 +1,5 @@
 {% comment %}
-  Read only the selected demo. Prefer the personalized or two-sided version, regardless
+  Read only the selected demo. Prefer personalized tees; lead with a full-front starter hoodie regardless
   of collection order. A missing model drops out instead of borrowing another team's item.
 {% endcomment %}
 {%- assign demo = collections[team] -%}
@@ -14,7 +14,14 @@
         if sample == nil
           assign sample = item
         endif
-        if item.tags contains 'personalized-back' or item.tags contains 'team-pro-extra' or item.tags contains 'riptide-pro-extra'
+        if model == 'BC3001Y' or model == 'BC3001'
+          if item.tags contains 'personalized-back'
+            assign sample = item
+            break
+          endif
+        elsif item.tags contains 'team-pro-extra' or item.tags contains 'riptide-pro-extra'
+          continue
+        else
           assign sample = item
           break
         endif

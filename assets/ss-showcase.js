@@ -192,6 +192,138 @@ let current=0,upload='',generation=0,frame,request=0;
 const showcase=home.querySelector('.cw-reel');
 const sampleLinks=Array.from(showcase?.querySelectorAll('.cw-slide')||[]);
 const displayName=b=>b.dataset.label+' · '+b.dataset.price;
+// Product photography: remove only the connected studio background, then
+// unmatte the narrow antialiased edge. Never key out white artwork inside a garment.
+const photoCache=new Map();
+function loadStudioPhoto(src,preserveFrame=false){
+ const key=src+'|'+preserveFrame;
+ if(photoCache.has(key))return photoCache.get(key);
+ const promise=(async()=>{
+   const img=new Image();img.crossOrigin='anonymous';img.src=src;
+   try{await img.decode()}catch{return {url:src,cutout:false}}
+   try{
+     const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+     const scale=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
+     const w=c.width=Math.round(img.naturalWidth*scale),h=c.height=Math.round(img.naturalHeight*scale);
+     g.drawImage(img,0,0,w,h);
+     const raw=g.getImageData(0,0,w,h),px=raw.data,n=w*h;
+     // The parent sample sprites already have an alpha mask. Do not crop them:
+     // their print coordinates and mascot animation are calibrated to the original frame.
+     const bg=[0,1,2].map(ch=>{
+       const a=[];for(let x=0;x<w;x+=Math.max(1,Math.floor(w/32))){a.push(px[x*4+ch],px[((h-1)*w+x)*4+ch])}
+       for(let y=0;y<h;y+=Math.max(1,Math.floor(h/32))){a.push(px[(y*w)*4+ch],px[(y*w+w-1)*4+ch])}
+       a.sort((a,b)=>a-b);return a[Math.floor(a.length/2)]
+     });
+     const translucent=[0,w-1,(h-1)*w,n-1].some(i=>px[i*4+3]<5);
+     if(!translucent&&(!bg.every(v=>v>=211)||Math.max(...bg)-Math.min(...bg)>28))return {url:src,cutout:false};
+     const mask=new Uint8Array(n),q=new Uint32Array(n);let first=0,last=0;
+     const dist=i=>Math.max(...bg.map((v,k)=>Math.abs(px[i*4+k]-v)));
+     // Restrict the seed to nearly exact matte colors, especially for white
+     // and heather fabric. Wider thresholds would eat light garments.
+     const visit=i=>{
+       if(mask[i]||(!translucent&&dist(i)>8)||(translucent&&px[i*4+3]>5))return;
+       mask[i]=1;q[last++]=i
+     };
+     for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x)}
+     for(let y=1;y<h-1;y++){visit(y*w);visit(y*w+w-1)}
+     while(first<last){const i=q[first++];if(i>=w)visit(i-w);if(i<n-w)visit(i+w);if(i%w)visit(i-1);if(i%w<w-1)visit(i+1)}
+     if(last<n*.065||last>n*.88)return {url:src,cutout:false};
+     // Propagate distance from the removed background. Only the 4-pixel
+     // boundary band can change, leaving all printed artwork untouched.
+     const edgeLimit=Math.max(2,Math.round(w/225));
+     const depth=new Uint8Array(n);depth.fill(255);for(let k=0;k<last;k++)depth[q[k]]=0;
+     first=0;
+     while(first<last){const i=q[first++],d=depth[i];if(d>=edgeLimit+2)continue;
+       const next=j=>{if(depth[j]!==255)return;depth[j]=d+1;q[last++]=j};
+       if(i>=w)next(i-w);if(i<n-w)next(i+w);if(i%w)next(i-1);if(i%w<w-1)next(i+1)
+     }
+     // Read a stable interior color from the local inward normal. On a dark
+     // garment it removes baked white fringes; pale genuine fabric is left as-is.
+     const original=new Uint8ClampedArray(px);
+     let minX=w,minY=h,maxX=-1,maxY=-1,area=0,paleEdge=0,edgeCount=0;
+     for(let i=0;i<n;i++){
+       const at=i*4,x=i%w,y=(i/w)|0,d=depth[i];
+       if(d===0){px[at+3]=0;continue}
+       if(d<=edgeLimit&&original[at+3]){
+         let ref=-1,best=Infinity;const radius=edgeLimit+3;
+         for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+           const xx=x+dx,yy=y+dy,r=dx*dx+dy*dy;
+           if(xx<0||xx>=w||yy<0||yy>=h||r>=best)continue;
+           const t=yy*w+xx;if(depth[t]<edgeLimit+2||original[t*4+3]<235)continue;
+           best=r;ref=t*4
+         }
+         if(ref>=0){
+           const matte=translucent?[255,255,255]:bg;
+           const v=matte.map((m,k)=>original[ref+k]-m);
+           const mag=v.reduce((sum,z)=>sum+z*z,0);
+           edgeCount++;if(mag<900)paleEdge++;
+           if(mag>=900){
+             const a=Math.max(0,Math.min(1,v.reduce((sum,z,k)=>sum+z*(original[at+k]-matte[k]),0)/mag));
+             const err=Math.sqrt(v.reduce((sum,z,k)=>sum+(original[at+k]-matte[k]-a*z)**2,0));
+             if(a<.96&&err<46){
+               const opacity=Math.min(original[at+3],Math.round(a*255));
+               if(opacity<10)px[at+3]=0;
+               else{px[at+3]=opacity;for(let k=0;k<3;k++)px[at+k]=original[ref+k]}
+             }
+           }
+         }
+       }
+       if(px[at+3]>30){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);area++}
+     }
+     // A white garment against a white studio can be ambiguous. Show the real,
+     // undamaged photo on its own studio card in that case, not a damaged cutout.
+     if(area<n*.09||(!translucent&&edgeCount&&paleEdge/edgeCount>.38))return {url:src,cutout:false};
+     // Clear tiny isolated compression islands outside the garment. Retain
+     // disconnected details larger than 0.1% of the frame (e.g. straps).
+     if(!translucent){
+       const seen=new Uint8Array(n);
+       for(let i=0;i<n;i++){
+         if(seen[i]||!px[i*4+3])continue;
+         let begin=0,end=0;seen[i]=1;q[end++]=i;
+         while(begin<end){
+           const j=q[begin++],add=k=>{if(!seen[k]&&px[k*4+3]){seen[k]=1;q[end++]=k}};
+           if(j>=w)add(j-w);if(j<n-w)add(j+w);if(j%w)add(j-1);if(j%w<w-1)add(j+1)
+         }
+         if(end<n*.001)for(let k=0;k<end;k++)px[q[k]*4+3]=0
+       }
+     }
+     g.putImageData(raw,0,0);
+     return {url:c.toDataURL('image/png'),cutout:true}
+   }catch{return {url:src,cutout:false}}
+ })();
+ photoCache.set(key,promise);return promise
+}
+function setStudioImage(img,src){
+ img.src=src;img.dataset.studioSource=src;
+ loadStudioPhoto(src).then(asset=>{
+   if(img.dataset.studioSource!==src)return;
+   img.src=asset.url;img.classList.toggle('studio-original',!asset.cutout)
+ }).catch(()=>{})
+}
+// Trim transparent padding before computing apparel placement. Full-bleed
+// opaque uploads keep their original pixels and are never silently edited.
+async function trimLogo(img,original){
+ const c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));
+ const w=c.width=Math.round(img.naturalWidth*s),h=c.height=Math.round(img.naturalHeight*s),g=c.getContext('2d');
+ g.drawImage(img,0,0,w,h);
+ const p=g.getImageData(0,0,w,h).data;let l=w,r=0,t=h,b=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>20){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+ if(l>r||t>b||l===0&&t===0&&r===w-1&&b===h-1)return original;
+ const o=document.createElement('canvas');o.width=r-l+1;o.height=b-t+1;
+ o.getContext('2d').drawImage(c,l,t,o.width,o.height,0,0,o.width,o.height);
+ return o.toDataURL('image/png')
+}
+function cleanSprites(root){
+ root.querySelectorAll('.piece>img:first-child').forEach(img=>{
+   if(img.dataset.processed)return;img.dataset.processed='1';
+   const src=img.getAttribute('src');loadStudioPhoto(src,true).then(asset=>{if(asset.cutout)img.src=asset.url}).catch(()=>{})
+ });
+ root.querySelectorAll('.piece .print').forEach(img=>{
+   if(img.dataset.trimmed)return;img.dataset.trimmed='1';
+   const trim=async()=>{try{const source=new Image();source.crossOrigin='anonymous';source.src=img.src;await source.decode();const url=await trimLogo(source,img.src);if(url!==img.src)img.src=url}catch{}};
+   if(img.complete&&img.naturalWidth)trim();else img.addEventListener('load',trim,{once:true})
+ })
+}
 function makeReel(){
  if(!showcase)return;
  const art=showcase.closest('.art'),play=showcase.querySelector('.cw-play');
@@ -204,56 +336,13 @@ function makeReel(){
  const label=()=>showcase.querySelector('.cw-detail').setAttribute('aria-live',paused||focus?'polite':'off');
 
  function photo(src){
-   if(!loaded.has(src))loaded.set(src,(async()=>{
-     const img=new Image();
-     img.crossOrigin='anonymous';img.alt='';img.draggable=false;img.decoding='async';img.src=src;
-     await img.decode();
-     try{
-     const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
-     const w=c.width=img.naturalWidth,h=c.height=img.naturalHeight;
-     if(!g||w>1200||h>1200||Math.abs(w-h)>2)throw Error('Expected square view');
-     g.drawImage(img,0,0);
-     const raw=g.getImageData(0,0,w,h),pixels=raw.data;
-     if(pixels[3]){
-       const studio=sport&&Math.abs(pixels[0]-238)<6&&Math.abs(pixels[1]-242)<6&&Math.abs(pixels[2]-243)<6;
-       const queue=new Uint32Array(w*h);
-       let first=0,last=0;
-       const visit=n=>{
-         const at=n*4;
-         if(!pixels[at+3])return;
-         if(studio){
-           if(Math.max(Math.abs(pixels[at]-238),Math.abs(pixels[at+1]-242),Math.abs(pixels[at+2]-243))>14)return
-         }else if(Math.min(pixels[at],pixels[at+1],pixels[at+2])<235)return;
-         pixels[at+3]=0;queue[last++]=n;
-       };
-       for(let i=0;i<w;i++){visit(i);visit(w*(h-1)+i)}
-       for(let j=1;j<h-1;j++){visit(j*w);visit((j+1)*w-1)}
-       while(first<last){
-         const i=queue[first++];
-         if(i>=w)visit(i-w);if(i<w*(h-1))visit(i+w);
-         if(i%w)visit(i-1);if(i%w!==w-1)visit(i+1)
-       }
-       if(last<w*h*.09||last>w*h*.88)throw Error('No reliable studio edge');
-       if(studio){
-         // Ease the outside edge into the stage, keeping even pale artwork intact.
-         for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-           const at=(y*w+x)*4;
-           if(!pixels[at+3])continue;
-           if(!pixels[at-1]||!pixels[at+7]||!pixels[at+3-w*4]||!pixels[at+3+w*4]){
-             const dist=Math.max(Math.abs(pixels[at]-238),Math.abs(pixels[at+1]-242),Math.abs(pixels[at+2]-243));
-             pixels[at+3]=Math.min(255,(dist-11)*2+1);
-           }
-         }
-       }
-       g.putImageData(raw,0,0)
-     }
-     return c
-     }catch{
-       // Privacy settings can disable pixel reads. Keep the unmodified product photo.
-       return img
-     }
-   })());
-   return loaded.get(src)
+   if(!loaded.has(src))loaded.set(src,loadStudioPhoto(src));
+   // The same cleaned source can safely be used in the hero, rail and products.
+   return loaded.get(src).then(asset=>{
+     const img=new Image();img.alt='';img.draggable=false;img.decoding='async';
+     img.src=asset.url;if(!asset.cutout)img.classList.add('studio-original');
+     return img.decode().then(()=>img);
+   })
  }
  async function preload(el){
    try{
@@ -332,7 +421,7 @@ function makeReel(){
      if(!b.dataset.back||b.querySelector('.cw-back'))return;
      try{
        const back=await photo(b.dataset.back);
-       if(!b.querySelector('.cw-back')){back.className='cw-back';b.append(back)}
+       if(!b.querySelector('.cw-back')){back.classList.add('cw-back');b.append(back)}
        if(visible&&active[selected]===b)updateSide()
      }catch{}
    })
@@ -371,7 +460,7 @@ function makeReel(){
      if(b.dataset.back&&!b.querySelector('.cw-back')){
        try{
          const back=await photo(b.dataset.back);
-         if(!b.querySelector('.cw-back')){back.className='cw-back';b.append(back)}
+         if(!b.querySelector('.cw-back')){back.classList.add('cw-back');b.append(back)}
          if(visible&&active[selected]===b)updateSide()
        }catch{}
      }
@@ -435,6 +524,8 @@ function makeReel(){
  return {reset,open,choose}
 }
 const reel=makeReel();
+new MutationObserver(()=>cleanSprites(home)).observe(home,{childList:true,subtree:true});
+cleanSprites(home);
 
 const sprite=(src,signature,where='')=>'<span class="piece '+where+(src.endsWith('0-09')?' hat':'')+'"><img alt="" draggable="false" src="'+media[src+'.webp']+'">'+(src.startsWith('plain')&&signature?'<img alt="" draggable="false" class="print" src="'+signature+'">':'')+'</span>';
 const badge=s=>media[s.mark];
@@ -442,7 +533,7 @@ const teamButtons=sport?sampleLinks.map(link=>{
  const b=document.createElement('button'),img=new Image(),label=document.createElement('span');
  b.type='button';b.className='team';b.setAttribute('aria-pressed','false');
  b.setAttribute('aria-label','Show '+link.dataset.teamName+' '+link.dataset.label);
- img.alt='';img.width=62;img.height=62;img.src=link.dataset.thumb;label.textContent=link.dataset.short;
+ img.alt='';img.width=62;img.height=62;setStudioImage(img,link.dataset.front);label.textContent=link.dataset.short;
  b.append(img,label);b.onclick=()=>reel.choose(link);teams.append(b);return b
 }):stores.map((s,i)=>{
  const b=document.createElement('button');b.className='team';b.type='button';
@@ -487,7 +578,7 @@ function previewSample(link){
  try{photos=JSON.parse(d.gallery)}catch{}
  const img=new Image();
  img.className='cw-photo';
- img.alt=d.label;img.src=d.front;
+ img.alt=d.label;setStudioImage(img,d.front);
  frame.replaceChildren(img);
  if(photos.length>1){
    const choices=document.createElement('div');
@@ -498,7 +589,7 @@ function previewSample(link){
    const names=photos.map(([, ,alt],i)=>alt&&photos.filter(p=>p[2]===alt).length===1
      ?alt:d.label+', photo '+(i+1)+' of '+photos.length);
    const choose=i=>{
-     img.alt=names[i];img.src=photos[i][0];
+     img.alt=names[i];setStudioImage(img,photos[i][0]);
      buttons.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
    };
    const buttons=photos.map(([,thumb],i)=>{
@@ -537,7 +628,7 @@ function catalog(){
      const b=document.createElement('button'),d=link.dataset;
      b.type='button';b.className='product';
      b.innerHTML='<span class="image"><img class="cw-photo" width="900" height="900" alt="" loading="lazy"><svg aria-hidden="true"><use href="#ss-ico-zoom"/></svg></span><span class="cw-item"><span></span><strong></strong></span>';
-     b.querySelector('img').src=d.front;
+     setStudioImage(b.querySelector('img'),d.front);
      b.querySelector('.cw-item span').textContent=d.label;
      b.querySelector('strong').textContent=d.price;
      b.setAttribute('aria-label','Preview '+displayName(link));
@@ -558,7 +649,7 @@ viewer.onclose=()=>{
  viewer.querySelector('.cw-views')?.remove();
  viewer.querySelector('.enlarge').replaceChildren()
 };
-function clearLogo(){request++;logoFile=null;if(upload)URL.revokeObjectURL(upload);upload='';$('#file').value=''}
+function clearLogo(){request++;logoFile=null;if(upload.startsWith('blob:'))URL.revokeObjectURL(upload);upload='';$('#file').value=''}
 $('#reset').onclick=()=>{clearLogo();catalog();if(!sport&&current===0)reel?.open(0);$('#try').focus()};
 $('#try').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
