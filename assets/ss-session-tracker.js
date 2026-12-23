@@ -88,6 +88,21 @@
     // A long build can finish after the visitor has stopped interacting.
     if (name === 'create_ready' || name === 'create_accepted' || name === 'create_failed') schedule();
   }
+  // The existing claim listener saves claimedAt only after a positive status
+  // response. Use its timestamp to pick up a claim on a later visit.
+  function checkSavedClaim() {
+    try {
+      if (!active || !allowed() || excluded()) return;
+      var ref = JSON.parse(localStorage.getItem(receiptKey));
+      if (!ref || ref.reported === 'claimed') return;
+      if (Date.now() - ref.stamp > 48*3600000) { localStorage.removeItem(receiptKey); return; }
+      var result = JSON.parse(localStorage.getItem('ss_anonymous_demo_claimed_v1'));
+      if (!result || !(result.claimedAt >= ref.stamp)) return;
+      var saved = JSON.parse(localStorage.getItem('ss_anonymous_demo_v1'));
+      if (saved && saved.journeyAt === ref.stamp && saved.claimedAt >= ref.stamp &&
+          saved.handle && result.handle === saved.handle) window.ssPreviewOutcome('claimed', ref.stamp);
+    } catch (_) {}
+  }
   function accountTime(wasVisible) {
     if (!active) return;
     var now = Date.now();
@@ -130,7 +145,8 @@
     start();
     schedule();
     if (excluded()) return;
-    timeTimer = setInterval(accountTime, 5000);
+    checkSavedClaim();
+    timeTimer = setInterval(function() { accountTime(); if (!document.hidden) checkSavedClaim(); }, 5000);
     sendTimer = setInterval(function() { if (!document.hidden && Date.now() - lastInput < 60000) send(false); }, 30000);
   }
 
@@ -218,6 +234,6 @@
     // Restoring a previous page is a new visit to that step, in order.
     start(); schedule();
   });
-  window.addEventListener('pagehide', function() { accountTime(); send(true); });
+  window.addEventListener('pagehide', function() { checkSavedClaim(); accountTime(); send(true); });
   document.addEventListener('visibilitychange', function() { if (document.hidden) { accountTime(true); send(true); } tickAt = Date.now(); });
 })();

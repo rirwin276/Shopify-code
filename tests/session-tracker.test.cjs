@@ -152,3 +152,18 @@ test('a later guest claim uses the original page without transmitting the local 
  assert.equal(sent.length,2);assert.equal(sent[1].session_id,first.sent[0].session_id);assert.equal(sent[1].receipt_page,first.sent[0].pages[0].id);
  assert(!JSON.stringify(sent[1]).includes(String(t)));assert.equal(sent[1].outcome,'preview_claimed');win.close();
 });
+
+test('status listener confirms a later claim only for the matching accepted preview',async()=>{
+  const stamp=Date.now()-40000;
+  for(const handle of ['team','other']){
+    const {dom,sent}=await run({storage:{
+      'ss-site-session-v2-preview':JSON.stringify({stamp,sid:'original-session',pid:'original-page'}),
+      ss_anonymous_demo_v1:JSON.stringify({journeyAt:stamp,handle:'team',claimedAt:stamp+1000,token:'never-transmit'}),
+      ss_anonymous_demo_claimed_v1:JSON.stringify({handle,claimedAt:stamp+1000})
+    }});
+    const claims=sent.filter(v=>v.outcome==='preview_claimed');
+    assert.equal(claims.length,handle==='team'?1:0);
+    assert(!JSON.stringify(sent).includes('never-transmit'));
+    dom.window.close();
+  }
+});
