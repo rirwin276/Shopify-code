@@ -14,7 +14,7 @@ test('admin route guard preserves the preview code after DOM updates',async()=>{
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   w.document.body.appendChild(w.document.createElement('div'));await new Promise(r=>setTimeout(r,20));
   assert.equal(w.document.querySelector('.ap-btn').getAttribute('href'),'/collections/my-team?preview=private-code');
-  assert.equal(w.document.querySelector('.ap-btn').textContent,'Shop');dom.window.close();
+  assert.equal(w.document.querySelector('.ap-btn').textContent,'View store');dom.window.close();
 });
 
 test('embedded waiting room is immediate, truthful, and keeps the same page after acceptance',async()=>{

@@ -95,7 +95,7 @@ test('session report distinguishes preview, signed-in, and shopping activity and
   const dom=new JSDOM(fixture(),{url:'https://fixture.example/pages/super-admin',runScripts:'dangerously',
     beforeParse(w){ w.fetch=async url=>{
       requests.push(url);
-      return {ok:true,json:async()=>url.includes('/sessions') ? {ok:true,sessions:[],sample_size:22,conversions:totals,
+      return {ok:true,json:async()=>url.includes('/sessions') ? {ok:true,sessions:[],sample_size:22,conversions:totals,demo_paths:{browse:{visits:4,median:52,stores:1},guided:{visits:0,stores:0},direct:2,pending:3},
         truncated:true,coverage:'Latest 1,000 recorded sessions.'} : {ok:true,stores:[],metrics_ready:true}};
     }; }
   });
@@ -105,7 +105,7 @@ test('session report distinguishes preview, signed-in, and shopping activity and
     d.querySelector('[data-cc-view="sessions"]').click();await pause(15);
     assert.match(d.querySelector('#ccSessionStatus').textContent,/partial sample/);
     const text=d.getElementById('ccFunnel').textContent;
-    assert.match(text,/14 visits measured/);assert.match(text,/5 single-page/);
+    assert.match(text,/25.0%/);assert.match(text,/52s/);assert.match(text,/Guided dashboard tour/);assert.match(text,/14 visits measured/);assert.match(text,/5 single-page/);
     assert.match(text,/Opened1213/);assert.match(text,/Clicked Checkout2/);
     assert.match(text,/Shopify Analytics/);assert.match(text,/inactive for 30 minutes/);
     assert(!d.getElementById('ccExits').querySelector('img'));

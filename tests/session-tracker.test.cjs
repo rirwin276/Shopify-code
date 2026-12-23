@@ -134,3 +134,21 @@ test('only successful product adds count once, checkout clicks stay distinct fro
   const locked=await run({html:markup.replace('</main>','<div class="ss-demo-checkout-lock"></div></main>')});
   try {assert(!locked.sent[0].pages[0].events.includes('product_viewed'));} finally {locked.dom.window.close();}
 });
+
+test('browse and guided views are distinct and hide store and product data',async()=>{
+ for(const mode of ['browse','guided']){
+  const {dom,sent}=await run({html:'<html data-ss-demo="'+mode+'"><span data-storefront-activity-tracker="team-one"></span>'});
+  const p=sent[0].pages[0];assert(p.events.includes('demo_'+mode));assert(!p.store_handle);assert(p.path.startsWith('/demo/'+mode));dom.window.close();
+ }
+});
+test('a later guest claim uses the original page without transmitting the local timestamp',async()=>{
+ const first=await run(),w=first.dom.window,t=Date.now();
+ w.ssJourneyEvent('create_accepted');w.ssPreviewOutcome('accepted',t);
+ const value=w.localStorage.getItem('ss-site-session-v2-preview');w.close();
+ const {dom,sent}=await run({storage:{'ss-site-session-v2-preview':value}});
+ const win=dom.window;
+ win.ssPreviewOutcome('claimed',t-1);assert.equal(sent.length,1);
+ win.ssPreviewOutcome('claimed',t);await pause(5);win.ssPreviewOutcome('claimed',t);
+ assert.equal(sent.length,2);assert.equal(sent[1].session_id,first.sent[0].session_id);assert.equal(sent[1].receipt_page,first.sent[0].pages[0].id);
+ assert(!JSON.stringify(sent[1]).includes(String(t)));assert.equal(sent[1].outcome,'preview_claimed');win.close();
+});
