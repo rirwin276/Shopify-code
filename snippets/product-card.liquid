@@ -137,7 +137,12 @@
 -%}
 
 <div class="product-card ss-card-shell{% if second_media != nil %} ss-has-alt{% endif %}" data-product-id="{{ p.id }}">
-  <a href="{{ p.url }}{% if ss_swim_card %}{% if p.url contains '?' %}&amp;{% else %}?{% endif %}view=outreach&amp;sh={{ collection.handle | url_encode }}{% endif %}" class="ss-link-wrapper">
+  {%- if ss_swim_card -%}
+    {%- capture ss_guest_href -%}{{ p.url }}{% if p.url contains '?' %}&amp;{% else %}?{% endif %}view=outreach&amp;sh={{ collection.handle | url_encode }}{%- endcapture -%}
+    <a href="{{ ss_guest_href }}" class="ss-first-photo" aria-hidden="true" tabindex="-1" style="display:contents">
+  {%- else -%}
+    <a href="{{ p.url }}" class="ss-link-wrapper">
+  {%- endif -%}
     
     {%- comment -%} IMAGE AREA {%- endcomment -%}
     <div class="ss-image-stage">
@@ -192,6 +197,10 @@
       </div>
     </div>
 
+    {%- if ss_swim_card -%}
+      </a>
+      <a class="ss-link-wrapper" style="height:auto;flex:1 1 auto" href="{{ ss_guest_href }}">
+    {%- endif -%}
     {%- comment -%} INFO AREA {%- endcomment -%}
     <div class="ss-info-deck">
       {%- comment -%}
@@ -210,7 +219,7 @@
         {%- endif -%}
       </h3>
 
-      {%- render 'ss-product-card-swatches', product: p, ss_tote: ss_tote -%}
+      {% unless ss_swim_card %}{%- render 'ss-product-card-swatches', product: p, ss_tote: ss_tote -%}{% endunless %}
 
       {%- comment -%}
         ss-card-sizes
@@ -272,6 +281,7 @@
       </div>
     </div>
   </a>
+  {% if ss_swim_card %}{%- render 'ss-product-card-swatches', product: p, ss_tote: ss_tote -%}{% endif %}
   {%- if request.page_type == 'collection' -%}
     {%- if template.suffix contains 'private-store' or template.suffix == 'outreach' -%}
       <div data-ss-card-media hidden aria-hidden="true">
@@ -559,3 +569,4 @@
     }
   }
 </style>
+
