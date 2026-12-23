@@ -4,9 +4,17 @@
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="referrer" content="strict-origin">
 {{ 'ss-outreach-session.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'ss-outreach-session.js' | asset_url }}"></script>
+{% liquid
+  assign ss_swim_visit = false
+  if template.name == 'collection' and collection.handle == 'riptide-swim-club-1690' and collection.id == 521504162042
+    assign ss_swim_visit = true
+  elsif template.name == 'product' and product.tags contains 'riptide-swim-club-1690'
+    assign ss_swim_visit = true
+  endif
+%}
+<script src="{{ 'ss-outreach-session.js' | asset_url }}"{% if ss_swim_visit %} data-swim-visit{% endif %}></script>
 {% if template.name == 'collection' or template.name == 'product' %}
-  <script src="{{ 'ss-outreach-products.js' | asset_url }}" defer></script>
+  {% unless ss_swim_visit %}<script src="{{ 'ss-outreach-products.js' | asset_url }}" defer></script>{% endunless %}
 {% endif %}
 {% if template.name == 'product' %}
   <script src="{{ 'ss-tote-personalize.js' | asset_url }}" defer></script>

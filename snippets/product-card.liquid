@@ -34,6 +34,10 @@
     endif
   endif
 
+  assign ss_swim_card = false
+  if template.suffix == 'outreach' and collection.handle == 'riptide-swim-club-1690' and p.tags contains 'riptide-swim-club-1690'
+    assign ss_swim_card = true
+  endif
   assign ss_private = false
   if request.page_type == 'collection'
     if template.suffix contains 'private-store' or template.suffix == 'outreach'
@@ -132,7 +136,7 @@
 -%}
 
 <div class="product-card ss-card-shell{% if second_media != nil %} ss-has-alt{% endif %}" data-product-id="{{ p.id }}">
-  <a href="{{ p.url }}" class="ss-link-wrapper">
+  <a href="{{ p.url }}{% if ss_swim_card %}{% if p.url contains '?' %}&amp;{% else %}?{% endif %}view=outreach&amp;sh=riptide-swim-club-1690{% endif %}" class="ss-link-wrapper">
     
     {%- comment -%} IMAGE AREA {%- endcomment -%}
     <div class="ss-image-stage">
@@ -259,7 +263,7 @@
 
       <div class="ss-meta-row">
         <span class="ss-price">{% if ss_private and p.price_varies %}From {% endif %}{{ p.price | money_without_trailing_zeros }}</span>
-        {%- if ss_private and p.available == false -%}
+        {%- if ss_private and p.available == false and ss_swim_card == false -%}
           <span class="ss-sizes">Sold out</span>
         {%- elsif ss_size_range != blank -%}
           <span class="ss-sizes">{{ ss_size_range }}</span>

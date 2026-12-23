@@ -277,6 +277,8 @@
             <a class="ps-btn ps-btn-ghost" href="{{ join_link }}">
               {% if prospect_owner == 'unclaimed' %}Claim this store{% else %}Join this store{% endif %}
             </a>
+          {% elsif ps_access == 'outreach' and handle == 'riptide-swim-club-1690' %}
+            <a class="ps-btn ps-btn-ghost" href="/">← Home</a>
           {% else %}
             <a class="ps-btn ps-btn-ghost" href="/pages/portal">
               ← Dashboard

@@ -5,6 +5,10 @@
     assign product = collections.all.products.first
   endif
 
+  assign ss_swim_sample = false
+  if product.tags contains 'riptide-swim-club-1690' or product.tags contains 'store:riptide-swim-club-1690'
+    assign ss_swim_sample = true
+  endif
   assign ss_sample_only = false
   if product.tags contains 'harbor-hawks-baseball-1690' or product.tags contains 'store:harbor-hawks-baseball-1690' or product.tags contains 'surge-softball-1690' or product.tags contains 'store:surge-softball-1690'
     assign ss_sample_only = true
@@ -69,7 +73,7 @@
       data-section-id="{{ section.id }}"
       data-product-id="{{ product.id }}"
       data-product-url="{{ product.url }}"
-      {% unless ss_sample_only %}on:submit="/handleSubmit"{% endunless %}
+      {% unless ss_sample_only or ss_swim_sample %}on:submit="/handleSubmit"{% endunless %}
       data-quantity-default="{% if product.selected_or_first_available_variant.quantity_rule.min %}{{ product.selected_or_first_available_variant.quantity_rule.min }}{% else %}1{% endif %}"
       data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
     >
@@ -95,7 +99,7 @@
       {%- form 'product', product, id: product_form_id, data-type: 'add-to-cart-form' -%}
         <input
           type="hidden"
-          name="id" {% if ss_sample_only %}disabled{% endif %}
+          name="id" {% if ss_sample_only or ss_swim_sample %}disabled{% endif %}
           ref="variantId"
           value="{{ product.selected_or_first_available_variant.id }}"
         >
@@ -672,7 +676,9 @@
             </span>
           {%- endunless -%}
 
-          {% if template.suffix == 'field-shop' %}
+          {% if ss_swim_sample %}
+            <button type="button" class="button" disabled>Checkout is off</button>
+          {% elsif template.suffix == 'field-shop' %}
             <button type="button" class="dug-cta" data-sample-add>Add to demo bag</button>
             <span role="status" data-sample-info></span>
             <script type="application/json" data-dug-variants>[

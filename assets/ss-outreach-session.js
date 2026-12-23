@@ -4,6 +4,7 @@
   if (new URLSearchParams(location.search).get('view') !== 'outreach' || window.SSOutreach) return;
   var BASE = 'https://private-outreach-preview-production.up.railway.app';
   var KEY = 'ss-outreach-session-v1';
+  var swim = !!document.currentScript?.hasAttribute('data-swim-visit');
   var ADMIN = 'clearwater-sharks-3978';
   var shareCopy='In your own store, send the invite link or show the QR code. Families sign in to join as members and shop. Each store they join appears on their dashboard. Admin access is separate.';
   var CREATE = '/pages/request-storefront-form';
@@ -288,9 +289,19 @@
     var create=element('a','Build my store','button');create.href=CREATE;create.dataset.outreachExit='true';
     var guide=element('a','How it works','button button-secondary');
     guide.href='/pages/private-storefronts#the-process';
+    if(swim){
+      home.textContent='← Home';home.href='/';home.dataset.outreachExit='true';
+      nav.append(home,create);document.body.prepend(nav);return nav;
+    }
     nav.append(home,guide,help,create);document.body.prepend(nav);return nav;
   }
   async function start(){
+    if(swim){
+      await domReady;
+      toolbar();
+      document.documentElement.classList.remove('ss-outreach-pending');
+      return;
+    }
     // Old shared links may include a fragment. Admission only uses the plain link.
     if(new URLSearchParams(location.hash.slice(1)).has('invite'))history.replaceState(null,'',location.pathname+location.search);
     try{auth=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){auth=null;}
@@ -398,6 +409,7 @@
     }
     if(node.tagName==='A'){
       var target=new URL(node.href,location.origin);
+      if(swim && target.origin===location.origin && target.pathname==='/')return;
       if(node.dataset.outreachExit||target.origin===location.origin&&(target.pathname===CREATE||target.pathname==='/pages/private-storefronts'))return;
       if(target.origin!==location.origin){e.preventDefault();e.stopImmediatePropagation();restricted();return;}
       if(target.pathname==='/pages/portal'||target.pathname==='/pages/admin-powers'||target.pathname.indexOf('/collections/')===0||target.pathname.indexOf('/products/')===0){
