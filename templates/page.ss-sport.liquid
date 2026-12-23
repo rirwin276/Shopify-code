@@ -1,3 +1,79 @@
-{% if page.handle == 'swim-team-spirit-wear' or page.handle == 'hockey-team-spirit-wear' %}
-<article style="padding:3rem 1rem;text-align:center"><h1>{{ page.title | escape }}</h1>{{ page.content }}</article>
-{% else %}{{ page.content }}{% endif %}
+{%- liquid
+  assign rink = false
+  case page.handle
+    when 'hockey-team-spirit-wear'
+      assign rink = true
+      assign handle = 'iron-pines-hockey-club-1690'
+      assign lead = 'Give your hockey families one place to order, from the first practice through the playoffs. You share a link and skip the handouts at the rink.'
+      assign line = 'From the bench to the bleachers'
+      assign tip = 'Put a small crest on the chest and a full club logo on the back. Add a tournament design whenever you want.'
+    when 'swim-team-spirit-wear'
+      assign handle = 'riptide-swim-club-1690'
+      assign lead = 'Outfit swimmers, coaches and families with one private team store. Send one link and skip sorting shirts on the pool deck.'
+      assign line = 'From morning practice to meet day'
+      assign tip = 'Give coaches their own design, add a meet logo to a hoodie or build a tee for the whole relay team.'
+  endcase
+  assign lineup = collections[handle]
+  assign badge = shop.metaobjects.custom_shop[handle].logo.value
+  assign request_url = '/pages/request-storefront-form?view=start-team-store'
+-%}
+{% if handle != blank and lineup != blank %}
+{{ 'ss-sport.css' | asset_url | stylesheet_tag }}
+<article class="ss-sport{% if rink %} ice{% endif %}">
+  <div class="ss-lead">
+    <div class="ss-lead-copy">
+      <strong>Free team stores</strong>
+      <h1>{{ page.title | escape }}</h1>
+      <p>{{ lead }}</p>
+      <a class="ss-visit" href="{{ lineup.url }}?view=outreach">Explore {{ lineup.title | escape }} <span aria-hidden="true">→</span></a>
+      <a class="ss-start" href="{{ request_url }}">Start my free store</a>
+    </div>
+    <a class="ss-emblem" href="{{ lineup.url }}?view=outreach" aria-label="Visit {{ lineup.title | escape }}">
+      {% if rink %}
+        <svg aria-hidden="true" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice">
+          <defs><pattern id="ss-scratch" width="560" height="260" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><path d="M0 30Q220 70 560 30M0 33Q220 73 560 33M0 215Q400 40 560 215M0 217Q400 42 560 217" fill="none" stroke="#8ba8b4" opacity=".25"/></pattern></defs>
+          <path fill="url(#ss-scratch)" d="M0 0H640V420H0Z"/>
+          <g opacity=".38" transform="rotate(-19 320 210)" fill="none">
+            <path stroke="#be433e" stroke-width="9" d="M320 -100V530"/>
+            <path stroke="#518ab2" stroke-width="12" d="M85 -100V530M555 -100V530"/>
+            <circle stroke="#4884a5" stroke-width="5" cx="320" cy="210" r="165"/>
+            <circle stroke="#4884a5" stroke-width="2" cx="320" cy="210" r="172"/>
+          </g>
+          <g class="ss-breakaway"><ellipse cx="0" cy="0" rx="31" ry="22" fill="#081718"/><ellipse cx="0" cy="-6" rx="31" ry="21" fill="#293739" stroke="#64777b"/><ellipse cx="0" cy="-6" rx="24" ry="15" fill="none" stroke="#a6aa99"/></g>
+        </svg>
+        <span class="ss-flurry" aria-hidden="true">{% for i in (1..34) %}<i style="--x:{{ i | times: 79 | modulo: 330 | minus: 165 }}px;--y:{{ i | times: 63 | modulo: 210 | minus: 105 }}px"></i>{% endfor %}</span>
+      {% endif %}
+      {% if badge != blank %}{{ badge | image_url: width: 860 | image_tag: class: 'ss-crest', loading: 'eager', alt: lineup.title }}{% endif %}
+      {% unless rink %}<!--film-->{% endunless %}
+    </a>
+  </div>
+  <div class="ss-strip"><span>Free setup</span><span>No minimums</span><span>Free U.S. shipping</span></div>
+  <section class="ss-shelf">
+    <strong>{{ lineup.title | escape }}</strong>
+    <h2>{{ line }}</h2>
+    <div class="ss-row">
+    {% assign found = 0 %}
+    {% for item in lineup.products %}
+      {% unless item.tags contains handle and item.featured_image != blank %}{% continue %}{% endunless %}
+      {% if item.tags contains 'team-pro-extra' or item.tags contains 'riptide-pro-extra' %}
+      <a href="{{ item.url }}?view=outreach&amp;sh={{ handle }}">
+        {{ item.featured_image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '240,440,700', sizes: '(max-width: 700px) 45vw, 310px' }}
+        <b>{% if item.metafields.custom.personalization.value.enabled %}Try a name &amp; number{% else %}Front &amp; back{% endif %}</b>
+        {{ item.title | split: ' — ' | first | escape }} · {{ item.price | money }}
+      </a>
+      {% assign found = found | plus: 1 %}
+      {% if found == 3 %}{% break %}{% endif %}
+      {% endif %}
+    {% endfor %}
+    </div>
+    <a class="ss-all" href="{{ lineup.url }}?view=outreach">See all {{ lineup.products_count }} items →</a>
+  </section>
+  <section class="ss-next">
+    <h2>One logo gets you started.</h2>
+    <div><p>Upload your logo and team colors. We build your store automatically. Keep the lineup or edit it in Pro Builder. {{ tip }}</p>
+    <p>Share the private link. Families sign in with Shop, choose their sizes and pay directly. Names and numbers are included on personalized styles. We ship each order to the family.</p>
+    <a class="ss-visit" href="{{ request_url }}">Start my free store →</a>
+    <a class="ss-start" href="/pages/team-stores-parents-order-individually">How parents order</a></div>
+  </section>
+</article>
+{% else %}<article style="padding:3rem 1rem;text-align:center"><h1>{{ page.title | escape }}</h1>{{ page.content }}</article>{% endif %}
