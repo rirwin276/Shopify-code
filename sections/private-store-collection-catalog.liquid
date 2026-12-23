@@ -163,6 +163,9 @@
         %}
         {% capture ss_rest %}
           {% for product in collection.products %}
+            {% if private_access == 'outreach' and private_handle == 'iron-pines-hockey-club-1690' and product.tags contains 'demo-placement-replaced' %}
+              {% continue %}
+            {% endif %}
             {%- comment -%}
               One garment type per product, decided by priority.
 

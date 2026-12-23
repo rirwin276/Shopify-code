@@ -52,7 +52,7 @@
   assign ss_sport_landing = false
   if template.name == 'page' and template.suffix == 'ss-sport'
     case page.handle
-      when 'baseball-team-spirit-wear', 'softball-team-spirit-wear', 'swim-team-spirit-wear', 'hockey-team-spirit-wear', 'baseball-softball-spirit-wear', 'team-stores-parents-order-individually'
+      when 'baseball-team-spirit-wear', 'softball-team-spirit-wear', 'swim-team-spirit-wear', 'hockey-team-spirit-wear', 'soccer-team-spirit-wear', 'baseball-softball-spirit-wear', 'team-stores-parents-order-individually'
         assign ss_sport_landing = true
     endcase
   endif
@@ -183,6 +183,9 @@
       if request.page_type == 'index'
         assign ss_seo_title = 'Free Team Stores & Custom Spirit Wear | Stella & Sage'
         assign ss_seo_description = 'Create a free team store for custom shirts, hoodies, and spirit wear. No minimums or inventory. Parents order online; we ship directly to their homes.'
+      elsif request.page_type == 'page' and page.handle == 'soccer-team-spirit-wear'
+        assign ss_seo_title = 'Free Soccer Team Stores & Spirit Wear | Stella & Sage'
+        assign ss_seo_description = 'Create a free private soccer spirit wear store for your club. Fans order tees, hoodies and personalized gear individually. No minimums and free U.S. shipping.'
       elsif request.page_type == 'page' and page.handle == 'private-storefronts'
         assign ss_seo_title = 'How Free Team Stores Work | Stella & Sage'
         assign ss_seo_description = 'See how to start a free private team store, add custom apparel, and let parents order directly. No minimums, inventory, or collecting sizes and payments.'

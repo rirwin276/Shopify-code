@@ -11,6 +11,18 @@
     assign sample = nil
     for item in demo.products
       if item.tags contains team and item.tags contains tag and item.featured_image != blank
+        if item.tags contains 'demo-placement-refresh'
+          assign sample = item
+          break
+        endif
+      endif
+    endfor
+    if sample == nil
+    for item in demo.products
+      if item.tags contains team and item.tags contains tag and item.featured_image != blank
+        if item.tags contains 'demo-placement-replaced'
+          continue
+        endif
         if sample == nil
           assign sample = item
         endif
@@ -27,6 +39,7 @@
         endif
       endif
     endfor
+    endif
     if sample == nil
       continue
     endif
