@@ -368,7 +368,13 @@
 
       var lines = nameLines().map(function (t) { return t.toUpperCase(); });
       var number = currentNumber();
-      if (!lines.length && !number) return;
+      if (!lines.length && !number) {
+        if (relax) {
+          canvas.relaxInk = null;
+          canvas.dispatchEvent(new Event('relax-ink'));
+        }
+        return;
+      }
 
       // The print file fills the whole print area with a 3% margin — mirror
       // that inside the photo's print-area box.
@@ -383,6 +389,11 @@
       if (relax) {
         // Work in the 1800 x 2400 print file, then project it onto Printful
         // back view 21303. The photo is slightly taller than the editor guide.
+        var display = ctx;
+        var plate = document.createElement('canvas');
+        plate.width = plate.height = 1000;
+        ctx = plate.getContext('2d');
+        w = h = 1000;
         ctx.save();
         ctx.translate(w * 0.348, h * 0.187);
         ctx.scale(w * 0.305 / 1800, h * 0.410 / 2400);
@@ -435,7 +446,13 @@
         if (outlineHex || inkFit) paintOutlined(number, numSize, boxLeft, boxW, numberTop, numberAvailH, false);
         else ctx.fillText(number, boxLeft + (boxW - mw) / 2, numberTop + numInk.ascent);
       }
-      if (relax) ctx.restore();
+      if (relax) {
+        ctx.restore();
+        ctx = display;
+        ctx.drawImage(plate,0,0,canvas.width,canvas.height);
+        canvas.relaxInk = plate;
+        canvas.dispatchEvent(new Event('relax-ink'));
+      }
     }
 
     // --- what the buyer has actually filled in ----------------------------

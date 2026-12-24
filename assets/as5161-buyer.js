@@ -79,24 +79,18 @@
     for(let i=0;i<w;i++)b.drawImage(art,i,0,1,h,i,Math.round(rise*(2*i/w-1)**2),1,h);
     return curved;
   }
-  function sidePhoto(gallery,area,color){
+  function matchesArea(src,area,color){
     const slug=color.toLowerCase().replace(/[^a-z0-9]+/g,'_');
-    return [...(gallery?.querySelectorAll('img')||[])].filter(img=>
-      (img.getAttribute('src')||'').toLowerCase().replace(/%20/g,'_').replace(/[- ]/g,'_').includes('_'+area+'_'+slug+'_'));
+    return src.toLowerCase().replace(/%20/g,'_').replace(/[- .]/g,'_').includes('_'+area+'_'+slug+'_');
   }
-  async function render(layer,text,color,original){
+  function sidePhoto(gallery,area,color){
+    return [...gallery.querySelectorAll('img')].filter(img=>matchesArea(img.getAttribute('src')||'',area,color));
+  }
+  async function render(layer,text,color){
     const s=layer.style, url=letteringTile(s.fill);
     const sleeve=layer.area.startsWith('sleeve_');
-    const [blank,tile,side]=await Promise.all([photo(layer.photos[color]),url?photo(url):null,
-      original?photo(original).catch(()=>null):null,font(s.font)]);
-    const c=canvas(1000,1000), ctx=c.getContext('2d');
-    ctx.drawImage(side||blank,0,0,1000,1000);
-    // Preserve visible parts of the front and back prints. Replace the
-    // whole sleeve print zone, including the original sample's outline.
-    if(side&&sleeve){
-      ctx.save();ctx.beginPath();ctx.rect(450,296,100,315);ctx.clip();
-      ctx.drawImage(blank,0,0,1000,1000);ctx.restore();
-    }
+    const [blank,tile]=await Promise.all([photo(layer.photos[color]),url?photo(url):null,font(s.font)]);
+    const ink=canvas(1000,1000),ctx=ink.getContext('2d');
     const [x,y,w,h]=layer.bounds.map(p=>p*10);
     let fitInfo=null;
     if(text){
@@ -128,11 +122,13 @@
       }
       ctx.scale(scale,scale);ctx.drawImage(art,-art.width/2,-art.height/2);
     }
-    if(sleeve)return {full:c,view:[250,0,500,1000],fitInfo};
+    const c=canvas(1000,1000),flat=c.getContext('2d');
+    flat.drawImage(blank,0,0,1000,1000);flat.drawImage(ink,0,0);
+    if(sleeve)return {full:c,ink,view:[250,0,500,1000],fitInfo};
     const crop=780;
     const left=Math.max(0,Math.min(1000-crop*34/44,x+w/2-crop*17/44));
     const top=Math.max(0,Math.min(1000-crop,y+h/2-crop/2));
-    return {full:c,view:[left,top,crop*34/44,crop]};
+    return {full:c,ink,view:[left,top,crop*34/44,crop]};
   }
   function node(tag,value,cls){
     const el=document.createElement(tag);
@@ -173,28 +169,115 @@
       const status=this.querySelector('fieldset > [role=status]');
       const section=this.closest('.shopify-section')||document;
       const gallery=()=>section.querySelector('media-gallery');
-      const clear=f=>{for(const overlay of f.overlays||[])overlay.remove();f.overlays=[]};
-      signal.addEventListener('abort',()=>fields.forEach(clear));
-      function showSide(f,select){
-        clear(f);
-        const g=gallery();
-        if(!g||!f.full||!f.input.value.trim()||!f.layer.area.startsWith('sleeve_'))return;
-        const matches=sidePhoto(g,f.layer.area,variant().color);
-        for(const img of matches){
-          const host=img.closest('.product-media');
-          if(!host)continue;
-          const overlay=canvas(1000,1000);
-          overlay.setAttribute('aria-hidden','true');
-          if(getComputedStyle(host).position==='static')host.style.position='relative';
-          overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:'+getComputedStyle(img).objectFit;
-          overlay.getContext('2d').drawImage(f.full,0,0);
-          host.append(overlay);f.overlays.push(overlay);
+      const areas=['front','back','sleeve_left','sleeve_right'];
+      const assets=JSON.parse(this.querySelector('[data-views]')?.textContent||'[]');
+      const back=form.querySelector('[data-ss-pers-canvas]');
+      const overlays=new Map();
+      let bases,baseColor,version=0,frame,views,backInk=back?.relaxInk,chosen;
+      const clear=()=>{
+        for(const [img,{overlay,opacity,host,position}] of overlays){
+          overlay.remove();img.style.opacity=opacity;host.style.position=position;
         }
-        if(select){
-          const index=[...g.querySelectorAll('slideshow-slide')].findIndex(slide=>matches.some(img=>slide.contains(img)));
-          if(index>=0&&typeof g.slideshow?.select==='function')g.slideshow.select(index,undefined,{animate:false});
+        overlays.clear();
+      };
+      signal.addEventListener('abort',()=>{clear();cancelAnimationFrame(frame)});
+      function syncGallery(){
+        const g=gallery();
+        if(!g||!views||!baseColor)return;
+        for(const [img,item] of overlays){
+          if(!g.contains(img)){item.overlay.remove();overlays.delete(img)}
+        }
+        areas.forEach((area,i)=>{
+          const matches=sidePhoto(g,area,baseColor);
+          for(const img of matches){
+            let item=overlays.get(img);
+            if(!item){
+              const host=img.parentElement,small=!img.closest('.product-media');
+              const overlay=canvas(small?184:1000,small?184:1000);
+              overlay.setAttribute('aria-hidden','true');
+              item={overlay,host,opacity:img.style.opacity,position:host.style.position};
+              if(getComputedStyle(host).position==='static')host.style.position='relative';
+              overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:'+getComputedStyle(img).objectFit;
+              overlay.dataset.relaxView=area;
+              img.style.opacity='0';host.append(overlay);overlays.set(img,item);
+            }
+            const c=item.overlay,ctx=c.getContext('2d');
+            ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(views[i],0,0,c.width,c.height);
+          }
+          if(chosen===area){
+            const index=[...g.querySelectorAll('slideshow-slide')].findIndex(slide=>matches.some(img=>slide.contains(img)));
+            if(index>=0&&typeof g.slideshow?.select==='function')g.slideshow.select(index,undefined,{animate:false});
+          }
+        });
+        chosen=null;
+      }
+      function compose(){
+        if(signal.aborted||!bases||!window.ss5161Compose)return;
+        const layers=areas.map(area=>fields.find(f=>f.layer?.area===area)?.ink);
+        if(backInk)layers[1]=backInk;
+        try{views=window.ss5161Compose(bases,layers,views)}
+        catch{
+          clear();
+          if(status)status.textContent='Combined preview unavailable. Check each print below.';
+          return;
+        }
+        for(const f of fields){
+          if(!f.ink)continue;
+          f.full=views[areas.indexOf(f.layer.area)];
+          const ctx=f.thumb.getContext('2d');
+          ctx.clearRect(0,0,f.thumb.width,f.thumb.height);
+          ctx.drawImage(f.full,...f.view,0,0,f.thumb.width,f.thumb.height);
+        }
+        if(back){
+          const ctx=back.getContext('2d');
+          ctx.clearRect(0,0,back.width,back.height);ctx.drawImage(views[1],0,0,back.width,back.height);
+        }
+        syncGallery();
+      }
+      const queue=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(compose)};
+      function message(){
+        if(status)status.textContent=fields.some(r=>r.failed)?'Preview unavailable. Check your text before ordering.':
+          !bases?'Loading previews…':'All four views update as you type.';
+      }
+      const mapURL='https://printfulautomation-production.up.railway.app/editor/pro-shirt/as5161/mockups-public';
+      async function prepare(){
+        const color=variant()?.color;
+        if(signal.aborted)return;
+        if(!color){version++;baseColor=null;clear();views=bases=null;return}
+        if(baseColor===color){queue();return}
+        baseColor=color;const current=++version;
+        clear();views=bases=null;message();
+        try{
+          const map=await fetch(mapURL,{signal}).then(r=>r.json());
+          const ready=await Promise.all(areas.map(async area=>{
+            const img=gallery()&&sidePhoto(gallery(),area,color)[0];
+            const original=assets.find(u=>matchesArea(u,area,color))||img?.src;
+            const src=original?new URL(original,location.href):null;
+            if(src)src.searchParams.set('width','1000');
+            const [bg,base]=await Promise.all([photo(map[area][color]),src?photo(src.href):null]);
+            const blank=canvas(1000,1000);
+            blank.getContext('2d').drawImage(bg,0,0,1000,1000);
+            return {photo:base,blank};
+          }));
+          if(current!==version||signal.aborted)return;
+          bases=ready;message();queue();
+        }catch{
+          if(current!==version||signal.aborted)return;
+          baseColor=null;
+          if(status)status.textContent='Full preview unavailable. Check each entry before ordering.';
         }
       }
+      if(back)back.addEventListener('relax-ink',()=>{
+        backInk=back.relaxInk;
+        if(document.activeElement?.matches('[data-ss-pers-name],[data-ss-pers-name2],[data-ss-pers-number]'))chosen='back';
+        queue();
+      },{signal});
+      const changes=new MutationObserver(records=>{
+        if(records.some(record=>[...record.addedNodes].some(n=>n.matches?.('media-gallery,img')||n.querySelector?.('media-gallery'))))syncGallery();
+      });
+      changes.observe(section,{childList:true,subtree:true});
+      signal.addEventListener('abort',()=>changes.disconnect());
+      prepare();
       const update=async (f,select=false)=>{
         const ticket=f.ticket=Symbol();
         const color=variant()?.color, value=f.input.value.trim();
@@ -202,30 +285,29 @@
         if(!f.layer||!color){fitNotice(f,null);f.button.hidden=true;return}
         try{
           const sleeve=f.layer.area.startsWith('sleeve_');
-          const img=sleeve&&sidePhoto(gallery(),f.layer.area,color).find(i=>i.closest('.product-media'));
-          const src=img?new URL(img.src):null;
-          if(src)src.searchParams.set('width','1000');
           const sample=sleeve?(f.layer.example||'NAME'):'';
-          const {full,view,fitInfo}=await render(f.layer,value||sample,color,src?.href);
+          const {full,view,fitInfo,ink}=await render(f.layer,value||(!f.input.required&&f.edited?'':sample),color);
           if(signal.aborted||f.ticket!==ticket)return;
           const ctx=f.thumb.getContext('2d');
           f.thumb.width=sleeve?500:340;f.thumb.height=sleeve?1000:440;
           ctx.drawImage(full,...view,0,0,f.thumb.width,f.thumb.height);
           fitNotice(f,fitInfo,!!value);
           f.full=full;f.button.hidden=false;f.failed=false;
-          showSide(f,select||document.activeElement===f.input);
+          f.ink=ink;f.view=view;
+          if(select||document.activeElement===f.input)chosen=f.layer.area;
+          queue();
         }catch{
           if(signal.aborted||f.ticket!==ticket)return;
-          clear(f);fitNotice(f,null);f.failed=true;f.button.hidden=true;
+          f.ink=null;queue();fitNotice(f,null);f.failed=true;f.button.hidden=true;
         }
-        status.textContent=fields.some(r=>r.failed)?'Preview unavailable. Check your text before adding to cart.':'The side view updates as you type. Other photos show examples.';
+        message();
       };
       function action(label,fn){
         const b=node('button',label);
         b.type='button';b.onclick=fn;return b;
       }
       for(const f of fields){
-        f.input.addEventListener('input',()=>update(f,true),{signal});
+        f.input.addEventListener('input',()=>{f.edited=true;update(f,true)},{signal});
         f.button.addEventListener('click',()=>{
           if(!f.full)return;
           const actions=node('div','','relax-actions');
@@ -238,18 +320,18 @@
           dialog.showModal();
         },{signal});
       }
-      if(fields.length){
+      {
         let id=variant()?.id;
         const check=()=>{
           if(id===variant()?.id)return;
           id=variant()?.id;
-          fields.forEach(f=>{clear(f);f.button.hidden=true;update(f,!!f.input.value.trim())});
+          prepare();fields.forEach(f=>{f.button.hidden=true;update(f)});
         };
         const observer=new MutationObserver(check);
         observer.observe(form,{subtree:true,attributeFilter:['value']});
         form.addEventListener('change',()=>requestAnimationFrame(check),{signal});
         signal.addEventListener('abort',()=>observer.disconnect());
-        fetch(this.dataset.source,{signal}).then(r=>r.json()).then(data=>{
+        if(fields.length)fetch(this.dataset.source,{signal}).then(r=>r.json()).then(data=>{
           if(signal.aborted)return;
           for(const f of fields){
             f.layer=data[f.label];
@@ -271,6 +353,7 @@
       }
       const review=submitter=>{
         if(!form.reportValidity()||dialog.open)return;
+        compose();
         const state=snapshot(),{v,qty,rows}=state;
         if(!v){
           dialog.replaceChildren(node('strong','Choose a color and size'),action('Edit',()=>dialog.close()));
