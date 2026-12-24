@@ -1,6 +1,6 @@
 <script src="{{ 'as5161-views.js' | asset_url }}" defer></script>
 <script src="{{ 'as5161-buyer.js' | asset_url }}" defer></script>
-<ss-relax-review data-source="/apps/ss/pro-builder-assets/as5161/buyer/{{ product.variants.first.id }}/{{ product.variants.first.metafields.custom.print_map.value | sha256 }}?fit=3">
+<ss-relax-review {% if tri %}data-tri{% endif %} data-source="/apps/ss/pro-builder-assets/{% if tri %}tri3413{% else %}as5161{% endif %}/buyer/{{ product.variants.first.id }}/{{ product.variants.first.metafields.custom.print_map.value | sha256 }}?fit=3">
   <script type="application/json" data-views>[{% for photo in product.images %}{{ photo | image_url: width: 1000 | json }}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
   <script type="application/json" data-options>[
     {% for v in product.variants %}

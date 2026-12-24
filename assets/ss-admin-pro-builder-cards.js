@@ -514,7 +514,7 @@
   function mergeDynamicCatalog(products) {
     var added = false;
     (products || []).forEach(function (p) {
-      if (!p || !p.id || p.id === 'as5161' || p.id === 'emb6606' || BUILDERS.some(function (b) { return b.id === p.id; })) return;
+      if (!p || !p.id || p.id === 'tri3413' || p.id === 'as5161' || p.id === 'emb6606' || BUILDERS.some(function (b) { return b.id === p.id; })) return;
       var card = {
         id: p.id,
         stylePreview: p.style_preview || '',
@@ -1506,6 +1506,10 @@
     if (bp != null && b.pricing[1]) {
       rows.push({ label: b.pricing[1].label, note: b.pricing[1].note, price: fmtPrice(bp) });
     }
+    if (b.id === 'bc3413' && b.route === '/editor/pro-shirt/tri3413') {
+      rows.push({label:'One sleeve',note:'Left or right · 4 × 3.5 in',price:'+'+fmtPrice(livePrice('BC3413_sleeve',4))});
+      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('BC3413_sleeves_both',7))});
+    }
     if (b.id === 'as5161') {
       rows.push({label:'One sleeve',note:'Left or right · 3 × 12 in',price:'+'+fmtPrice(livePrice('AS5161_sleeve',6))});
       rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('AS5161_sleeves_both',12))});
@@ -1888,6 +1892,16 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
   function renderCards(force) {
     var page=ssap();
     var testStore=page.shopHandle==='stella-sage-3978' && !page.isProspectDemo && !page.isBoothDemo && !page.isOutreachDemo;
+    var tri=BUILDERS.findIndex(function(b){return b.id==='bc3413'});
+    if(tri>=0){
+      var original=BUILDERS[tri].classic || BUILDERS[tri];
+      BUILDERS[tri]=testStore ? Object.assign({},original,{
+        classic:original,route:'/editor/pro-shirt/tri3413',hint:'Front, back and custom sleeves',
+        colors:'Choose up to 3 garment colors per listing',sizes:'S–3XL · Mauve through 2XL',
+        specs:['50% polyester · 25% cotton · 25% rayon','3.4 oz/yd² · Regular fit','4 × 3.5 in on each sleeve'],
+        pricing:[{label:'Front or back',note:'One print',price:'$25'},{label:'Front + back',note:'Artwork or name and number',price:'$30'}]
+      }):original;
+    }
     var pilot=BUILDERS.findIndex(function(b){return b.id==='as5161'});
     if(!testStore && pilot>=0) BUILDERS.splice(pilot,1);
     if(testStore && pilot<0) BUILDERS.splice(1,0,{

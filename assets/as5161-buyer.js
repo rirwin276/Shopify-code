@@ -110,6 +110,11 @@
         const ax=swap?art.height:art.width,ay=swap?art.width:art.height;
         const factor=Math.min(bw/ax,bh/ay);
         const iw=Math.max(1,Math.round(ax*factor)),ih=Math.max(1,Math.round(ay*factor));
+        if(!swap&&layer.shortSleeve){
+          const sample=lettering(s,layer.example,tile,true);
+          const target=Math.min(bh,Math.round(sample.height*bw/sample.width));
+          fitInfo={limit:bw,used:iw,height:ih,reduced:text!==layer.example&&ih<target-1};
+        }
         if(swap&&layer.sleeveFit){
           const [target,limit]=layer.sleeveFit;
           const reduced=text!==layer.example&&Math.round(target*ay/ax)>limit&&iw<target;
@@ -167,6 +172,7 @@
         notice:row.querySelector('[data-fit-note]'),label:row.dataset.label,input:row.querySelector('input'),button:row.querySelector('button'),thumb:row.querySelector('canvas')
       }));
       const status=this.querySelector('fieldset > [role=status]');
+      const tri=this.hasAttribute('data-tri');
       const section=this.closest('.shopify-section')||document;
       const gallery=()=>section.querySelector('media-gallery');
       const areas=['front','back','sleeve_left','sleeve_right'];
@@ -215,7 +221,7 @@
         if(signal.aborted||!bases||!window.ss5161Compose)return;
         const layers=areas.map(area=>fields.find(f=>f.layer?.area===area)?.ink);
         if(backInk)layers[1]=backInk;
-        try{views=window.ss5161Compose(bases,layers,views)}
+        try{views=window.ss5161Compose(bases,layers,views,tri)}
         catch{
           clear();
           if(status)status.textContent='Combined preview unavailable. Check each print below.';
@@ -239,7 +245,7 @@
         if(status)status.textContent=fields.some(r=>r.failed)?'Preview unavailable. Check your text before ordering.':
           !bases?'Loading previews…':'All four views update as you type.';
       }
-      const mapURL='https://printfulautomation-production.up.railway.app/editor/pro-shirt/as5161/mockups-public';
+      const mapURL='https://printfulautomation-production.up.railway.app/editor/pro-shirt/'+(tri?'tri3413':'as5161')+'/mockups-public';
       async function prepare(){
         const color=variant()?.color;
         if(signal.aborted)return;
@@ -359,7 +365,7 @@
           dialog.replaceChildren(node('strong','Choose a color and size'),action('Edit',()=>dialog.close()));
           dialog.showModal();return;
         }
-        dialog.replaceChildren(node('strong','Review your hoodie'),node('p',v.color+' · Size '+v.size+' · Qty '+qty+' · '+v.price+(Number(qty)>1?' each':'')));
+        dialog.replaceChildren(node('strong',tri?'Review your tee':'Review your hoodie'),node('p',v.color+' · Size '+v.size+' · Qty '+qty+' · '+v.price+(Number(qty)>1?' each':'')));
         rows.forEach(([label,value],i)=>{
           const row=node('div','','relax-row'),detail=node('div','');
           detail.append(node('small',label),document.createTextNode('\n'+value));row.append(detail);

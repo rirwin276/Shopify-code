@@ -395,8 +395,9 @@
         ctx = plate.getContext('2d');
         w = h = 1000;
         ctx.save();
-        ctx.translate(w * 0.348, h * 0.187);
-        ctx.scale(w * 0.305 / 1800, h * 0.410 / 2400);
+        var tri = !!root.closest('form')?.querySelector('ss-relax-review[data-tri]');
+        ctx.translate(w * (tri ? .327 : .348), h * (tri ? .086 : .187));
+        ctx.scale(w * (tri ? .347 : .305) / 1800, h * (tri ? .468 : .410) / 2400);
         inset = boxLeft = boxTop = 54;
         boxW = 1800 - 2 * inset;
         boxH = 2400 - 2 * inset;
