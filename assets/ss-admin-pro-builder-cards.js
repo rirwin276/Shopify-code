@@ -1507,20 +1507,20 @@
       rows.push({ label: b.pricing[1].label, note: b.pricing[1].note, price: fmtPrice(bp) });
     }
     if (b.id === 'bc3413' && b.route === '/editor/pro-shirt/tri3413') {
-      rows.push({label:'One sleeve',note:'Left or right · 4 × 3.5 in',price:'+'+fmtPrice(livePrice('BC3413_sleeve',4))});
-      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('BC3413_sleeves_both',7))});
+      rows.push({label:'One sleeve',note:'Left or right · 4 × 3.5 in',price:'+'+fmtPrice(livePrice('BC3413_sleeve',3.32))});
+      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('BC3413_sleeves_both',6.64))});
     }
     if ((b.route||'').startsWith('/editor/pro-shirt/arm')) {
-      rows.push({label:'One sleeve',note:'Left or right',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeve',7))});
-      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeves_both',14))});
+      rows.push({label:'One sleeve',note:'Left or right',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeve',b.id==='underarmour'?3.32:6.53))});
+      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeves_both',b.id==='underarmour'?6.64:13.06))});
     }
     if (b.route === '/editor/pro-shirt/tee71' || b.route === '/editor/pro-shirt/tee586') {
-      rows.push({label:'One sleeve',note:'Left or right · 4 × 3.5 in',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeve',4))});
-      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeves_both',7))});
+      rows.push({label:'One sleeve',note:'Left or right · 4 × 3.5 in',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeve',3.32))});
+      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeves_both',6.64))});
     }
     if (b.id === 'as5161') {
-      rows.push({label:'One sleeve',note:'Left or right · 3 × 12 in',price:'+'+fmtPrice(livePrice('AS5161_sleeve',6))});
-      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('AS5161_sleeves_both',12))});
+      rows.push({label:'One sleeve',note:'Left or right · 3 × 12 in',price:'+'+fmtPrice(livePrice('AS5161_sleeve',6.53))});
+      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('AS5161_sleeves_both',13.06))});
     }
     var priceRows = rows.map(function (p) {
       return '<div class="ss-modal__price-row">' +
@@ -1911,7 +1911,7 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
       var frontOnly=pilotKey==='tee732';
       BUILDERS[index]=Object.assign({},original,{
         classic:original,route:'/editor/pro-shirt/'+pilotKey,personalize:!frontOnly&&pilotKey!=="arm766",
-        hint:pilotKey==='arm766'?'Left chest and custom sleeves':arms?'Front, back and custom sleeves':frontOnly?'Custom front artwork or text':'Front and back · Custom artwork or text',
+        hint:pilotKey==='arm766'?'Preview only · Printful DTF unavailable':arms?'Front, back and custom sleeves':frontOnly?'Custom front artwork or text':'Front and back · Custom artwork or text',
         colors:'Choose up to 3 garment colors per listing',
         specs:(original.specs||[]).concat(arms?[longArm?(pilotKey==='arm1661'?'3 × 14 in on each sleeve':'3 × 12 in on each sleeve'):'4 × 3.5 in on each sleeve']:[])
       });

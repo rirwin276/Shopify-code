@@ -110,7 +110,7 @@
         const ax=swap?art.height:art.width,ay=swap?art.width:art.height;
         const factor=Math.min(bw/ax,bh/ay);
         const iw=Math.max(1,Math.round(ax*factor)),ih=Math.max(1,Math.round(ay*factor));
-        if(!swap&&layer.shortSleeve){
+        if(!swap){
           const sample=lettering(s,layer.example,tile,true);
           const target=Math.min(bh,Math.round(sample.height*bw/sample.width));
           fitInfo={limit:bw,used:iw,height:ih,reduced:text!==layer.example&&ih<target-1};
@@ -152,7 +152,7 @@
     const limit=inches(info.limit);
     const short=typed&&info.reduced;
     const title=!typed?'Sleeve print limit · '+limit:short?'Smaller letters to fit '+limit:'Full height · '+inches(info.used)+' of '+limit;
-    const message=short?'Letters are about '+inches(info.height)+' tall. Shorten the text for taller letters.':'Letters shrink only when the text exceeds this limit.';
+    const message=short?'Letter height reduced to about '+inches(info.height)+'. Shorten the text for taller letters.':'Letters shrink only when the text exceeds this limit.';
     el.classList.toggle('reduced',short);
     el.style.setProperty('--used',(typed?Math.min(100,100*info.used/info.limit):0)+'%');
     el.replaceChildren(node('b',title),document.createTextNode(message));
