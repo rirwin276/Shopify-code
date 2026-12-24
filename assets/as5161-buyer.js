@@ -100,17 +100,25 @@
     const [x,y,w,h]=layer.bounds.map(p=>p*10);
     if(text){
       const art=lettering(s,text,tile,sleeve), angle=s.angle+layer.turn, swap=angle%180!==0;
-      ctx.translate(x+w/2,y+h/2);ctx.rotate(-angle*Math.PI/180);
+      // Read the actual sample width and remaining sleeve length in print
+      // coordinates. Extend downward without moving the approved top edge.
+      let length=layer.box?.[1], height=h;
+      if(sleeve&&swap&&layer.sleeveFit&&text!==layer.example){
+        const [target,available]=layer.sleeveFit;
+        length=Math.max(length,Math.min(available,Math.round(target*art.width/art.height)));
+        height=h*length/layer.box[1];
+      }
+      ctx.translate(x+w/2,y+height/2);ctx.rotate(-angle*Math.PI/180);
       let scale=Math.min((swap?h:w)/art.width,(swap?w:h)/art.height);
       if(sleeve&&layer.box){
-        const [bw,bh]=layer.box;
+        const bw=layer.box[0],bh=length;
         const ax=swap?art.height:art.width,ay=swap?art.width:art.height;
         const factor=Math.min(bw/ax,bh/ay);
         const iw=Math.max(1,Math.round(ax*factor)),ih=Math.max(1,Math.round(ay*factor));
         ctx.rotate(angle*Math.PI/180);
-        ctx.translate(((bw-iw)%2)*-.5*w/bw,((bh-ih)%2)*-.5*h/bh);
+        ctx.translate(((bw-iw)%2)*-.5*w/bw,((bh-ih)%2)*-.5*height/bh);
         ctx.rotate(-angle*Math.PI/180);
-        scale=Math.min(iw*w/bw/ax,ih*h/bh/ay);
+        scale=Math.min(iw*w/bw/ax,ih*height/bh/ay);
       }
       ctx.scale(scale,scale);ctx.drawImage(art,-art.width/2,-art.height/2);
     }

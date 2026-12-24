@@ -1,5 +1,5 @@
 <script src="{{ 'as5161-buyer.js' | asset_url }}" defer></script>
-<ss-relax-review data-source="/apps/ss/pro-builder-assets/as5161/buyer/{{ product.variants.first.id }}/{{ product.variants.first.metafields.custom.print_map.value | sha256 }}?fit=2">
+<ss-relax-review data-source="/apps/ss/pro-builder-assets/as5161/buyer/{{ product.variants.first.id }}/{{ product.variants.first.metafields.custom.print_map.value | sha256 }}?fit=3">
   <script type="application/json" data-options>[
     {% for v in product.variants %}
       {"id":"{{ v.id }}","color":{{ v.option1 | json }},"size":{{ v.option2 | json }},"price":{{ v.price | money | strip_html | json }}}{% unless forloop.last %},{% endunless %}
