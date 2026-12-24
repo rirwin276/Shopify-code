@@ -397,7 +397,7 @@
         ctx.save();
         var tri = !!root.closest('form')?.querySelector('ss-relax-review[data-tri]');
         var teeKey = root.closest('form')?.querySelector('ss-relax-review[data-tee]')?.dataset.tee;
-        var dims = ({tee307:[1500,1800],tee489:[1050,1200]})[teeKey] || [1800,2400];
+        var dims = ({arm317:[1500,1500],arm1661:[2250,2700],tee307:[1500,1800],tee489:[1050,1200]})[teeKey] || [1800,2400];
         var geo = teeKey ? BBOX_PCT : tri ? {left:32.7,top:8.6,width:34.7,height:46.8} : {left:34.8,top:18.7,width:30.5,height:41};
         ctx.translate(w*geo.left/100,h*geo.top/100);
         ctx.scale(w*geo.width/100/dims[0],h*geo.height/100/dims[1]);

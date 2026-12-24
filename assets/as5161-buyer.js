@@ -175,7 +175,7 @@
       const tri=this.hasAttribute('data-tri'), tee=this.dataset.tee;
       const section=this.closest('.shopify-section')||document;
       const gallery=()=>section.querySelector('media-gallery');
-      const areas=['front','back','sleeve_left','sleeve_right'].slice(0,tee==='tee732'?1:['tee307','tee489'].includes(tee)?2:4);
+      const areas=tee==='arm766'?['front','sleeve_left','sleeve_right']:['front','back','sleeve_left','sleeve_right'].slice(0,tee==='tee732'?1:['tee307','tee489'].includes(tee)?2:4);
       const assets=JSON.parse(this.querySelector('[data-views]')?.textContent||'[]');
       const back=form.querySelector('[data-ss-pers-canvas]');
       const overlays=new Map();
@@ -365,7 +365,7 @@
           dialog.replaceChildren(node('strong','Choose a color and size'),action('Edit',()=>dialog.close()));
           dialog.showModal();return;
         }
-        dialog.replaceChildren(node('strong',tri?'Review your tee':'Review your hoodie'),node('p',v.color+' · Size '+v.size+' · Qty '+qty+' · '+v.price+(Number(qty)>1?' each':'')));
+        dialog.replaceChildren(node('strong',tee?.startsWith('arm')?'Review your design':tri?'Review your tee':'Review your hoodie'),node('p',v.color+' · Size '+v.size+' · Qty '+qty+' · '+v.price+(Number(qty)>1?' each':'')));
         rows.forEach(([label,value],i)=>{
           const row=node('div','','relax-row'),detail=node('div','');
           detail.append(node('small',label),document.createTextNode('\n'+value));row.append(detail);

@@ -1,4 +1,7 @@
-{% if tee_key == 'tee71' %}
+{% if tee_key contains 'arm' and tee_key != 'arm766' %}
+  {% assign arm_views = tee_key | append: '-views.js' %}
+  <script src="{{ arm_views | asset_url }}" defer></script>
+{% elsif tee_key == 'tee71' %}
   <script src="{{ 'tee71-views.js' | asset_url }}" defer></script>
 {% elsif tee_key == 'tee586' %}
   <script src="{{ 'tee586-views.js' | asset_url }}" defer></script>
