@@ -70,6 +70,7 @@ function loadCommandCenterSummary(force) {
   ccRequest('index' + (force ? '?refresh=1' : '')).then(function(data) {
     GM_STATE.dataQuality = data.data_quality || {};
     GM_STATE.metricsLoaded = data.metrics_ready;
+    if (data.storage) ccStoragePanel(data.storage);
     var live = new Set(), statuses = {active: 0, closed: 0, sleeping: 0, waking: 0};
     data.stores.forEach(function(store) {
       live.add(store.handle);
@@ -351,3 +352,38 @@ function ccSelectView(view) {
   });
   loadCommandCenterSummary(false);
 })();
+
+function ccStoragePanel(s) {
+  var anchor = document.getElementById('ccStatus');
+  if (!anchor || !anchor.parentNode) return;
+  var panel = document.getElementById('ccStoragePanel');
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'ccStoragePanel';
+    panel.style.cssText = 'margin:12px 0;padding:14px;border:1px solid #8885;border-radius:12px;flex-basis:100%;min-width:0';
+    anchor.parentNode.insertBefore(panel, anchor.nextSibling);
+  }
+  panel.textContent = '';
+  var heading = document.createElement('strong');
+  heading.textContent = 'Shopify file storage';
+  panel.appendChild(heading);
+  var note = document.createElement('div');
+  if (s.measured_at && s.limit_gb > 0) {
+    var used = s.bytes / 1e9, ratio = used / s.limit_gb;
+    var meter = document.createElement('progress');
+    meter.setAttribute('aria-label','Estimated file storage used');
+    meter.max = s.limit_gb;
+    meter.value = Math.min(used, s.limit_gb);
+    meter.style.cssText = 'display:block;width:100%;height:14px;margin:8px 0';
+    meter.style.accentColor = ratio >= .8 ? '#b42318' : ratio >= .6 ? '#b45309' : '#15805c';
+    panel.appendChild(meter);
+    note.textContent = (ratio >= .8 ? 'High usage · ' : ratio >= .6 ? 'Review storage · ' : '') +
+      (s.unknown ? 'At least ' : 'Estimated ') + used.toFixed(2) + ' of ' + s.limit_gb + ' GB · ' +
+      s.files.toLocaleString() + ' files · ' + s.personalized + ' personalization filenames' +
+      (s.unknown ? ' · ' + s.unknown + ' unknown sizes' : '') +
+      ' · Checked ' + new Date(s.measured_at).toLocaleString();
+  }
+  if (s.scanning) note.textContent += ' Checking file sizes. Refresh in a few minutes.';
+  if (s.failed) note.textContent += ' Latest scan incomplete. Automatic retry scheduled.';
+  panel.appendChild(note);
+}
