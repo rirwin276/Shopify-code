@@ -396,11 +396,14 @@
         w = h = 1000;
         ctx.save();
         var tri = !!root.closest('form')?.querySelector('ss-relax-review[data-tri]');
-        ctx.translate(w * (tri ? .327 : .348), h * (tri ? .086 : .187));
-        ctx.scale(w * (tri ? .347 : .305) / 1800, h * (tri ? .468 : .410) / 2400);
-        inset = boxLeft = boxTop = 54;
-        boxW = 1800 - 2 * inset;
-        boxH = 2400 - 2 * inset;
+        var teeKey = root.closest('form')?.querySelector('ss-relax-review[data-tee]')?.dataset.tee;
+        var dims = ({tee307:[1500,1800],tee489:[1050,1200]})[teeKey] || [1800,2400];
+        var geo = teeKey ? BBOX_PCT : tri ? {left:32.7,top:8.6,width:34.7,height:46.8} : {left:34.8,top:18.7,width:30.5,height:41};
+        ctx.translate(w*geo.left/100,h*geo.top/100);
+        ctx.scale(w*geo.width/100/dims[0],h*geo.height/100/dims[1]);
+        inset = boxLeft = boxTop = Math.round(dims[0]*.03);
+        boxW = dims[0] - 2 * inset;
+        boxH = dims[1] - 2 * inset;
       }
       ctx.fillStyle = textPaint(boxW, boxLeft-inset, boxTop-inset);
       ctx.textBaseline = 'alphabetic';

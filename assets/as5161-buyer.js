@@ -172,10 +172,10 @@
         notice:row.querySelector('[data-fit-note]'),label:row.dataset.label,input:row.querySelector('input'),button:row.querySelector('button'),thumb:row.querySelector('canvas')
       }));
       const status=this.querySelector('fieldset > [role=status]');
-      const tri=this.hasAttribute('data-tri');
+      const tri=this.hasAttribute('data-tri'), tee=this.dataset.tee;
       const section=this.closest('.shopify-section')||document;
       const gallery=()=>section.querySelector('media-gallery');
-      const areas=['front','back','sleeve_left','sleeve_right'];
+      const areas=['front','back','sleeve_left','sleeve_right'].slice(0,tee==='tee732'?1:['tee307','tee489'].includes(tee)?2:4);
       const assets=JSON.parse(this.querySelector('[data-views]')?.textContent||'[]');
       const back=form.querySelector('[data-ss-pers-canvas]');
       const overlays=new Map();
@@ -221,7 +221,7 @@
         if(signal.aborted||!bases||!window.ss5161Compose)return;
         const layers=areas.map(area=>fields.find(f=>f.layer?.area===area)?.ink);
         if(backInk)layers[1]=backInk;
-        try{views=window.ss5161Compose(bases,layers,views,tri)}
+        try{views=window.ss5161Compose(bases,layers,views,tri,tee)}
         catch{
           clear();
           if(status)status.textContent='Combined preview unavailable. Check each print below.';
@@ -243,9 +243,9 @@
       const queue=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(compose)};
       function message(){
         if(status)status.textContent=fields.some(r=>r.failed)?'Preview unavailable. Check your text before ordering.':
-          !bases?'Loading previews…':'All four views update as you type.';
+          !bases?'Loading previews…':'Your preview updates as you type.';
       }
-      const mapURL='https://printfulautomation-production.up.railway.app/editor/pro-shirt/'+(tri?'tri3413':'as5161')+'/mockups-public';
+      const mapURL='https://printfulautomation-production.up.railway.app/editor/pro-shirt/'+(tee||(tri?'tri3413':'as5161'))+'/mockups-public';
       async function prepare(){
         const color=variant()?.color;
         if(signal.aborted)return;

@@ -514,7 +514,7 @@
   function mergeDynamicCatalog(products) {
     var added = false;
     (products || []).forEach(function (p) {
-      if (!p || !p.id || p.id === 'tri3413' || p.id === 'as5161' || p.id === 'emb6606' || BUILDERS.some(function (b) { return b.id === p.id; })) return;
+      if (!p || !p.id || /^tee(?:71|586|307|489|732)$/.test(p.id) || p.id === 'tri3413' || p.id === 'as5161' || p.id === 'emb6606' || BUILDERS.some(function (b) { return b.id === p.id; })) return;
       var card = {
         id: p.id,
         stylePreview: p.style_preview || '',
@@ -1510,6 +1510,10 @@
       rows.push({label:'One sleeve',note:'Left or right · 4 × 3.5 in',price:'+'+fmtPrice(livePrice('BC3413_sleeve',4))});
       rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('BC3413_sleeves_both',7))});
     }
+    if (b.route === '/editor/pro-shirt/tee71' || b.route === '/editor/pro-shirt/tee586') {
+      rows.push({label:'One sleeve',note:'Left or right · 4 × 3.5 in',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeve',4))});
+      rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice(b.id.toUpperCase()+'_sleeves_both',7))});
+    }
     if (b.id === 'as5161') {
       rows.push({label:'One sleeve',note:'Left or right · 3 × 12 in',price:'+'+fmtPrice(livePrice('AS5161_sleeve',6))});
       rows.push({label:'Both sleeves',note:'Independent designs',price:'+'+fmtPrice(livePrice('AS5161_sleeves_both',12))});
@@ -1892,6 +1896,21 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
   function renderCards(force) {
     var page=ssap();
     var testStore=page.shopHandle==='stella-sage-3978' && !page.isProspectDemo && !page.isBoothDemo && !page.isOutreachDemo;
+    var tees={bc3001:'tee71',cc1717:'tee586',bc3001y:'tee307',g3321:'tee489',g5000b:'tee732'};
+    BUILDERS.forEach(function(card,index){
+      var pilotKey=tees[card.id];
+      if(!pilotKey)return;
+      var original=card.classic || card;
+      if(!testStore){BUILDERS[index]=original;return}
+      var arms=pilotKey==='tee71'||pilotKey==='tee586';
+      var frontOnly=pilotKey==='tee732';
+      BUILDERS[index]=Object.assign({},original,{
+        classic:original,route:'/editor/pro-shirt/'+pilotKey,personalize:!frontOnly,
+        hint:arms?'Front, back and custom sleeves':frontOnly?'Custom front artwork or text':'Front and back · Custom artwork or text',
+        colors:'Choose up to 3 garment colors per listing',
+        specs:(original.specs||[]).concat(arms?['4 × 3.5 in on each sleeve']:[])
+      });
+    });
     var tri=BUILDERS.findIndex(function(b){return b.id==='bc3413'});
     if(tri>=0){
       var original=BUILDERS[tri].classic || BUILDERS[tri];
