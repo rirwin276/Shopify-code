@@ -1,5 +1,5 @@
 <script src="{{ 'as5161-buyer.js' | asset_url }}" defer></script>
-<ss-relax-review data-source="/apps/ss/pro-builder-assets/as5161/buyer/{{ product.variants.first.id }}/{{ product.variants.first.metafields.custom.print_map.value | sha256 }}">
+<ss-relax-review data-source="/apps/ss/pro-builder-assets/as5161/buyer/{{ product.variants.first.id }}/{{ product.variants.first.metafields.custom.print_map.value | sha256 }}?fit=2">
   <script type="application/json" data-options>[
     {% for v in product.variants %}
       {"id":"{{ v.id }}","color":{{ v.option1 | json }},"size":{{ v.option2 | json }},"price":{{ v.price | money | strip_html | json }}}{% unless forloop.last %},{% endunless %}
@@ -19,7 +19,7 @@
           <button type="button" hidden aria-label="Enlarge {{ field.label | escape }} preview"><canvas width="340" height="440"></canvas>Enlarge</button>
         </div>
       {% endfor %}
-      <small role="status">Your text replaces the example in the photos.</small>
+      <small role="status">The side view updates as you type. Other photos show examples.</small>
     </fieldset>
   {% endif %}
   <dialog aria-label="Hoodie preview and review"></dialog>
@@ -39,6 +39,7 @@
   ss-relax-review dialog:not([open]),ss-relax-review [hidden]{display:none}
   ss-relax-review dialog{background:#fff;color:#17283b;width:min(92vw,440px);max-height:88dvh;overflow:auto;border:none;border-radius:22px;padding:20px;margin:auto}
   ss-relax-review dialog::backdrop{background:#07152799}
+  ss-relax-review dialog .relax-row canvas[height="1000"]{width:60px}
   ss-relax-review dialog strong{font-size:22px}
   ss-relax-review dialog p{margin:6px 0 14px;font-size:15px}
   ss-relax-review dialog>canvas{width:100%;max-height:60dvh;object-fit:contain}

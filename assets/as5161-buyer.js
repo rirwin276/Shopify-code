@@ -47,7 +47,7 @@
   }
 
   // Match text_print.order_png: fit the trimmed, rotated lettering inside the approved box.
-  function lettering(s,text,tile){
+  function lettering(s,text,tile,sleeve){
     const c=canvas(1,1), ctx=c.getContext('2d'), face='250px Panel_'+s.font;
     ctx.font=face;
     const m=ctx.measureText(text), pad=s.edge==='none'?0:6;
@@ -60,7 +60,11 @@
       ctx.strokeStyle=s.edge==='auto'?(r*.299+g*.587+b*.114>145?'#101725':'#fff'):s.edge;
       ctx.lineJoin='round';ctx.lineWidth=11;ctx.strokeText(text,x,y);
     }
-    const h=s.height*10,w=Math.max(1,Math.round(Math.min(960,h*c.width/c.height)));
+    // Only the personalized sleeve uses a uniform fit. The print renderer
+    // scales the rise by the same factor as the visible outlined glyphs.
+    const fit=sleeve?Math.min(1,960*c.height/(s.height*10*c.width)):1;
+    const h=Math.max(1,Math.round(s.height*10*fit));
+    const w=Math.max(1,Math.round(Math.min(960,s.height*10*fit*c.width/c.height)));
     ctx.fillStyle=s.color;
     if(tile){
       const paint=ctx.createPattern(tile,'repeat'), period=letteringPeriod(s.fill)*1000;
@@ -71,23 +75,47 @@
     const art=canvas(w,h), a=art.getContext('2d');
     a.drawImage(c,0,0,w,h);
     if(!s.arch)return art;
-    const curved=canvas(w,h+120), b=curved.getContext('2d');
-    for(let i=0;i<w;i++)b.drawImage(art,i,0,1,h,i,Math.round(120*(2*i/w-1)**2),1,h);
+    const rise=Math.round(120*fit), curved=canvas(w,h+rise), b=curved.getContext('2d');
+    for(let i=0;i<w;i++)b.drawImage(art,i,0,1,h,i,Math.round(rise*(2*i/w-1)**2),1,h);
     return curved;
   }
-  async function render(layer,text,color){
+  function sidePhoto(gallery,area,color){
+    const slug=color.toLowerCase().replace(/[^a-z0-9]+/g,'_');
+    return [...(gallery?.querySelectorAll('img')||[])].filter(img=>
+      (img.getAttribute('src')||'').toLowerCase().replace(/%20/g,'_').replace(/[- ]/g,'_').includes('_'+area+'_'+slug+'_'));
+  }
+  async function render(layer,text,color,original){
     const s=layer.style, url=letteringTile(s.fill);
-    const [blank,tile]=await Promise.all([photo(layer.photos[color]),url?photo(url):null,font(s.font)]);
+    const sleeve=layer.area.startsWith('sleeve_');
+    const [blank,tile,side]=await Promise.all([photo(layer.photos[color]),url?photo(url):null,
+      original?photo(original).catch(()=>null):null,font(s.font)]);
     const c=canvas(1000,1000), ctx=c.getContext('2d');
-    ctx.drawImage(blank,0,0,1000,1000);
+    ctx.drawImage(side||blank,0,0,1000,1000);
+    // Preserve visible parts of the front and back prints. Replace the
+    // whole sleeve print zone, including the original sample's outline.
+    if(side&&sleeve){
+      ctx.save();ctx.beginPath();ctx.rect(450,296,100,315);ctx.clip();
+      ctx.drawImage(blank,0,0,1000,1000);ctx.restore();
+    }
     const [x,y,w,h]=layer.bounds.map(p=>p*10);
     if(text){
-      const art=lettering(s,text,tile), angle=s.angle+layer.turn, swap=angle%180!==0;
+      const art=lettering(s,text,tile,sleeve), angle=s.angle+layer.turn, swap=angle%180!==0;
       ctx.translate(x+w/2,y+h/2);ctx.rotate(-angle*Math.PI/180);
-      const scale=Math.min((swap?h:w)/art.width,(swap?w:h)/art.height);
+      let scale=Math.min((swap?h:w)/art.width,(swap?w:h)/art.height);
+      if(sleeve&&layer.box){
+        const [bw,bh]=layer.box;
+        const ax=swap?art.height:art.width,ay=swap?art.width:art.height;
+        const factor=Math.min(bw/ax,bh/ay);
+        const iw=Math.max(1,Math.round(ax*factor)),ih=Math.max(1,Math.round(ay*factor));
+        ctx.rotate(angle*Math.PI/180);
+        ctx.translate(((bw-iw)%2)*-.5*w/bw,((bh-ih)%2)*-.5*h/bh);
+        ctx.rotate(-angle*Math.PI/180);
+        scale=Math.min(iw*w/bw/ax,ih*h/bh/ay);
+      }
       ctx.scale(scale,scale);ctx.drawImage(art,-art.width/2,-art.height/2);
     }
-    const crop=layer.area.startsWith('sleeve')?Math.max(190,h*1.45):780;
+    if(sleeve)return {full:c,view:[250,0,500,1000]};
+    const crop=780;
     const left=Math.max(0,Math.min(1000-crop*34/44,x+w/2-crop*17/44));
     const top=Math.max(0,Math.min(1000-crop,y+h/2-crop/2));
     return {full:c,view:[left,top,crop*34/44,crop]};
@@ -112,43 +140,77 @@
         label:row.dataset.label,input:row.querySelector('input'),button:row.querySelector('button'),thumb:row.querySelector('canvas')
       }));
       const status=this.querySelector('[role=status]');
-      const update=async f=>{
+      const section=this.closest('.shopify-section')||document;
+      const gallery=()=>section.querySelector('media-gallery');
+      const clear=f=>{for(const overlay of f.overlays||[])overlay.remove();f.overlays=[]};
+      signal.addEventListener('abort',()=>fields.forEach(clear));
+      function showSide(f,select){
+        clear(f);
+        const g=gallery();
+        if(!g||!f.full||!f.input.value.trim()||!f.layer.area.startsWith('sleeve_'))return;
+        const matches=sidePhoto(g,f.layer.area,variant().color);
+        for(const img of matches){
+          const host=img.closest('.product-media');
+          if(!host)continue;
+          const overlay=canvas(1000,1000);
+          overlay.setAttribute('aria-hidden','true');
+          if(getComputedStyle(host).position==='static')host.style.position='relative';
+          overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:'+getComputedStyle(img).objectFit;
+          overlay.getContext('2d').drawImage(f.full,0,0);
+          host.append(overlay);f.overlays.push(overlay);
+        }
+        if(select){
+          const index=[...g.querySelectorAll('slideshow-slide')].findIndex(slide=>matches.some(img=>slide.contains(img)));
+          if(index>=0&&typeof g.slideshow?.select==='function')g.slideshow.select(index,undefined,{animate:false});
+        }
+      }
+      const update=async (f,select=false)=>{
         const ticket=f.ticket=Symbol();
         const color=variant()?.color, value=f.input.value.trim();
         f.full=null;
         if(!f.layer||!color){f.button.hidden=true;return}
         try{
-          const {full,view}=await render(f.layer,value,color);
+          const sleeve=f.layer.area.startsWith('sleeve_');
+          const img=sleeve&&sidePhoto(gallery(),f.layer.area,color).find(i=>i.closest('.product-media'));
+          const src=img?new URL(img.src):null;
+          if(src)src.searchParams.set('width','1000');
+          const sample=sleeve?(f.layer.example||'NAME'):'';
+          const {full,view}=await render(f.layer,value||sample,color,src?.href);
           if(signal.aborted||f.ticket!==ticket)return;
           const ctx=f.thumb.getContext('2d');
-          ctx.clearRect(0,0,340,440);ctx.drawImage(full,...view,0,0,340,440);
+          f.thumb.width=sleeve?500:340;f.thumb.height=sleeve?1000:440;
+          ctx.drawImage(full,...view,0,0,f.thumb.width,f.thumb.height);
           f.full=full;f.button.hidden=false;f.failed=false;
+          showSide(f,select||document.activeElement===f.input);
         }catch{
           if(signal.aborted||f.ticket!==ticket)return;
-          f.failed=true;f.button.hidden=true;
+          clear(f);f.failed=true;f.button.hidden=true;
         }
-        status.textContent=fields.some(r=>r.failed)?'Preview unavailable. Check your text before adding to cart.':'Your text replaces the example in the photos.';
+        status.textContent=fields.some(r=>r.failed)?'Preview unavailable. Check your text before adding to cart.':'The side view updates as you type. Other photos show examples.';
       };
       function action(label,fn){
         const b=node('button',label);
         b.type='button';b.onclick=fn;return b;
       }
       for(const f of fields){
-        f.input.addEventListener('input',()=>update(f),{signal});
+        f.input.addEventListener('input',()=>update(f,true),{signal});
         f.button.addEventListener('click',()=>{
           if(!f.full)return;
           const actions=node('div','','relax-actions');
           actions.append(action('Done',()=>dialog.close()));
-          dialog.replaceChildren(node('strong',f.label),node('p',f.input.value.trim()||'No print'),f.full,actions);
+          const sleeve=f.layer.area.startsWith('sleeve_');
+          const large=canvas(f.thumb.width,f.thumb.height);
+          large.getContext('2d').drawImage(f.thumb,0,0);
+          dialog.replaceChildren(node('strong',f.label),node('p',f.input.value.trim()||(sleeve?'Example · '+(f.layer.example||'NAME'):'No print')),sleeve?large:f.full,actions);
           dialog.showModal();
         },{signal});
       }
       if(fields.length){
-        let color=variant()?.color;
+        let id=variant()?.id;
         const check=()=>{
-          if(color===variant()?.color)return;
-          color=variant()?.color;
-          fields.forEach(f=>{f.button.hidden=true;update(f)});
+          if(id===variant()?.id)return;
+          id=variant()?.id;
+          fields.forEach(f=>{clear(f);f.button.hidden=true;update(f,!!f.input.value.trim())});
         };
         const observer=new MutationObserver(check);
         observer.observe(form,{subtree:true,attributeFilter:['value']});
@@ -185,7 +247,7 @@
         rows.forEach(([label,value],i)=>{
           const row=node('div','','relax-row'),detail=node('div','');
           detail.append(node('small',label),document.createTextNode('\n'+value));row.append(detail);
-          const source=i<fields.length?(fields[i].full&&fields[i].thumb):find('canvas');
+          const source=i<fields.length?(fields[i].input.value.trim()&&fields[i].full&&fields[i].thumb):find('canvas');
           if(source){
             const copy=canvas(source.width,source.height);
             copy.getContext('2d').drawImage(source,0,0);row.append(copy);
