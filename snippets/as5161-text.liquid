@@ -1,14 +1,48 @@
-<fieldset class="as5161-fields" style="padding:16px;border:1px solid #89939c66;border-radius:14px;margin:12px 0;min-width:0">
-  <legend style="font-weight:650">Make it yours</legend>
-  <p style="font-size:14px;margin:0 0 10px">The photos show examples. Enter your own text exactly as you want it printed.</p>
-  {% for field in product.metafields.custom.as5161_fields.value %}
-    <label style="display:block;margin:10px 0">
-      {{ field.label | escape }} · {% if field.required %}Required{% else %}Optional{% endif %}
-      <input form="{{ form_id | escape }}" name="properties[{{ field.label | escape }}]" type="text"
-        {% if field.required %}required{% endif %} autocomplete="off" maxlength="18" autocapitalize="off"
-        placeholder="{% if field.required %}Enter up to 18 characters{% else %}Leave blank for no print here{% endif %}"
-        pattern="(?=.*\S)[A-Za-z0-9À-ÖØ-öø-ÿ .,&amp;'’!#\(\)\/:+_\-]{1,18}"
-        style="display:block;width:100%;padding:12px;margin-top:5px;color:inherit;background:transparent;border:1px solid #89939c;border-radius:9px;font-size:16px">
-    </label>
-  {% endfor %}
-</fieldset>
+<script src="{{ 'as5161-buyer.js' | asset_url }}" defer></script>
+<ss-relax-review data-source="/apps/ss/pro-builder-assets/as5161/buyer/{{ product.variants.first.id }}/{{ product.variants.first.metafields.custom.print_map.value | sha256 }}">
+  <script type="application/json" data-options>[
+    {% for v in product.variants %}
+      {"id":"{{ v.id }}","color":{{ v.option1 | json }},"size":{{ v.option2 | json }},"price":{{ v.price | money | strip_html | json }}}{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]</script>
+  {% if product.metafields.custom.as5161_fields.value != blank %}
+    <fieldset>
+      <legend>Make it yours</legend>
+      {% for field in product.metafields.custom.as5161_fields.value %}
+        <div class="relax-row" data-label="{{ field.label | escape }}">
+          <label>{{ field.label | escape }} <small>{% if field.required %}Required{% else %}Optional{% endif %}</small>
+            <input name="properties[{{ field.label | escape }}]" type="text"
+              {% if field.required %}required{% endif %} autocomplete="off" maxlength="18" autocapitalize="off"
+              placeholder="{% if field.required %}Up to 18 characters{% else %}Blank for no print{% endif %}"
+              pattern="(?=.*\S)[A-Za-z0-9À-ÖØ-öø-ÿ .,&amp;'’!#\(\)\/:+_\-]{1,18}">
+          </label>
+          <button type="button" hidden aria-label="Enlarge {{ field.label | escape }} preview"><canvas width="340" height="440"></canvas>Enlarge</button>
+        </div>
+      {% endfor %}
+      <small role="status">Your text replaces the example in the photos.</small>
+    </fieldset>
+  {% endif %}
+  <dialog aria-label="Hoodie preview and review"></dialog>
+</ss-relax-review>
+<style>
+  ss-relax-review{display:block;width:100%;min-width:0;line-height:1.4}
+  ss-relax-review fieldset{margin:12px 0;border:1px solid #89939c66;border-radius:16px;padding:12px;min-width:0}
+  ss-relax-review legend{font-size:18px;font-weight:700;padding:0 5px}
+  ss-relax-review .relax-row{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:15px}
+  ss-relax-review .relax-row+.relax-row{border-top:1px solid #89939c40}
+  ss-relax-review label,ss-relax-review .relax-row div{flex:1;min-width:0;font-weight:650;overflow-wrap:anywhere;white-space:pre-line}
+  ss-relax-review small{font-size:12px;opacity:.8;font-weight:400}
+  ss-relax-review input{display:block;width:100%;padding:12px;margin-top:6px;color:inherit;background:transparent;border:1px solid #89939c;border-radius:10px;font-size:16px}
+  ss-relax-review button{background:#edf0f2;border:none;color:#17283b;border-radius:12px;font-weight:600;cursor:pointer}
+  ss-relax-review fieldset button{background:white;padding:0 0 4px;font-size:12px;border:1px solid #89939c40;overflow:hidden}
+  ss-relax-review canvas{display:block;width:88px;height:auto;background:white;border-radius:10px}
+  ss-relax-review dialog:not([open]),ss-relax-review [hidden]{display:none}
+  ss-relax-review dialog{background:#fff;color:#17283b;width:min(92vw,440px);max-height:88dvh;overflow:auto;border:none;border-radius:22px;padding:20px;margin:auto}
+  ss-relax-review dialog::backdrop{background:#07152799}
+  ss-relax-review dialog strong{font-size:22px}
+  ss-relax-review dialog p{margin:6px 0 14px;font-size:15px}
+  ss-relax-review dialog>canvas{width:100%;max-height:60dvh;object-fit:contain}
+  ss-relax-review .relax-actions{display:flex;gap:10px;padding-top:14px;position:sticky;bottom:0;background:white}
+  ss-relax-review dialog button{flex:1;padding:14px 8px;font-size:16px}
+  ss-relax-review dialog button:last-child{flex:2;background:#17283b;color:white}
+</style>

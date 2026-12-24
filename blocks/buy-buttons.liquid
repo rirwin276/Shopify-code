@@ -366,7 +366,7 @@
             ss-aop-preview dialog button{background:white;border:1px solid #16294125;border-radius:22px;padding:9px 16px;font-size:14px}
           </style>
         {%- endif -%}
-        {%- if product.tags contains 'pro-builder-as5161' and product.tags contains 'stella-sage-3978' and product.metafields.custom.as5161_fields.value != blank -%}
+        {%- if product.tags contains 'pro-builder-as5161' and product.tags contains 'stella-sage-3978' -%}
           {% render 'as5161-text', product: product, form_id: product_form_id %}
         {%- endif -%}
         {%- assign ss_area_names = product.metafields.custom.area_personalization.value -%}

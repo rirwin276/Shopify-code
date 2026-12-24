@@ -573,6 +573,7 @@
     // happened.
     document.addEventListener('submit', function (e) {
       if (confirmed || !form || e.target !== form) return;
+      if (form.querySelector("ss-relax-review[data-confirming]")) return;
       if (!form.checkValidity()) return;
       var message = warningMessage();
       if (!message) return;
