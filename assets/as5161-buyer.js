@@ -98,6 +98,7 @@
       ctx.drawImage(blank,0,0,1000,1000);ctx.restore();
     }
     const [x,y,w,h]=layer.bounds.map(p=>p*10);
+    let fitInfo=null;
     if(text){
       const art=lettering(s,text,tile,sleeve), angle=s.angle+layer.turn, swap=angle%180!==0;
       // Read the actual sample width and remaining sleeve length in print
@@ -115,6 +116,11 @@
         const ax=swap?art.height:art.width,ay=swap?art.width:art.height;
         const factor=Math.min(bw/ax,bh/ay);
         const iw=Math.max(1,Math.round(ax*factor)),ih=Math.max(1,Math.round(ay*factor));
+        if(swap&&layer.sleeveFit){
+          const [target,limit]=layer.sleeveFit;
+          const reduced=text!==layer.example&&Math.round(target*ay/ax)>limit&&iw<target;
+          fitInfo={limit,used:ih,height:iw,reduced};
+        }
         ctx.rotate(angle*Math.PI/180);
         ctx.translate(((bw-iw)%2)*-.5*w/bw,((bh-ih)%2)*-.5*height/bh);
         ctx.rotate(-angle*Math.PI/180);
@@ -122,7 +128,7 @@
       }
       ctx.scale(scale,scale);ctx.drawImage(art,-art.width/2,-art.height/2);
     }
-    if(sleeve)return {full:c,view:[250,0,500,1000]};
+    if(sleeve)return {full:c,view:[250,0,500,1000],fitInfo};
     const crop=780;
     const left=Math.max(0,Math.min(1000-crop*34/44,x+w/2-crop*17/44));
     const top=Math.max(0,Math.min(1000-crop,y+h/2-crop/2));
@@ -133,6 +139,23 @@
     el.textContent=value;
     if(cls)el.className=cls;
     return el;
+  }
+  // Sleeve placement coordinates use 150 units per inch, even on 300 DPI files.
+  const inches=units=>(units/150).toFixed(2)+'″';
+  function fitNotice(f,info,typed){
+    const el=f.notice;
+    if(!el)return;
+    el.hidden=!info;
+    f.caption='';
+    if(!info)return;
+    const limit=inches(info.limit);
+    const short=typed&&info.reduced;
+    const title=!typed?'Sleeve print limit · '+limit:short?'Smaller letters to fit '+limit:'Full height · '+inches(info.used)+' of '+limit;
+    const message=short?'Letters are about '+inches(info.height)+' tall. Shorten the text for taller letters.':'Letters shrink only when the text exceeds this limit.';
+    el.classList.toggle('reduced',short);
+    el.style.setProperty('--used',(typed?Math.min(100,100*info.used/info.limit):0)+'%');
+    el.replaceChildren(node('b',title),document.createTextNode(message));
+    f.caption=title+(typed?' · Approx. '+inches(info.height)+' tall':'');
   }
   customElements.define('ss-relax-review',class extends HTMLElement{
     disconnectedCallback(){this.controller?.abort();this.querySelector('dialog')?.close()}
@@ -145,9 +168,9 @@
       const variants=JSON.parse(this.querySelector('[data-options]').textContent);
       const variant=()=>variants.find(v=>v.id===form.elements.namedItem('id')?.value);
       const fields=Array.from(this.querySelectorAll('[data-label]'),row=>({
-        label:row.dataset.label,input:row.querySelector('input'),button:row.querySelector('button'),thumb:row.querySelector('canvas')
+        notice:row.querySelector('[data-fit-note]'),label:row.dataset.label,input:row.querySelector('input'),button:row.querySelector('button'),thumb:row.querySelector('canvas')
       }));
-      const status=this.querySelector('[role=status]');
+      const status=this.querySelector('fieldset > [role=status]');
       const section=this.closest('.shopify-section')||document;
       const gallery=()=>section.querySelector('media-gallery');
       const clear=f=>{for(const overlay of f.overlays||[])overlay.remove();f.overlays=[]};
@@ -176,23 +199,24 @@
         const ticket=f.ticket=Symbol();
         const color=variant()?.color, value=f.input.value.trim();
         f.full=null;
-        if(!f.layer||!color){f.button.hidden=true;return}
+        if(!f.layer||!color){fitNotice(f,null);f.button.hidden=true;return}
         try{
           const sleeve=f.layer.area.startsWith('sleeve_');
           const img=sleeve&&sidePhoto(gallery(),f.layer.area,color).find(i=>i.closest('.product-media'));
           const src=img?new URL(img.src):null;
           if(src)src.searchParams.set('width','1000');
           const sample=sleeve?(f.layer.example||'NAME'):'';
-          const {full,view}=await render(f.layer,value||sample,color,src?.href);
+          const {full,view,fitInfo}=await render(f.layer,value||sample,color,src?.href);
           if(signal.aborted||f.ticket!==ticket)return;
           const ctx=f.thumb.getContext('2d');
           f.thumb.width=sleeve?500:340;f.thumb.height=sleeve?1000:440;
           ctx.drawImage(full,...view,0,0,f.thumb.width,f.thumb.height);
+          fitNotice(f,fitInfo,!!value);
           f.full=full;f.button.hidden=false;f.failed=false;
           showSide(f,select||document.activeElement===f.input);
         }catch{
           if(signal.aborted||f.ticket!==ticket)return;
-          clear(f);f.failed=true;f.button.hidden=true;
+          clear(f);fitNotice(f,null);f.failed=true;f.button.hidden=true;
         }
         status.textContent=fields.some(r=>r.failed)?'Preview unavailable. Check your text before adding to cart.':'The side view updates as you type. Other photos show examples.';
       };
@@ -210,6 +234,7 @@
           const large=canvas(f.thumb.width,f.thumb.height);
           large.getContext('2d').drawImage(f.thumb,0,0);
           dialog.replaceChildren(node('strong',f.label),node('p',f.input.value.trim()||(sleeve?'Example · '+(f.layer.example||'NAME'):'No print')),sleeve?large:f.full,actions);
+          if(f.caption)actions.before(node("small",f.caption,"relax-caption"));
           dialog.showModal();
         },{signal});
       }
@@ -255,6 +280,9 @@
         rows.forEach(([label,value],i)=>{
           const row=node('div','','relax-row'),detail=node('div','');
           detail.append(node('small',label),document.createTextNode('\n'+value));row.append(detail);
+          if(fields[i]?.full&&fields[i].caption&&fields[i].input.value.trim()){
+            detail.append(node('small',fields[i].caption,'relax-caption'));
+          }
           const source=i<fields.length?(fields[i].input.value.trim()&&fields[i].full&&fields[i].thumb):find('canvas');
           if(source){
             const copy=canvas(source.width,source.height);
