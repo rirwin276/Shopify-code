@@ -1892,14 +1892,14 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
     if(!testStore && pilot>=0) BUILDERS.splice(pilot,1);
     if(testStore && pilot<0) BUILDERS.splice(1,0,{
       id:'as5161', personalize:true, name:'AS Colour 5161', badge:'Relax Hoodie',
-      from:'$59',hint:'DTG · Custom sleeves · 12 colors',route:'/editor/pro-shirt/as5161',
+      from:'$52',hint:'DTG · Custom sleeves · 12 colors',route:'/editor/pro-shirt/as5161',
       gallery:['https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_front_editor_background_style21302.png?v=1798073548', 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_back_editor_background_style21303.png?v=1798073595', 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_sleeve_left_editor_background_style21304.png?v=1798073643', 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_sleeve_right_editor_background_style21305.png?v=1798073690'],
       desc:'Relaxed fit with dropped shoulders, a lined hood without drawstrings and a front pocket. Add a design to the front or back, then customize either sleeve or both.',
       specs:['9.4 oz brushed fleece','DTG printing','3 × 12 in on each sleeve','Rotate long artwork to run down the arm'],
       sizes:'S · M · L · XL · 2XL (+$2) · 3XL (+$4)',
       colors:'Select up to 3 colors per listing. Availability varies by size.',
-      pricing:[{label:'Front or back',note:'US shipping included',price:'$59'},
-               {label:'Front + back',note:'Back graphic or Name & Number',price:'$65'}]
+      pricing:[{label:'Front or back',note:'US shipping included',price:'$52'},
+               {label:'Front + back',note:'Back graphic or Name & Number',price:'$58'}]
     });
     var container = $('#apCustomBuildersContainer');
     var section = $('#apCustomBuildersSection');

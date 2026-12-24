@@ -1,0 +1,14 @@
+<fieldset class="as5161-fields" style="padding:16px;border:1px solid #89939c66;border-radius:14px;margin:12px 0;min-width:0">
+  <legend style="font-weight:650">Make it yours</legend>
+  <p style="font-size:14px;margin:0 0 10px">The photos show examples. Enter your own text exactly as you want it printed.</p>
+  {% for field in product.metafields.custom.as5161_fields.value %}
+    <label style="display:block;margin:10px 0">
+      {{ field.label | escape }} · {% if field.required %}Required{% else %}Optional{% endif %}
+      <input form="{{ form_id | escape }}" name="properties[{{ field.label | escape }}]" type="text"
+        {% if field.required %}required{% endif %} autocomplete="off" maxlength="18" autocapitalize="off"
+        placeholder="{% if field.required %}Enter up to 18 characters{% else %}Leave blank for no print here{% endif %}"
+        pattern="(?=.*\S)[A-Za-z0-9À-ÖØ-öø-ÿ .,&amp;'’!#\(\)\/:+_\-]{1,18}"
+        style="display:block;width:100%;padding:12px;margin-top:5px;color:inherit;background:transparent;border:1px solid #89939c;border-radius:9px;font-size:16px">
+    </label>
+  {% endfor %}
+</fieldset>
