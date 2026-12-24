@@ -49,6 +49,8 @@
     var removeLineBtn = root.querySelector('[data-ss-pers-removeline]');
     if (!canvas) return;
 
+    var relax = !!root.closest('form')?.querySelector('ss-relax-review');
+    if (relax) canvas.width = canvas.height = 1200;
     var fontFamily = root.getAttribute('data-font-family') || 'Big Shoulders';
     var fontWeight = root.getAttribute('data-font-weight') || '700';
     var fontStyle = root.getAttribute('data-font-style') || 'normal';
@@ -225,7 +227,7 @@
         var width = outlineHex && m.actualBoundingBoxLeft !== undefined
           ? m.actualBoundingBoxLeft + m.actualBoundingBoxRight : m.width;
         if (width + 2 * radius <= maxW && h + 2 * radius <= maxH) return size;
-        size -= 2;
+        size -= relax ? 6 : 2;
       }
       return floor;
     }
@@ -256,7 +258,10 @@
     // One name line plus a number reproduces the original fixed geometry.
     function nnLayout(boxW, boxH, nameLines, hasNumber) {
       var topOffset = boxH * TOP_OFFSET_PCT;
-      var avail = Math.max(0, boxH - topOffset);
+      // A negative lift drops the block, consuming part of the number band.
+      // Match the signed shift in personalization.nn_layout for AS5161 only.
+      var drop = relax ? Math.max(0, -boxH * LIFT_PCT) : 0;
+      var avail = Math.max(0, boxH - topOffset - drop);
       var n = Math.max(0, nameLines);
       var lineGap = n > 1 ? boxW * LINE_GAP_PCT : 0;
       var band = n ? boxW * (n > 1 ? NAME2_ZONE_PCT : NAME_ZONE_PCT) : 0;
@@ -375,6 +380,16 @@
       var boxW = rawW - inset * 2;
       var boxH = rawH - inset * 2;
 
+      if (relax) {
+        // Work in the 1800 x 2400 print file, then project it onto Printful
+        // back view 21303. The photo is slightly taller than the editor guide.
+        ctx.save();
+        ctx.translate(w * 0.348, h * 0.187);
+        ctx.scale(w * 0.305 / 1800, h * 0.410 / 2400);
+        inset = boxLeft = boxTop = 54;
+        boxW = 1800 - 2 * inset;
+        boxH = 2400 - 2 * inset;
+      }
       ctx.fillStyle = textPaint(boxW, boxLeft-inset, boxTop-inset);
       ctx.textBaseline = 'alphabetic';
 
@@ -420,6 +435,7 @@
         if (outlineHex || inkFit) paintOutlined(number, numSize, boxLeft, boxW, numberTop, numberAvailH, false);
         else ctx.fillText(number, boxLeft + (boxW - mw) / 2, numberTop + numInk.ascent);
       }
+      if (relax) ctx.restore();
     }
 
     // --- what the buyer has actually filled in ----------------------------
