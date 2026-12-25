@@ -4,25 +4,11 @@
   @param {product} current - Current product
 {%- enddoc -%}
 {%- assign shown = 0 -%}
-{%- assign picked_ids = '|' -%}
 {%- capture picks -%}
-  {%- assign picked_types = '|' -%}
-  {%- for pass in (1..2) -%}
-  {%- for item in team.products limit: 32 -%}
-    {% if shown >= 4 %}{% break %}{% endif %}
-    {% assign kind = item.type | default: item.title | downcase | strip %}
-    {% assign token = kind | prepend: '|' | append: '|' %}
-    {% assign key = item.id | prepend: '|' | append: '|' %}
-    {% if picked_ids contains key %}{% continue %}{% endif %}
-    {% if pass == 1 %}
-      {% assign current_kind = current.type | default: current.title | downcase | strip %}
-      {% if current_kind == kind or picked_types contains token %}{% continue %}{% endif %}
-    {% endif %}
+  {%- for item in team.products limit: 24 -%}
     {%- if item.id == current.id or item.available == false or item.featured_image == blank -%}{% continue %}{%- endif -%}
     {%- assign source = item.collections | where: 'template_suffix', 'private-store' -%}
     {%- if source.size != 1 or source.first.id != team.id -%}{% continue %}{%- endif -%}
-    {% assign picked_types = picked_types | append: token %}
-    {% assign picked_ids = picked_ids | append: key %}
     <li>
       <a href="{{ item.url | split: '?' | first | escape }}?sh={{ team.handle | url_encode }}">
         {{ item.featured_image | image_url: width: 600 | image_tag: widths: '170, 260, 380, 480, 600', sizes: '(max-width: 749px) 42vw, 255px', loading: 'lazy', alt: '' }}
@@ -33,12 +19,11 @@
     {%- assign shown = shown | plus: 1 -%}
     {%- if shown == 4 -%}{% break %}{%- endif -%}
   {%- endfor -%}
-  {%- endfor -%}
 {%- endcapture -%}
 {% if shown > 0 %}
   <section class="ss-team-picks" aria-labelledby="MoreGear-{{ section.id }}">
     <div>
-      <h2 id="MoreGear-{{ section.id }}">Complete the look</h2>
+      <h2 id="MoreGear-{{ section.id }}">More team gear</h2>
       <a href="{{ team.url | escape }}">Shop all <span aria-hidden="true">→</span></a>
     </div>
     <ul role="list">{{ picks }}</ul>
