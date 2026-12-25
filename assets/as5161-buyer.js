@@ -129,7 +129,7 @@
     }
     const c=canvas(1000,1000),flat=c.getContext('2d');
     flat.drawImage(blank,0,0,1000,1000);flat.drawImage(ink,0,0);
-    if(sleeve)return {full:c,ink,view:[250,0,500,1000],fitInfo};
+    if(sleeve)return {full:c,ink,view:layer.photos[color].includes('/arm1661/')?[360,210,280,560]:[250,0,500,1000],fitInfo};
     const crop=780;
     const left=Math.max(0,Math.min(1000-crop*34/44,x+w/2-crop*17/44));
     const top=Math.max(0,Math.min(1000-crop,y+h/2-crop/2));
