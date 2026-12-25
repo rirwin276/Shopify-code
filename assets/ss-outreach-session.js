@@ -319,18 +319,13 @@
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
   function toolbar(){
     if(document.readyState !== 'loading')prepareDemo();
-    var existing=document.querySelector('.ss-outreach-toolbar');
-    if(existing){
-      var restartButton=existing.querySelector('[data-ss-restart]');
-      if(restartButton && document.readyState!=='loading')restartButton.disabled=false;
-      return existing;
-    }
+    var existing=document.querySelector('.ss-outreach-toolbar');if(existing)return existing;
     var nav=element('nav','','ss-outreach-toolbar');nav.setAttribute('aria-label','Demo navigation');
     var onDashboard=currentPage()==='dashboard';
     var home=element('a',onDashboard?'← Home':'← Dashboard','button button-secondary');
     home.href=onDashboard?'/':url('/pages/portal');
     if(onDashboard)home.dataset.outreachExit='true';
-    var help=element('button','Restart tour','button button-secondary');help.type='button';help.dataset.ssRestart='';help.disabled=document.readyState==='loading';help.setAttribute('aria-label','Restart walkthrough');help.addEventListener('click',restart);
+    var help=element('button','Restart tour','button button-secondary');help.type='button';help.setAttribute('aria-label','Restart walkthrough');help.addEventListener('click',restart);
     var create=element('a','Build my store','button');create.href=CREATE;create.dataset.outreachExit='true';
     var guide=element('a','Exit tour','button button-secondary');
     guide.href=back;guide.dataset.outreachExit='true';
@@ -343,7 +338,7 @@
   }
   // Reserve the final navigation height before the page can paint.
   // Walkthrough controls still wait for session readiness.
-  document.addEventListener('ss:demo-body',toolbar,{once:true});
+  if(browse)document.addEventListener('ss:demo-body',toolbar,{once:true});
   async function start(){
     if(swim){
       await domReady;
