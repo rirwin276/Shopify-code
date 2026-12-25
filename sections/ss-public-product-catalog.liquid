@@ -224,7 +224,7 @@
         <div class="ss-public-catalog__info">
           ${product.personalizable ? '<span class="ss-public-catalog__personalized">Name + number</span>' : ''}
           <div class="ss-public-catalog__name">${escapeHtml(product.name)}</div>
-          <div class="ss-public-catalog__price">${product.id === 'bc3413' ? 'See store for pricing' : 'From ' + escapeHtml(product.from)}</div>
+          <div class="ss-public-catalog__price">From ${escapeHtml(product.from)}</div>
           <div class="ss-public-catalog__hint">${escapeHtml(product.hint)}</div>
         </div>
       </button>
@@ -266,7 +266,7 @@
   const openProduct = (product) => {
     const colors = Array.isArray(product.colors) ? product.colors : [];
     const specs = Array.isArray(product.specs) ? product.specs : [];
-    const prices = product.id !== 'bc3413' && Array.isArray(product.pricing) ? product.pricing : [];
+    const prices = Array.isArray(product.pricing) ? product.pricing : [];
 
     dialogBody.innerHTML = `
       <div class="ss-public-catalog__modal-grid">
@@ -295,7 +295,7 @@
             </div>
             <div class="ss-public-catalog__detail-box">
               <small>Starting price</small>
-              <strong>${product.id === 'bc3413' ? 'See your store' : escapeHtml(product.from)}</strong>
+              <strong>${escapeHtml(product.from)}</strong>
             </div>
           </div>
 

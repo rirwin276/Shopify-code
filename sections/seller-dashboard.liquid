@@ -416,7 +416,7 @@
               {% if ss_outreach_demo %}My Dashboard{% else %}Studio Dashboard{% endif %}
             {% endif %}
           </h1>
-          <p class="ss-sub">Open a store to shop, share it, or manage your designs.</p>
+          <p class="ss-sub">Manage your private collections and track real-time design production.</p>
         </div>
 
         {% if ss_dashboard_customer %}
@@ -517,7 +517,7 @@
 
           <div class="ss-block ss-block-stores">
             {% if has_storefront or is_god %}
-              <div class="ss-grid-label">My stores</div>
+              <div class="ss-grid-label">Active Productions</div>
 
               {%- comment -%}
                 One switch, read by the cards and by both controls. Deriving
@@ -1164,9 +1164,9 @@
 
             {% else %}
               <div class="ss-card ss-empty-state">
-                <img src="{{ 'ss-app-gold-180.png' | asset_url }}" alt="" width="52" height="52" style="border-radius:12px;margin:auto">
-                <h2>Your stores will appear here</h2>
-                <p>Open an invitation link to join a team or create your own store.</p>
+                <div class="ss-empty-icon">✨</div>
+                <h2>No Active Productions</h2>
+                <p>You don't have any private stores assigned yet.</p>
 
                 {% if requested_badge %}
                   <div class="ss-badge-pending">Request Under Review</div>

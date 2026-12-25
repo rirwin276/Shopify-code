@@ -958,13 +958,13 @@ async function loadReviews(){
    const stars=node('div','★'.repeat(rating)+'☆'.repeat(5-rating));stars.setAttribute('aria-label',rating+' out of 5 stars');fig.append(stars)
   }
   const name=node('figcaption',r.reviewer_name||'Stella & Sage customer');
-  name.append(node('span',String(r.group_name||r.store_name||'').replace(/^Saphire Shooters$/i,'Sapphire Shooters')));
+  name.append(node('span',r.group_name||r.store_name||''));
   fig.append(node('blockquote',/^[“"]/.test(excerpt)?excerpt:'“'+excerpt+'”'),name);
   if(body!==excerpt){const detail=document.createElement('details');detail.append(node('summary','Full review'),node('p',body));fig.append(detail)}
   return fig
  });
  $('.quotes').replaceChildren(...cards);$('#reviews').hidden=false;
- document.querySelectorAll('#ss-guest-home a[href="#reviews"]').forEach(link=>link.hidden=false);
+ const link=$('a[href="#reviews"]');if(link)link.hidden=false;
 }
 loadReviews().catch(()=>{});
 })();

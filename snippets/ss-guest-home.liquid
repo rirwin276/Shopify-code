@@ -25,13 +25,12 @@
 <div class="copy">
 <p class="label">{{ heading | escape }}</p>
 <h1>Your team.<br><em>Your store.</em></h1>
-<p class="intro">{% if lead != blank %}{{ lead | escape }}{% else %}Upload your logo. Get a private team store in about 15 minutes. Families order individually, and we ship to each home.{% endif %}</p>
+<p class="intro">{% if lead != blank %}{{ lead | escape }}{% else %}We’ll turn your logo into a team store in about 15 minutes. Share the link with families and we’ll handle orders and shipping.{% endif %}</p>
 <div class="actions">
 <a class="btn gold" href="/pages/request-storefront-form">Build my free store</a>
 <a class="btn ghost" href="{{ demo_url | escape }}">{{ demo_cta }}</a>
 </div>
-<a class="ss-tour-link" href="/pages/portal?view=outreach&amp;walkthrough=restart">Take the guided tour →</a>
-<a class="studio-proof" hidden href="#reviews">Read team reviews ↓</a>
+<a class="ss-tour-link" href="/pages/portal?view=outreach&amp;walkthrough=restart">Managing a team? Take the guided dashboard tour →</a>
 <div class="perks"><span><svg><use href="#ss-ico-truck"/></svg>Free U.S. shipping</span><span><svg><use href="#ss-ico-box"/></svg>No minimums</span><span><svg><use href="#ss-ico-clock"/></svg>No deadlines</span></div>
 
 
@@ -97,7 +96,7 @@
 </div></div></section>
 
 {% if sport_key == blank or sport_key == 'field' %}{% render 'ss-sport-links' %}{% endif %}
-
+<footer aria-label="Company links"><div class="bound"><a class="brand" href="{{ routes.root_url }}"><span class="mark"></span>STELLA &amp; SAGE</a><span>Veteran-owned small business</span><a href="/pages/portal">My dashboard</a><a href="/pages/about-us">About us</a><a href="/pages/resources">Resources</a><a href="/pages/private-storefronts">Store guide</a></div></footer>
 <dialog id="view"><button type="button" class="close" aria-label="Close product preview"><svg><use href="#ss-ico-close"/></svg></button><div class="enlarge"></div><div class="desc"><p class="label">Store preview</p><h3></h3><p id="pd"></p><a class="btn gold" href="/pages/portal?view=outreach&amp;walkthrough=restart">Tour the admin tools</a></div></dialog>
 
 <script type="application/json" data-show-assets>{

@@ -44,7 +44,7 @@
       {%- endcomment -%}
       {% if customer %}{% render 'service-status-banner' %}{% endif %}
 
-      <form id="sf-request-form" data-tee="{{ 'ss-triblend-navy-blank.webp' | asset_url }}" data-hoodie="https://cdn.shopify.com/s/files/1/0798/2055/4490/files/m2580-front-latte.png?v=1778444002"  class="sf-form" onsubmit="{% if customer %}submitToStudioUploader(event){% else %}submitAnonymousPreview(event){% endif %}" novalidate data-signed-in="{% if customer %}true{% else %}false{% endif %}" data-anonymous-api="{{ anonymous_preview_api_base_url | escape }}">
+      <form id="sf-request-form" class="sf-form" onsubmit="{% if customer %}submitToStudioUploader(event){% else %}submitAnonymousPreview(event){% endif %}" novalidate data-signed-in="{% if customer %}true{% else %}false{% endif %}" data-anonymous-api="{{ anonymous_preview_api_base_url | escape }}">
         {% if customer %}
           <input type="hidden" name="customer_id" id="SF_CUST_ID" value="{{ customer.id }}">
           <input type="hidden" name="customer_email" id="SF_CUST_EMAIL" value="{{ customer.email }}">
