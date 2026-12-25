@@ -89,7 +89,16 @@
     {% if template.suffix == 'outreach' %}{% render 'ss-outreach-session' %}{% endif %}
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="">
+    {% if request.page_type == 'page' and page.handle == 'portal' and template.suffix != 'outreach' and customer %}
+      <link rel="manifest" href="{{ 'ss-team-app.json' | asset_url }}" crossorigin="anonymous">
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ 'ss-app-gold-180.png' | asset_url }}">
+      <meta name="apple-mobile-web-app-title" content="Stella &amp; Sage">
+      <meta name="mobile-web-app-capable" content="yes">
+      <meta name="apple-mobile-web-app-capable" content="yes">
+      <meta name="theme-color" content="#101e2b">
+    {% else %}
+      <meta name="theme-color" content="">
+    {% endif %}
     {% unless ss_field_demo or template.suffix == 'outreach' %}{% render "ss-booth-kiosk-header" %}{% endunless %}
     {%- liquid
       assign is_private_store_collection = false
@@ -623,6 +632,9 @@
         try { sessionStorage.removeItem('ss:qb:admin:closed'); } catch (_) {}
       </script>
     {%- endunless -%}
+    {% if request.page_type == 'page' and page.handle == 'portal' and template.suffix != 'outreach' %}
+      {% render 'ss-install-dashboard' %}
+    {% endif %}
   </body>
 </html>
 {% comment %}

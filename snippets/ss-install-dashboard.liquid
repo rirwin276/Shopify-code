@@ -1,0 +1,43 @@
+{% if customer %}
+<div data-ss-install hidden style="margin:12px 0 0">
+  <button type="button" aria-expanded="false" aria-controls="ss-install-tip" style="display:inline-flex;align-items:center;gap:9px;min-height:44px;background:#101e2b;color:#fff;border:0;border-radius:12px;padding:8px 15px;font:600 14px system-ui;cursor:pointer">
+    <img src="{{ 'ss-app-gold-180.png' | asset_url }}" width="26" height="26" alt="" style="border-radius:6px">
+    Add to Home Screen
+  </button>
+  <p id="ss-install-tip" role="status" hidden style="max-width:36ch;margin:8px 0;font:15px/1.45 system-ui;color:inherit"></p>
+</div>
+<script>
+(()=>{
+  const area=document.querySelector('[data-ss-install]');
+  const anchor=document.querySelector('#MainContent .ss-header-text,main .ss-header-text');
+  if(!area||!anchor||window.top!==window.self||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+  anchor.append(area);
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const button=area.querySelector('button'),tip=area.querySelector('p');
+  let ready;
+  area.hidden=!(ios||matchMedia('(pointer:coarse)').matches);
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();ready=event;area.hidden=false});
+  window.addEventListener('appinstalled',()=>{area.hidden=true;ready=null});
+  button.addEventListener('click',async()=>{
+    if(ready){
+      const event=ready;ready=null;
+      try{await event.prompt();if((await event.userChoice).outcome==='accepted')area.hidden=true;return}catch{}
+    }
+    tip.textContent=ios?'In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if shown and tap Add.':'Open the browser menu and choose Install app or Add to Home screen.';
+    tip.hidden=!tip.hidden;
+    button.setAttribute('aria-expanded',String(!tip.hidden));
+  });
+})();
+</script>
+<div style="text-align:center;padding:14px"><a href="{{ routes.account_logout_url }}" style="display:inline-block;padding:12px">Sign out</a></div>
+{% else %}
+<script>
+document.querySelectorAll('a[href^="/customer_authentication/login"]').forEach(link=>{
+  const url=new URL(link.href);
+  const region=url.searchParams.get('region_country');
+  if(url.searchParams.get('return_to')==='/pages/portal'&&region?.includes('?return_to=')){
+    url.searchParams.set('region_country',region.split('?')[0]);link.href=url.href;
+  }
+});
+</script>
+{% endif %}
