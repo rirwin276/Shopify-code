@@ -318,7 +318,6 @@
   }
   function currentPage(){return location.pathname.indexOf('/products/')===0?'product':location.pathname.indexOf('/collections/')===0?'storefront':location.pathname==='/pages/admin-powers'?'admin':'dashboard';}
   function toolbar(){
-    if(document.readyState !== 'loading')prepareDemo();
     var existing=document.querySelector('.ss-outreach-toolbar');if(existing)return existing;
     var nav=element('nav','','ss-outreach-toolbar');nav.setAttribute('aria-label','Demo navigation');
     var onDashboard=currentPage()==='dashboard';
@@ -327,6 +326,7 @@
     if(onDashboard)home.dataset.outreachExit='true';
     var help=element('button','Restart tour','button button-secondary');help.type='button';help.setAttribute('aria-label','Restart walkthrough');help.addEventListener('click',restart);
     var create=element('a','Build my store','button');create.href=CREATE;create.dataset.outreachExit='true';
+    prepareDemo();
     var guide=element('a','Exit tour','button button-secondary');
     guide.href=back;guide.dataset.outreachExit='true';
     if(browse){
@@ -336,9 +336,6 @@
     if(onDashboard) nav.append(guide,help,create);
     else nav.append(home,guide,help,create);document.body.prepend(nav);return nav;
   }
-  // Reserve the final navigation height before the page can paint.
-  // Walkthrough controls still wait for session readiness.
-  if(browse)document.addEventListener('ss:demo-body',toolbar,{once:true});
   async function start(){
     if(swim){
       await domReady;
