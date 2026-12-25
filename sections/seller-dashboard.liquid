@@ -1490,19 +1490,35 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
  --team-edge:repeating-radial-gradient(ellipse 49% 118% at -7% 108%,transparent 0 6%,#ffffff38 6.3% 6.8%,transparent 7% 9%);
  --team-fade:linear-gradient(105deg,black,transparent 42%);
 }
-.ss-logo-frame[data-scene="dots"]{
- --team-edge:radial-gradient(circle,#ffffff60 1px,transparent 1.4px) 0 0/7px 7px;
- --team-fade:linear-gradient(24deg,black,transparent 33% 69%,#000a);
-}
-.ss-logo-frame[data-scene="wings"]{
- --team-edge:linear-gradient(0deg,transparent 38%,#ffffff5c 38% 39%,transparent 39% 43%,#ffffff2b 43% 57%,transparent 57% 61%,#ffffff5c 61% 62%,transparent 62%);
- --team-fade:linear-gradient(90deg,black,transparent 36% 64%,black);
-}
 .ss-logo-frame[data-scene="fold"]{
  --team-edge:linear-gradient(45deg,#0003 19%,transparent 19%),linear-gradient(142deg,#ffffff17 21%,transparent 21%),linear-gradient(315deg,#ffffff15 23%,transparent 23%),linear-gradient(225deg,#0003 18%,transparent 18%);
 }
+/* Different crops, using the same artwork already loaded on the card. */
+#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:is([data-scene="glow"],[data-scene="track"],[data-scene="fold"],[data-scene="sash"]):after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--crest,none) center/contain no-repeat;
+ transform:var(--crop);opacity:var(--strength,.28);
+ filter:saturate(.55) brightness(1.18);
+}
 .ss-logo-frame[data-scene="glow"]{
- --team-edge:radial-gradient(ellipse 64% 82% at 50% -10%,#ffffff4d,transparent),linear-gradient(0deg,#0002,transparent 40%);
+ --crop:translate(-41%,3%) rotate(-9deg) scale(1.85);
+ --team-edge:radial-gradient(ellipse 60% 100% at 65% 0%,#ffffff37,transparent),radial-gradient(#ffffff55 1px,transparent 1.2px) 0 0/7px 7px;
+ --team-fade:linear-gradient(110deg,transparent 59%,#000);
+}
+.ss-logo-frame[data-scene="track"]{--crop:translate(44%,10%) rotate(12deg) scale(2.18);--strength:.3}
+.ss-logo-frame[data-scene="fold"]{--crop:translate(-29%,35%) scale(2.9);--strength:.19}
+.ss-logo-frame[data-scene="sash"]{--crop:translate(34%,-25%) scale(1.68);--strength:.27}
+.ss-logo-frame[data-scene="dots"]{
+ --team-edge:radial-gradient(circle,#ffffff80 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(126deg,#ffffff1f 21%,transparent 21% 78%,#ffffff26 78%);
+ --team-fade:linear-gradient(24deg,black,transparent 38% 62%,#000c);
+}
+.ss-logo-frame[data-scene="wings"]{
+ --team-fade:linear-gradient(90deg,black,transparent 38% 62%,black);
+ --team-edge:linear-gradient(0deg,transparent 32%,#fff5 32% 33%,transparent 33% 36%,#fff2 36% 39%,transparent 39% 42%,#ffffff4d 42% 58%,transparent 58% 61%,#fff2 61% 64%,transparent 64% 67%,#fff5 67% 68%,transparent 68%);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .ss-paged-card .ss-logo-frame img{transition:transform .28s ease}
+ .ss-paged-card.ss-clickrow:hover .ss-logo-frame img{transform:scale(1.04)}
 }
 #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card .ss-logo-frame img{
  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;
@@ -1539,18 +1555,16 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
  const swatch=document.createElement('canvas');
  swatch.width=swatch.height=32;
  const ctx=swatch.getContext('2d',{willReadFrequently:true});
- // Deal a different pattern to each team in a group, consistently across reloads.
- const scenes=['sash','track','dots','wings','fold','glow'];
- let pool=[],last='';
- function dress(frame){
-  if(!pool.length)pool=scenes.slice();
+ // Alternate artwork direction, with a quieter card in each trio.
+ const looks=[['glow','fold'],['dots','wings'],['track','sash']];
+ function dress(frame,index){
   const key=frame.dataset.ssLogoFor||'team';
-  let hash=0;
-  for(const c of key)hash=(hash*31+c.charCodeAt(0))>>>0;
-  let index=hash%pool.length;
-  if(pool[index]===last)index=(index+1)%pool.length;
-  last=pool.splice(index,1)[0];
-  frame.dataset.scene=last;
+  if(!index){
+   let hash=0;
+   for(const c of key)hash=(hash*31+c.charCodeAt(0))>>>0;
+   looks.forEach((pair,i)=>{if(hash&(1<<i))pair.reverse()});
+  }
+  frame.dataset.scene=looks[index%3][Math.floor(index/3)%2];
   const img=frame.querySelector('img');
   if(!img)return;
   function failed(){
@@ -1570,6 +1584,10 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
     ctx.clearRect(0,0,32,32);
     ctx.drawImage(img,0,0,32,32);
     const data=ctx.getImageData(0,0,32,32).data;
+    // Avoid repeating opaque photos or rectangular uploaded backgrounds.
+    if([3,127,3971,4095].filter(i=>data[i]<100).length>=3){
+     frame.style.setProperty('--crest','url("'+url.href+'")');
+    }
     const groups=Array.from({length:6},()=>[0,0,0,0]);
     let brightness=0,n=0;
     for(let i=0;i<data.length;i+=4){
@@ -1585,7 +1603,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
      frame.style.setProperty('--club-tone','207,217,227');
      frame.style.setProperty('--club-ink','129,150,175');
     }else if(total>4){
-     const tone=[r,g,b].map(v=>Math.round(v/total*.82+20));
+     const tone=[r,g,b].map(v=>Math.round(v/total*.91+20));
      frame.style.setProperty('--club-tone',tone.join(','));
      frame.style.setProperty('--club-ink',tone.map((v,i)=>Math.round(v*.24+[6,13,24][i])).join(','));
     }
