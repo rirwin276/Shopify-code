@@ -1077,7 +1077,25 @@
         button:disabled{opacity:.72}#big3 button{width:auto}
         #mini{position:relative;aspect-ratio:1.24;background:radial-gradient(ellipse,#fff,#ebebe7);border-radius:14px;overflow:hidden;margin-bottom:8px}
         #mini canvas{pointer-events:none}#note{display:block;font:13px/1.4 system-ui;margin-top:6px}
-      </style><div id="mini" hidden></div><button type="button" id="spin" aria-haspopup="dialog">&#x26f6; ${tee?'See your shirt in 3D':'View hoodie in 3D'}</button><span id="note" role="status"></span>`;
+        #spin{background:linear-gradient(115deg,#0a1929,#213c58);border:1px solid #233b51;display:flex;gap:10px;align-items:center;justify-content:center;min-height:50px}
+        #spin:before{content:"";width:19px;height:19px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1d497' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 1 22 6.5v11L12 23 2 17.5v-11Z M2 6.5 12 12l10-5.5M12 12v11'/%3E%3C/svg%3E")}
+        #spin:disabled{opacity:1;cursor:progress}
+        #spin:disabled:before{clip-path:none;background:var(--studio-mark) center/cover;border-radius:8px;width:32px;height:32px}
+        @media(prefers-reduced-motion:no-preference){#spin:disabled:before{animation:ssTurn 1.8s ease infinite}}
+        @keyframes ssTurn{50%{transform:perspective(130px) rotateY(360deg);filter:brightness(1.35)}100%{transform:perspective(130px) rotateY(360deg)}}
+        #note{color:#48586a;text-align:center}
+        #note:empty{display:none}
+        :host #big3 .bar3{background:#0e2237}
+        :host #big3 .bar3:first-child{padding-top:max(10px,env(safe-area-inset-top))}
+        :host #big3 .bar3:last-child{justify-content:center}
+        :host #big3 #bLock{background:#f0d093;width:min(100%,385px)}
+        :host #big3 #done3{background:#ffffff14;color:#fff;border:1px solid #ffffff50}
+        :host #big3 .angles3 button,:host #big3 #size3 button{box-shadow:0 1px 5px #0b23351a}
+        :host #big3 .angles3 button.on{background:#11273e;color:#ffdf9f}
+        :host #big3 .ss-view-title{font:700 16px system-ui;letter-spacing:-.02em}
+        :host #big3 .ss-view-title:before{content:"";display:inline-block;width:4px;height:12px;background:#f0d093;box-shadow:7px 0 #f0d093;transform:skewX(-20deg);margin:0 15px 0 3px}
+        @media(max-width:365px){:host #big3 .angles3 button{padding-inline:6px;font-size:13px}}
+      </style><div id="mini"  hidden></div><button type="button" id="spin" aria-haspopup="dialog">${tee?'See your shirt in 3D':'View hoodie in 3D'}</button><span id="note" role="status"></span>`;
       const mini=shadow.getElementById('mini'),btn=shadow.getElementById('spin'),note=shadow.getElementById('note');
       const form=this.closest('form')||this.parentElement,items=()=>Array.from(form.querySelectorAll(selector+' ss-aop-preview'));
       let api,frame,angle=0;
@@ -1145,11 +1163,29 @@
       }
       btn.onclick=async()=>{
         if(api){items().forEach(p=>p.readFields?.());api.open(angle);return}
-        btn.disabled=check.disabled=true;progress('Preparing your '+item+'…');
+        btn.disabled=check.disabled=true;btn.textContent='Preparing 3D preview…';progress('Preparing your '+item+'…');
         try{
           const [module]=await Promise.all([viewerCode().then(async m=>{await m.warmMesh?.(tee);return m}),...names.map(panel)]);
           if(signal.aborted)return;
-          for(const p of items()){p.readFields?.();if(!p.photoLayer)throw Error('Letters loading')}
+          // A first tap can beat the lettering photos, especially on cellular.
+          const layersReady=()=>items().every(p=>p.photoLayer);
+          if(!layersReady()){
+            progress('Applying personalization…');
+            await new Promise((resolve,reject)=>{
+              const finish=()=>{
+                clearTimeout(timeout);clearInterval(poll);
+                signal.removeEventListener('abort',finish);
+                form.removeEventListener('ss-preview-ready',test);
+                if(signal.aborted||layersReady())resolve();else reject(Error('Letters loading'));
+              };
+              const test=()=>{if(layersReady())finish()};
+              const timeout=setTimeout(finish,6000),poll=setInterval(test,120);
+              signal.addEventListener('abort',finish);
+              form.addEventListener('ss-preview-ready',test);
+            });
+          }
+          if(signal.aborted)return;
+          items().forEach(p=>p.readFields?.());
           const viewer=await module.mount(null,{tee,womensTee,junior,host:shadow,root:mini,black:this.dataset.thread==='black',
             key(n){
               const layer=items().find(p=>p.dataset.panel===n)?.photoLayer;
@@ -1168,6 +1204,13 @@
               }
             }});
           if(signal.aborted){viewer.dispose();return}
+          const dialog=shadow.getElementById('big3'),bar=dialog?.querySelector('.bar3');
+          if(bar){
+            const title=document.createElement('strong');
+            title.className='ss-view-title';title.textContent='3D preview';
+            bar.prepend(title);
+            dialog.setAttribute('aria-label',title.textContent);
+          }
           api=viewer;mini.hidden=tee;btn.textContent=tee?'See your shirt in 3D':'Expand 3D view';
           api.open(angle);
           note.textContent=form.querySelector(selector+'[data-examples]')?'Sample text. Enter your own details below.':'Estimated placement. Check spelling before adding to cart.';

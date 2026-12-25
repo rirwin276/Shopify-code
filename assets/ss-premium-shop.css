@@ -1,0 +1,122 @@
+/* Shared product presentation. Keep the theme's native media, options and checkout. */
+#MainContent .ss-pdp {
+  --ss-ink:#102238;
+  --ss-quiet:#516172;
+  --ss-rule:#dfe3e6;
+}
+#MainContent .ss-pdp slideshow-slide.product-media-container--image {
+  border-radius:21px;
+  background:radial-gradient(ellipse at top,#fff,#f1f2f2);
+  outline:1px solid #10223812;outline-offset:-1px;
+}
+#MainContent .ss-pdp .ss-photo-zoom {box-shadow:0 2px 10px #10223812}
+#MainContent .ss-pdp .slideshow-controls__thumbnail {border-radius:12px!important;background:white}
+#MainContent .ss-pdp .slideshow-controls__thumbnail[aria-selected=true] {
+  border-color:#12273e!important;box-shadow:inset 0 -3px #d5af62;
+}
+#MainContent .ss-pdp .ss-gear-heading p {
+  color:#795825;letter-spacing:.115em;font:700 11px/1.55 system-ui;text-transform:uppercase;
+  border:0;padding:0;margin:0 0 6px;overflow-wrap:anywhere;
+}
+#MainContent .ss-pdp .ss-gear-heading p:before {
+  content:"";display:inline-block;width:11px;height:10px;border-inline:4px solid #c99843;
+  transform:skewX(-20deg);margin:0 10px 0 2px;box-sizing:border-box;
+}
+#MainContent .ss-pdp .ss-gear-heading h1 {
+  font:780 clamp(30px,3vw,44px)/1.08 var(--font-body--family,system-ui);
+  color:#102238;letter-spacing:-.043em;text-wrap:balance;overflow-wrap:anywhere;
+}
+#MainContent .ss-pdp product-price .price {color:#263d52;font-size:23px;letter-spacing:-.035em;font-weight:650}
+#MainContent .ss-pdp .variant-option--buttons {margin-top:17px}
+#MainContent .ss-pdp .variant-option--buttons legend {font-size:15px;margin-bottom:9px}
+#MainContent .ss-pdp .variant-option--buttons:not([data-ss-colors]) .variant-option__button-label {
+  border-radius:12px;border-color:#c8d0d6;box-shadow:0 2px 3px #10223806;
+}
+#MainContent .ss-pdp .variant-option--buttons:not([data-ss-colors]) .variant-option__button-label:has(:checked) {
+  background:#11273e;color:white;border-color:#11273e;box-shadow:0 3px 8px #10223821;
+}
+#MainContent .ss-pdp .variant-option__button-label:has(:focus-visible) {outline:3px solid #a67422;outline-offset:2px}
+#MainContent .ss-pdp .ss-pers {background:#faf9f5;border:1px solid #e4dece;border-radius:18px;padding:clamp(12px,1.3vw,18px)}
+#MainContent .ss-pdp :is(.ss-aop-buyer,[data-ss-area-pers]) {
+  background-color:#faf9f5;border-color:#e4dece;border-radius:18px;min-width:0;
+}
+#MainContent .ss-pdp :is(.ss-pers-addline,.ss-pers-removeline,.ss-area-addline,.ss-area-removeline) {
+  min-height:40px;color:#745427;font-size:13px;line-height:1.35;
+}
+#MainContent .ss-pdp .ss-pers-kicker {color:#745427;letter-spacing:.09em}
+#MainContent .ss-pdp .ss-pers-fields {min-width:0}
+#MainContent .ss-pdp :is(.ss-pers,.ss-area-mobile-fields,[data-ss-area-pers],[data-panel-model],[data-ss-hoodie]) input:is([type=text],[type=tel],[type=number],:not([type])) {
+  min-width:0;max-width:100%;font-size:16px!important;min-height:46px;border-radius:11px;
+}
+#MainContent .ss-pdp .ss-pers-input:focus {outline:2px solid #9e762b;outline-offset:2px}
+#MainContent .ss-pdp .ss-essentials.ss-purchase-note {background:#f4f6f7;border:0;border-radius:14px;padding:15px 16px;color:#41556a}
+#MainContent .ss-pdp .ss-gear-details summary {padding-block:17px;color:#102238}
+#MainContent .ss-pdp .product-form-buttons .add-to-cart-button:enabled:not([aria-disabled=true]),
+body .studio-buy button:enabled {background:linear-gradient(115deg,#0a1929,#203d58);color:white;border-radius:13px;box-shadow:0 4px 12px #0b203517}
+#MainContent .ss-pdp .ss-team-picks img {border-radius:16px;border:1px solid #10223812;background:#fff}
+@media(min-width:750px){
+  #MainContent .ss-pdp.product-information .product-information__grid>.product-details {
+    background:white!important;border-radius:24px!important;border:1px solid #142b411a!important;
+    padding:clamp(16px,2.1vw,36px)!important;box-sizing:border-box;box-shadow:0 12px 36px #10223809!important;
+  }
+  #MainContent .ss-pdp .ss-pers-grid {grid-template-columns:minmax(115px,42%) minmax(0,1fr)}
+}
+@media(min-width:641px) and (max-width:1100px){
+  #MainContent .ss-pdp .ss-pers-grid {grid-template-columns:minmax(0,1fr)}
+}
+/* Admin workspace, including the guided preview. */
+#MainContent .ap-workspace.ap-workspace-v3 .ap-hero {
+  background:linear-gradient(115deg,transparent 59%,#fff1 59.1%,transparent 77%),
+    linear-gradient(115deg,transparent 77%,#d6b17142 77.1%,transparent 77.4%),
+    radial-gradient(ellipse at right bottom,#315575,#10273e 64%,#091929)!important;
+  padding:clamp(16px,2vw,28px)!important;border-radius:20px!important;border:0!important;
+  box-shadow:0 7px 20px #10223814!important;gap:15px!important;
+  grid-template-columns:70px minmax(0,1fr) minmax(0,410px)!important;
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-hero .ap-hero-logo {
+  width:70px!important;height:70px!important;border-radius:17px!important;box-shadow:0 3px 12px #0002;
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-hero-info h1 {
+  color:#fff!important;font:750 clamp(22px,2.4vw,34px)/1.14 var(--font-body--family,system-ui)!important;letter-spacing:-.035em!important;overflow-wrap:anywhere;
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-hero :is(.ao-kicker,.ap-hero-badge) {
+  color:#f2d393!important;background:none!important;font:750 10px/1.4 system-ui!important;letter-spacing:.12em!important;text-transform:uppercase
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-hero-actions .ap-btn--glass {
+  background:#ffffff0e!important;color:#fff!important;border:1px solid #ffffff66!important;border-radius:11px!important
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-hero #apBtnShareStore {
+  background:linear-gradient(120deg,#f9dfac,#ebc580)!important;color:#0d2237!important;border:0!important;border-radius:11px!important
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-main-tabs {background:white!important;border-radius:16px!important;padding:5px!important}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-main-tabs .ap-main-tab-btn {
+  border-radius:11px!important;min-height:46px!important;letter-spacing:-.015em!important;
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-main-tabs .ap-main-tab-btn[aria-selected=true] {
+  background:#11273e!important;color:white!important;box-shadow:0 3px 8px #11273e1f!important;
+}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-main-tab-btn[aria-selected=true] .ap-tab-icon {color:#f3ce86!important}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-panel-head :is(h2,h3) {font-family:var(--font-body--family,system-ui)!important;letter-spacing:-.035em!important}
+#MainContent .ap-workspace.ap-workspace-v3 #apProductSearch {border:1px solid #d1d9df!important;border-radius:12px!important;background-color:white!important;font-size:16px!important}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-product-row {border-radius:16px!important;border-color:#dce1e5!important;box-shadow:0 3px 10px #10223808!important}
+#MainContent .ap-workspace.ap-workspace-v3 .ap-product-title {letter-spacing:-.015em!important;color:#102238!important}
+#MainContent .ap-workspace.ap-workspace-v3 :is(button,a,input):focus-visible {outline:3px solid #b78031!important;outline-offset:2px!important}
+@media(max-width:950px){
+  #MainContent .ap-workspace.ap-workspace-v3 .ap-hero {grid-template-columns:54px minmax(0,1fr)!important;gap:12px!important;padding:14px!important}
+  #MainContent .ap-workspace.ap-workspace-v3 .ap-hero .ap-hero-logo {width:54px!important;height:54px!important;border-radius:13px!important}
+  #MainContent .ap-workspace.ap-workspace-v3 .ap-hero-actions {grid-column:1/-1!important;grid-row:2!important;border:0!important;padding:0!important}
+}
+#ss-trip {
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2147483000;
+  display:flex;align-items:center;gap:10px;padding:10px 20px 10px 10px;border-radius:19px;
+  background:#0a1724;color:white;font:600 15px/1.4 system-ui;box-shadow:0 10px 42px #06172b47;white-space:nowrap;
+}
+#ss-trip:before {content:"";width:48px;height:48px;background:var(--studio-mark) center/cover;border-radius:13px}
+@media(prefers-reduced-motion:no-preference){
+  #ss-trip:before,body #apTravel .ap-turn-mark,body .ap-editor-loading-screen .ap-turn-mark {animation:ss-gold-turn 1.8s ease infinite!important}
+}
+@keyframes ss-gold-turn {
+  50% {transform:perspective(200px) rotateY(360deg);filter:brightness(1.34)}
+  100% {transform:perspective(200px) rotateY(360deg)}
+}
+@media(prefers-reduced-motion:reduce){body .ap-turn-mark{animation:none!important}}
