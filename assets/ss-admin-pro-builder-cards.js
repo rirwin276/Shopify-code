@@ -1026,15 +1026,12 @@
       'display:grid;grid-template-columns:1fr 1fr;',
       'position:relative;',
       'box-shadow:0 50px 140px rgba(0,0,0,.35);',
-      'transform:scale(.94) translateY(16px);',
-      'transition:transform .28s cubic-bezier(.34,1.56,.64,1);',
     '}',
-    '.ss-overlay.open .ss-modal{transform:scale(1) translateY(0);}',
 
     /* Close btn */
     '.ss-modal__x{',
       'position:absolute;top:14px;right:14px;',
-      'width:36px;height:36px;border-radius:50%;',
+      'width:44px;height:44px;border-radius:50%;',
       'background:rgba(17,16,14,.08);border:none;cursor:pointer;',
       'display:flex;align-items:center;justify-content:center;',
       'font-size:17px;color:#11100e;z-index:3;',
