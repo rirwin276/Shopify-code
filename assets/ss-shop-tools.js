@@ -1,5 +1,14 @@
 (() => {
   'use strict';
+  // Cached HTML can outlive an asset deploy. Request the sibling CSS if
+  // the theme emitted neither a stylesheet link nor the inline rules.
+  const script=document.currentScript;
+  if(!document.querySelector('link[rel="stylesheet"][href*="ss-shop-tools.css"]')&&
+     !script.previousElementSibling?.textContent.includes('.gear-tools')&&script.src){
+    const css=document.createElement('link');
+    css.rel='stylesheet';css.href=script.dataset.css||script.src.replace(/ss-shop-tools\.js(?=\?|$)/,'ss-shop-tools.css');
+    document.head.append(css);
+  }
   const cfg=document.currentScript.dataset, features=new Set(cfg.features.split(' '));
   const has=k=>features.has(k), demo=cfg.owner==='demo';
   const $=(s,p=document)=>p.querySelector(s), all=(s,p=document)=>Array.from(p.querySelectorAll(s));
