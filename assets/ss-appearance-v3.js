@@ -14,7 +14,7 @@
   if(!hasGeneratedEntrance&&savedRaw.logo_animation==="custom")savedRaw.logo_animation="off";
   saved=UI.normalize(savedRaw);draft=Object.assign({},saved);
   var palette=savedRaw.logo_primary_color&&savedRaw.logo_secondary_color?{primary:saved.logo_primary_color,secondary:saved.logo_secondary_color}:null;
-  var stateFields=["theme_v3","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","catalog_enabled","featured_enabled"];
+  var stateFields=["theme_v3","banner_style","banner_layout","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","catalog_enabled","featured_enabled"];
   function status(msg,error){var e=$("[data-a3-status]");e.textContent=msg;e.dataset.error=String(!!error)}
   var syncDraft=function(){},syncMotion=function(){};
   function render(replay){
@@ -162,11 +162,12 @@
    root.classList.add('ao-studio');
    const controls=$('[data-a3-controls]'),preview=$('.ss-a3-preview'),wrap=frame.parentElement;
    const fields=Array.from(controls.querySelectorAll('fieldset'));
-   const specialLogo=controls.querySelector(':scope > .ssd-box');if(specialLogo)fields[2]=specialLogo;
+   const specialLogo=controls.querySelector(':scope > .ssd-box');const logoIndex=fields.findIndex(f=>f.querySelector('[data-a3-field="logo_animation"]'));
+   if(specialLogo&&logoIndex>=0)fields[logoIndex]=specialLogo;
    const nav=document.createElement('div');
    nav.className='ao-design-nav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Design controls');
    controls.prepend(nav);
-   const labels=['Theme','Colors','Logo','Layout'];
+   const labels=controls.querySelector('.ss-banner-settings')?['Theme','Banner','Colors','Logo','Layout']:['Theme','Colors','Logo','Layout'];
    function choose(index){
     fields.forEach((el,i)=>{el.hidden=i!==index;nav.children[i].setAttribute('aria-pressed',String(index===i))});
    }
@@ -197,7 +198,7 @@
     frame.style.transform='scale('+scale+')';
    }
    if(matchMedia('(max-width: 950px)').matches)$('[data-a3-device="mobile"]').click();
-   if(window.ResizeObserver)new ResizeObserver(fitFrame).observe(wrap);
+   if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(fitFrame)}).observe(wrap);
    window.addEventListener('resize',fitFrame);
    $$('[data-a3-device]').forEach(b=>b.addEventListener('click',fitFrame));
    new MutationObserver(fitFrame).observe(panel,{attributes:true,attributeFilter:['class']});
