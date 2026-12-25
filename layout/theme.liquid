@@ -442,16 +442,7 @@
       {%- if request.page_type == 'index' -%}
         {% render 'ss-anonymous-home-return' %}
       {%- endif -%}
-      {% if request.path == '/policies/refund-policy' %}
-        {% comment %}Storefront extension while Shopify's separate checkout policy awaits admin sync.{% endcomment %}
-        {{ content_for_layout
-          | replace: 'Claims must be submitted within 7 days of delivery', 'Claims must be submitted within 30 days of delivery'
-          | replace: 'The product has a verifiable manufacturing defect, or', 'The product has a verified manufacturing defect or printing error, such as missing ink or a different ink color from the approved design, or'
-          | replace: 'Color variations or print placement expectations', 'Disliking the colors, artwork or placement you approved, including normal differences between a screen and the printed item'
-        }}
-      {% else %}
-        {{ content_for_layout }}
-      {% endif %}
+      {{ content_for_layout }}
       {% unless ss_field_demo %}{% render 'site-session-tracker' %}{% endunless %}
     </main>
 

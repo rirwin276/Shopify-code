@@ -401,62 +401,35 @@
       {%- endcomment -%}
       {% unless ss_outreach_demo %}{% render 'service-status-banner' %}{% endunless %}
 
-      {% if ss_dashboard_customer or ss_outreach_demo %}
-      <style>
-body #MainContent .ss-portal[data-ss-portal] .ss-header.ss-club{
- display:flex!important;align-items:center!important;position:relative;isolation:isolate;overflow:hidden;
- background:#09192a;border-radius:22px;padding:clamp(22px,3vw,40px)!important;margin:0 0 26px!important;
- color:white;box-shadow:0 8px 24px #10223715;
-}
-.ss-portal .ss-club .club-art{position:absolute;z-index:-1;right:0;top:0;height:100%;width:auto;max-width:54%;object-fit:cover;object-position:75% 42%;mask-image:linear-gradient(90deg,transparent,#000 40%)}
-.ss-portal .ss-club .ss-header-text{width:100%;text-align:left}
-.ss-club .club-kicker{font:700 11px/1.4 var(--studio-font);color:#f2d193;letter-spacing:.17em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
-.ss-club .club-kicker:before{content:"";width:19px;height:10px;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px);transform:skew(-22deg)}
-body #MainContent .ss-portal[data-ss-portal] .ss-club .ss-h1{color:#fff!important;font:780 clamp(36px,4.3vw,62px)/1.05 var(--studio-font)!important;letter-spacing:-.052em!important;text-transform:none!important;margin:8px 0 22px!important;max-width:68%;overflow-wrap:anywhere;text-align:left}
-body #MainContent .ss-portal .ss-club .ss-h1:before{display:none!important}
-.ss-club nav{display:flex;gap:10px}
-body #MainContent .ss-portal .ss-club nav a{display:flex;justify-content:center;gap:8px;align-items:center;padding:10px 18px;min-height:45px;color:white;background:#152c45;border:1px solid #8797a9;border-radius:12px;font:650 15px/1.2 var(--studio-font);text-decoration:none}
-body #MainContent .ss-portal .ss-club nav a:first-child{background:#f2d193;color:#102237;border-color:transparent}
-.ss-club nav svg{height:18px;width:18px;flex:none}
-body #MainContent .ss-portal .ss-club nav a:hover{filter:brightness(1.12)}
-body #MainContent .ss-portal .ss-grid-label{font:750 23px/1.2 var(--studio-font)!important;letter-spacing:-.035em!important;text-transform:none!important;color:#102237!important;gap:10px}
-body #MainContent .ss-portal .ss-grid-label:before{display:none!important}
-.ss-portal .club-total{background:#e9e9e5;border-radius:10px;padding:4px 9px;font:650 14px/1.2 var(--studio-font);letter-spacing:0}
-body #MainContent .ss-portal .ss-store-card.ss-paged-card{border:1px solid #e2e5e7!important;box-shadow:0 5px 15px #10223709!important;border-radius:19px!important;transition:border-color .2s,box-shadow .2s}
-body #MainContent .ss-portal .ss-store-card.ss-paged-card:is(:hover,:focus-within){box-shadow:0 7px 24px #10223714!important;border-color:#c7aa77!important}
-body #MainContent .ss-portal .ss-paged-card .ss-logo-frame{background:linear-gradient(140deg,#f8f9fb,#eeeff1)!important;border:0!important;border-radius:16px!important}
-body #MainContent .ss-portal .ss-paged-card .ss-card-subtitle{background:none!important;border:none!important;padding:0!important;font:500 14px/1.4 var(--studio-font)!important;color:#526479!important;text-transform:none!important;letter-spacing:0!important}
-body #MainContent .ss-portal .ss-paged-card .ss-card-title{font:750 clamp(18px,2vw,22px)/1.16 var(--studio-font)!important;letter-spacing:-.03em!important;overflow-wrap:anywhere}
-body #MainContent .ss-portal .ss-paged-card .ss-col-controls :is(.ss-admin-btn,.ss-open-btn){min-height:46px!important;border-radius:12px!important;font:650 15px/1.2 var(--studio-font)!important}
-body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.ss-disabled){background:#f7f2e7!important;color:#624a1e!important;border-color:#ebdfc6!important}
-@media(max-width:700px){
- body #MainContent .ss-portal[data-ss-portal] .ss-header.ss-club{padding:20px 16px 16px!important;border-radius:18px}
- .ss-portal .ss-club .club-art{height:76%;max-width:46%;mask-image:linear-gradient(90deg,transparent,#000 45%);object-position:74% 43%}
- body #MainContent .ss-portal[data-ss-portal] .ss-club .ss-h1{font-size:clamp(28px,8vw,40px)!important;margin:9px 0 26px!important;max-width:65%}
- body #MainContent .ss-portal .ss-club nav a{flex:1;padding:10px 4px;font-size:14px;gap:5px}
- .ss-club nav{gap:8px}
- .ss-club .club-kicker{font-size:10px;letter-spacing:.13em}
-}
-.ss-club .club-name{color:#f2d193}
-@media(max-width:700px){
- body #MainContent .ss-portal[data-ss-portal] .ss-club .ss-h1{font-size:clamp(19px,6.5vw,37px)!important;max-width:67%;letter-spacing:-.045em!important}
- .ss-club .club-name{display:block;font-size:1.28em}
-}
-</style>
-      <header class="ss-header ss-club">
-        <img class="club-art" src="{{ 'ss-member-stitch.webp' | asset_url }}" alt="" width="450" height="300">
+      <header class="ss-header">
         <div class="ss-header-text">
-          <div class="club-kicker">My dashboard</div>
-          <h1 class="ss-h1">Welcome back{% if ss_dashboard_customer.first_name != blank %}, <span class='club-name'>{{ ss_dashboard_customer.first_name | escape }}</span>{% endif %}</h1>
-          <nav aria-label="Dashboard shortcuts">
-            <a href="{{ storefront_request_url }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M4 12h16"/></svg>Build a store</a>
-            {% if ss_outreach_demo %}<a href="#club-stores">My stores ↓</a>{% else %}<a href="/account"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6l9-4 9 4v12l-9 4-9-4zM3 6l9 4 9-4M12 10v12M8 4l9 4"/></svg>My orders</a>{% endif %}
-          </nav>
+          <h1 class="ss-h1">
+            {% if ss_dashboard_customer %}
+              {% if ss_dashboard_customer.first_name != blank %}
+                {{ ss_dashboard_customer.first_name | escape }}’s Dashboard
+              {% elsif display_name != blank %}
+                {{ display_name | escape }}’s Dashboard
+              {% else %}
+                My Dashboard
+              {% endif %}
+            {% else %}
+              {% if ss_outreach_demo %}My Dashboard{% else %}Studio Dashboard{% endif %}
+            {% endif %}
+          </h1>
+          <p class="ss-sub">Open a store to shop, share it, or manage your designs.</p>
         </div>
+
+        {% if ss_dashboard_customer %}
+          <div class="ss-user-pill">
+            <div class="ss-avatar">{{ ss_dashboard_customer.first_name | slice: 0, 1 | default: 'U' | upcase }}</div>
+            <div class="ss-user-meta">
+              <span class="ss-user-name">{{ display_name | default: ss_dashboard_customer.email }}</span>
+              <span class="ss-user-status">● Active Member</span>
+            </div>
+
+          </div>
+        {% endif %}
       </header>
-      {% else %}
-      <header class="ss-header"><h1 class="ss-h1">My dashboard</h1></header>
-      {% endif %}
 
       {% if ss_dashboard_customer %}
         <aside class="ss-build-receipt" hidden>
@@ -544,7 +517,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
 
           <div class="ss-block ss-block-stores">
             {% if has_storefront or is_god %}
-              <div class="ss-grid-label" id="club-stores" style="scroll-margin-top:110px">My stores <span class="club-total">{{ store_count }}</span></div>
+              <div class="ss-grid-label">My stores</div>
 
               {%- comment -%}
                 One switch, read by the cards and by both controls. Deriving
@@ -1027,7 +1000,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
 
                         <div class="ss-identity-text">
                           <h3 class="ss-card-title">{{ tile_name }}</h3>
-                          <span class="ss-card-subtitle">{% if tile_is_admin or is_god %}Store admin{% else %}Member{% endif %} · Private store</span>
+                          <span class="ss-card-subtitle">Private Collection</span>
                         </div>
                       </div>
 

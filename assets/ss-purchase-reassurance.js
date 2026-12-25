@@ -182,8 +182,8 @@
       policyCopy.innerHTML = `
         <p><strong>All products are custom made to order:</strong> Every item is produced specifically for the buyer. All sales are final except for verified production, fulfillment, or delivery errors.</p>
         <p><strong>Eligible problems:</strong> Contact us if an item arrives damaged or defective, is misprinted, differs from the approved order, contains a production-caused personalization error, is the wrong item, color, or size, is missing from the shipment, or the package is confirmed lost in transit. Approved cases may receive a replacement or refund.</p>
-        <p><strong>Not eligible:</strong> We do not refund or exchange orders because the buyer selected the wrong size or color, entered the wrong spelling or number, changed their mind, dislikes the fit, feel, color, or design, supplied an incorrect address, or no longer needs the item. If we printed the approved artwork correctly, disliking the colors or how they look together does not qualify. Review all details and size charts before checkout.</p>
-        <p><strong>Claim timing:</strong> Report damaged, defective, misprinted, missing, or incorrect items within 30 days of delivery. A verified printing error, such as missing ink or the wrong ink color, qualifies for review. Lost-package claims must be submitted within 30 days after the estimated delivery date. Include clear photos whenever an item was received.</p>
+        <p><strong>Not eligible:</strong> We do not refund or exchange orders because the buyer selected the wrong size or color, entered the wrong spelling or number, changed their mind, dislikes the fit, feel, color, or design, supplied an incorrect address, or no longer needs the item. Review all details and size charts before checkout.</p>
+        <p><strong>Claim timing:</strong> Report damaged, defective, misprinted, missing, or incorrect items within 30 days of delivery. Lost-package claims must be submitted within 30 days after the estimated delivery date. Include clear photos whenever an item was received.</p>
         <p><strong>Event dates:</strong> Production and delivery estimates are not guaranteed arrival dates. Missing a tournament, trip, ceremony, or other event date does not by itself make an otherwise correctly produced order refundable.</p>
         <div class="ss-help__policy-links">
           <a href="/policies/refund-policy">Full refund policy</a>
@@ -301,9 +301,9 @@
       summary.setAttribute('aria-label', 'Refund policy summary');
       summary.innerHTML = `
         <p class="ss-policy-summary__eyebrow">CUSTOM MADE TO ORDER</p>
-        <h2>Report a defect or misprint within 30 days of delivery.</h2>
+        <h2>Order carefully. We will make it right when production goes wrong.</h2>
         <p>
-          Send clear photos of the unused item and your order number. Correctly produced
+          Every product is created specifically for the buyer, so correctly produced
           orders are final sale. Verified production, fulfillment, and delivery errors
           can still qualify for a replacement or refund.
         </p>
@@ -318,7 +318,7 @@
           </div>
           <div class="ss-policy-summary__item">
             <strong>Buyer-choice issues</strong>
-            <span>We cannot refund a correctly printed order because you dislike the approved artwork, colors, placement or fit.</span>
+            <span>Wrong selections, change of mind, fit preferences, or disliking a correctly produced item are not refundable.</span>
           </div>
         </div>
       `;
