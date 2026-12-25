@@ -83,6 +83,24 @@
     const slug=color.toLowerCase().replace(/[^a-z0-9]+/g,'_');
     return src.toLowerCase().replace(/%20/g,'_').replace(/[- .]/g,'_').includes('_'+area+'_'+slug+'_');
   }
+  // Calibrated for the black Cultivator profile pair. Restrict projection
+  // to these specific garment photos. Other media keep the usual layout.
+  function modelInk(ctx,ink,left){
+    if(!ink)return;
+    const size=ctx.canvas.width;
+    const start=Math.round(size*.243),end=Math.round(size*.707);
+    const width=size*.099;
+    ctx.save();
+    ctx.globalAlpha=.94;
+    for(let y=start;y<end;y++){
+      const t=(y-start)/(end-start);
+      const center=left ? .462-.056*t+.073*t*t : .552+.007*t-.047*t*t;
+      const w=width*(1-.08*t);
+      ctx.drawImage(ink,456.5,287+406*t,87,406/(end-start),
+                    size*center-w/2,y,w,1);
+    }
+    ctx.restore();
+  }
   function sidePhoto(gallery,area,color){
     return [...gallery.querySelectorAll('img')].filter(img=>matchesArea(img.getAttribute('src')||'',area,color));
   }
@@ -195,7 +213,12 @@
         }
         areas.forEach((area,i)=>{
           const matches=sidePhoto(g,area,baseColor);
-          for(const img of matches){
+          const models=tee==='arm1661'&&baseColor==='Black'&&area.startsWith('sleeve_')
+            ? [...g.querySelectorAll('img')].filter(img=>(img.getAttribute('src')||'').includes('cultivator-model-v1-'+area.slice(7)+'-black'))
+            : [];
+          const field=models.length&&fields.find(f=>f.layer?.area===area);
+          for(const img of [...matches,...models]){
+            const onModel=models.includes(img);
             let item=overlays.get(img);
             if(!item){
               const host=img.parentElement,small=!img.closest('.product-media');
@@ -205,13 +228,17 @@
               if(getComputedStyle(host).position==='static')host.style.position='relative';
               overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:'+getComputedStyle(img).objectFit;
               overlay.dataset.relaxView=area;
-              img.style.opacity='0';host.append(overlay);overlays.set(img,item);
+              if(!onModel)img.style.opacity='0';
+              host.append(overlay);overlays.set(img,item);
             }
             const c=item.overlay,ctx=c.getContext('2d');
-            ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(views[i],0,0,c.width,c.height);
+            ctx.clearRect(0,0,c.width,c.height);
+            if(onModel){modelInk(ctx,field?.ink,area==='sleeve_left');continue}
+            ctx.drawImage(views[i],0,0,c.width,c.height);
           }
           if(chosen===area){
-            const index=[...g.querySelectorAll('slideshow-slide')].findIndex(slide=>matches.some(img=>slide.contains(img)));
+            const targets=models.length?models:matches;
+            const index=[...g.querySelectorAll('slideshow-slide')].findIndex(slide=>targets.some(img=>slide.contains(img)));
             if(index>=0&&typeof g.slideshow?.select==='function')g.slideshow.select(index,undefined,{animate:false});
           }
         });
