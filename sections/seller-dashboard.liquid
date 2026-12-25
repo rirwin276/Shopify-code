@@ -1035,7 +1035,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
                         {% if is_fully_ready and tile_is_sleeping == false and tile_is_waking == false %}
                           <div class="ss-status-finished">
                             <span class="ss-dot-live"></span>
-                            <span class="ss-status-text">Live</span>
+                            <span class="ss-status-text">LIVE STOREFRONT</span>
                           </div>
                         {% elsif tile_is_sleeping %}
                           <div class="ss-status-finished ss-status-hibernating">
@@ -1469,109 +1469,6 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
       <div id="ssLeaveStatus" style="margin-top:10px; font-size:12px; opacity:.75;"></div>
     </div>
   </div>
-<style>
-/* Each team owns its artwork. Keep the store's existing image and link targets. */
-#MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card .ss-logo-frame{
- --club-tone:49,90,132;--club-ink:15,31,53;
- background:radial-gradient(ellipse at 48% 52%,rgba(var(--club-tone),.86),rgba(var(--club-ink),.96) 85%),#13263c!important;
- position:relative;isolation:isolate;overflow:hidden!important;width:clamp(150px,16vw,206px)!important;height:136px!important;
- min-width:0!important;padding:0!important;border-radius:14px!important;flex:none!important;
-}
-#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:before,
-#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:after{
- content:"";display:block!important;position:absolute;inset:0;pointer-events:none;z-index:-1;
-}
-#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:before{
- background:var(--club-art,none) 22% center/contain no-repeat;transform:translateX(-10%) scale(1.8);opacity:.22;filter:grayscale(1);mask-image:linear-gradient(90deg,#000 40%,transparent 70%);
-}
-#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:after{
- background:linear-gradient(119deg,transparent 71%,#ffffff14 71% 75%,transparent 75% 77%,#ffffff0d 77% 86%,transparent 86%),radial-gradient(#ffffff38 .75px,transparent 1px) right/6px 6px;
- mask-image:linear-gradient(90deg,transparent 57%,black);
-}
-#MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card .ss-logo-frame img{
- width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;
- padding:10px 12px!important;box-sizing:border-box;filter:drop-shadow(0 3px 5px #0004)!important;
-}
-#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-fallback{color:#fff!important;font:800 48px/1 var(--studio-font)!important;letter-spacing:-.05em}
-#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame img[hidden]{display:none!important}
-@media(min-width:901px){
- #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card{padding:12px 18px 12px 12px!important;gap:14px!important;contain-intrinsic-size:162px}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-col-identity{width:43%!important;gap:18px!important;min-width:0}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-identity-text{min-width:0}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-col-engine{padding:0!important;min-width:0}
-}
-@media(max-width:900px){
- #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card{padding:0 14px 14px!important;gap:12px!important;contain-intrinsic-size:308px}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-col-identity{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
- #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card .ss-logo-frame{width:calc(100% + 28px)!important;margin:0 -14px!important;height:clamp(140px,39vw,190px)!important;border-radius:18px 18px 0 0!important}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-identity-text{display:block!important}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-identity-text :is(.ss-card-product-count,.ss-card-subtitle){display:inline-block!important;font:500 13px/1.4 var(--studio-font)!important;color:#526479!important;margin:4px 9px 0 0!important}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-col-controls{border:0!important;padding:0!important}
- #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card[data-ss-ready="1"]{position:relative}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card[data-ss-ready="1"] .ss-col-engine:has(.ss-status-finished:not(.ss-status-hibernating)):not(:has(.ss-buildwrap)){position:absolute;top:10px;right:10px;width:auto!important;pointer-events:none}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card[data-ss-ready="1"] .ss-status-finished:not(.ss-status-hibernating){background:#fff!important;padding:5px 8px!important;gap:5px!important}
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card[data-ss-ready="1"] .ss-logo-frame img{padding:6px clamp(55px,15vw,72px)!important}
-}
-@media(max-width:900px){
- #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-col-controls:not(:has(.ss-admin-btn)) .ss-open-btn{grid-column:1/-1!important}
-}
-</style>
-<script>
-(()=>{
- const panel=document.currentScript.closest('.ss-portal');
- if(!panel)return;
- const swatch=document.createElement('canvas');
- swatch.width=swatch.height=32;
- const ctx=swatch.getContext('2d',{willReadFrequently:true});
- function dress(frame){
-  const img=frame.querySelector('img');
-  if(!img)return;
-  function failed(){
-   if(frame.querySelector('.ss-logo-fallback'))return;
-   img.hidden=true;
-   const initials=document.createElement('span');
-   initials.className='ss-logo-fallback';
-   initials.textContent=Array.from(img.alt||'SS').slice(0,2).join('').toUpperCase();
-   frame.append(initials);
-  }
-  function paint(){
-   if(!img.naturalWidth)return failed();
-   const url=new URL(img.currentSrc||img.src,location.href);
-   if(url.protocol!=='https:')return;
-   frame.style.setProperty('--club-art','url("'+url.href+'")');
-   if(!ctx||url.origin!==location.origin)return;
-   try{
-    ctx.clearRect(0,0,32,32);
-    ctx.drawImage(img,0,0,32,32);
-    const data=ctx.getImageData(0,0,32,32).data;
-    const groups=Array.from({length:6},()=>[0,0,0,0]);
-    let brightness=0,n=0;
-    for(let i=0;i<data.length;i+=4){
-     if(data[i+3]<150)continue;
-     const x=data[i],y=data[i+1],z=data[i+2];
-     const w=Math.pow((Math.max(x,y,z)-Math.min(x,y,z))/255,2);
-     const bin=groups[x>=y?(y>=z?0:x>=z?1:2):(x>=z?3:y>=z?4:5)];
-     bin[0]+=x*w;bin[1]+=y*w;bin[2]+=z*w;bin[3]+=w;
-     brightness+=(x+y+z)/3;n++;
-    }
-    const [r,g,b,total]=groups.sort((a,b)=>b[3]-a[3])[0];
-    if(n&&brightness/n<52){
-     frame.style.setProperty('--club-tone','207,217,227');
-     frame.style.setProperty('--club-ink','129,150,175');
-    }else if(total>4){
-     const tone=[r,g,b].map(v=>Math.round(v/total*.82+20));
-     frame.style.setProperty('--club-tone',tone.join(','));
-     frame.style.setProperty('--club-ink',tone.map((v,i)=>Math.round(v*.24+[6,13,24][i])).join(','));
-    }
-   }catch(_){swatch.width=32}
-  }
-  if(img.complete&&img.getAttribute('src'))paint();
-  else{img.addEventListener('load',paint,{once:true});img.addEventListener('error',failed,{once:true})}
- }
- panel.querySelectorAll('.ss-paged-card .ss-logo-frame').forEach(dress);
-})();
-</script>
-
 </section>
 
 <script>
@@ -1889,7 +1786,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
         if(!engine.querySelector('.ss-status-finished')){
           var finished = document.createElement('div');
           finished.className = 'ss-status-finished';
-          finished.innerHTML = '<span class="ss-dot-live"></span><span class="ss-status-text">Live</span>';
+          finished.innerHTML = '<span class="ss-dot-live"></span><span class="ss-status-text">LIVE STOREFRONT</span>';
           engine.appendChild(finished);
         }
       }
