@@ -4,50 +4,62 @@
 @media(display-mode:standalone){#ss-app-entry{display:none!important}}
 #ss-app-entry{display:flex;justify-content:center;margin:16px auto 0;max-width:100%}
 #ss-app-entry button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;min-height:44px;background:none;border:0;color:#46586c;cursor:pointer;font:500 14px/1.35 system-ui;text-transform:none;letter-spacing:normal;text-decoration:underline;text-underline-offset:3px}
-#ss-app-entry.ss-app-home button{font-weight:650;background:#fff;border:1px solid #d6dce3;border-radius:24px;text-decoration:none;padding:9px 16px;color:#142238}
+#ss-app-entry.ss-app-home{margin:6px 0 -12px}
+#ss-app-entry.ss-app-home button{font:700 14px/1.3 Arial,Helvetica,sans-serif;color:#f1ce83;background:transparent;letter-spacing:0;text-decoration:none}
+#ss-app-entry.ss-app-home button::after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:1.6px 1.6px 0 0}
+#ss-app-entry.ss-app-home button:hover{text-decoration:underline}
+#ss-app-entry button:focus-visible,#ss-app-help button:focus-visible{outline:2px solid #bd903a;outline-offset:2px}
 #ss-app-entry svg,#ss-app-help svg{display:inline-block;width:18px!important;max-width:18px!important;height:18px!important;flex:none;vertical-align:middle}
-#ss-app-help{position:fixed;inset:0;margin:auto;padding:24px;box-sizing:border-box;width:min(380px,91vw);height:fit-content;max-height:85dvh;overflow:auto;border:0;border-radius:20px;background:white;color:#142238;box-shadow:0 16px 64px #08152633;text-align:left;font:16px/1.5 system-ui;letter-spacing:normal;text-transform:none}
-#ss-app-help::backdrop{background:#09162999}
-#ss-app-help h2{font:750 21px/1.2 system-ui;letter-spacing:-.4px;text-transform:none;color:#142238;margin:4px 34px 8px 0}
-#ss-app-help p{font:400 15px/1.45 system-ui;margin:0 0 16px;color:#49586a}
-#ss-app-help ol{display:block;list-style:decimal outside;padding:0 0 0 24px;margin:14px 0 20px}
-#ss-app-help li{display:list-item;list-style:decimal outside;margin:10px 0;padding:0 0 0 3px;font:400 15px/1.5 system-ui}
-#ss-app-help li::marker{font-weight:700}
-#ss-app-help button{cursor:pointer;min-height:44px;border:none;border-radius:10px;color:white;background:#142238;width:100%;font:600 15px system-ui}
-#ss-app-help [data-close]{position:absolute;right:8px;top:9px;width:44px;background:none;color:#142238;font-size:26px}
+#ss-app-help{position:fixed;inset:0;margin:auto;padding:0;box-sizing:border-box;width:min(404px,92vw);height:fit-content;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:18px;background:#faf9f5;color:#142238;box-shadow:0 20px 70px #08152655;text-align:left;font:16px/1.4 Arial,Helvetica,sans-serif;letter-spacing:normal;text-transform:none}
+#ss-app-help::backdrop{background:#081526a8;backdrop-filter:blur(3px)}
+#ss-app-help .ss-app-band{background:#09182a;padding:22px 46px 20px 22px;text-align:left}
+#ss-app-help .ss-app-label{display:flex;align-items:center;color:#f1ce83;font:700 11px/1.25 Arial,sans-serif;letter-spacing:1.8px}
+#ss-app-help .ss-app-label::before{content:"";display:block;width:11px;height:14px;border-inline:4px solid #f1ce83;transform:skew(-19deg);margin:0 10px 0 3px;box-sizing:border-box}
+#ss-app-help h2{font:italic 900 clamp(23px,7.3vw,33px)/1.05 "SS Barlow",Impact,"Arial Narrow",Arial,sans-serif;letter-spacing:-.015em;text-transform:uppercase;color:#fffaf0;margin:10px 0 0;overflow-wrap:normal;text-align:left}
+#ss-app-help .ss-app-body{padding:4px 21px 20px}
+#ss-app-help ol{display:block;margin:0 0 6px;padding:0;list-style:none;counter-reset:steps}
+#ss-app-help li{counter-increment:steps;display:grid;grid-template-columns:29px 1fr;align-items:start;gap:12px;margin:0;padding:16px 0;list-style:none;color:#35475b;font:400 15px/1.45 Arial,Helvetica,sans-serif;text-align:left}
+#ss-app-help li+li{border-top:1px solid #e3dfd5}
+#ss-app-help li::before{content:counter(steps);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f5e6c7;color:#142238;font:700 14px Arial,sans-serif}
+#ss-app-help li span{align-self:center}
+#ss-app-help li b{color:#142238;font-weight:700}
+#ss-app-help button{cursor:pointer;min-height:46px;border:none;border-radius:10px;background:#f1ce83;color:#142238;width:100%;font:700 16px Arial,sans-serif}
+#ss-app-help [data-close]{position:absolute;right:9px;top:9px;width:44px;min-height:44px;background:none;color:#fffaf0;font:400 26px Arial,sans-serif;padding:0}
 #ss-app-help [data-install]{margin-bottom:8px}
+#ss-app-help [data-install]:not([hidden])+button{background:none}
+html:has(#ss-app-help[open]){overflow:hidden}
 </style>
 <div id="ss-app-entry" data-ss-install hidden>
 <button type="button" aria-haspopup="dialog" aria-controls="ss-app-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 7v8M8 11h8M10 19h4"/></svg>Add to Home Screen</button>
 </div>
 <dialog id="ss-app-help" aria-labelledby="ss-app-title">
 <button type="button" aria-label="Close directions" data-close>×</button>
-<h2 id="ss-app-title">Add to Home Screen</h2>
-<p>Open your Stella &amp; Sage dashboard with one tap.</p>
+<div class="ss-app-band"><div class="ss-app-label">STELLA &amp; SAGE</div><h2 id="ss-app-title">Add to Home&nbsp;Screen</h2></div>
+<div class="ss-app-body">
 <ol data-iphone>
-<li>In Safari, tap <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v12h16V10h-2"/></svg>. If you don’t see it, tap <b>•••</b> first.</li>
-<li>Scroll down and choose <b>Add to Home Screen</b>.</li>
-<li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li>
+<li><span>Tap <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v12h16V10h-2"/></svg> in Safari. If it’s hidden, tap <b>•••</b> first.</span></li>
+<li><span>Scroll down and choose <b>Add to Home Screen</b>.</span></li>
+<li><span>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</span></li>
 </ol>
 <ol data-android hidden>
-<li>In Chrome, tap the <b>⋮</b> menu.</li>
-<li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li>
-<li>Tap <b>Add</b> or <b>Install</b> to confirm.</li>
+<li><span>In Chrome, tap the <b>⋮</b> menu.</span></li>
+<li><span>Choose <b>Add to Home screen</b> or <b>Install app</b>.</span></li>
+<li><span>Tap <b>Add</b> or <b>Install</b> to confirm.</span></li>
 </ol>
 <ol data-desktop hidden>
-<li>Open <b>stellasageco.com</b> on your phone and sign in.</li>
-<li>On iPhone, tap <b>Share</b> in Safari. On Android, tap <b>⋮</b> in Chrome.</li>
-<li>Choose <b>Add to Home Screen</b> and confirm.</li>
+<li><span>Open <b>stellasageco.com</b> on your phone and sign in.</span></li>
+<li><span>On iPhone, tap <b>Share</b> in Safari. On Android, tap <b>⋮</b> in Chrome.</span></li>
+<li><span>Choose <b>Add to Home Screen</b> and confirm.</span></li>
 </ol>
 <button type="button" data-install hidden>Install app</button>
-<button type="button" data-done>Got it</button>
-</dialog>
+<button type="button" data-done autofocus>Got it</button>
+</div></dialog>
 <script>
 (()=>{
  const entry=document.getElementById('ss-app-entry'),help=document.getElementById('ss-app-help');
  if(!entry||!help||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
  const home=document.querySelector('#MainContent [data-member-hub] .smh-top');
- if(home){home.after(entry);entry.classList.add('ss-app-home')}
+ if(home){home.append(entry);entry.classList.add('ss-app-home')}
  else (document.querySelector('#MainContent [data-ss-portal] .ss-wrap')||document.getElementById('MainContent'))?.append(entry);
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const android=/Android/i.test(navigator.userAgent);
