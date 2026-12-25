@@ -451,7 +451,12 @@
       endif
     %}
     {% if ss_bag_tools %}
-      <style>{{ 'ss-shop-tools.css' | inline_asset_content }}</style>
+      {% assign gear_styles = 'ss-shop-tools.css' | inline_asset_content %}
+      {% if gear_styles contains '.gear-tools' %}
+        <style>{{ gear_styles }}</style>
+      {% else %}
+        {{ 'ss-shop-tools.css' | asset_url | stylesheet_tag }}
+      {% endif %}
       <script defer src="{{ 'ss-shop-tools.js' | asset_url }}" id="ss-shopping"
         data-owner="{% if template.suffix == 'outreach' %}demo{% else %}{{ customer.id | append: shop.permanent_domain | sha256 }}{% endif %}"
         data-team="{{ collection.handle | escape }}" data-family-src="{{ 'ss-family.js' | asset_url }}"
