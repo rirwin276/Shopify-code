@@ -50,7 +50,7 @@
     const kit = get('[data-ss-launch-kit]'), memberStatus=get('#apStatusMembers');
     if (kit && memberStatus) memberStatus.after(kit);
     const addHeading=get('#apPanelAddProducts > h2');
-    if(addHeading){addHeading.className='ao-heading';addHeading.textContent='Choose a product'}
+    if(addHeading){addHeading.className='ao-heading';addHeading.textContent='Add products'}
     get('#apPanelAppearance')?.insertAdjacentHTML('afterbegin','<h2 class="ao-heading">Storefront design</h2>');
     const catalog=get('.ap-catalog-tools'), controls=get('#apCatalogFilters');
     if(catalog && controls){
@@ -62,27 +62,19 @@
         guide.textContent='Printing guide';guide.className='ao-guide';
       }
       const find=get('#apBuilderSearch');
-      find.placeholder='Search the catalog';
+      find.placeholder='Search by item, brand or model';
       controls.insertAdjacentHTML('beforeend','<select id="aoSortCatalog" aria-label="Sort products"><option value="">Recommended</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="name">Name A–Z</option></select>');
       const count=get('#apBuilderProductCount'), section=get('#apCustomBuildersSection');
       count.classList.remove('ap-visually-hidden');
       const tools=document.createElement('div');
       tools.className='ao-results';
-      tools.innerHTML='<button type="button" id="aoClearCatalog" hidden>Clear filters</button><button type="button" id="aoMoreCategories" aria-controls="apBuilderCategoryNav" aria-expanded="false">All categories</button>';
+      tools.innerHTML='<button type="button" id="aoClearCatalog" hidden>Reset</button>';
       tools.prepend(count);
-      const grid=get('#apCustomBuildersContainer');
-      grid.before(tools);
-      const more=get('#aoMoreCategories');
-      more.onclick=()=>{
-        const nav=get('#apBuilderCategoryNav');
-        if(!nav)return;
-        const expanded=nav.classList.toggle('ao-expanded');
-        more.setAttribute('aria-expanded',String(expanded));
-        more.textContent=expanded?'Fewer categories':'All categories';
-      };
+      get('#apCustomBuildersContainer').before(tools);
       section.classList.add('ao-browse');
       window.dispatchEvent(new Event('ss:organizer-ready'));
     }
+    search.placeholder='Search products';
     const icons = {
       grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
       list:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',
@@ -96,12 +88,24 @@
     toolbar.insertAdjacentHTML('afterend','<div id="aoOptions" hidden>'+
       '<label>Product type<select id="aoType"><option value="">All types</option></select></label>'+
       '<label>Fit<select id="aoFit"><option value="">All fits</option><option>Men’s</option><option>Women’s</option><option>Unisex</option><option>Kids’</option><option>Youth</option></select></label>'+
-      '<label>Design<select id="aoDesign"><option value="">All designs</option><option value="custom">Custom</option><option value="allover">All-over print</option><option value="names">Personalized</option><option value="both">Front &amp; back</option></select></label>'+
+      '<label>Design<select id="aoDesign"><option value="">All designs</option><option value="allover">All-over print</option><option value="names">Personalized</option><option value="both">Front &amp; back</option></select></label>'+
       '<label>Sort this view<select id="aoOrder"><option value="">Default order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="type">Product type</option></select></label>'+
       '<p>Sorting only changes your view. Pin products to show them first in the store.</p></div>'+
       '<div class="ao-summary" hidden><button type="button">Clear filters</button></div>');
     const fit=get('#aoFit'), type=get('#aoType'), design=get('#aoDesign'), order=get('#aoOrder'), options=get('#aoOptions'), toggle=get('#aoFilter');
     const summary=get('.ao-summary');
+    const source=document.createElement('select');
+    source.id='aoSource';
+    source.setAttribute('aria-label','Product collection');
+    source.innerHTML='<option value="">All products</option><option value="premade">Premade</option><option value="custom">Custom builds</option>';
+    const browse=document.createElement('div');
+    browse.className='ao-browse-products';
+    toolbar.after(browse);
+    type.setAttribute('aria-label','Product type');
+    const typeLabel=type.parentElement;
+    browse.append(source,type);
+    typeLabel.remove();
+    source.onchange=type.onchange=run;
     summary.prepend(result); result.classList.remove('ap-visually-hidden');
     toggle.onclick=()=>{options.hidden=!options.hidden;toggle.setAttribute('aria-expanded',String(!options.hidden))};
     function view(mode){
@@ -172,10 +176,10 @@
         if(hide)hide.setAttribute('aria-label',(hidden?'Show ':'Hide ')+full);
         const badges=row.querySelector('.ap-product-badges');
         const label=badges?.querySelector('.ap-product-badge--includes')?.textContent||'';
-        const custom=!!badges?.querySelector('.ap-product-badge:not(.ap-product-badge--includes)');
+        const custom=row.dataset.productSource==='custom'||!!badges?.querySelector('.ap-product-badge:not(.ap-product-badge--includes)');
         const text=clean(full+' '+family+' '+label+(custom?' custom':''));
-        const eligible=(!fit.value||fit.value===audience)&&terms.every(t=>['men','mens'].includes(t)?/\bmens?\b/.test(text):text.includes(t)) && (!type.value||type.value===family) &&
-          (!design.value||design.value==='custom'&&custom||design.value==='allover'&&/all ?over/.test(cut)||design.value==='names'&&/name/i.test(label)||design.value==='both'&&/front/i.test(label));
+        const eligible=(!source.value||source.value===(custom?'custom':'premade'))&&(!fit.value||fit.value===audience)&&terms.every(t=>['men','mens'].includes(t)?/\bmens?\b/.test(text):text.includes(t)) && (!type.value||type.value===family) &&
+          (!design.value||design.value==='allover'&&/all ?over/.test(cut)||design.value==='names'&&/name/i.test(label)||design.value==='both'&&/front/i.test(label));
         if(eligible){counts.all++;counts[hidden?'hidden':'live']++;if(pinned)counts.pinned++}
         const show=eligible&&(selected==='all'||(selected==='pinned'?pinned:selected===(hidden?'hidden':'live')));
         if(row.hidden===show)row.hidden=!show;
@@ -197,17 +201,17 @@
         let num=b.querySelector('span');if(!num){num=document.createElement('span');b.append(num)}
         num.textContent=counts[b.dataset.apFilter];
       });
-      const filters=[fit.value,type.value,design.value,order.value].filter(Boolean).length;
+      const filters=[fit.value,design.value,order.value].filter(Boolean).length;
       toggle.querySelector('span').textContent=filters?'Filters ('+filters+')':'Filters';
-      summary.hidden=!filters&&!search.value.trim()&&selected==='all';
-      const applied=[type,fit,design,order].filter(el=>el.value).map(el=>el.selectedOptions[0].textContent);
+      summary.hidden=!source.value&&!type.value&&!filters&&!search.value.trim()&&selected==='all';
+      const applied=[source,type,fit,design,order].filter(el=>el.value).map(el=>el.selectedOptions[0].textContent);
       const msg=counts[selected]+' of '+items.length+' products'+(applied.length?' · '+applied.join(' · '):'');
       if(result.textContent!==msg)result.textContent=msg;
       empty.hidden=!items.length||counts[selected]>0;
     }
     options.addEventListener('change',run);
     const clear=get('[data-ap-clear-products]');
-    clear.addEventListener('click',()=>{fit.value=type.value=design.value=order.value=''});
+    clear.addEventListener('click',()=>{source.value=fit.value=type.value=design.value=order.value=''});
     summary.querySelector('button').onclick=()=>clear.click();
     // Show feedback near the viewport even when the catalog is long.
     const status=get('#apStatusProducts');
@@ -253,7 +257,7 @@
       document.body.appendChild(detail);
       detail.querySelector('.ap-detail-close').addEventListener('click', closeDetail);
       detail.addEventListener('click', function (event) { if (event.target === detail) { var bounds = detail.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeDetail(); } });
-      detail.addEventListener('close', function () { document.body.classList.remove('ap-product-detail-open'); if (detailTrigger && detailTrigger.isConnected) detailTrigger.focus(); });
+      detail.addEventListener('close', function () { document.body.classList.remove('ap-product-detail-open'); if (detailTrigger && detailTrigger.isConnected && !document.body.classList.contains('ap-editor-open')) detailTrigger.focus({preventScroll:true}); });
       detail.querySelector('.ap-detail-edit').addEventListener('click', function () {
         // A silent product refresh may replace the original row while the
         // preview is open. Resolve the current row before invoking its editor.
@@ -266,7 +270,7 @@
     detailRow = row; detailTrigger = trigger;
     var original = row.querySelector('img.ap-product-thumb');
     var picture = detail.querySelector('.ap-detail-image');
-    if (original) { picture.src = original.currentSrc || original.src; picture.alt = title(row); picture.hidden = false; }
+    if (original) { picture.removeAttribute('src'); picture.src = original.currentSrc || original.src; picture.alt = title(row); picture.hidden = false; }
     else { picture.removeAttribute('src'); picture.hidden = true; }
     detail.querySelector('h2').textContent = title(row);
     detail.querySelector('[data-ap-detail-state]').textContent = row.dataset.hidden === 'true' ? 'Hidden from your storefront.' : 'Visible in your storefront.';
@@ -293,6 +297,14 @@
     });
     filter();
   }
+  // Use one preview target for both the thumbnail and the product name.
+  if(products) products.addEventListener('click',function(e){
+    if(e.target.closest('a,button,input,select,label,summary,[role="button"]'))return;
+    const row=e.target.closest('.ap-product-row');
+    if(!row || e.target.closest('.ap-product-row__actions,.ao-actions'))return;
+    const preview=row.querySelector('.ap-product-preview-trigger');
+    if(preview)openDetail(row,preview);
+  });
   if (search) search.addEventListener('input', filter);
   root.querySelectorAll('[data-ap-filter]').forEach(function (button) {
     button.addEventListener('click', function () {

@@ -1488,7 +1488,7 @@
   return pair&&pair[side]&&imageKey(pair[side],base)!==imageKey(src,base)?{src:pair[side],side:side}:null;
  }
  // One controller for the live store and its no-script Appearance iframe.
- // Youth and personalization are independent of the garment category.
+ // One active category. A product can appear in multiple tabs.
  function catalogControls(doc) {
   const root=doc.querySelector('[data-ss-private-catalog]');
   if(!root || root.dataset.ssCategoryReady) return;
@@ -1502,8 +1502,7 @@
   root.dataset.ssCategoryReady='1';
   const win=doc.defaultView || window;
   const buttons=Array.from(controls.querySelectorAll('[data-ss-category]'));
-  const filters=new Set();
-  let garment='';
+  let category='all';
   // Customer price sorting is valid only with every product on screen.
   // The demo can prepend temporary items, so read its actual inserted cards.
   const canSort=grid.dataset.lastPage==='1';
@@ -1522,15 +1521,12 @@
    featured.forEach(card=>{
     const cats=(card.dataset.ssCategories||'other').split(/\s+/);
     cats.forEach(c=>available.add(c));
-    card.hidden=!!((garment && !cats.includes(garment)) ||
-     (filters.has('youth') && !cats.includes('youth')) ||
-     (filters.has('personalized') && !cats.includes('personalized')));
+    card.hidden=category!=='all' && !cats.includes(category);
     if(!card.hidden)total++;
    });
-   const active=!!(garment||filters.size);
    buttons.forEach(b=>{
     const key=b.dataset.ssCategory;
-    const selected=key==='all'?!active:(key===garment||filters.has(key));
+    const selected=key===category;
     b.hidden=!selected && !available.has(key);
     b.classList.toggle('active',selected);
     b.setAttribute('aria-pressed',String(selected));
@@ -1541,9 +1537,7 @@
    empty.hidden=!featured.length||total>0;
   }
   function choose(key){
-   if(key==='all'){filters.clear();garment=''}
-   else if(key==='youth'||key==='personalized'){if(filters.has(key))filters.delete(key);else filters.add(key)}
-   else garment=key===garment?'':key;
+   category=key;
    const style=win.getComputedStyle(controls);
    const top=parseFloat(style.top)||0;
    const reveal=style.position==='sticky' && controls.getBoundingClientRect().top<=top+3 &&

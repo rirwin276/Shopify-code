@@ -198,9 +198,44 @@
   var apEditorLoading = null;
 
   function apRevealEditor() {
-    clearTimeout(_apEditorSlowTimer);
-    apEditorOverlay.classList.remove('ap-editor-loading');
-    apEditorIframe.removeAttribute('inert');
+    const id = _apEditorOpenId;
+    // Let the frame paint before removing its cover. Ignore stale opens.
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      if (!id || id !== _apEditorOpenId) return;
+      clearTimeout(_apEditorSlowTimer);
+      apEditorOverlay.classList.remove('ap-editor-loading');
+      apEditorIframe.removeAttribute('inert');
+    })});
+  }
+
+  function addMark(container){
+    if(!apEditorOverlay || !apEditorOverlay.dataset.mark)return;
+    const mark=document.createElement('img');
+    mark.alt='';mark.width=68;mark.height=68;mark.src=apEditorOverlay.dataset.mark;
+    mark.className='ap-turn-mark';
+    container.prepend(mark);
+  }
+  // Full-page builders keep the current view covered until navigation.
+  function navigateToBuilder(url){
+    if(document.getElementById('apTravel'))return;
+    const screen=document.createElement('div');
+    screen.id='apTravel';screen.setAttribute('role','status');
+    screen.innerHTML='<div class="ap-editor-loading-copy"><strong>Opening builder…</strong><button type="button" hidden>Go back</button></div>';
+    addMark(screen.firstChild);document.body.append(screen);
+    const back=screen.querySelector('button');
+    const timeout=setTimeout(()=>{back.hidden=false},12000);
+    function reset(){
+      clearTimeout(timeout);screen.remove();
+      window.removeEventListener('pageshow',reset);
+    }
+    window.addEventListener('pageshow',reset);
+    back.onclick=()=>{window.stop();reset()};
+    try{window.location.assign(url)}catch(e){reset();throw e}
+  }
+  window.apNavigateToBuilder=navigateToBuilder;
+
+  function loadingMark(){
+    addMark(apEditorLoading.firstChild);
   }
 
   function apEnsureEditorLoading() {
@@ -212,13 +247,17 @@
     apEditorLoading.innerHTML = '<div class="ap-editor-loading-copy"><div class="ap-editor-spinner"></div>' +
       '<strong>Opening your product</strong><span>Loading artwork and restoring your design…</span>' +
       '<button type="button" hidden>Retry opening</button></div>';
+    loadingMark();
     apEditorOverlay.querySelector('.ap-editor-dialog').appendChild(apEditorLoading);
     apEditorLoading.querySelector('button').addEventListener('click', function() { apOpenEditorModal(_apEditorLaunchUrl); });
   }
 
   if (apEditorIframe) apEditorIframe.addEventListener('load', function() {
     // Older placement editors and the logo uploader do not send readiness.
-    if (!_apEditorWaitsForReady && _apEditorOpenId) apRevealEditor();
+    if (_apEditorWaitsForReady || !_apEditorOpenId) return;
+    try { if (apEditorIframe.contentWindow.location.href==='about:blank') return; }
+    catch (_) { /* Cross-origin editor has navigated. */ }
+    apRevealEditor();
   });
 
   window.addEventListener('message', function(event) {
@@ -282,8 +321,8 @@
     document.getElementById('apEditorTitle').textContent = title;
     apEditorIframe.title = title;
     apEditorOverlay.classList.toggle('ap-identity-modal', !!(library || logo));
-    apEditorLoading.querySelector('strong').textContent = title;
-    apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : 'Loading artwork and restoring your design…';
+    apEditorLoading.querySelector('strong').textContent = library || logo ? title : 'Opening builder…';
+    apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : 'Preparing your artwork';
     apEditorLoading.querySelector('button').hidden = true;
     apEditorOverlay.classList.add('ap-editor-loading');
     apEditorIframe.setAttribute('inert', '');
@@ -296,7 +335,7 @@
       apEditorLoading.querySelector('span').textContent = 'This is taking longer than usual. You can retry or close the editor.';
       apEditorLoading.querySelector('button').hidden = false;
     }, 15000);
-    if (apEditorClose) apEditorClose.focus();
+    if (apEditorClose) apEditorClose.focus({preventScroll:true});
     _apEditorKeydown = function(e){ if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); apCloseEditorModal(); } };
     document.addEventListener('keydown', _apEditorKeydown);
   }
@@ -994,6 +1033,7 @@
       var row = document.createElement('div');
       row.className = 'ap-product-row';
       row.dataset.productHandle = product.handle || '';
+      row.dataset.productSource = isCustom ? 'custom' : 'premade';
       row.dataset.hidden = isHidden ? 'true' : 'false';
 
       var imgSrc = product.featured_image || product.image ||
@@ -1013,6 +1053,7 @@
         .find(function(t){return /^(?:model--|pro-shirt-)[a-z0-9_]+$/.test(t);});
       if(catalogTag) row.dataset.catalogModel=catalogTag.replace(/^(?:model--|pro-shirt-)/,'');
       else if(_pbTagsRaw.some(_isBc3413Tag)) row.dataset.catalogModel='bc3413';
+      if(/^model--aop/.test(catalogTag||"")) row.dataset.productSource="custom";
       var _pinTag = ('pinned--' + (SSAP.shopHandle || '')).toLowerCase();
       var isPinned = _pbTagsRaw.some(function(t){ return String(t || '').trim().toLowerCase() === _pinTag; });
       var _pbBuilderMade = isCustom || _pbTagsRaw.some(function(t){
@@ -1528,7 +1569,7 @@
           redesign.dataset.redesign = 'true';
           redesign.addEventListener('click', function(){
             var params = new URLSearchParams({store:pilot.dataset.store, product:types[model], redesign:product.handle});
-            window.location.assign('/apps/ss/admin/product-lab/all-over-bag/?' + params);
+            navigateToBuilder('/apps/ss/admin/product-lab/all-over-bag/?' + params);
           });
           actionsEl.appendChild(redesign);
         }
