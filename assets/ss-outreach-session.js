@@ -321,8 +321,8 @@
     if(document.readyState !== 'loading')prepareDemo();
     var existing=document.querySelector('.ss-outreach-toolbar');
     if(existing){
-      const restartButton=existing.querySelector('[data-ss-restart]');
-      if(restartButton)restartButton.disabled=false;
+      var restartButton=existing.querySelector('[data-ss-restart]');
+      if(restartButton && document.readyState!=='loading')restartButton.disabled=false;
       return existing;
     }
     var nav=element('nav','','ss-outreach-toolbar');nav.setAttribute('aria-label','Demo navigation');
