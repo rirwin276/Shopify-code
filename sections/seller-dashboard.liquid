@@ -1477,32 +1477,16 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
  position:relative;isolation:isolate;overflow:hidden!important;width:clamp(150px,16vw,206px)!important;height:136px!important;
  min-width:0!important;padding:0!important;border-radius:14px!important;flex:none!important;
 }
-/* Decorative edges leave a quiet center for the original artwork. */
-#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:before{
+#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:before,
+#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:after{
  content:"";display:block!important;position:absolute;inset:0;pointer-events:none;z-index:-1;
- background:var(--team-edge,none);
- mask-image:var(--team-fade,none);
 }
-.ss-logo-frame[data-scene="sash"]{
- --team-edge:linear-gradient(119deg,transparent 12%,#fff2 12% 16%,transparent 16% 17.5%,#fff4 17.5% 18%,transparent 18% 78%,#0002 78% 84%,transparent 84% 86%,#ffffff18 86%);
+#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:before{
+ background:var(--club-art,none) 22% center/contain no-repeat;transform:translateX(-10%) scale(1.8);opacity:.22;filter:grayscale(1);mask-image:linear-gradient(90deg,#000 40%,transparent 70%);
 }
-.ss-logo-frame[data-scene="track"]{
- --team-edge:repeating-radial-gradient(ellipse 49% 118% at -7% 108%,transparent 0 6%,#ffffff38 6.3% 6.8%,transparent 7% 9%);
- --team-fade:linear-gradient(105deg,black,transparent 42%);
-}
-.ss-logo-frame[data-scene="dots"]{
- --team-edge:radial-gradient(circle,#ffffff60 1px,transparent 1.4px) 0 0/7px 7px;
- --team-fade:linear-gradient(24deg,black,transparent 33% 69%,#000a);
-}
-.ss-logo-frame[data-scene="wings"]{
- --team-edge:linear-gradient(0deg,transparent 38%,#ffffff5c 38% 39%,transparent 39% 43%,#ffffff2b 43% 57%,transparent 57% 61%,#ffffff5c 61% 62%,transparent 62%);
- --team-fade:linear-gradient(90deg,black,transparent 36% 64%,black);
-}
-.ss-logo-frame[data-scene="fold"]{
- --team-edge:linear-gradient(45deg,#0003 19%,transparent 19%),linear-gradient(142deg,#ffffff17 21%,transparent 21%),linear-gradient(315deg,#ffffff15 23%,transparent 23%),linear-gradient(225deg,#0003 18%,transparent 18%);
-}
-.ss-logo-frame[data-scene="glow"]{
- --team-edge:radial-gradient(ellipse 64% 82% at 50% -10%,#ffffff4d,transparent),linear-gradient(0deg,#0002,transparent 40%);
+#MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-logo-frame:after{
+ background:linear-gradient(119deg,transparent 71%,#ffffff14 71% 75%,transparent 75% 77%,#ffffff0d 77% 86%,transparent 86%),radial-gradient(#ffffff38 .75px,transparent 1px) right/6px 6px;
+ mask-image:linear-gradient(90deg,transparent 57%,black);
 }
 #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card .ss-logo-frame img{
  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;
@@ -1539,18 +1523,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
  const swatch=document.createElement('canvas');
  swatch.width=swatch.height=32;
  const ctx=swatch.getContext('2d',{willReadFrequently:true});
- // Deal a different pattern to each team in a group, consistently across reloads.
- const scenes=['sash','track','dots','wings','fold','glow'];
- let pool=[],last='';
  function dress(frame){
-  if(!pool.length)pool=scenes.slice();
-  const key=frame.dataset.ssLogoFor||'team';
-  let hash=0;
-  for(const c of key)hash=(hash*31+c.charCodeAt(0))>>>0;
-  let index=hash%pool.length;
-  if(pool[index]===last)index=(index+1)%pool.length;
-  last=pool.splice(index,1)[0];
-  frame.dataset.scene=last;
   const img=frame.querySelector('img');
   if(!img)return;
   function failed(){
@@ -1565,6 +1538,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
    if(!img.naturalWidth)return failed();
    const url=new URL(img.currentSrc||img.src,location.href);
    if(url.protocol!=='https:')return;
+   frame.style.setProperty('--club-art','url("'+url.href+'")');
    if(!ctx||url.origin!==location.origin)return;
    try{
     ctx.clearRect(0,0,32,32);
