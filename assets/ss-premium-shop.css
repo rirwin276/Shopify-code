@@ -106,17 +106,3 @@ body .studio-buy button:enabled {background:linear-gradient(115deg,#0a1929,#203d
   #MainContent .ap-workspace.ap-workspace-v3 .ap-hero .ap-hero-logo {width:54px!important;height:54px!important;border-radius:13px!important}
   #MainContent .ap-workspace.ap-workspace-v3 .ap-hero-actions {grid-column:1/-1!important;grid-row:2!important;border:0!important;padding:0!important}
 }
-#ss-trip {
-  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2147483000;
-  display:flex;align-items:center;gap:10px;padding:10px 20px 10px 10px;border-radius:19px;
-  background:#0a1724;color:white;font:600 15px/1.4 system-ui;box-shadow:0 10px 42px #06172b47;white-space:nowrap;
-}
-#ss-trip:before {content:"";width:48px;height:48px;background:var(--studio-mark) center/cover;border-radius:13px}
-@media(prefers-reduced-motion:no-preference){
-  #ss-trip:before,body #apTravel .ap-turn-mark,body .ap-editor-loading-screen .ap-turn-mark {animation:ss-gold-turn 1.8s ease infinite!important}
-}
-@keyframes ss-gold-turn {
-  50% {transform:perspective(200px) rotateY(360deg);filter:brightness(1.34)}
-  100% {transform:perspective(200px) rotateY(360deg)}
-}
-@media(prefers-reduced-motion:reduce){body .ap-turn-mark{animation:none!important}}
