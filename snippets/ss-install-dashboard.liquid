@@ -30,9 +30,9 @@
 html:has(#ss-app-help[open]){overflow:hidden}
 </style>
 <div id="ss-app-entry" data-ss-install hidden>
-<button type="button" aria-haspopup="dialog" aria-controls="ss-app-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 7v8M8 11h8M10 19h4"/></svg>Add to Home Screen</button>
+<button type="button" aria-label="Add to Home Screen instructions" aria-haspopup="dialog" aria-controls="ss-app-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 7v8M8 11h8M10 19h4"/></svg>Add to Home Screen</button>
 </div>
-<dialog id="ss-app-help" aria-labelledby="ss-app-title">
+<dialog id="ss-app-help" aria-modal="true" aria-labelledby="ss-app-title">
 <button type="button" aria-label="Close directions" data-close>×</button>
 <div class="ss-app-band"><div class="ss-app-label">STELLA &amp; SAGE</div><h2 id="ss-app-title">Add to Home&nbsp;Screen</h2></div>
 <div class="ss-app-body">
