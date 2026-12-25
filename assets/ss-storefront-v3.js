@@ -2,39 +2,19 @@
 /* Shared storefront presentation helpers. No product or checkout writes. */
 (function(){
  "use strict";
- var THEME=["stadium","minimal","heritage","night","coastal","heritage_classic","varsity_club", "aurora", "blueprint", "gallery"], ANIM=["stadium","championship","velocity","clean","off","custom"], HEAD=["theme","athletic","modern","varsity"];
+ var THEME=["stadium","minimal","heritage","night","coastal","heritage_classic"], ANIM=["stadium","championship","velocity","clean","off","custom"], HEAD=["theme","athletic","modern","varsity"];
  // The private theme is available only on the designated collection or its appearance editor.
  if(document.querySelector('#ss-private-store-state[data-ss-saddle], [data-ss-a3][data-ss-saddle]'))THEME.push("saddle_leather");
  function color(v,f){return /^#[a-f0-9]{6}$/i.test(String(v||""))?String(v).toLowerCase():f}
  function contrast(hex){var n=[1,3,5].map(function(i){var x=parseInt(hex.slice(i,i+2),16)/255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return n[0]*.2126+n[1]*.7152+n[2]*.0722>.179?"#111111":"#ffffff"}
- var backgrounds=["auto", "crest", "stripes", "lights", "waves", "aurora", "grid", "track", "halo", "plain"], positions=["auto", "classic", "reverse", "center", "compact"];
  function normalize(s){
   s=s&&typeof s==="object"?s:{};
   var legacy={pro:"night",heritage:"heritage",spray:"stadium",split:"coastal",gradient:"coastal",classic:"minimal",original:"minimal"};
   var theme=THEME.includes(s.theme_v3)?s.theme_v3:legacy[s.layout]||(s.style==="dark"?"night":s.pattern==="stripes"?"heritage":s.pattern==="dots"?"stadium":s.pattern==="diagonal"||s.style==="bold"?"coastal":"minimal");
   if(s.enabled===false&&!THEME.includes(s.theme_v3))theme="minimal";
   var primary=color(s.primary_color,"#1f2937"),secondary=color(s.secondary_color,"#d4af37");
-  return {version:3,enabled:true,theme_v3:theme,banner_style:backgrounds.includes(s.banner_style)?s.banner_style:"auto",banner_layout:positions.includes(s.banner_layout)?s.banner_layout:"auto",primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"clean",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
+  return {version:3,enabled:true,theme_v3:theme,primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"clean",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
  }
- function decorate(doc,state){
-  var hero=doc.querySelector(".ps-v3"),card=hero&&hero.querySelector(".ps-hero-card");
-  if(!card)return;
-  var theme=state.dataset.themeV3;
-  var preset={
-   stadium:"crest",heritage:"track",heritage_classic:"stripes",minimal:"plain",coastal:"waves",night:"lights",
-   varsity_club:"stripes",aurora:"aurora",blueprint:"grid",gallery:"plain"
-  };
-  var style=state.dataset.bannerStyle,layout=state.dataset.bannerLayout;
-  var automatic=hero.matches(".ps-hckc,[data-ss-gold]")||theme==="saddle_leather";
-  card.dataset.backdrop=style&&style!=="auto"?style:automatic?"original":preset[theme]||"plain";
-  card.dataset.composition=layout&&layout!=="auto"?layout:theme==="varsity_club"?"reverse":theme==="gallery"?"center":theme==="blueprint"?"compact":"classic";
-  var img=hero.querySelector(".ps-logo-img");
-  if(card.dataset.backdrop==="crest"&&img){
-   var src=img.currentSrc||img.src;
-   if(/^https:\/\//i.test(src))card.style.setProperty("--ss-banner-mark","url("+JSON.stringify(src)+")");
-  }else card.style.removeProperty("--ss-banner-mark");
- }
-
  function apply(doc,input){
   var state=doc.getElementById("ss-private-store-state"),main=doc.getElementById("MainContent");if(!state||state.dataset.v3!=="true"||!main)return;
   var s=normalize(input);
@@ -53,8 +33,6 @@
   if(benefits)benefits.hidden=!s.show_benefits;
   if(announcement){announcement.textContent=s.announcement;announcement.hidden=!(s.show_announcement&&s.announcement)}
   var hero=doc.querySelector(".ps-v3");if(hero)hero.dataset.animation=s.logo_animation;
-  state.dataset.bannerStyle=s.banner_style;state.dataset.bannerLayout=s.banner_layout;
-  decorate(doc,state);
   return s;
  }
  // The intro is transient. Keep the source image and its measured box in the DOM,
@@ -1803,7 +1781,7 @@
       }
       fit();
       var win=doc.defaultView||window;
-      if(win.ResizeObserver){run.observer=new win.ResizeObserver(function(){win.requestAnimationFrame(fit)});run.observer.observe(art)}
+      if(win.ResizeObserver){run.observer=new win.ResizeObserver(fit);run.observer.observe(art)}
      }catch(e){/* CORS/decoding failure: use the normal, uncropped image. */}
      finish();
     };
@@ -1855,7 +1833,6 @@
    try{var s=JSON.parse(sessionStorage.getItem(demoKey())||"null");if(s)apply(document,s)}catch(e){}
   }
   var hero=document.querySelector(".ps-v3"),img=hero&&hero.querySelector(".ps-logo-img");
-  decorate(document,state);
   var launch=state.dataset.ssLaunchIntro;
   if(launchable(launch)&&img&&["off","custom"].includes(state.dataset.logoAnimation)&&!hero.matches("[data-team-entry],[data-ss-gold]")){
    hero.dataset.animation=launch;
