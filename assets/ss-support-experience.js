@@ -72,6 +72,12 @@
       icon: '✉'
     });
 
+    const symbols = ['M4 20 20 4M5 4h15v15','M3 6l9-4 9 4v12l-9 4-9-4zM3 6l9 4 9-4M12 10v12','M4 12l5 5L20 6','M2 5h20v14H2zM2 5l10 8L22 5'];
+    Array.from(actions).forEach((item,i)=>{
+      const icon=item.querySelector('.ss-help__icon');
+      if(icon && symbols[i]) icon.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+symbols[i]+'"/></svg>';
+    });
+
     root.querySelectorAll('a[href="/pages/online-tracking"]').forEach((link) => {
       link.setAttribute('href', '/account');
       if (link.textContent.trim().toLowerCase().includes('track')) {

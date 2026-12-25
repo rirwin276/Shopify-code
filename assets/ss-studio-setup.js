@@ -1,0 +1,114 @@
+// Enhance the existing upload and submit controls. The unenhanced form remains functional.
+(() => {
+ const form=document.getElementById('sf-request-form');
+ if(!form)return;
+ const get=id=>document.getElementById(id);
+ function setup(){
+  if(form.classList.contains('studio-steps')||!form.dataset.ssRequestV2Ready)return;
+  const shell=form.closest('.sf-container'), type=get('OrgType'), name=get('StoreName'), color=form.querySelector('.sf-field--color');
+  const photo=get('MainLogoPreview'), submit=get('sf-submit-btn'), logo=get('MainLogoDrop')?.closest('.sf-block'), basics=name?.closest('.sf-block');
+  if(!shell||!type||!color||!photo||!submit||!logo||!basics||!get('HiddenHandle'))return;
+  const signed=form.dataset.signedIn==='true', picked=()=>form.querySelector('[name=primary_color]:checked');
+  const key='ss:setup:1:'+(get('SF_CUST_ID')?.value||'guest');
+  const make=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+  const bar=make('div','studio-track','<div><span></span><small></small></div><progress max="4" value="1" aria-label="Store setup"></progress><h2 tabindex="-1"></h2>');
+  const buttons=make('div','studio-next','<button type="button" data-back>Back</button><button type="button" data-next>Continue →</button>');
+  const error=make('p','studio-warning','');error.setAttribute('role','alert');
+  const review=make('section','studio-review','<strong></strong><p></p><div class="studio-looks"><div><img alt="Navy tee"><img alt="Your logo"></div><div><img alt="Latte hoodie"><img alt="Your logo"></div></div><small>Sample styles only. Colors and print positions may vary.</small><button type="button" data-restart>Edit details</button>');
+  const pages=[basics,logo,color,review];
+  const names=['Tell us about your group','Add your logo','Choose a shirt color','Review your store'];
+  const nav=buttons.querySelector('[data-next]'),back=buttons.querySelector('[data-back]');
+  const grid=basics.querySelector('.sf-grid');
+  if(!grid || !name.labels?.length || !color.querySelector('.sf-help') || !shell.querySelector('.sf-h1') || !submit.closest('.sf-submit-row') || !form.querySelector('.sf-fineprint'))return;
+  grid.prepend(name.closest('.sf-field'));
+  name.labels[0].textContent='Store name';
+  get('HandlePreview').parentElement.hidden=true;
+  color.querySelector('.sf-help').textContent='This is the color shoppers see first. You can offer more colors later.';
+  color.querySelector('.sf-label').textContent='Preferred shirt color';
+  shell.querySelector('.sf-h1').textContent='Build your free store';
+  shell.querySelector('.sf-sub').textContent=signed?'About two minutes to set up. We’ll build your store in about 15 minutes.':'Preview for free. Sign in to share your store and accept orders.';
+  const callout=shell.querySelector('.sf-entry-choice');
+  if(callout){callout.querySelector('strong').textContent='Already have an account?';callout.querySelector('span').textContent='';callout.querySelector('a').textContent='Sign in'}
+  if(signed&&!submit.dataset.busy&&get('sf-limit-msg')?.classList.contains('sf-hidden'))submit.textContent='Build my free store';
+  const limit=get('sf-limit-msg');
+  form.prepend(bar);
+  form.append(color,review,error,buttons);
+  if(limit)form.append(limit);
+  review.append(submit.closest('.sf-submit-row'),form.querySelector('.sf-fineprint'));
+  const tip=make('p','studio-save','');
+  form.append(tip);
+  form.classList.add('studio-steps');
+  let step=0;
+  const save=()=>{
+   if(submit.dataset.busy)return;
+   try{sessionStorage.setItem(key,JSON.stringify({name:name.value,type:type.value,color:picked()?.value,at:Date.now()}));
+    tip.textContent='Details saved in this tab. Reattach your logo if you reload.'}catch(_){}
+  };
+  try{
+   const raw=JSON.parse(sessionStorage.getItem(key));
+   if(raw&&Date.now()-raw.at<7200000&&!name.value){
+    name.value=raw.name||'';
+    if(Array.from(type.options).some(o=>o.value===raw.type))type.value=raw.type;
+    const swatch=Array.from(form.querySelectorAll('[name=primary_color]')).find(i=>i.value===raw.color);
+    if(swatch)swatch.checked=true;
+    type.dispatchEvent(new Event('change',{bubbles:true}));name.dispatchEvent(new Event('input',{bubbles:true}));
+    tip.textContent='Details restored. Check your logo before continuing.';
+   }
+  }catch(_){}
+  const fail=(msg,field)=>{error.textContent=msg;field?.focus();return false};
+  function valid(){
+   if(step===0){
+    window.generateHandle?.();
+    if(!name.value.trim()||!get('HiddenHandle').value)return fail('Enter a store name with a letter or number.',name);
+    if(!type.value)return fail('Choose a store type.',type);
+    const required=Array.from(basics.querySelectorAll('[required]')).find(e=>e.offsetWidth&&!e.validity.valid);
+    if(required)return fail('Complete the highlighted field.',required);
+   }
+   if(step===1){
+    if(!photo.getAttribute('src')||get('MainLogoPreviewRow').classList.contains('sf-hidden'))return fail('Choose a logo to continue.');
+    if(signed&&typeof sfQualityState!=='undefined'&&(!sfQualityState.main.okToSubmit||sfQualityState.main.pending))return fail('Finish saving and reviewing your logo before continuing.');
+   }
+   if(step===2&&!picked())return fail('Choose a color or select No preference.');
+   return true;
+  }
+  function show(index,focus=true){
+   step=index;
+   error.textContent='';
+   pages.forEach((p,i)=>{p.hidden=i!==step});
+   bar.querySelector('span').textContent='Step '+(step+1)+' of 4';
+   bar.querySelector('small').textContent=['Store','Artwork','Color','Preview'][step];
+   bar.querySelector('progress').value=step+1;
+   const h=bar.querySelector('h2');h.textContent=names[step];
+   back.hidden=!step;nav.hidden=step===3;
+   nav.textContent=step===2?'Review store →':'Continue →';
+   if(step===3){
+    review.querySelector('strong').textContent=name.value.trim();
+    review.querySelector('p').textContent=type.value+' · '+picked().value;
+    const pics=review.querySelectorAll('img');
+    pics[0].src=form.dataset.tee;pics[2].src=form.dataset.hoodie;
+    const upload=get('MainLogo')?.files?.[0];
+    const preview=photo.src;
+    const paint=src=>{if(photo.src===preview) pics[1].src=pics[3].src=src};
+    if(upload && preview.startsWith('blob:')){
+     const reader=new FileReader();
+     reader.onload=()=>paint(reader.result);
+     reader.onerror=()=>paint(preview);
+     reader.readAsDataURL(upload);
+    }else paint(preview);
+    window.generateHandle?.();
+   }
+   if(focus){h.focus({preventScroll:true});bar.scrollIntoView({block:'start',behavior:'instant'})}
+  }
+  function next(){if(step<3&&valid()){save();show(step+1)}}
+  nav.onclick=next;back.onclick=()=>{if(!submit.dataset.busy)show(Math.max(0,step-1))};
+  review.querySelector('button').onclick=()=>{if(!submit.dataset.busy)show(0)};
+  form.addEventListener('input',save);form.addEventListener('change',save);
+  form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===name&&!e.isComposing){e.preventDefault();next()}});
+  form.addEventListener('submit',e=>{
+   if(step!==3){e.preventDefault();e.stopImmediatePropagation();next();return}
+  },true);
+  new MutationObserver(()=>{if(shell.hidden||shell.style.display==='none')try{sessionStorage.removeItem(key)}catch(_){}}).observe(shell,{attributes:true,attributeFilter:['hidden','style']});
+  show(0,false);
+ }
+ document.addEventListener('ss:request-ready',setup,{once:true});setup();
+})();

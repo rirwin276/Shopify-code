@@ -333,6 +333,7 @@
         {{ 'ss-request-form-v2-hotfix.css' | asset_url | stylesheet_tag }}
         {{ 'ss-request-form-v2-compact.css' | asset_url | stylesheet_tag }}
         <script src="{{ 'ss-request-form-v2.js' | asset_url }}" defer></script>
+        {% if ss_page_prefix == "request" %}<script src="{{ 'ss-studio-setup.js' | asset_url }}" defer></script>{% endif %}
       {% endif %}
     {% endif %}
 
@@ -416,7 +417,10 @@
         "logo": {{ shop.brand.logo | image_url: width: 600 | prepend: 'https:' | json }}{% endif %}
       }
     </script>
-  </head>
+  {{ 'ss-studio.css' | asset_url | stylesheet_tag }}
+    <style>:root{--studio-mark:url("{{ 'ss-app-gold-180.png' | asset_url }}")}</style>
+    <script src="{{ 'ss-studio.js' | asset_url }}" defer></script>
+    </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}

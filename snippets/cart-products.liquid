@@ -29,9 +29,9 @@
 
     <a
       class="button cart-items__empty-button"
-      href="{{ settings.empty_cart_button_link | default: routes.all_products_collection_url }}"
+      href="{% if customer %}/pages/portal{% else %}{{ routes.root_url }}{% endif %}"
     >
-      {{ 'actions.continue_shopping' | t }}
+      {% if customer %}Find my stores{% else %}Explore team stores{% endif %}
     </a>
   {%- else -%}
     <span
