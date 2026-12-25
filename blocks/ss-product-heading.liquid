@@ -7,31 +7,12 @@
   capture clean_title
     render 'pro-listing-title', product: item, badge: includes
   endcapture
-  capture display_name
-    render 'ss-gear-name', product: item, display_title: clean_title
-  endcapture
-  assign visible_name = display_name | strip_html | strip
-  assign model = item.title | strip
-  if includes == blank and model != visible_name
-    for group in item.collections
-      if group.template_suffix contains 'private-store'
-        assign prefix = group.title | append: ' '
-        assign start = model | slice: 0, prefix.size
-        if start == prefix
-          assign model = model | remove_first: prefix | strip
-          break
-        endif
-      endif
-    endfor
-  endif
 -%}
 <header class="ss-gear-heading" {{ block.shopify_attributes }}>
   {% if includes != blank %}
     <p>{% if includes == 'Personalized' %}Personalization included{% else %}{{ includes | escape }} included{% endif %}</p>
-  {% elsif model != blank and model != visible_name and model.size <= 50 %}
-    <p class="ss-model">{{ model | escape }}</p>
   {% endif %}
-  <h1 title="{{ item.title | escape }}">{{ display_name }}</h1>
+  <h1 title="{{ item.title | escape }}">{% render 'ss-gear-name', product: item, display_title: clean_title %}</h1>
 </header>
 {% schema %}
 {

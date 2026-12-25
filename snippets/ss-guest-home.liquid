@@ -44,15 +44,7 @@
   {% render 'ss-sport-art', sport_key: sport_key, team: team, team_name: demo_name %}
 {% else %}
 <img class="water" alt="" width="1536" height="1024" src="{{ 'ss-show-surge.webp' | asset_url }}"><canvas id="fx" width="1250" height="1000" aria-hidden="true"></canvas>
-<style>
-  /* Only the static fallback, never the incoming animated products. */
-  @media(prefers-reduced-motion:no-preference){
-    #ss-guest-home #scene .ss-first-frame{animation:ss-static-fallback .25s ease 4s backwards}
-    @keyframes ss-static-fallback{from{opacity:0}to{opacity:1}}
-  }
-</style>
-<noscript><style>#ss-guest-home #scene .ss-first-frame{animation:none}</style></noscript>
-<div id="scene" role="img" aria-label="Clearwater Sharks apparel"><span class="piece lead ss-first-frame"><img width="900" height="900" src="{{ 'ss-show-shark.webp' | asset_url }}" fetchpriority="high" alt=""></span></div>
+<div id="scene" role="img" aria-label="Clearwater Sharks apparel"><span class="piece lead"><img width="900" height="900" src="{{ 'ss-show-0-02.webp' | asset_url }}" fetchpriority="high" alt=""></span></div>
 <div class="arrival" aria-hidden="true"><canvas width="620" height="620" id="logo"></canvas></div>
 {% endif %}
 </div>
