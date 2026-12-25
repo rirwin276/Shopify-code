@@ -113,19 +113,3 @@ html.ss-outreach [data-outreach-options] label:has(input:disabled){opacity:.45;c
 html[data-ss-demo=browse] :is(.ps-v3-admin-bar,.ps-admin-mobile-bar,.ps-btn-admin,#psShareStoreBtn,#psShareStoreBtnMobile,a[href*="/pages/admin-powers"]) { display:none!important }
 html.ss-outreach .ss-outreach-toolbar:has(> :nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .ss-outreach-toolbar .ss-demo-label { color:#142238;text-align:center;font:700 13px/1.2 system-ui,sans-serif }
-
-/* Keep the loading note out of the dashboard's document flow. Its
-   replacement is already present and holds its own space. */
-html.ss-outreach-pending #MainContent:has(> .ss-outreach-opening):has([data-ss-portal]) {
-  position:relative;min-height:55svh;
-}
-html.ss-outreach-pending #MainContent:has([data-ss-portal]) > .ss-outreach-opening {
-  position:absolute;inset:0 0 auto;z-index:2;
-}
-/* Keep space for the nav if the session adapter initializes late. */
-html.ss-outreach-pending body:not(:has(.ss-outreach-toolbar))::before {
-  content:"";display:block;height:53px;
-}
-@media(max-width:520px){
-  html.ss-outreach-pending body:not(:has(.ss-outreach-toolbar))::before{height:57px}
-}

@@ -1774,16 +1774,8 @@
     var u=new URL(source,doc.baseURI);
     if(u.protocol!=="https:"&&u.origin!==window.location.origin){finish();return}
     if(u.hostname==="cdn.shopify.com"||u.pathname.includes("/cdn/shop/"))u.searchParams.set("width","192");
-    // The responsive image is already decoded on most shop pages. Keep
-    // the smaller CORS probe for CDN images or a canvas that cannot be read.
-    var local=u.origin===doc.location.origin&&logo.complete&&logo.naturalWidth>0;
-    var probe;
-    function requestSample(){
-     local=false;
-     probe=new Image();probe.crossOrigin="anonymous";
-     probe.onload=measure;probe.onerror=finish;probe.src=u.href;
-    }
-    function measure(){
+    var probe=new Image();probe.crossOrigin="anonymous";
+    probe.onload=function(){
      // A failed, superseded or very slow sample must not resize artwork
      // halfway through an entrance or while someone is already shopping.
      if(finished||inkRequests.get(stage)!==run||!stage.isConnected){finish();return}
@@ -1812,10 +1804,10 @@
       fit();
       var win=doc.defaultView||window;
       if(win.ResizeObserver){run.observer=new win.ResizeObserver(function(){win.requestAnimationFrame(fit)});run.observer.observe(art)}
-     }catch(e){if(local){requestSample();return}}
+     }catch(e){/* CORS/decoding failure: use the normal, uncropped image. */}
      finish();
-    }
-    if(local){probe=logo;measure()}else requestSample();
+    };
+    probe.onerror=finish;probe.src=u.href;
    }catch(e){finish()}
   });
   return run.promise;
