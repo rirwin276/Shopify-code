@@ -21,17 +21,19 @@
     // Replace the example before drawing. source-atop retains the actual sleeve silhouette.
     // The blank images have a white matte. Sample just inside the garment
     // on the outer edges to avoid a white seam against transparent photos.
-    const inset=left<280?2:left>710?-2:0;
+    // Cultivator sample ink extends past the UV strip at the outer seam.
+    // Clear the full sleeve patch inside the silhouette before reprinting.
+    const inset=(left<280?1:left>710?-1:0)*(clip==='arm1661'?7:2);
     // On the 3001 the back curves behind the sleeve. Clear only the
     // projected strip so changing a name cannot erase neighboring ink.
-    if(clip){
+    if(clip&&clip!=='arm1661'){
       ctx.save();ctx.beginPath();
       for(const [y,x] of rows)ctx.lineTo(x-1,y);
       for(let j=rows.length-1;j>=0;j--)ctx.lineTo(rows[j][2]+1,rows[j][0]);
       ctx.closePath();ctx.clip();
     }
     ctx.drawImage(blank,left+inset,top,w,h,left,top,w,h);
-    if(clip)ctx.restore();
+    if(clip&&clip!=='arm1661')ctx.restore();
     const patch=surface(w,h),p=patch.getContext('2d'),im=p.createImageData(w,h),data=im.data;
     const {width,height,data:src}=tex;
     let segment=0;
