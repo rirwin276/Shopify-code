@@ -1,35 +1,54 @@
 {% if customer %}
-<div data-ss-install hidden style="margin:12px 0 0">
-  <button type="button" aria-expanded="false" aria-controls="ss-install-tip" style="display:inline-flex;align-items:center;gap:9px;min-height:44px;background:#101e2b;color:#fff;border:0;border-radius:12px;padding:8px 15px;font:600 14px system-ui;cursor:pointer">
-    <img src="{{ 'ss-app-gold-180.png' | asset_url }}" width="26" height="26" alt="" style="border-radius:6px">
-    Add to Home Screen
-  </button>
-  <p id="ss-install-tip" role="status" hidden style="max-width:36ch;margin:8px 0;font:15px/1.45 system-ui;color:inherit"></p>
-</div>
+<style>
+#ss-install-card{box-sizing:border-box;width:100%;max-width:864px;margin:16px auto;display:flex;align-items:center;gap:13px;padding:14px 16px;border-radius:15px;border:1px solid #d8dfe6;background:#fff;color:#142238;line-height:1.4;text-align:left;letter-spacing:normal;text-transform:none}
+#ss-install-card[hidden],#ss-install-card [hidden]{display:none!important}
+#ss-install-card img{border-radius:11px;width:46px;height:46px;flex:none;align-self:flex-start}
+#ss-install-card .ss-app-copy{min-width:0;flex:1}
+#ss-install-card strong{display:block;font-size:17px;line-height:1.25;font-weight:750}
+#ss-install-card p{font-size:14px;line-height:1.5;color:#33465a;margin:4px 0 0}
+#ss-install-card svg{display:inline-block;vertical-align:-3px;width:17px;height:17px}
+#ss-install-card button{background:#142238;color:#fff;border:0;border-radius:10px;min-height:44px;padding:10px 16px;font:600 15px system-ui;cursor:pointer}
+@media(max-width:760px){.smh #ss-install-card{width:91%}#ss-install-card{padding:13px;gap:10px;flex-wrap:wrap}#ss-install-card img{width:38px;height:38px}#ss-install-card button{width:100%}}
+@media(display-mode:standalone){#ss-install-card{display:none!important}}
+</style>
+<aside id="ss-install-card" data-ss-install hidden aria-label="Install Stella and Sage">
+  <img src="{{ 'ss-app-gold-180.png' | asset_url }}" width="46" height="46" alt="">
+  <div class="ss-app-copy">
+    <strong>Add Stella &amp; Sage to your Home Screen</strong>
+    <p data-iphone>In Safari, tap <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v12h16V10h-2"/></svg> <b>Share</b>, then <b>Add to Home Screen</b>. Turn on <b>Open as Web App</b> if shown and tap <b>Add</b>.</p>
+    <p data-android hidden>In Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+    <p data-desktop hidden>On your phone, open <b>stellasageco.com</b> and sign in. On iPhone, tap <b>Share</b> in Safari. On Android, tap <b>⋮</b> in Chrome. Choose <b>Add to Home Screen</b>.</p>
+  </div>
+  <button type="button" hidden>Install app</button>
+</aside>
 <script>
 (()=>{
-  const area=document.querySelector('[data-ss-install]');
-  const anchor=document.querySelector('#MainContent .ss-header-text,main .ss-header-text');
-  if(!area||!anchor||window.top!==window.self||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
-  anchor.append(area);
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const button=area.querySelector('button'),tip=area.querySelector('p');
-  let ready;
-  area.hidden=!(ios||matchMedia('(pointer:coarse)').matches);
-  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();ready=event;area.hidden=false});
-  window.addEventListener('appinstalled',()=>{area.hidden=true;ready=null});
-  button.addEventListener('click',async()=>{
-    if(ready){
-      const event=ready;ready=null;
-      try{await event.prompt();if((await event.userChoice).outcome==='accepted')area.hidden=true;return}catch{}
-    }
-    tip.textContent=ios?'In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if shown and tap Add.':'Open the browser menu and choose Install app or Add to Home screen.';
-    tip.hidden=!tip.hidden;
-    button.setAttribute('aria-expanded',String(!tip.hidden));
-  });
+ const card=document.getElementById('ss-install-card');
+ if(!card||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+ const anchor=document.querySelector('#MainContent [data-member-hub] .smh-top,#MainContent .ss-portal .ss-header,#MainContent .ss-header-text')?.closest('header');
+ if(anchor)anchor.after(card);
+ else document.getElementById('MainContent')?.prepend(card);
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const android=/Android/i.test(navigator.userAgent);
+ const hint=card.querySelector(ios?'[data-iphone]':android?'[data-android]':'[data-desktop]');
+ card.querySelectorAll('p').forEach(p=>p.hidden=p!==hint);
+ card.hidden=false;
+ const button=card.querySelector('button');
+ let prompt;
+ window.addEventListener('beforeinstallprompt',event=>{
+   event.preventDefault();prompt=event;button.hidden=false;
+ });
+ button.onclick=async()=>{
+   if(!prompt)return;
+   const event=prompt;prompt=null;button.hidden=true;
+   try{await event.prompt();if((await event.userChoice).outcome==='accepted')card.hidden=true}catch{}
+ };
+ window.addEventListener('appinstalled',()=>{card.hidden=true;prompt=null});
 })();
 </script>
+{% if request.page_type == 'page' %}
 <div style="text-align:center;padding:14px"><a href="{{ routes.account_logout_url }}" style="display:inline-block;padding:12px">Sign out</a></div>
+{% endif %}
 {% else %}
 <script>
 document.querySelectorAll('a[href^="/customer_authentication/login"]').forEach(link=>{
