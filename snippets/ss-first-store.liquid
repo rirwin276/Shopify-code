@@ -1,0 +1,32 @@
+{% comment %}A single, motion-safe welcome after a real build confirmation.{% endcomment %}
+<script>
+(() => {
+  const key='ss:first-store:{{ customer.id | default: "guest" | append: shop.permanent_domain | sha256 }}';
+  try { if(localStorage.getItem(key))return; } catch { return; }
+  const observer=new MutationObserver(check);
+  function check(){
+    const mark=document.querySelector('.ss-demo-spinner.is-done:not([hidden])');
+    if(!mark||!mark.getClientRects().length)return;
+    observer.disconnect();
+    try { localStorage.setItem(key,'1'); } catch {}
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||!mark.animate)return;
+    const rect=mark.getBoundingClientRect();
+    if(rect.bottom<0||rect.top>innerHeight)return;
+    mark.animate([{transform:'scale(.9)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:510});
+    const burst=document.createElement('div');
+    burst.setAttribute('aria-hidden','true');
+    burst.style.cssText='position:absolute;z-index:50;pointer-events:none;width:1px;height:1px;left:'+(scrollX+rect.left+rect.width/2)+'px;top:'+(scrollY+rect.top+rect.height/2)+'px';
+    document.body.append(burst);
+    for(let i=0;i<14;i++){
+      const speck=document.createElement('span');
+      const angle=2*Math.PI*i/14,distance=40+i%4*7;
+      speck.style.cssText='position:absolute;border-radius:3px;width:4px;height:8px;background:'+['#cc9331','#e8bd6e','#294766'][i%3];
+      burst.append(speck);
+      speck.animate([{opacity:0,transform:'scale(0)'},{opacity:1,offset:.22},{opacity:0,transform:'translate('+Math.cos(angle)*distance+'px,'+Math.sin(angle)*distance+'px) rotate('+i*37+'deg)'}],{duration:820,easing:'ease-out',fill:'forwards'});
+    }
+    setTimeout(()=>burst.remove(),900);
+  }
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  check();
+})();
+</script>

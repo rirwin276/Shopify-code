@@ -439,6 +439,24 @@
 @media(prefers-reduced-motion:reduce){body .ap-turn-mark{animation:none!important}}
 </style>
     <script>{{ 'ss-premium-shop.js' | inline_asset_content }}</script>
+    {% comment %}Disable each shopping feature independently here.{% endcomment %}
+    {% liquid
+      assign ss_bag_tools = false
+      if request.page_type == 'collection' or request.page_type == 'product' or page.handle == 'portal'
+        if customer or template.suffix == 'outreach'
+          unless ss_field_demo or template.suffix == 'field-shop' or template.suffix == 'booth'
+            assign ss_bag_tools = true
+          endunless
+        endif
+      endif
+    %}
+    {% if ss_bag_tools %}
+      <style>{{ 'ss-shop-tools.css' | inline_asset_content }}</style>
+      <script defer src="{{ 'ss-shop-tools.js' | asset_url }}" id="ss-shopping"
+        data-owner="{% if template.suffix == 'outreach' %}demo{% else %}{{ customer.id | append: shop.permanent_domain | sha256 }}{% endif %}"
+        data-team="{{ collection.handle | escape }}" data-family-src="{{ 'ss-family.js' | asset_url }}"
+        data-features="speed favorites recent family quick motion"></script>
+    {% endif %}
     </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
@@ -673,6 +691,9 @@
     {%- endunless -%}
     {% if ss_app_page and template.suffix != 'outreach' %}
       {% render 'ss-install-dashboard' %}
+    {% endif %}
+    {% if page.handle == 'request-storefront-form' %}
+      {% render 'ss-first-store' %}
     {% endif %}
   </body>
 </html>

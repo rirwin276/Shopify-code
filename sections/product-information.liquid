@@ -256,6 +256,24 @@
       assign ss_return_label = collection.title
     endif
   %}
+  {% if ss_team and customer and template.suffix != 'outreach' and template.suffix != 'field-shop' %}
+    {% if private_store_level == 'admin' or private_store_level == 'member' %}
+      <template id="ss-gear-data" data-id="{{ product.id }}" data-team="{{ ss_team.handle | escape }}"
+        data-title="{{ product.title | escape }}" data-handle="{{ product.handle | escape }}"
+        data-owner="{{ customer.id | append: shop.permanent_domain | sha256 }}">
+        {% if product.available and product.selling_plan_groups.size == 0 and product.gift_card? == false and product.variants.size <= 120 %}
+          {% for opt in product.options %}<i>{{ opt | escape }}</i>{% endfor %}
+          {% for v in product.variants %}
+            {% if v.available and v.quantity_rule.min <= 1 and v.quantity_rule.increment == 1 %}
+              <b data-id="{{ v.id }}" data-price="{{ v.price | money | strip_html | escape }}" data-img="{{ v.featured_image | default: product.featured_image | image_url: width: 320 | escape }}">{{ v.options | json | escape }}</b>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </template>
+    {% endif %}
+  {% elsif template.suffix == 'outreach' and ss_team %}
+    <template id="ss-gear-data" data-owner="demo" data-team="{{ ss_team.handle | escape }}" data-id="{{ product.id }}"></template>
+  {% endif %}
   <script src="{{ 'ss-product-fit.js' | asset_url }}" defer></script>
   {% if template.suffix == 'field-shop' %}
     {% render 'ss-field-nav', team: private_store_handle %}
