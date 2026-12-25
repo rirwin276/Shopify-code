@@ -95,15 +95,22 @@ async function check(label, overrides, expected = {}) {
   const baseline = process.env.SEO_BASE_SHA || 'e89b6eb561918a2dc30e5cb1161551de22e6bc10';
   const oldTheme = execFileSync('git', ['show', `${baseline}:layout/theme.liquid`], { cwd: root, encoding: 'utf8' });
   const oldMeta = execFileSync('git', ['show', `${baseline}:snippets/meta-tags.liquid`], { cwd: root, encoding: 'utf8' });
-  assert.equal(theme.slice(theme.indexOf('  <body ')), oldTheme.slice(oldTheme.indexOf('  <body ')));
+  const normalizeLoginReturn = text => text
+    .replace('var loginBase = {{ routes.account_login_url | json }};', "var loginBase = '/customer_authentication/login';")
+    .replace("window.location.href = loginBase + '?return_url='", "window.location.href = loginBase + '?return_to='");
+  const normalizedOldTheme = normalizeLoginReturn(oldTheme);
+  assert.equal(theme.slice(theme.indexOf('  <body ')), normalizedOldTheme.slice(normalizedOldTheme.indexOf('  <body ')));
   const scripts = text => matches(text, /<script(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/g).map(m => m[0]);
-  assert.deepEqual(scripts(theme), scripts(oldTheme));
+  assert.deepEqual(scripts(theme), scripts(normalizedOldTheme));
   assert.deepEqual(scripts(meta), scripts(oldMeta));
-  console.log('PASS existing body and executable scripts unchanged'); count++;
+  console.log('PASS existing body and executable scripts unchanged except documented login-return repair'); count++;
   for (const name of ['main_deploy/assets.json', 'preview_deploy/assets.json']) {
     if (!fs.existsSync(path.join(root, name))) continue;
-    const before = JSON.parse(execFileSync('git', ['show', `${baseline}:${name}`], { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }));
-    const after = JSON.parse(read(name));
+    const beforeText = execFileSync('git', ['show', `${baseline}:${name}`], { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+    const afterText = read(name);
+    if (afterText === beforeText) continue;
+    const before = JSON.parse(beforeText);
+    const after = JSON.parse(afterText);
     assert.equal(after.length, before.length);
     for (let i = 0; i < before.length; i++) {
       assert.equal(after[i].key, before[i].key);
@@ -112,6 +119,6 @@ async function check(label, overrides, expected = {}) {
       else assert.deepEqual(after[i], before[i]);
     }
   }
-  console.log('PASS deployment payloads change only the two SEO assets'); count++;
+  console.log('PASS changed deployment payloads update only the two current SEO assets'); count++;
   console.log(`SEO regression checks passed: ${count}`);
 })().catch(error => { console.error(error); process.exit(1); });

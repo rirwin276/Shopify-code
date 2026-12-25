@@ -23,7 +23,7 @@
   {% unless customer %}
     <div class="sf-entry-choice ss-reveal" role="note">
       <div><strong>Ready to create your store?</strong><span>Sign in to build it directly in your account. Or try a preview below without signing in.</span></div>
-      <a href="{{ login_url }}">Sign in or create account</a>
+      <a href="{{ login_url | escape }}">Sign in or create account</a>
     </div>
   {% endunless %}
     <div class="sf-form-wrap ss-reveal">
