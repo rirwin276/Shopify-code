@@ -219,6 +219,79 @@
     addEventListener('ss:profiles-updated',refresh);
     addEventListener('storage',e=>{if(e.key===familyKey)choose(-1)});
   }
+  // Family ordering keeps the normal product form, variant selection and
+  // personalization review in charge. It never sends a cart request itself.
+  // The shopper can add different recipients/sizes without leaving this page.
+  function familyOrder(bar) {
+    if (!has('family-order') || !profileAllowed || !pdp || !data) return;
+    const currentFields=()=>all('input[name^="properties["]',pdp).filter(printable).filter(f=>!f.disabled);
+    if (!currentFields().length) return;
+    const completed=new Map();
+    let person=null, pending=null, dialogState=null;
+    const label=p=>p.label||p.name||'#'+p.number;
+    const identity=(p,i)=>JSON.stringify([i,p.label||'',p.name||'',p.number||'']);
+    const control=btn('Family order','gear-family',()=>show());
+    control.setAttribute('aria-haspopup','dialog');
+    bar.append(control);
+    function refresh(){
+      const count=[...completed.values()].reduce((total,entry)=>total+entry.quantity,0);
+      control.textContent=person?'Family order · '+person.label:count?'Family order · '+count+' added':'Family order';
+    }
+    function show(){
+      if(dialogState?.dialog.open)return;
+      const {body,dialog}=modal('Family order');dialogState={body,dialog};
+      dialog.addEventListener('close',()=>{dialogState=null},{once:true});
+      body.append(el('p','gear-copy','Choose a family member, select their size and color, then review and add the item using the regular Add to cart button. Repeat for each person. All items go into the same bag.'));
+      const profiles=get(familyKey,[]);
+      const list=Array.isArray(profiles)?profiles:[];
+      list.forEach((p,i)=>{
+        if(!p||typeof p.name!=='string')return;
+        const row=el('div','gear-row'), info=el('div','gear-person');
+        const saved=completed.get(identity(p,i));
+        info.append(el('strong','',label(p)),el('small','',[p.name,p.number&&'#'+p.number].filter(Boolean).join(' · ')));
+        if(saved)info.append(el('small','',saved.quantity+' added · '+saved.size));
+        const pick=btn(saved?'Add another':'Choose','gear-small',()=>{
+          const fields=currentFields();
+          if(!fields.length){toast('Personalization is unavailable. Reload the product and try again.');return;}
+          person={index:i,key:identity(p,i),label:label(p)};
+          if(!choose(i,fields)){person=null;return;}
+          pending=null;dialog.close();refresh();
+          toast('Choose a size and check the print for '+person.label+'.');
+        });
+        row.append(info,pick);body.append(row);
+      });
+      if(!list.some(p=>p&&typeof p.name==='string')){
+        body.append(el('p','gear-copy','Save a name and number first, then return here.'));
+        const add=familyButton();add.textContent='Save personalization';add.addEventListener('click',()=>dialog.close(),{capture:true,once:true});body.append(add);
+      }
+      body.append(btn('Done','gear-primary',()=>{person=null;pending=null;dialog.close();refresh();}),el('small','gear-note','This progress list is only for your current visit. The bag remains the source of truth.'));
+    }
+    // Record the normal form's chosen variant only after the native review
+    // allows a real submit event. Do not mark anything until cart reports success.
+    pdp.addEventListener('submit',e=>{
+      const form=e.target;
+      if(!person||selected()!==String(person.index)||!form.closest('product-form-component'))return;
+      const fd=new FormData(form),id=String(fd.get('id')||'');
+      if(!id)return;
+      const size=all('fieldset[data-option-id$="-size" i] input[type=radio],input[type=radio][name^="Size-" i]',pdp).find(r=>r.checked)?.value||'Selected size';
+      pending={person:{...person},id,size,component:form.closest('product-form-component')};
+    },true);
+    document.addEventListener('cart:update',e=>{
+      if(!pending)return;
+      const detail=e.detail?.data;
+      if(detail?.source!=='product-form-component'||String(detail.productId)!==String(data.id)||e.target!==pending.component)return;
+      if(detail.didError){pending=null;toast('Check the bag before trying again. The item was not confirmed.');return;}
+      if(String(e.detail.sourceId)!==pending.id)return;
+      const added=pending, old=completed.get(added.person.key);
+      const quantity=Math.max(1,Number(detail.itemCount)||1);
+      completed.set(added.person.key,{quantity:(old?.quantity||0)+quantity,size:added.size});
+      pending=null;person=null;refresh();
+      toast('Added to bag. Open Family order to choose the next person.');
+    });
+    addEventListener('ss:profiles-updated',()=>{
+      if(person&&selected()!==String(person.index)){person=null;pending=null;refresh();}
+    });
+  }
   async function across(kind){
     const {body,dialog}=modal(kind==='saved'?'All favorites':'Recently viewed');
     const status=el('p','gear-copy','Checking your stores…');body.append(status);
@@ -291,7 +364,7 @@
       const line=el('div','gear-tools gear-profile-line');
       const inputs=all('input[name^="properties["]',pdp).filter(printable);
       const pair=pairedSleeves(inputs);
-      if(inputs.length){personalization(line)}
+      if(inputs.length){personalization(line);familyOrder(line)}
       const groups=new Map();
       for(const input of inputs){
         const slot=input.name.replace(/(name|number)\]$/i,'').trim().toLowerCase();
