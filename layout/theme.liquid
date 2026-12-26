@@ -459,7 +459,61 @@
     {% endif %}
     {% if customer and template.suffix != 'outreach' and template.suffix != 'booth' and template.suffix != 'field-shop' and ss_field_demo != true %}
       {{ 'ss-experience.css' | asset_url | stylesheet_tag }}
-      <script defer src="{{ 'ss-bag.js' | asset_url }}" data-preview="{{ 'ss-tote-personalize.js' | asset_url }}" data-owner="{{ customer.id | append: shop.permanent_domain | sha256 }}"></script>
+      <script defer src="{{ 'ss-bag.js' | asset_url }}" data-preview="{{ 'ss-tote-personalize.js' | asset_url }}"
+        data-area="{{ 'ss-area-personalize.js' | asset_url }}" data-panels="{{ 'ss-aop-preview.js' | asset_url }}"
+        data-sleeves="{{ 'as5161-buyer.js' | asset_url }}" data-owner="{{ customer.id | append: shop.permanent_domain | sha256 }}"></script>
+      {% if collection.handle == 'clearwater-sharks-3978' and request.page_type == 'collection' %}
+        {% for candidate in collection.products %}
+          {% if candidate.id == 15656510324986 %}
+            {% assign ss_pers = candidate.metafields.custom.personalization.value %}
+            {% if ss_pers.enabled %}
+              <template id="ss-clearwater-proof" data-product="{{ candidate.id }}" data-renderer="{{ 'ss-tote-personalize.js' | asset_url }}">
+                <div class="ss-player-proof" data-bag-preview data-ss-pers
+                  data-font-family="{{ ss_pers.font_family | escape }}"
+                  data-font-style="{{ ss_pers.style | default: 'normal' | escape }}"
+                  data-ink-fit="{{ ss_pers.ink_fit | default: false }}"
+                  data-ink-stroke-ratio="{{ ss_pers.ink_stroke_ratio | default: 0 }}"
+                  data-name-stroke-min="{{ ss_pers.name_stroke_min | default: 0 }}"
+                  data-name-stroke-cap="{{ ss_pers.name_stroke_cap | default: 0 }}"
+                  data-font-weight="{{ ss_pers.font_weight | default: 700 }}"
+                  data-color-hex="{{ ss_pers.color_hex | default: '#141414' | escape }}"
+                  data-outline-color-hex="{{ ss_pers.outline_color_hex | escape }}"
+                  data-outline-ratio="{{ ss_pers.outline_ratio | default: 0 }}"
+                  data-color-pattern="{{ ss_pers.color_pattern | escape }}"
+                  data-color-tile="{{ ss_pers.color_tile | escape }}"
+                  data-camo-repeats="{{ ss_pers.camo_repeats | default: 4.5 | escape }}"
+                  data-max-name="{{ ss_pers.max_name_len | default: 14 }}"
+                  data-max-number="{{ ss_pers.max_number_len | default: 3 }}"
+                  data-bbox-left="{{ ss_pers.bbox_pct.left | default: 31.6 }}"
+                  data-bbox-top="{{ ss_pers.bbox_pct.top | default: 45.4 }}"
+                  data-bbox-width="{{ ss_pers.bbox_pct.width | default: 37.0 }}"
+                  data-bbox-height="{{ ss_pers.bbox_pct.height | default: 37.0 }}"
+                  data-name-zone-pct="{{ ss_pers.name_zone_pct | default: 0.28 }}"
+                  data-name2-zone-pct="{{ ss_pers.name2_zone_pct | default: 0.21 }}"
+                  data-line-gap-pct="{{ ss_pers.line_gap_pct | default: 0.02 }}"
+                  data-gap-pct="{{ ss_pers.gap_pct | default: 0.04 }}"
+                  data-top-offset-pct="{{ ss_pers.top_offset_pct | default: 0.10 }}"
+                  data-lift-pct="{{ ss_pers.lift_pct | default: 0 }}"
+                  data-center-alone="{% if ss_pers.center_alone %}1{% else %}0{% endif %}"
+                  data-number-min-share="{{ ss_pers.number_min_share | default: 0.20 }}"
+                >
+                  <canvas width="540" height="540" data-ss-pers-canvas role="img"></canvas>
+                  <input hidden data-ss-pers-name maxlength="{{ ss_pers.max_name_len | default: 14 }}">
+                  <input hidden data-ss-pers-number maxlength="{{ ss_pers.max_number_len | default: 3 }}">
+                </div>
+              </template>
+              <script>
+                if (new URLSearchParams(location.search).get('player_preview') === '1') {
+                  const proofScript = document.createElement('script');
+                  proofScript.src = {{ 'ss-clearwater-preview.js' | asset_url | json }};
+                  window.addEventListener('load', () => setTimeout(() => document.head.append(proofScript), 0), { once: true });
+                }
+              </script>
+            {% endif %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
       {% if page.handle == 'admin-powers' %}
         <link rel="preconnect" href="https://printfulautomation-production.up.railway.app">
         <script defer src="{{ 'ss-builder-warm.js' | asset_url }}"></script>
