@@ -337,7 +337,7 @@
       };
     }
 
-    function loadBg(colorName) {
+    function backgroundUrl(colorName) {
       // Shopify and Printful sometimes differ only in letter case/spacing.
       // Never silently use the FIRST color's photo when another color is
       // selected; that's a misleading personalization preview.
@@ -345,7 +345,10 @@
       var matched = Object.keys(backMap).find(function(k){
         return String(k || '').trim().toLowerCase() === key;
       });
-      var url = directMockup || backMap[colorName] || (matched && backMap[matched]) || '';
+      return directMockup || backMap[colorName] || (matched && backMap[matched]) || '';
+    }
+    function loadBg(colorName) {
+      var url = backgroundUrl(colorName);
       var request = ++bgRequest;
       if(root.hasAttribute('data-bag-preview')){
         bgImg=null;draw();
@@ -359,7 +362,25 @@
       img.src = url;
     }
 
-    function draw() {
+    // Render an independent proof without touching the buyer's inputs or gallery.
+    if(nameInput) nameInput.ssProof = async function(value,color){
+      const url=backgroundUrl(color||currentColor);
+      if(!url)throw new Error('Photo unavailable');
+      const photo=new Image();
+      photo.crossOrigin='anonymous';
+      photo.src=url;
+      await photo.decode();
+      const output=document.createElement('canvas');
+      output.width=canvas.width; output.height=canvas.height;
+      const previous=ctx;
+      try{
+        ctx=output.getContext('2d');
+        drawProduct(output,photo,[value(nameInput),value(name2Input)].filter(hasName),value(numberInput));
+      }finally{ctx=previous}
+      return output;
+    };
+    function draw(){drawProduct(canvas,bgImg,nameLines(),currentNumber())}
+    function drawProduct(canvas,bgImg,names,number) {
       var w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#f5f1e8';
@@ -370,8 +391,8 @@
         ctx.drawImage(bgImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
       }
 
-      var lines = nameLines().map(function (t) { return t.toUpperCase(); });
-      var number = currentNumber();
+      var lines = names.map(function (t) { return t.toUpperCase(); });
+
       if (!lines.length && !number) {
         if (relax) {
           canvas.relaxInk = null;

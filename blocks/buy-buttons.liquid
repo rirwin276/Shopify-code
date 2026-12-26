@@ -216,6 +216,15 @@
             {%- endif -%}
           {%- endif -%}
           <fieldset class="ss-aop-buyer" data-fabric="{{ aop_design.base | escape }}"{% if ss_panel_form %} data-panel-model="{{ ss_panel_model | escape }}" data-review-needed{% elsif ss_pilot_hoodie %} data-ss-hoodie data-review-needed{% endif %}{% if ss_preview_key != blank %} data-preview-base="/apps/ss/admin/product-lab/all-over-bag/buyer-preview/{{ product.handle | escape }}/{{ ss_preview_key }}/"{% endif %}>
+            {% if ss_pilot_hoodie and ss_preview_key == blank %}
+              {% assign proof_sides = 'front,back,left,right' | split: ',' %}
+              {% for side in proof_sides %}
+                {% assign proof_letter = aop_design[side].letter %}
+                {% if proof_letter.mode == 'name' or proof_letter.mode == 'both' or proof_letter.mode == 'number' %}
+                  <ss-hoodie-proof hidden data-panel="{{ side }}" data-letter="{{ proof_letter | json | escape }}"></ss-hoodie-proof>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
             {% if ss_panel_form %}
               <legend>Make it yours{% unless ss_needs_text %} · Optional{% endunless %}</legend>
               <p class="ss-aop-included">Personalization is included in the price.{% if ss_leg_form %} Left and right are as worn.{% elsif ss_tee %}{% if aop_left == 'name' or aop_right == 'name' %} Left and right are as worn.{% if ss_tee_numbers %} Numbers go below names.{% endif %}{% endif %}{% endif %}</p>
