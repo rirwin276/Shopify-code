@@ -1,6 +1,6 @@
 // Device-only, signed-in profile preferences. Values only enter an order via
 // the existing form after an explicit selection. No profile metadata is sent.
-export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,choose,selected}){
+export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,group,choose,selected}){
   const {body,dialog}=modal('Personalization');
   const stored=get(familyKey,[]);
   let profiles=Array.isArray(stored)?stored.filter(p=>p&&typeof p.name==='string').map(p=>({
@@ -14,6 +14,10 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,choo
   }
   function list(){
     body.replaceChildren(el('p','gear-copy','Select a saved name and number to fill matching products in this tab. Check each print area before ordering.'));
+    if(group){
+      const order=groupEditor({el,btn,body,dialog,pdp,profiles,list,...group});
+      if(order)body.append(btn('Order for multiple people','gear-primary gear-multiple',order));
+    }
     for(const p of profiles){
       const row=el('div','gear-row'),item=el('div','gear-person');
       const title=[p.name,p.number&&'#'+p.number].filter(Boolean).join(' · ');
@@ -63,4 +67,167 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,choo
     body.replaceChildren(form,el('small','gear-note',note));label.focus();
   }
   if(seed)edit();else list();
+}
+
+// Group orders use the available variants and print fields of this product.
+// Keep the single-item form, saved people and active shopper untouched.
+function groupEditor({el,btn,body,dialog,pdp,profiles,list,printable,pairedSleeves}){
+  const template=document.querySelector('#ss-gear-data');
+  const primary=Array.from(pdp.querySelectorAll('input[name^="properties["]')).filter(printable);
+  const form=primary[0]?.form;
+  if(!template||!form||primary.some(f=>f.form!==form||f.disabled))return;
+  const fields=Array.from(form.elements).filter(f=>f.name?.startsWith('properties['));
+  const second=f=>f.matches('[data-ss-pers-name2],[data-ss-area-name2],[data-second-name]')||/line 2\]$/i.test(f.name);
+  if(fields.some(f=>!primary.includes(f)&&!second(f)))return;
+  const [left,right]=pairedSleeves(primary);
+  const labels=Array.from(template.content.querySelectorAll('i'),i=>i.textContent);
+  const variants=new Map();
+  for(const b of template.content.querySelectorAll('b')){
+    const {id,img,price}=b.dataset;
+    const amount=price.replace(/[$,\s]/g,'');
+    if(!/^\d+(?:\.\d{1,2})?$/.test(amount))return;
+    const title=JSON.parse(b.textContent).join(' / ');
+    variants.set(id,{title,img,cents:Math.round(Number(amount)*100),price});
+  }
+  if(!variants.size)return;
+  const money=cents=>'$'+(cents/100).toFixed(2);
+  const key=f=>f.name.slice(11,-1);
+  const root=window.Shopify?.routes?.root||'/';
+  return function start(){
+    dialog.style.width='min(590px,100vw)';
+    const cards=el('div','gear-batch'),rows=[];
+    const style=el('style','');
+    style.textContent=`
+      .gear-panel .gear-batch,.gear-panel .gear-recipient{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+      .gear-panel .gear-recipient{background:white;border:1px solid #d7dfe6;border-radius:16px;padding:14px;overflow-wrap:anywhere}
+      .gear-panel .gear-split{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:10px;align-items:end}
+      .gear-panel .gear-recipient img{width:76px;height:82px;object-fit:contain;border-radius:10px}
+      .gear-panel .gear-recipient input,.gear-panel .gear-recipient select{min-width:0;scroll-margin:90px 0}
+      .gear-panel .gear-recipient .gear-row{justify-content:space-between}
+      .gear-panel .gear-recipient button{min-height:44px}
+      .gear-panel .gear-batch-total{font-size:18px;font-weight:700;text-align:right}
+    `;
+    const back=btn('‹ Saved names','gear-link',()=>{dialog.style.width='';list()});
+    const title=el('h3','',template.dataset.title);
+    const total=el('div','gear-batch-total');
+    const review=btn('Review everyone','gear-primary',showReview);
+    const add=btn('+ Add another person','gear-small',()=>addRow(false));
+    function edit(){
+      body.replaceChildren(style,back,title,el('p','gear-copy','Choose a size and print details for each person. Changes here apply only to this order.'),cards,add,total,review);
+      dialog.scrollTop=0;
+    }
+    function refresh(){
+      let count=0,sum=0,complete=true;
+      rows.forEach(({heading,remove,variant,qty},i)=>{
+        heading.textContent='Person '+(i+1);
+        remove.hidden=rows.length===1;
+        const v=variants.get(variant.value);
+        if(!v||!qty.validity.valid){complete=false;return}
+        count+=qty.valueAsNumber;sum+=qty.valueAsNumber*v.cents;
+      });
+      total.textContent=complete?'Subtotal · '+money(sum):'Choose options for everyone';
+      return {count,sum};
+    }
+    function addRow(first){
+      const card=el('div','gear-recipient'),header=el('div','gear-row'),heading=el('strong','');
+      const remove=btn('Remove','gear-link gear-danger',()=>{
+        rows.splice(rows.indexOf(row),1);card.remove();refresh();
+      });
+      header.append(heading,remove);card.append(header);
+      function field(parent,label,input){
+        const wrap=el('label','gear-field',label);
+        wrap.append(input);parent.append(wrap);return input;
+      }
+      const saved=el('select','gear-saved');
+      if(profiles.length){
+        saved.add(new Option(first?'Current print details':'Enter manually',''));
+        profiles.forEach((p,i)=>saved.add(new Option(p.label||p.name||'#'+p.number,String(i))));
+        field(card,'Saved personalization',saved);
+      }
+      const options=el('div','gear-split');
+      const variant=field(options,labels.join(' / ')||'Option',el('select','gear-variant'));
+      variant.required=true;
+      if(variants.size>1)variant.add(new Option('Choose…',''));
+      variants.forEach((v,id)=>variant.add(new Option(v.title+' · '+v.price,id)));
+      const qty=field(options,'Qty',el('input','gear-qty'));
+      Object.assign(qty,{type:'number',min:'1',step:'1',required:true,value:'1',inputMode:'numeric'});
+      card.append(options);
+      const initial=fields.map(f=>first&&!f.disabled?f.value:'');
+      const prints=fields.map((f,i)=>{
+        const input=el('input','gear-print');
+        for(const attr of ['type','minlength','maxlength','pattern','placeholder','inputmode','required','title','autocapitalize']){
+          if(f.hasAttribute(attr))input.setAttribute(attr,f.getAttribute(attr));
+        }
+        input.autocomplete='off';
+        input.value=initial[i];
+        return field(card,key(f)+(f.required?' *':''),input);
+      });
+      saved.onchange=()=>{
+        const p=saved.value===''?null:profiles[Number(saved.value)];
+        fields.forEach((f,i)=>{
+          const numeric=f===right||/number\]$/i.test(f.name)||f.matches('[data-ss-pers-number]');
+          prints[i].value=!p?initial[i]:second(f)?'':numeric?p.number:p.name||(f!==left&&f.closest('[data-ss-hoodie],ss-relax-review')?p.number:'');
+        });
+      };
+      const row={heading,remove,variant,qty,prints};
+      rows.push(row);cards.append(card);
+      qty.oninput=()=>qty.setCustomValidity('');
+      card.oninput=refresh;card.onchange=refresh;refresh();
+      if(!first)(profiles.length?saved:variant).focus();
+    }
+    function showReview(){
+      const items=[],proofs=el('div','gear-batch');
+      for(const {variant,qty,prints,heading} of rows){
+        qty.setCustomValidity(Number.isSafeInteger(qty.valueAsNumber)&&qty.valueAsNumber>0?'':'Enter a whole quantity of at least one.');
+        if(!variant.reportValidity()||!qty.reportValidity())return;
+        const v=variants.get(variant.value),properties={};
+        const proof=el('div','gear-recipient'),top=el('div','gear-row');
+        if(v.img){const photo=el('img','');photo.alt='';photo.src=v.img;top.append(photo)}
+        top.append(el('strong','',heading.textContent+' · '+v.title+' × '+qty.value+' · '+money(v.cents*qty.valueAsNumber)));
+        proof.append(top);
+        for(const [i,input] of prints.entries()){
+          const f=fields[i],value=input.value.trim();
+          input.value=value;
+          input.setCustomValidity('');
+          if(input.maxLength>0&&value.length>input.maxLength)input.setCustomValidity('Shorten to '+input.maxLength+' characters.');
+          if(second(f)&&value&&!prints[i-1]?.value.trim())input.setCustomValidity('Enter the first line above first.');
+          if(!input.reportValidity())return;
+          if(value)properties[key(f)]=value;
+          proof.append(el('div','',key(f)+' · '+(value||'No print')));
+        }
+        if(!Object.keys(properties).length){
+          prints[0].setCustomValidity('Enter print details or remove this person.');
+          prints[0].reportValidity();return;
+        }
+        proofs.append(proof);
+        items.push({id:Number(variant.value),quantity:qty.valueAsNumber,properties});
+      }
+      const {count,sum}=refresh();
+      const change=btn('‹ Edit people','gear-link',edit);
+      const status=el('div','gear-danger');status.setAttribute('role','alert');
+      const bag=el('a','gear-link','Check bag');bag.href=root+'cart';bag.hidden=true;
+      const submit=btn('Add all '+count+' to bag · '+money(sum),'gear-primary',async()=>{
+        if(submit.disabled)return;
+        submit.disabled=change.disabled=true;submit.textContent='Adding…';
+        const close=dialog.querySelector('.gear-close');
+        close.disabled=true;
+        const guard=e=>{if(e.type==='cancel')e.preventDefault();else if(e.target===dialog)e.stopImmediatePropagation()};
+        dialog.addEventListener('cancel',guard);dialog.addEventListener('click',guard,true);
+        try{
+          const response=await fetch(root+'cart/add.js',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({items})});
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok||result.status>=400||!result.items?.length)throw new Error(typeof result.description==='string'?result.description:'');
+          location.assign(bag.href);
+        }catch(error){
+          status.textContent=(error.message||'Could not confirm the order.')+' Check your bag before trying again.';
+          bag.hidden=false;change.disabled=close.disabled=false;
+          submit.textContent='Review bag before retrying';
+          dialog.removeEventListener('cancel',guard);dialog.removeEventListener('click',guard,true);
+        }
+      });
+      body.replaceChildren(style,change,title,el('p','gear-copy','Check each size and spelling. Photos show the base product. The text below shows what will print.'),proofs,total,status,bag,submit);
+      dialog.scrollTop=0;
+    }
+    edit();addRow(true);dialog.scrollTop=0;
+  };
 }
