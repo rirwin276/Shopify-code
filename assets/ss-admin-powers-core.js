@@ -349,12 +349,55 @@
       apEditorLoading.querySelector('button').hidden = false;
     }, 15000);
     if (apEditorClose) apEditorClose.focus({preventScroll:true});
-    _apEditorKeydown = function(e){ if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); apCloseEditorModal(); } };
+    _apEditorKeydown = function(e){ if (e.key === 'Escape' && !apLeaveDialog?.open) { e.preventDefault(); e.stopPropagation(); apRequestEditorClose(); } };
     document.addEventListener('keydown', _apEditorKeydown);
+  }
+
+  // A deliberate leave is required for every product editor, including the
+  // embedded editor's own Back/X message. Logo/library uploads retain their
+  // existing close behavior; successful submissions must not be blocked.
+  var apLeaveDialog = null;
+  function apRequestEditorClose() {
+    if (!apEditorOverlay || !apEditorOverlay.classList.contains('open')) return;
+    if (apEditorOverlay.classList.contains('ap-identity-modal')) {
+      apCloseEditorModal();
+      return;
+    }
+    if (apLeaveDialog && apLeaveDialog.open) return;
+    var openId = _apEditorOpenId;
+    var previousFocus = document.activeElement;
+    var d = document.createElement('dialog');
+    if (typeof d.showModal !== 'function') {
+      if (window.confirm('Leave this builder? Unsaved changes may be lost.')) apCloseEditorModal();
+      return;
+    }
+    d.id = 'apLeaveBuilderDialog';
+    d.setAttribute('aria-labelledby', 'apLeaveBuilderTitle');
+    d.setAttribute('aria-describedby', 'apLeaveBuilderNote');
+    d.style.cssText = 'box-sizing:border-box;width:min(420px,calc(100% - 32px));max-width:100%;margin:auto;padding:24px;border:1px solid #d4dbe0;border-radius:16px;background:#fff;color:#192630;box-shadow:0 12px 45px #0005';
+    d.innerHTML = '<h2 id="apLeaveBuilderTitle" style="margin:0 0 8px;font-size:22px;line-height:1.3">Leave this builder?</h2><p id="apLeaveBuilderNote" style="margin:0 0 20px;font-size:15px;line-height:1.5">Unsaved changes may be lost. Keep editing to continue your design.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" data-keep style="flex:1;min-height:48px;border:0;border-radius:8px;background:#15384b;color:white;padding:10px 16px;font:inherit;font-weight:700">Keep editing</button><button type="button" data-leave style="flex:1;min-height:48px;border:1px solid #a52b2b;border-radius:8px;background:white;color:#a52b2b;padding:10px 16px;font:inherit;font-weight:700">Leave builder</button></div>';
+    var keep = d.querySelector('[data-keep]'), leave = d.querySelector('[data-leave]');
+    apLeaveDialog = d;
+    document.body.appendChild(d);
+    keep.addEventListener('click', function(){ d.close(); });
+    leave.addEventListener('click', function(){
+      d.close();
+      if (openId === _apEditorOpenId) apCloseEditorModal();
+    });
+    d.addEventListener('close', function(){
+      d.remove();
+      if (apLeaveDialog === d) apLeaveDialog = null;
+      if (openId === _apEditorOpenId && previousFocus && previousFocus.isConnected) {
+        previousFocus.focus({preventScroll:true});
+      }
+    }, {once:true});
+    d.showModal();
+    keep.focus({preventScroll:true});
   }
 
   function apCloseEditorModal() {
     if (!apEditorOverlay || !apEditorIframe) return;
+    if (apLeaveDialog && apLeaveDialog.open) apLeaveDialog.close();
     clearTimeout(_apEditorSlowTimer);
     apLibraryVisible(false);
     _apEditorOpenId = '';
@@ -379,12 +422,12 @@
 
   // Close button + backdrop click
   if (apEditorClose) {
-    apEditorClose.addEventListener('click', apCloseEditorModal);
+    apEditorClose.addEventListener('click', apRequestEditorClose);
   }
   if (apEditorOverlay) {
     apEditorOverlay.addEventListener('click', function(e){
       // Only close on direct backdrop clicks, not on dialog content
-      if (e.target === apEditorOverlay) apCloseEditorModal();
+      if (e.target === apEditorOverlay) apRequestEditorClose();
     });
   }
 
@@ -413,6 +456,8 @@
     // works.
     var _pbMsg = /^([a-z0-9_-]+)_(placement_saved|close)$/.exec(String(data.type || ''));
     if (_pbMsg) {
+      if (!_apEditorOpenId || !apEditorIframe || e.source !== apEditorIframe.contentWindow || e.origin !== _apEditorSrcOrigin) return;
+      if (_pbMsg[2] === 'close') { apRequestEditorClose(); return; }
       apCloseEditorModal();
       if (_pbMsg[2] === 'placement_saved') {
         if(!SSAP.isProspectDemo && apProductsAllContainer){
