@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'catalog-v19-unbranded';
+  var VERSION = 'catalog-v20-studio';
   var navyGhost = new URL('ss-triblend-navy-blank.webp', document.currentScript?.src || document.baseURI).href;
   var RAILWAY = 'https://printfulautomation-production.up.railway.app';
   var CDN = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/';
@@ -1912,13 +1912,13 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
   /* ─── Render ────────────────────────────────────────────────────────────── */
   function renderCards(force) {
     var page=ssap();
-    var testStore=page.shopHandle==='stella-sage-3978' && !page.isProspectDemo && !page.isBoothDemo && !page.isOutreachDemo;
+    var studioStore=!!page.shopHandle && !page.isProspectDemo && !page.isBoothDemo && !page.isOutreachDemo;
     var tees={underarmour:"arm766","bc3501": "arm356", "bc7502": "arm317", "g3719": "arm294", "ind4000": "arm1543", "ls14003": "arm943", "m2480": "arm411", "m2580": "arm380", "sasu005stsu179": "arm1661",bc3001:'tee71',cc1717:'tee586',bc3001y:'tee307',g3321:'tee489',g5000b:'tee732'};
     BUILDERS.forEach(function(card,index){
       var pilotKey=tees[card.id];
       if(!pilotKey)return;
       var original=card.classic || card;
-      if(!testStore){BUILDERS[index]=original;return}
+      if(!studioStore){BUILDERS[index]=original;return}
       var longArm=pilotKey.startsWith('arm')&&pilotKey!=='arm766';
       var arms=pilotKey==='arm766'||longArm||pilotKey==='tee71'||pilotKey==='tee586';
       var frontOnly=pilotKey==='tee732';
@@ -1932,7 +1932,7 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
     var tri=BUILDERS.findIndex(function(b){return b.id==='bc3413'});
     if(tri>=0){
       var original=BUILDERS[tri].classic || BUILDERS[tri];
-      BUILDERS[tri]=testStore ? Object.assign({},original,{
+      BUILDERS[tri]=studioStore ? Object.assign({},original,{
         classic:original,route:'/editor/pro-shirt/tri3413',hint:'Front, back and custom sleeves',
         colors:'Choose up to 3 garment colors per listing',sizes:'S–3XL · Mauve through 2XL',
         specs:['50% polyester · 25% cotton · 25% rayon','3.4 oz/yd² · Regular fit','4 × 3.5 in on each sleeve'],
@@ -1940,8 +1940,8 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
       }):original;
     }
     var pilot=BUILDERS.findIndex(function(b){return b.id==='as5161'});
-    if(!testStore && pilot>=0) BUILDERS.splice(pilot,1);
-    if(testStore && pilot<0) BUILDERS.splice(1,0,{
+    if(!studioStore && pilot>=0) BUILDERS.splice(pilot,1);
+    if(studioStore && pilot<0) BUILDERS.splice(1,0,{
       id:'as5161', personalize:true, name:'AS Colour 5161', badge:'Relax Hoodie',
       from:'$52',hint:'DTG · Custom sleeves · 12 colors',route:'/editor/pro-shirt/as5161',
       gallery:['https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_front_editor_background_style21302.png?v=1798073548', 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_back_editor_background_style21303.png?v=1798073595', 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_sleeve_left_editor_background_style21304.png?v=1798073643', 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/as5161_sleeve_right_editor_background_style21305.png?v=1798073690'],
@@ -1962,11 +1962,12 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
     // Additions do not require reloading every image or removing a focused card.
     var existing = new Map();
     Array.from(container.children).forEach(function (card) {
-      if (searchWords.has(card)) existing.set(card.getAttribute('data-ss-builder-id'), card);
+      if (searchWords.has(card) && card.dataset.ssStudio === String(studioStore)) existing.set(card.getAttribute('data-ss-builder-id'), card);
       else card.remove();
     });
     BUILDERS.forEach(function (b, index) {
       var card = existing.get(b.id) || makeCard(b);
+      card.dataset.ssStudio=String(studioStore);
       card.dataset.ssBuilderCategories=builderCategories(b).join(' ');
       if (container.children[index] !== card) container.insertBefore(card, container.children[index] || null);
       existing.delete(b.id);
