@@ -182,7 +182,7 @@
   var _apEditorOpenId = '';
   // The nested library and design dialog each own a close control.
   function apLibraryVisible(active) {
-    if (apEditorClose) apEditorClose.style.visibility = active ? 'hidden' : '';
+    if (apEditorClose) apEditorClose.style.visibility = (active || reviewPhase === 'review') ? 'hidden' : '';
   }
   window.addEventListener('message', function(event) {
     var msg = event.data;
@@ -193,6 +193,7 @@
   });
   var _apEditorWaitsForReady = false;
   var _apEditorSlowTimer = null;
+  var reviewPhase = '';
   var _apEditorSequence = 0;
   var _apEditorLaunchUrl = '';
   var apEditorLoading = null;
@@ -272,6 +273,23 @@
     var data = event.data;
     if (!data || data.type !== 'pb:editor-state' || !_apEditorOpenId) return;
     if (event.source !== apEditorIframe.contentWindow || event.origin !== _apEditorSrcOrigin || data.openId !== _apEditorOpenId) return;
+    if (reviewPhase) {
+      // The builder underneath can report readiness before the review exists.
+      if (data.quickReview !== true) return;
+      if (data.state === 'retry' && reviewPhase === 'problem') { apOpenEditorModal(_apEditorLaunchUrl); return; }
+      if (data.state === 'editing' || data.state === 'publishing') {
+        reviewPhase = '';
+        apLibraryVisible(false);
+        document.getElementById('apEditorTitle').textContent = apEditorIframe.title =
+          data.state === 'editing' ? 'Product editor' : 'Adding product';
+        return;
+      }
+      if (data.state === 'problem') reviewPhase = 'problem';
+      if (data.state === 'ready') {
+        reviewPhase = new URL(apEditorIframe.src).searchParams.get('ssstyle') === '1' ? 'lettering' : 'review';
+        apLibraryVisible(false);
+      }
+    }
     if (data.state === 'ready' || data.state === 'problem') apRevealEditor();
   });
 
@@ -326,6 +344,8 @@
     var library = editorUrl && editorUrl.pathname.endsWith('/relay/library/art-picker');
     var logo = editorUrl && editorUrl.searchParams.get('slot') === 'settings-logo';
     var quick = editorUrl && editorUrl.searchParams.get('ssreview')==='1' && editorUrl.searchParams.has('sspick');
+    quick = quick && ['stella-sage-3978','sapphire-shooters-3978'].includes(editorUrl.searchParams.get('shop_handle'));
+    reviewPhase = quick ? 'loading' : '';
     var lettering = quick && editorUrl.searchParams.get('ssstyle')==='1';
     var title = library ? 'Image library' : logo ? 'Change store logo' : lettering ? 'Store lettering' : quick ? 'Product review' : 'Product editor';
     document.getElementById('apEditorTitle').textContent = title;
@@ -346,6 +366,11 @@
     (quick ? [1800,5200,9500,14000,22000,30000,39000] : [1800,5200,9500,14000]).forEach(function(ms){
       setTimeout(function(){if(currentOpen===_apEditorOpenId)apCheckEditor()},ms);
     });
+    if(quick)setTimeout(function(){
+      if(currentOpen===_apEditorOpenId && reviewPhase==='loading'){
+        apEditorLoading.querySelector('span').textContent='Still checking colors and artwork. This will open automatically.';
+      }
+    },12000);
     _apEditorSlowTimer = setTimeout(function() {
       if (!apEditorOverlay.classList.contains('ap-editor-loading')) return;
       apEditorLoading.querySelector('span').textContent = quick ? 'Still preparing your product. You can wait a little longer, retry, or return to designs.' : 'This is taking longer than usual. You can retry or close the editor.';
@@ -362,7 +387,7 @@
   var apLeaveDialog = null;
   function apRequestEditorClose() {
     if (!apEditorOverlay || !apEditorOverlay.classList.contains('open')) return;
-    if (apEditorOverlay.classList.contains('ap-identity-modal')) {
+    if (reviewPhase === 'problem' || reviewPhase === 'loading' || apEditorOverlay.classList.contains('ap-identity-modal')) {
       apCloseEditorModal();
       return;
     }
@@ -404,6 +429,8 @@
     clearTimeout(_apEditorSlowTimer);
     apLibraryVisible(false);
     _apEditorOpenId = '';
+    reviewPhase = '';
+    if (apEditorClose) apEditorClose.style.removeProperty('visibility');
     _apEditorWaitsForReady = false;
     apEditorOverlay.classList.remove('ap-editor-loading');
     apEditorOverlay.classList.remove('open');
