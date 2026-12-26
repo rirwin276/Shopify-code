@@ -104,13 +104,13 @@
   const familyKey=key+'family';
   const sizeKey=group=>key+'size:'+group;
   const profileAllowed=has('family')&&!demo;
-  function familyButton(fields){
-    return btn(fields?'Save personalization':'Personalization',fields?'gear-last':'gear-family',async e=>{
+  function familyButton(fields,target){
+    return btn(fields?'Save personalization':target?'Saved names':'Personalization',fields?'gear-last':target?'gear-inline':'gear-family',async e=>{
       const b=e.currentTarget;b.disabled=true;
       try{
         const {openProfiles}=await import(cfg.familySrc);
         const seed=fields?{name:fields.name?.value.trim()||'',number:fields.number?.value.trim()||''}:null;
-        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,choose,selected});
+        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,choose:i=>choose(i,target),selected});
       }catch{toast('Profiles could not load. Please try again.')}
       finally{b.disabled=false}
     });
@@ -126,18 +126,22 @@
     const p=token==null?null:get(familyKey,[])?.[Number(token)];
     return p&&typeof p.name==='string'?p:null;
   }
-  function choose(index){
+  function choose(index,target){
     try{
       if(index<0)sessionStorage.removeItem(activeKey);
       else sessionStorage.setItem(activeKey,String(index));
     }catch{toast('Could not remember your selection.');return false}
-    window.dispatchEvent(new Event('ss:profiles-updated'));
+    window.dispatchEvent(new CustomEvent('ss:profiles-updated',{detail:index>=0?target:null}));
     return true;
   }
   const printable=f=>f.type!=='hidden'&&(
     f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||
+    (f.closest('ss-relax-review .relax-row')&&/sleeve text\]$/i.test(f.name))||
     (f.closest('.ss-aop-buyer')&&/(name|number)\]$/i.test(f.name)));
   function pairedSleeves(fields){
+    const custom=fields.filter(f=>f.closest('ss-relax-review'));
+    const pair=['Left','Right'].map(side=>custom.find(f=>f.name==='properties['+side+' sleeve text]'));
+    if(pair.every(Boolean))return pair;
     const left=fields.find(f=>f.name==='properties[Left sleeve name]');
     const right=fields.find(f=>f.name==='properties[Right sleeve name]');
     if(left&&right&&left.closest('[data-ss-hoodie]')&&left.closest('fieldset')===right.closest('fieldset')&&
@@ -161,7 +165,7 @@
       busy=true;
       try{
         const p=active(),inputs=fields(),[left,right]=pairedSleeves(inputs);
-        const applied=[];
+        const applied=[];let incompatible=false;
         for(const f of inputs){
           if(f.disabled||manual.has(f.name))continue;
           const prior=tracked.get(f.name);
@@ -170,21 +174,28 @@
           if(p){
             if(f===left||f===right)v=f===left?p.name:p.number;
             else if(/number\]$/i.test(f.name)||f.matches('[data-ss-pers-number]'))v=p.number;
-            else v=p.name||(/sleeve name\]$/i.test(f.name)&&f.closest('[data-ss-hoodie]')?p.number:'');
+            else v=p.name||(/sleeve (name|text)\]$/i.test(f.name)&&f.closest('[data-ss-hoodie],ss-relax-review')?p.number:'');
           }
           v=String(v||'').trim();
-          if(f.maxLength>0&&v.length>f.maxLength)v='';
+          if(f.maxLength>0&&v.length>f.maxLength){incompatible=true;v=''}
           if(v===f.value)continue;
           if(v&&f.closest('.ss-name-detail'))f.closest('.ss-name-detail').open=true;
           update(f,v);
-          if(v&&(f.value.toUpperCase()!==v.toUpperCase()||!f.validity.valid))update(f,'');
+          if(v&&(f.value.toUpperCase()!==v.toUpperCase()||f.validity.patternMismatch||f.validity.badInput)){incompatible=true;update(f,'')}
           if(f.value){tracked.set(f.name,f.value);applied.push(f)}
           else tracked.delete(f.name);
         }
-        if(applied.length)toast('Personalization applied. Review the preview.');
+        if(incompatible)toast('Some details don’t fit this product. Check the print fields.');
+        else if(applied.length)toast('Personalization applied. Review the preview.');
       }finally{busy=false}
     }
-    function refresh(){
+    function refresh(event){
+      // Only an explicit choice beside a print area can replace its manual edits.
+      if(event?.type==='ss:profiles-updated'&&Array.isArray(event.detail)){
+        for(const f of event.detail){
+          manual.delete(f.name);tracked.set(f.name,f.value);
+        }
+      }
       const p=active();
       badge.textContent=p?'Personalization · '+(p.label||p.name||'#'+p.number):'Personalization';
       badge.classList.toggle('gear-active',!!p);
@@ -299,8 +310,32 @@
         }
         addEventListener('ss:profiles-updated',syncSave);
         wrap.append(save);
-        const last=Object.values(fields).at(-1);
-        (last.closest('label')||last).after(wrap);
+        const group=Object.values(fields);
+        const last=group.at(-1);
+        const anchor=f=>f.closest('.ss-panel-fields,.relax-row')||f.closest('label')||f;
+        anchor(last).after(wrap);
+        // Some older hoodies have no artwork renderer. Show the submitted text.
+        if(last.closest('[data-ss-hoodie]:not([data-preview-base])')){
+          const proof=el('p','gear-print-proof');
+          proof.setAttribute('aria-live','polite');
+          function review(){
+            proof.textContent=group.filter(f=>!f.disabled&&f.value.trim())
+              .map(f=>f.name.slice(11,-1)+' · '+f.value.trim()).join('   /   ');
+            proof.hidden=!proof.textContent;
+          }
+          wrap.after(proof);
+          group.forEach(f=>f.addEventListener('input',review));review();
+        }
+        for(const f of pair.includes(last)?group:[group[0]]){
+          const row=el('div','gear-tools gear-field-actions'),pick=familyButton(null,group);
+          pick.setAttribute('aria-haspopup','dialog');
+          pick.setAttribute('aria-label','Saved names for '+f.name.slice(11,-1));
+          const label=f.labels?.[0];
+          if(label&&!label.contains(f)&&!label.closest('.relax-row')){
+            label.before(row);row.append(label);
+          }else anchor(f).after(row);
+          row.append(pick);
+        }
         Object.values(fields).forEach(f=>f.addEventListener('input',syncSave));syncSave();
       }
       const variants=$('variant-picker',pdp);

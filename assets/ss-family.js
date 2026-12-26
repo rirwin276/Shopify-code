@@ -21,7 +21,7 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,choo
       if(p.label&&p.label!==title)item.append(el('small','',title));
       row.append(item,btn('Edit','gear-link',()=>edit(p)));
       const index=profiles.indexOf(p);
-      row.append(btn(selected()===String(index)?'Selected':'Use','gear-small',()=>{if(choose(index))dialog.close()}));
+      row.append(btn(selected()===String(index)?'Apply again':'Use','gear-small',()=>{if(choose(index))dialog.close()}));
       body.append(row);
     }
     if(selected()!==null)body.append(btn('Turn off personalization','gear-link',()=>{if(choose(-1))dialog.close()}));
