@@ -13,10 +13,11 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,grou
     profiles=next;return choose(index);
   }
   function list(){
-    body.replaceChildren(el('p','gear-copy','Select a saved name and number to fill matching products in this tab. Check each print area before ordering.'));
+    body.replaceChildren(el('p','gear-copy','Choose a saved name to fill this item.'));
+    if(!profiles.length)body.firstChild.textContent='Save a name and number to reuse on other items.';
     if(group){
       const order=groupEditor({el,btn,body,dialog,pdp,profiles,list,...group});
-      if(order)body.append(btn('Order for multiple people','gear-primary gear-multiple',order));
+      if(order)body.prepend(btn('Order for multiple people','gear-primary gear-multiple',order));
     }
     for(const p of profiles){
       const row=el('div','gear-row'),item=el('div','gear-person');
@@ -29,7 +30,7 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,grou
       body.append(row);
     }
     if(selected()!==null)body.append(btn('Turn off personalization','gear-link',()=>{if(choose(-1))dialog.close()}));
-    body.append(btn('＋ Add personalization','gear-primary',()=>edit()),el('small','gear-note',note));
+    body.append(btn('＋ Save a new name','gear-primary',()=>edit()),el('small','gear-note',note));
   }
   function edit(p){
     const form=el('form','gear-edit');form.autocomplete='off';
@@ -86,8 +87,9 @@ function groupEditor({el,btn,body,dialog,pdp,profiles,list,printable,pairedSleev
     const {id,img,price}=b.dataset;
     const amount=price.replace(/[$,\s]/g,'');
     if(!/^\d+(?:\.\d{1,2})?$/.test(amount))return;
-    const title=JSON.parse(b.textContent).join(' / ');
-    variants.set(id,{title,img,cents:Math.round(Number(amount)*100),price});
+    const options=JSON.parse(b.textContent),title=options.join(' / ');
+    const color=options[labels.findIndex(label=>/colou?r/i.test(label))];
+    variants.set(id,{title,img,color,cents:Math.round(Number(amount)*100),price});
   }
   if(!variants.size)return;
   const money=cents=>'$'+(cents/100).toFixed(2);
@@ -105,6 +107,16 @@ function groupEditor({el,btn,body,dialog,pdp,profiles,list,printable,pairedSleev
       .gear-panel .gear-recipient input,.gear-panel .gear-recipient select{min-width:0;scroll-margin:90px 0}
       .gear-panel .gear-recipient .gear-row{justify-content:space-between}
       .gear-panel .gear-recipient button{min-height:44px}
+      .gear-panel .gear-proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+      .gear-panel .gear-proof{display:grid;align-content:center;gap:6px;text-align:center;min-width:0}
+      .gear-panel .gear-proof canvas{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:10px}
+      .gear-panel .gear-proof button{width:100%;display:block;cursor:zoom-in}
+      .gear-panel .gear-proof:has(button[aria-expanded=true]){grid-column:1/-1}
+      .gear-panel .gear-proof button[aria-expanded=true]{cursor:zoom-out}
+      .gear-panel .gear-proof button[aria-expanded=true] canvas{max-height:none;width:155%;max-width:none}
+      .gear-panel .gear-proof button[aria-expanded=true]{overflow:auto;max-height:62dvh}
+      .gear-panel .gear-recipient .gear-link{flex:none;min-width:44px;white-space:nowrap}
+      .gear-panel .gear-recipient .gear-row strong{min-width:0}
       .gear-panel .gear-batch-total{font-size:18px;font-weight:700;text-align:right}
     `;
     const back=btn('‹ Saved names','gear-link',()=>{dialog.style.width='';list()});
@@ -175,30 +187,79 @@ function groupEditor({el,btn,body,dialog,pdp,profiles,list,printable,pairedSleev
       card.oninput=refresh;card.onchange=refresh;refresh();
       if(!first)(profiles.length?saved:variant).focus();
     }
+    function proofJobs(container,properties,color){
+      const value=input=>input?properties[key(input)]||'':'';
+      const jobs=[],seen=new Set(),panels=Array.from(form.querySelectorAll('ss-aop-preview,ss-hoodie-proof'));
+      for(const [i,f] of fields.entries()){
+        if(!value(f))continue;
+        const owner=panels.find(p=>p.owns?.(f))||
+          f.closest('[data-ss-pers]')?.querySelector('[data-ss-pers-name]')||
+          (second(f)?fields[i-1]:f);
+        if(seen.has(owner))continue;
+        seen.add(owner);
+        const label=owner.dataset?.title||({left:'Left sleeve',right:'Right sleeve',front:'Front',back:'Back'})[owner.dataset?.panel]||(
+          owner.matches('[data-ss-pers-name]')?'Name & number':key(f).replace(/ (name|number|text)$/i,''));
+        const box=el('div','gear-proof','Loading preview…');
+        container.append(box);
+        jobs.push(async()=>{
+          if(!container.isConnected)return;
+          let timer;
+          try{
+            const timeout=new Promise((_,reject)=>{timer=setTimeout(reject,12000)});
+            const full=await Promise.race([owner.ssProof(value,color),timeout]);
+            if(!full?.width||!container.isConnected)return;
+            const c=el('canvas',''),scale=Math.min(1,840/Math.max(full.width,full.height));
+            c.width=Math.round(full.width*scale);c.height=Math.round(full.height*scale);
+            c.getContext('2d').drawImage(full,0,0,c.width,c.height);
+            const zoom=btn('','',()=>{
+              const open=zoom.getAttribute('aria-expanded')!=='true';
+              zoom.setAttribute('aria-expanded',String(open));
+              zoom.scrollLeft=(zoom.scrollWidth-zoom.clientWidth)/2;
+              zoom.setAttribute('aria-label',(open?'Reduce ':'Enlarge ')+label+' preview');
+              zoom.scrollIntoView({block:'nearest'});
+            });
+            zoom.setAttribute('aria-expanded','false');
+            zoom.setAttribute('aria-label','Enlarge '+label+' preview');
+            zoom.append(c);box.replaceChildren(zoom,el('small','',label));
+          }catch{
+            box.textContent=label+' preview unavailable.';
+            return false;
+          }finally{clearTimeout(timer)}
+        });
+      }
+      return jobs;
+    }
     function showReview(){
-      const items=[],proofs=el('div','gear-batch');
+      const items=[],jobs=[],proofs=el('div','gear-batch');
       for(const {variant,qty,prints,heading} of rows){
         qty.setCustomValidity(Number.isSafeInteger(qty.valueAsNumber)&&qty.valueAsNumber>0?'':'Enter a whole quantity of at least one.');
         if(!variant.reportValidity()||!qty.reportValidity())return;
         const v=variants.get(variant.value),properties={};
         const proof=el('div','gear-recipient'),top=el('div','gear-row');
-        if(v.img){const photo=el('img','');photo.alt='';photo.src=v.img;top.append(photo)}
-        top.append(el('strong','',heading.textContent+' · '+v.title+' × '+qty.value+' · '+money(v.cents*qty.valueAsNumber)));
-        proof.append(top);
+        const gallery=el('div','gear-proofs');
+        const revise=btn('Edit','gear-link',()=>{
+          edit();variant.focus({preventScroll:true});
+          heading.closest('.gear-recipient').scrollIntoView({block:'center'});
+        });
+        revise.setAttribute('aria-label','Edit '+heading.textContent);
+        top.append(el('strong','',heading.textContent+' · '+v.title+' × '+qty.value+' · '+money(v.cents*qty.valueAsNumber)),revise);
+        proof.append(top,gallery);
         for(const [i,input] of prints.entries()){
           const f=fields[i],value=input.value.trim();
           input.value=value;
           input.setCustomValidity('');
           if(input.maxLength>0&&value.length>input.maxLength)input.setCustomValidity('Shorten to '+input.maxLength+' characters.');
           if(second(f)&&value&&!prints[i-1]?.value.trim())input.setCustomValidity('Enter the first line above first.');
+          if(value&&f.matches('[data-ss-pers-name],[data-ss-pers-name2]')&&!/[a-z]/i.test(value))input.setCustomValidity('Include a letter in the name.');
           if(!input.reportValidity())return;
           if(value)properties[key(f)]=value;
-          proof.append(el('div','',key(f)+' · '+(value||'No print')));
+          if(value||!second(f))proof.append(el('div','',key(f)+' · '+(value||'No print')));
         }
         if(!Object.keys(properties).length){
           prints[0].setCustomValidity('Enter print details or remove this person.');
           prints[0].reportValidity();return;
         }
+        jobs.push(...proofJobs(gallery,properties,v.color));
         proofs.append(proof);
         items.push({id:Number(variant.value),quantity:qty.valueAsNumber,properties});
       }
@@ -208,7 +269,7 @@ function groupEditor({el,btn,body,dialog,pdp,profiles,list,printable,pairedSleev
       const bag=el('a','gear-link','Check bag');bag.href=root+'cart';bag.hidden=true;
       const submit=btn('Add all '+count+' to bag · '+money(sum),'gear-primary',async()=>{
         if(submit.disabled)return;
-        submit.disabled=change.disabled=true;submit.textContent='Adding…';
+        proofs.inert=true;submit.disabled=change.disabled=true;submit.textContent='Adding…';
         const close=dialog.querySelector('.gear-close');
         close.disabled=true;
         const guard=e=>{if(e.type==='cancel')e.preventDefault();else if(e.target===dialog)e.stopImmediatePropagation()};
@@ -220,13 +281,32 @@ function groupEditor({el,btn,body,dialog,pdp,profiles,list,printable,pairedSleev
           location.assign(bag.href);
         }catch(error){
           status.textContent=(error.message||'Could not confirm the order.')+' Check your bag before trying again.';
-          bag.hidden=false;change.disabled=close.disabled=false;
+          proofs.inert=false;bag.hidden=false;change.disabled=close.disabled=false;
           submit.textContent='Review bag before retrying';
           dialog.removeEventListener('cancel',guard);dialog.removeEventListener('click',guard,true);
         }
       });
-      body.replaceChildren(style,change,title,el('p','gear-copy','Check each size and spelling. Photos show the base product. The text below shows what will print.'),proofs,total,status,bag,submit);
+      body.replaceChildren(style,change,title,el('p','gear-copy','Check each size and spelling. Tap a preview to enlarge it.'),proofs,total,status,bag,submit);
       dialog.scrollTop=0;
+      submit.disabled=true;
+      const render=async()=>{
+        status.replaceChildren();
+        let failed=false;
+        for(const job of jobs){
+          if(!proofs.isConnected)return;
+          if(await job()===false)failed=true;
+        }
+        if(!proofs.isConnected)return;
+        if(failed){
+          status.append(el('p','gear-copy','Some previews could not load. Check the print details before adding.'),
+            btn('Retry previews','gear-link',render));
+          const accept=el('label','gear-check'),check=el('input','');
+          check.type='checkbox';check.onchange=()=>submit.disabled=!check.checked;
+          accept.append(check,el('span','','Use the listed text without the missing previews'));
+          status.append(accept);
+        }else submit.disabled=false;
+      };
+      render();
     }
     edit();addRow(true);dialog.scrollTop=0;
   };
