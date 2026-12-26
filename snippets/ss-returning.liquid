@@ -1,0 +1,24 @@
+{% comment %}Only expose current, accessible products from the signed-in shopper's own orders.{% endcomment %}
+<template id="ss-returning">
+  {% assign included = '|' %}
+  {% for purchase in customer.orders limit: 6 %}
+    {% if purchase.cancelled or purchase.financial_status == 'refunded' %}{% continue %}{% endif %}
+    {% for line in purchase.line_items limit: 12 %}
+      {% assign source = line.product.collections | where: 'template_suffix', 'private-store' %}
+      {% assign token = line.variant.id | prepend: '|' | append: '|' %}
+      {% if source.size != 1 or line.variant.available != true or included contains token %}{% continue %}{% endif %}
+      {% assign team = source.first %}
+      {% assign member = 'storefront-member--' | append: team.handle %}
+      {% assign admin = 'storefront-admin--' | append: team.handle %}
+      {% if customer.tags contains member or customer.tags contains admin %}
+        {% assign included = included | append: token %}
+        <a href="{{ line.product.url | split: '?' | first | escape }}?variant={{ line.variant.id }}&amp;sh={{ team.handle | url_encode }}" class="ss-return-product">
+          {% if line.image %}<img loading="lazy" src="{{ line.image | image_url: width: 160 }}" alt="" width="68" height="68">{% endif %}
+          <span><small>{{ team.title | escape }}</small><strong>{{ line.product.title | escape }}</strong>
+          <small>{{ line.variant.title | escape }} · {{ line.variant.price | money }}</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+</template>

@@ -347,11 +347,15 @@
       });
       var url = directMockup || backMap[colorName] || (matched && backMap[matched]) || '';
       var request = ++bgRequest;
+      if(root.hasAttribute('data-bag-preview')){
+        bgImg=null;draw();
+        root.dataset.photo=url?'loading':'unavailable';
+      }
       if (!url) { bgImg = null; draw(); return; }
       var img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = function () { if(request!==bgRequest)return; bgImg = img; draw(); };
-      img.onerror = function () { if(request!==bgRequest)return; bgImg = null; draw(); };
+      img.onload = function () { if(request!==bgRequest)return; bgImg = img; if(root.hasAttribute('data-bag-preview'))root.dataset.photo='ready'; draw(); };
+      img.onerror = function () { if(request!==bgRequest)return; bgImg = null; if(root.hasAttribute('data-bag-preview'))root.dataset.photo='unavailable'; draw(); };
       img.src = url;
     }
 
@@ -541,6 +545,12 @@
         : 'This will print with no name — just the number.';
     }
 
+    if (root.hasAttribute('data-bag-preview')) {
+      root.addEventListener('ss:color',function(e){currentColor=e.detail;loadBg(currentColor)});
+      syncValidity();
+      startCanvas();
+      return;
+    }
     var warnModal = (root.parentElement || document).querySelector('[data-ss-pers-warn]');
     var warnBody = warnModal && warnModal.querySelector('[data-ss-pers-warn-body]');
     var confirmed = false;
@@ -659,7 +669,7 @@
     function onFieldsChanged() {
       confirmed = false;
       syncValidity();
-      updateAcceleratedButtons();
+      if (!root.hasAttribute('data-bag-preview')) updateAcceleratedButtons();
       draw();
     }
 
@@ -768,6 +778,8 @@
 
     // The shirt and its editable lettering must work even when a venue blocks
     // Google Fonts. Paint with the system fallback until the selected face loads.
+    startCanvas();
+    function startCanvas(){
     if (directMockup) {
       loadBg(currentColor);
     } else if (mockupsUrl) {
@@ -777,10 +789,11 @@
           backMap = (data && data.back) || {};
           loadBg(currentColor);
         })
-        .catch(function () { draw(); });
+        .catch(function () { if(root.hasAttribute('data-bag-preview'))root.dataset.photo='unavailable'; draw(); });
     }
     draw();
     loadFont(fontFamily, fontWeight, draw, fontStyle);
+    }
   }
 
   // Binding twice would double every listener, so each widget is claimed once.

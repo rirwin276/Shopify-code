@@ -8,7 +8,9 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed}){
   })):[];
   if(profiles.length&&stored.some(p=>p&&('fit' in Object(p)||'shirt' in Object(p)||'hoodie' in Object(p))))put(familyKey,profiles);
   const note='Saved only in this browser for this account. Use a nickname if you prefer. Avoid saving on a shared device.';
-  function save(next){if(put(familyKey,next)){profiles=next;return true}return false}
+  function save(next){if(put(familyKey,next)){profiles=next;
+    try{sessionStorage.removeItem(familyKey.replace(/family$/,'shoppingFor'))}catch{}
+    window.dispatchEvent(new Event('ss:profiles-updated'));return true}return false}
   function list(){
     body.replaceChildren(el('p','gear-copy',pdp?'Choose a profile to fill in your print details.':'Save a name and number for each player or team.'));
     for(const p of profiles){

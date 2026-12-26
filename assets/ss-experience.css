@@ -1,0 +1,72 @@
+/* Keep the storefront's own color scheme. These controls live on neutral surfaces. */
+:is(.ss-fit,.cart-drawer__dialog,.gear-panel,.ss-return-product,.ss-arrival,.ss-bag-edit,.gear-tools){
+  --ss-navy:#102035;--ss-line:#dfe3e7;--ss-gold:#edce8c;
+  -webkit-tap-highlight-color:transparent;
+}
+:is(.gear-panel,.gear-tools,.ss-fit,.cart-drawer__dialog,.ss-private-catalog,.ss-pdp,.ap-wrap,.ss-portal) :is(a,button,select,input):focus-visible{
+  outline:3px solid #a9751c;outline-offset:3px;box-shadow:0 0 0 3px white;
+}
+.gear-tools:is(.gear-dashboard,.gear-store,.gear-profile-line){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gear-tools:is(.gear-dashboard,.gear-store,.gear-profile-line) button{min-height:44px;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
+.gear-tools button.gear-active{background:#14263c;color:#fff;border-color:#14263c}
+.gear-panel .ss-hub-title{margin:16px 0 4px;font-size:15px;line-height:1.35;font-weight:700;color:#152438}
+.ss-return-product{display:flex;gap:14px;align-items:center;color:var(--ss-navy);padding:14px 0;text-decoration:none;border-top:1px solid var(--ss-line)}
+.ss-return-product img,.ss-fit-summary img{border-radius:12px;object-fit:contain;background:#f4f5f6;flex:none;width:68px;height:76px}
+.ss-return-product span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.ss-return-product strong,.ss-fit-summary strong{display:block;line-height:1.3;font-size:16px}
+.ss-return-product small,.ss-fit-summary small{display:block;color:#536578;font-size:13px;line-height:1.45;margin:4px 0}
+.cart-items__table tbody.ss-grouped{display:flex;flex-direction:column;width:100%}
+.cart-items__table-row .ss-bag-team{display:block;font-size:11px;font-weight:750;letter-spacing:.09em;line-height:1.5;text-transform:uppercase;color:#75541b;overflow-wrap:anywhere}
+.ss-group-next .ss-bag-team{display:none}
+.cart-items__details a.ss-bag-edit{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:4px;color:#18304b}
+.cart-items__details{min-width:0;overflow-wrap:anywhere}
+.cart-items__table .cart-items__properties{font-size:14px;line-height:1.5}
+.cart-items__table .cart-items__properties dd{font-weight:680}
+.cart-drawer__dialog .cart-drawer__heading{font-size:25px;letter-spacing:-.025em;font-weight:750}
+.cart-drawer__dialog .cart-drawer__close-button{width:44px;height:44px}
+.cart-drawer__dialog .cart-drawer__summary{max-height:48dvh;overflow:auto}
+.ss-arrival{font-size:13px;line-height:1.48;color:#31435a;background:#f7f6f2;border-radius:10px;padding:11px 14px;margin:0 0 12px}
+.ss-arrival a,.ss-fit>a{text-decoration:underline;text-underline-offset:3px;font-weight:660;color:#192b42}
+dialog.ss-fit{box-sizing:border-box;border:0;color:#112136;background:#fff;padding:0 0 max(20px,env(safe-area-inset-bottom));margin:auto;width:min(465px,96vw);max-height:92dvh;overflow:auto;border-radius:20px;box-shadow:0 20px 90px #00132c40;overscroll-behavior:contain}
+.ss-fit::backdrop{background:#06172c80}
+.ss-fit header{background:var(--ss-navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 20px;position:sticky;top:0;z-index:1}
+.ss-fit header h2{font-size:21px;font-weight:720;line-height:1.25;color:white;margin:0}
+.ss-fit header button{border:0;border-radius:50%;width:44px;height:44px;background:#ffffff19;color:white;font:26px/1 sans-serif;cursor:pointer}
+.ss-fit-body,.ss-bag-print,.ss-fit-options{display:grid;gap:14px;min-width:0}
+.ss-fit-body{padding:18px 20px 0}
+.ss-fit-options{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}
+.ss-fit-summary{display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+.ss-control{font-size:13px;font-weight:680;display:grid;gap:5px;min-width:0}
+.ss-control :is(select,input){font:inherit;font-size:16px;font-weight:500;box-sizing:border-box;padding:10px 12px;min-height:46px;border:1px solid #b8c1ca;border-radius:10px;width:100%;background:white;color:#112136;min-width:0}
+.ss-bag-print canvas{width:min(100%,245px);height:auto;display:block;margin:auto;background:#f5f6f8;border-radius:14px}
+.ss-fit .ss-update{min-height:48px;color:var(--ss-navy);background:var(--ss-gold);border-radius:12px;border:0;font:inherit;font-weight:720;cursor:pointer}
+.ss-fit button:disabled{opacity:.55;cursor:wait}
+.ss-fit .ss-status,.ss-fit>a{margin:12px 20px 0;font-size:14px;line-height:1.5}
+.ss-fit>a:not([hidden]){display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:600px){
+ .ss-fit[open]{width:100%;max-width:none;margin:auto 0 0;border-radius:19px 19px 0 0}
+ .gear-tools.gear-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gear-tools.gear-dashboard button{width:100%;font-size:13px}
+ .gear-tools.gear-dashboard button:last-child:nth-child(odd){grid-column:1/-1}
+ :is(.gear-panel,.ap-wrap,.ss-private-catalog,.ss-portal,.ss-pdp) :is(input[type=search],input[type=text],select){font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ss-fit[open]{animation:ssRise .2s ease-out}
+ @keyframes ssRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.gear-panel,.cart-drawer__dialog,.ss-pdp,.ss-portal,.ss-private-catalog,.ap-wrap) :is(button,a,img),.cart-drawer__dialog,.gear-panel{transition:none!important;animation:none!important}
+}
+.gear-tools.gear-dashboard{gap:6px;background:#f0eee7;padding:6px;border-radius:16px;margin:16px 0 24px}
+.gear-tools.gear-dashboard button{border-radius:11px;min-width:0;padding:7px 10px;flex:auto;background:#fff;color:#182b42;box-shadow:0 1px 3px #182b420d}
+.gear-tools:is(.gear-dashboard,.gear-store,.gear-profile-line) button.gear-active{background:#12243a;color:white;border-radius:11px;padding:8px 12px}
+.ss-bag-print{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ss-bag-print canvas,.ss-bag-print label:first-of-type,.ss-bag-print small{grid-column:1/-1}
+.ss-bag-print canvas{width:min(100%,24dvh,218px)}
+.ss-bag-print small{color:#516477;font-size:13px}
+.ss-fit-body:has(.ss-update) .ss-update{position:sticky;bottom:8px;box-shadow:0 0 0 8px white}
+.ss-fit-body:has(.ss-update){padding-bottom:8px}
+@media(max-width:620px){
+ .gear-tools.gear-store{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+ .gear-tools.gear-store button{font-size:13px;justify-content:center;min-width:0}
+}

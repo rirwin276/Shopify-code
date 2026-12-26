@@ -457,6 +457,14 @@
         data-team="{{ collection.handle | escape }}" data-family-src="{{ 'ss-family.js' | asset_url }}"
         data-features="speed favorites recent family quick motion"></script>
     {% endif %}
+    {% if customer and template.suffix != 'outreach' and template.suffix != 'booth' and template.suffix != 'field-shop' and ss_field_demo != true %}
+      {{ 'ss-experience.css' | asset_url | stylesheet_tag }}
+      <script defer src="{{ 'ss-bag.js' | asset_url }}" data-preview="{{ 'ss-tote-personalize.js' | asset_url }}" data-owner="{{ customer.id | append: shop.permanent_domain | sha256 }}"></script>
+      {% if page.handle == 'admin-powers' %}
+        <link rel="preconnect" href="https://printfulautomation-production.up.railway.app">
+        <script defer src="{{ 'ss-builder-warm.js' | asset_url }}"></script>
+      {% endif %}
+    {% endif %}
     </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
@@ -695,6 +703,7 @@
     {% if page.handle == 'request-storefront-form' %}
       {% render 'ss-first-store' %}
     {% endif %}
+    {% if page.handle == 'portal' and customer and ss_bag_tools and template.suffix != 'outreach' %}{% render 'ss-returning' %}{% endif %}
   </body>
 </html>
 {% comment %}

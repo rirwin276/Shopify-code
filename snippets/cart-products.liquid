@@ -104,12 +104,24 @@
 
           <tbody role="rowgroup">
             {% for item in cart.items %}
+              {% liquid
+                assign ss_stores = item.product.collections | where: 'template_suffix', 'private-store'
+                assign ss_source = nil
+                if customer and ss_stores.size == 1
+                  assign ss_member = 'storefront-member--' | append: ss_stores.first.handle
+                  assign ss_admin = 'storefront-admin--' | append: ss_stores.first.handle
+                  if customer.tags contains ss_member or customer.tags contains ss_admin
+                    assign ss_source = ss_stores.first
+                  endif
+                endif
+              %}
               <tr
                 role="row"
                 class="cart-items__table-row{% if item.parent_relationship.parent != null %} cart-items__nested-line{% endif %}"
                 ref="cartItemRows[]"
                 data-parent-key="{{ item.parent_relationship.parent.key }}"
-                data-key="{{ item.key }}"
+                data-key="{{ item.key | escape }}"
+                {% if ss_source %}data-bag-team="{{ ss_source.handle | escape }}"{% endif %}
               >
                 <td
                   class="cart-items__media"
@@ -147,6 +159,7 @@
                   role="cell"
                   headers="productInformation"
                 >
+                  {% if ss_source %}<strong class="ss-bag-team">{{ ss_source.title | escape }}</strong>{% endif %}
                   <p>
                     <a
                       href="{{ item.url }}"
@@ -198,10 +211,10 @@
                         {%- assign property_first_char = property.first | slice: 0 -%}
                         {%- if property.last != blank and property_first_char != '_' -%}
                           <div class="cart-items__properties">
-                            <dt>{{ property.first }}:</dt>
+                            <dt>{{ property.first | escape }}:</dt>
                             <dd>
                               {%- if property.last contains '/uploads/' -%}
-                                <a href="{{ property.last }}">{{ property.last | split: '/' | last }}</a>
+                                <a href="{{ property.last | escape }}">{{ property.last | split: '/' | last }}</a>
                               {%- else -%}
                                 {{ property.last }}
                               {%- endif -%}
@@ -216,6 +229,9 @@
                     {% endif %}
                   {%- endif -%}
 
+                  {% if ss_source and item.parent_relationship.parent == null and item.item_components.size == 0 and item.selling_plan_allocation == blank and template.suffix != 'outreach' and template.suffix != 'booth' and template.suffix != 'field-shop' %}
+                    <a class="ss-bag-edit" href="{{ item.product.url | split: '?' | first | escape }}?variant={{ item.variant.id }}&amp;sh={{ ss_source.handle | url_encode }}" data-bag-id="{{ item.product.id }}">Review &amp; edit</a>
+                  {% endif %}
                   {% if item.line_level_discount_allocations.size > 0 %}
                     <ul
                       class="list-unstyled"

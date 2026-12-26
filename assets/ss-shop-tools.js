@@ -119,9 +119,121 @@
     const group=sizeGroup(title);
     if(group&&profileAllowed&&value)put(sizeKey(group),value);
   };
+  // The tab stores a pointer to an existing profile, never a duplicate.
+  const activeKey=key+'shoppingFor';
+  function active(){
+    try{
+      const token=sessionStorage.getItem(activeKey);
+      if(token===null)return null;
+      const p=get(familyKey,[])[Number(token)];
+      return p&&typeof p.name==='string'?p:null;
+    }catch{return null}
+  }
+  function shoppingFor(bar){
+    if(!profileAllowed||!bar)return;
+    const badge=btn('','gear-family',()=>{
+      const {dialog,body}=modal('Shop for');
+      body.append(el('p','gear-copy','Fill empty name and number fields in this tab. Review the print before adding each item.'));
+      function choose(i){
+        try{
+          if(i<0)sessionStorage.removeItem(activeKey);
+          else sessionStorage.setItem(activeKey,String(i));
+        }catch{return toast('This browser cannot remember a selection.')}
+        dialog.close();refresh();
+      }
+      const entries=get(familyKey,[]);
+      if(Array.isArray(entries))entries.forEach((p,i)=>{
+        if(!p?.name&&!p?.number)return;
+        const row=el('div','gear-row'),person=el('span','gear-person');
+        person.append(el('strong','',p.label||p.name),el('small','',[p.name,p.number&&'#'+p.number].filter(Boolean).join(' · ')));
+        row.append(person,btn('Select','gear-small',()=>choose(i)));body.append(row);
+      });
+      if(active())body.append(btn('Stop autofill','gear-link',()=>choose(-1)));
+      const manage=familyButton();manage.addEventListener('click',()=>dialog.close(),{capture:true});
+      body.append(manage);
+    });
+    let filled=[];
+    function refresh(){
+      const p=active();
+      badge.textContent=p?'Shopping for '+(p.label||p.name||'#'+p.number)+' · Change':'Shop for…';
+      badge.classList.toggle('gear-active',!!p);
+      for(const [f,value] of filled)if(f.isConnected&&f.value===value&&!f.dataset.userEdited){
+        f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      filled=[];
+      if(!p||!pdp)return;
+      const fields=all('input[name^="properties["]',pdp).filter(f=>!f.disabled&&f.type!=='hidden'&&
+        !f.closest('details:not([open])')&&!/sleeve/i.test(f.name)&&
+        (f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||f.closest('.ss-aop-buyer'))&&
+        /(name|number)\]$/i.test(f.name));
+      // Multiple print areas need an explicit choice in Family profiles.
+      if(!fields.length||fields.some(f=>f.value||f.dataset.userEdited)||new Set(fields.map(f=>f.name.replace(/(name|number)\]$/i,'').trim())).size>1)return;
+      for(const f of fields){
+        const v=String((/number\]$/i.test(f.name)?p.number:p.name)||'');
+        if(!v||f.maxLength>0&&v.length>f.maxLength)continue;
+        f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}));
+        if(f.value.toUpperCase()!==v.toUpperCase()||!f.validity.valid){
+          f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));continue;
+        }
+        f.dispatchEvent(new Event('change',{bubbles:true}));filled.push([f,f.value]);
+        f.addEventListener('input',e=>{if(e.isTrusted)f.dataset.userEdited='1'});
+      }
+      if(filled.length)toast('Print details filled in. Check the preview.');
+    }
+    bar.append(badge);refresh();
+    addEventListener('ss:profiles-updated',()=>{filled=[];refresh()});
+    addEventListener('storage',e=>{if(e.key===familyKey){sessionStorage.removeItem(activeKey);refresh()}});
+  }
+  async function across(kind){
+    const {body,dialog}=modal(kind==='saved'?'All favorites':'Recently viewed');
+    const status=el('p','gear-copy','Checking your stores…');body.append(status);
+    const teams=new Map();
+    for(const a of all('a[href*="/collections/"]',portal)){
+      const url=new URL(a.href,location.href),handle=url.pathname.split('/collections/')[1]?.split('/')[0];
+      if(url.origin!==location.origin||!handle||teams.has(handle)||url.searchParams.has('view'))continue;
+      const k=key+handle+':'+kind,ids=get(k,[]);
+      if(Array.isArray(ids)&&ids.length)teams.set(handle,{url,ids,k});
+    }
+    let found=0,errors=0;
+    const jobs=[...teams];
+    async function worker(){
+      while(jobs.length&&dialog.open){
+        const [handle,{url,ids,k}]=jobs.shift();
+        try{
+          const r=await fetch(url,{signal:AbortSignal.timeout(10000)});
+          if(!r.ok||r.redirected)throw Error();
+          const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+          const meta=$('#ss-shopping',doc)?.dataset;
+          if(meta?.owner!==cfg.owner||meta.team!==handle)throw Error();
+          const cards=new Map(all('.ss-private-catalog .ss-card-shell',doc).map(c=>[cardId(c),c]));
+          let head;
+          for(const id of ids){
+            const c=cards.get(id);if(!c)continue;
+            const u=productURL(c);if(!u)continue;u.searchParams.set('sh',handle);
+            if(!head){head=el('h3','ss-hub-title',$('h1',doc)?.textContent.trim()||handle.replaceAll('-',' '));body.append(head)}
+            const row=el('div','gear-row'),a=el('a','gear-item'),img=el('img','');
+            img.alt='';img.loading='lazy';if(cardImage(c))img.src=cardImage(c);a.href=u.href;
+            a.append(img,el('strong','',cardTitle(c)),el('span','',$('.ss-price',c)?.textContent));row.append(a);
+            if(kind==='saved')row.append(btn('Remove','gear-link',()=>{if(put(k,get(k,[]).filter(n=>n!==id)))row.remove()}));
+            body.append(row);found++;
+          }
+        }catch{errors++}
+      }
+    }
+    await Promise.all([worker(),worker()]);
+    status.textContent=errors?'Some stores could not be checked. Try again later.':found?'Available in your stores on this device.':kind==='saved'?'Tap a heart in any store to save an item.':'Open a product to see it here.';
+    if(kind==='recent'&&teams.size)body.append(btn('Clear history','gear-link',()=>{for(const {k} of teams.values())put(k,[]);dialog.close()}));
+  }
+
   if(portal&&profileAllowed){
     const where=$('.ss-club,.ss-header',portal);
-    const bar=el('div','gear-tools gear-dashboard');bar.append(familyButton());
+    const bar=el('div','gear-tools gear-dashboard');bar.append(familyButton());shoppingFor(bar);
+    bar.append(btn('Favorites','',()=>across('saved')),btn('Recently viewed','',()=>across('recent')));
+    const orders=$('#ss-returning')?.content;
+    if(orders?.querySelector('a'))bar.append(btn('Buy again','',()=>{
+      const {body}=modal('Buy again');
+      body.append(el('p','gear-copy','Choose an item to check the current design, size and print details.'),orders.cloneNode(true));
+    }));
     where?where.after(bar):portal.prepend(bar);
   }
   if(!team)return;
@@ -145,7 +257,7 @@
       const inputs=all('input[name^="properties["]',pdp).filter(f=>f.type!=='hidden'&&(
         f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||
         (f.closest('.ss-aop-buyer')&&/(name|number)\]$/i.test(f.name))));
-      if(inputs.length)line.append(familyButton());
+      if(inputs.length){line.append(familyButton());shoppingFor(line)}
       const groups=new Map();
       for(const input of inputs){
         const slot=input.name.replace(/(name|number)\]$/i,'').trim().toLowerCase();
@@ -196,7 +308,7 @@
     const bar=el('div','gear-tools gear-store');
     if(has('favorites'))bar.append(btn('Favorites','',()=>list('saved')));
     if(has('recent'))bar.append(btn('Recently viewed','',()=>list('recent')));
-    if(profileAllowed)bar.append(familyButton());
+    if(profileAllowed){bar.append(familyButton());shoppingFor(bar)}
     if(heading)heading.after(bar);else grid.before(bar);
     function decorate(c){
       const id=cardId(c);

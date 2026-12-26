@@ -18,7 +18,11 @@
     {% endif %}
   {% endif %}
 
-  {% if settings.cart_type == 'drawer' and template.name != 'cart' %}
+  {% assign ss_drawer = false %}
+  {% if customer and template.name != 'cart' and template.suffix != 'outreach' and template.suffix != 'booth' and template.suffix != 'field-shop' %}
+    {% assign ss_drawer = true %}
+  {% endif %}
+  {% if ss_drawer or settings.cart_type == 'drawer' and template.name != 'cart' %}
     {% render 'cart-drawer' %}
   {% else %}
     <a
