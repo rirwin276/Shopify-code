@@ -171,7 +171,9 @@ async function picture(el,j,front){
  const fill=savedStyle?.style?.color,outline=savedStyle?.style?.edge;
  const primary=/^#[a-f0-9]{6}$/i.test(fill)?fill:(bright(row[1])?'#111':'#fff');
  const stroke=/^#[a-f0-9]{6}$/i.test(outline)?outline:'none';
- if(sample.ink&&sample.rev===savedStyle?.rev&&!nameOnly)art.src=sample.ink;
+ const proof=nameOnly?sample.nameInk:sample.ink;
+ if(proof&&sample.nameInk&&sample.rev===savedStyle?.rev)art.src=proof;
+ else if(savedStyle?.style||!savedStyle)throw Error('Waiting for artwork');
  else
  art.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440"><g fill="'+primary+'" stroke="'+stroke+'" stroke-width="6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold"><text x="200" y="99" textLength="365" lengthAdjust="spacingAndGlyphs" font-size="130">'+safeName+'</text>'+(nameOnly?'':'<text x="200" y="409" textLength="365" lengthAdjust="spacingAndGlyphs" font-size="385">'+safeNum+'</text>')+'</g></svg>')
  }else{
@@ -223,11 +225,12 @@ function repaintNames(){
 }
 function showStyle(value,justSaved=false){
  savedStyle=value;
+ if(value?.style&&sample.rev!==value.rev)sample={};
  const status=$('.letterStatus');
  const ink=value?.pro?.color||'';
  const label=ink.includes('camo_')?'Camo · ':'';
  status.textContent=value?.style?(justSaved?'Saved · ':'Store style · ')+label+(sample.name||'EMMA')+' '+(sample.number||'24'):'';
- if(value?.style&&sample.rev!==value.rev)sample.ink='';
+ 
  repaintNames()
 }
 async function refreshStyle(){
@@ -236,7 +239,17 @@ async function refreshStyle(){
    const res=await fetch('/apps/ss/admin/product-lab/all-over-bag/lettering-preset?store='+encodeURIComponent(ctx.shopHandle),{cache:'no-store'});
    if(!res.ok)return;
    const value=await res.json();
-   if(ticket===seq&&Object.hasOwn(value,'style'))showStyle(value)
+   if(ticket!==seq||!Object.hasOwn(value,'style'))return;
+   showStyle(value);
+   if(value.style&&(!sample.ink||!sample.nameInk)){
+    const response=await fetch('/apps/ss/admin/product-lab/all-over-bag/lettering-preset?proof=1&store='+encodeURIComponent(ctx.shopHandle),{cache:'no-store'});
+    if(!response.ok)return;
+    const result=await response.json();
+    if(ticket===seq&&value.rev===result.rev&&result.proofs){
+      if(!sample.ink||!sample.nameInk)sample={rev:value.rev,...result.proofs};
+      showStyle(value)
+    }
+   }
  }catch{}
 }
 window.addEventListener('message',e=>{
@@ -245,14 +258,17 @@ window.addEventListener('message',e=>{
  const url=new URL(frame.src,location.href);
  if(url.origin!==base||!url.pathname.startsWith('/editor/pro-shirt/')||!url.searchParams.has('sspick'))return;
  if(data.type==='qb:example'&&e.ports[0]){
-  e.ports[0].postMessage({name:sample.name,number:sample.number});e.ports[0].close()
+  e.ports[0].postMessage({preset:savedStyle,name:sample.name,number:sample.number});e.ports[0].close()
  }
  if(data.type!=='qb:saved'||url.searchParams.get('ssstyle')!=='1'||!data.rev)return;
  ++seq;
- sample={name:String(data.name||'').toUpperCase().slice(0,14),number:String(data.number||'').slice(0,3),rev:data.rev,color:data.color,ink:String(data.ink||'').startsWith('data:image/png;base64,')?data.ink:''};
+ sample={name:String(data.name||'').toUpperCase().slice(0,14),number:String(data.number||'').slice(0,3),rev:data.rev,color:data.color,nameInk:String(data.nameInk||'').startsWith('data:image/png;base64,')?data.nameInk:'',ink:String(data.ink||'').startsWith('data:image/png;base64,')?data.ink:''};
  try{localStorage.setItem(sampleKey,JSON.stringify(sample))}catch{}
  window.apCloseEditorModal?.();
- showStyle(data.result,true);filters[4].click()
+ showStyle(data.result,true);filters[4].click();
+ const toast=document.createElement('div');toast.setAttribute('role','status');toast.textContent='✓ Store style saved · Quick Build updated';
+ toast.style.cssText='position:fixed;bottom:10vh;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:14px 20px;border-radius:14px;background:#12334a;color:white;z-index:2147483646;font:600 15px system-ui;pointer-events:none';
+ document.body.append(toast);setTimeout(()=>toast.remove(),3500)
 });
 $('.letters').onclick=()=>launch(32,true);
 document.getElementById('apTabQuick').addEventListener('click',()=>{
