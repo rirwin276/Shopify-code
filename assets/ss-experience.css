@@ -70,3 +70,11 @@ dialog.ss-fit{box-sizing:border-box;border:0;color:#112136;background:#fff;paddi
  .gear-tools.gear-store{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
  .gear-tools.gear-store button{font-size:13px;justify-content:center;min-width:0}
 }
+
+.gear-tools.gear-profile-line .gear-family{display:inline-flex;align-items:center;text-align:left;gap:6px}
+.gear-tools .gear-family[aria-haspopup="dialog"]::after{content:"";display:inline-block;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:6px;height:6px;margin:0 4px 3px 10px;flex:none}
+.gear-tools.gear-store .gear-family:last-child:nth-child(odd){grid-column:1/-1}
+.gear-panel .gear-person{min-width:0;overflow-wrap:anywhere}
+.gear-panel .gear-row .gear-small{flex:0 0 auto;min-width:58px;padding-inline:10px}
+html:has(#ss-shopping:not([data-owner=demo])) .ss-private-catalog .ss-card-shell:not([data-gear-ready]):after{display:none;min-height:0}
+.ss-private-catalog .ss-card-shell{position:relative}

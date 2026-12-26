@@ -105,12 +105,12 @@
   const sizeKey=group=>key+'size:'+group;
   const profileAllowed=has('family')&&!demo;
   function familyButton(fields){
-    return btn(fields?'Save to Family profiles':'Family profiles',fields?'gear-last':'gear-family',async e=>{
+    return btn(fields?'Save personalization':'Personalization',fields?'gear-last':'gear-family',async e=>{
       const b=e.currentTarget;b.disabled=true;
       try{
         const {openProfiles}=await import(cfg.familySrc);
         const seed=fields?{name:fields.name?.value.trim()||'',number:fields.number?.value.trim()||''}:null;
-        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed});
+        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,choose,selected});
       }catch{toast('Profiles could not load. Please try again.')}
       finally{b.disabled=false}
     });
@@ -119,70 +119,94 @@
     const group=sizeGroup(title);
     if(group&&profileAllowed&&value)put(sizeKey(group),value);
   };
-  // The tab stores a pointer to an existing profile, never a duplicate.
   const activeKey=key+'shoppingFor';
+  const selected=()=>{try{return sessionStorage.getItem(activeKey)}catch{return null}};
   function active(){
-    try{
-      const token=sessionStorage.getItem(activeKey);
-      if(token===null)return null;
-      const p=get(familyKey,[])[Number(token)];
-      return p&&typeof p.name==='string'?p:null;
-    }catch{return null}
+    const token=selected();
+    const p=token==null?null:get(familyKey,[])?.[Number(token)];
+    return p&&typeof p.name==='string'?p:null;
   }
-  function shoppingFor(bar){
-    if(!profileAllowed||!bar)return;
-    const badge=btn('','gear-family',()=>{
-      const {dialog,body}=modal('Shop for');
-      body.append(el('p','gear-copy','Fill empty name and number fields in this tab. Review the print before adding each item.'));
-      function choose(i){
-        try{
-          if(i<0)sessionStorage.removeItem(activeKey);
-          else sessionStorage.setItem(activeKey,String(i));
-        }catch{return toast('This browser cannot remember a selection.')}
-        dialog.close();refresh();
-      }
-      const entries=get(familyKey,[]);
-      if(Array.isArray(entries))entries.forEach((p,i)=>{
-        if(!p?.name&&!p?.number)return;
-        const row=el('div','gear-row'),person=el('span','gear-person');
-        person.append(el('strong','',p.label||p.name),el('small','',[p.name,p.number&&'#'+p.number].filter(Boolean).join(' · ')));
-        row.append(person,btn('Select','gear-small',()=>choose(i)));body.append(row);
-      });
-      if(active())body.append(btn('Stop autofill','gear-link',()=>choose(-1)));
-      const manage=familyButton();manage.addEventListener('click',()=>dialog.close(),{capture:true});
-      body.append(manage);
-    });
-    let filled=[];
+  function choose(index){
+    try{
+      if(index<0)sessionStorage.removeItem(activeKey);
+      else sessionStorage.setItem(activeKey,String(index));
+    }catch{toast('Could not remember your selection.');return false}
+    window.dispatchEvent(new Event('ss:profiles-updated'));
+    return true;
+  }
+  const printable=f=>f.type!=='hidden'&&(
+    f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||
+    (f.closest('.ss-aop-buyer')&&/(name|number)\]$/i.test(f.name)));
+  function pairedSleeves(fields){
+    const left=fields.find(f=>f.name==='properties[Left sleeve name]');
+    const right=fields.find(f=>f.name==='properties[Right sleeve name]');
+    if(left&&right&&left.closest('[data-ss-hoodie]')&&left.closest('fieldset')===right.closest('fieldset')&&
+      !fields.some(f=>/sleeve number\]$/i.test(f.name)))return [left,right];
+    return [];
+  }
+  function personalization(bar){
+    if(!profileAllowed)return;
+    const badge=familyButton();
+    bar.append(badge);
+    const tracked=new Map(),manual=new Set();
+    let busy=false;
+    const fields=()=>pdp?all('input[name^="properties["]',pdp).filter(printable):[];
+    function update(f,v){
+      f.value=v;
+      f.dispatchEvent(new Event('input',{bubbles:true}));
+      f.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    function fill(){
+      if(!pdp||busy)return;
+      busy=true;
+      try{
+        const p=active(),inputs=fields(),[left,right]=pairedSleeves(inputs);
+        const applied=[];
+        for(const f of inputs){
+          if(f.disabled||manual.has(f.name))continue;
+          const prior=tracked.get(f.name);
+          if(f.value&&f.value!==prior)continue;
+          let v='';
+          if(p){
+            if(f===left||f===right)v=f===left?p.name:p.number;
+            else if(/number\]$/i.test(f.name)||f.matches('[data-ss-pers-number]'))v=p.number;
+            else v=p.name||(/sleeve name\]$/i.test(f.name)&&f.closest('[data-ss-hoodie]')?p.number:'');
+          }
+          v=String(v||'').trim();
+          if(f.maxLength>0&&v.length>f.maxLength)v='';
+          if(v===f.value)continue;
+          if(v&&f.closest('.ss-name-detail'))f.closest('.ss-name-detail').open=true;
+          update(f,v);
+          if(v&&(f.value.toUpperCase()!==v.toUpperCase()||!f.validity.valid))update(f,'');
+          if(f.value){tracked.set(f.name,f.value);applied.push(f)}
+          else tracked.delete(f.name);
+        }
+        if(applied.length)toast('Personalization applied. Review the preview.');
+      }finally{busy=false}
+    }
     function refresh(){
       const p=active();
-      badge.textContent=p?'Shopping for '+(p.label||p.name||'#'+p.number)+' · Change':'Shop for…';
+      badge.textContent=p?'Personalization · '+(p.label||p.name||'#'+p.number):'Personalization';
       badge.classList.toggle('gear-active',!!p);
-      for(const [f,value] of filled)if(f.isConnected&&f.value===value&&!f.dataset.userEdited){
-        f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));
-      }
-      filled=[];
-      if(!p||!pdp)return;
-      const fields=all('input[name^="properties["]',pdp).filter(f=>!f.disabled&&f.type!=='hidden'&&
-        !f.closest('details:not([open])')&&!/sleeve/i.test(f.name)&&
-        (f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||f.closest('.ss-aop-buyer'))&&
-        /(name|number)\]$/i.test(f.name));
-      // Multiple print areas need an explicit choice in Family profiles.
-      if(!fields.length||fields.some(f=>f.value||f.dataset.userEdited)||new Set(fields.map(f=>f.name.replace(/(name|number)\]$/i,'').trim())).size>1)return;
-      for(const f of fields){
-        const v=String((/number\]$/i.test(f.name)?p.number:p.name)||'');
-        if(!v||f.maxLength>0&&v.length>f.maxLength)continue;
-        f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}));
-        if(f.value.toUpperCase()!==v.toUpperCase()||!f.validity.valid){
-          f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));continue;
-        }
-        f.dispatchEvent(new Event('change',{bubbles:true}));filled.push([f,f.value]);
-        f.addEventListener('input',e=>{if(e.isTrusted)f.dataset.userEdited='1'});
-      }
-      if(filled.length)toast('Print details filled in. Check the preview.');
+      badge.setAttribute('aria-haspopup','dialog');
+      fill();
     }
-    bar.append(badge);refresh();
-    addEventListener('ss:profiles-updated',()=>{filled=[];refresh()});
-    addEventListener('storage',e=>{if(e.key===familyKey){sessionStorage.removeItem(activeKey);refresh()}});
+    if(pdp){
+      pdp.addEventListener('input',e=>{
+        if(!busy&&e.isTrusted&&e.target.matches('input[name^="properties["]')&&printable(e.target)){
+          manual.add(e.target.name);tracked.delete(e.target.name);
+        }
+      },true);
+      const selector='input[name^="properties["]';
+      new MutationObserver(records=>{
+        if(records.some(r=>r.type==='attributes'?r.target.matches(selector):
+          Array.from(r.addedNodes).some(n=>n.matches?.(selector)||n.querySelector?.(selector))))fill();
+      }).observe(pdp,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+    }
+    refresh();
+    addEventListener('pageshow',refresh);
+    addEventListener('ss:profiles-updated',refresh);
+    addEventListener('storage',e=>{if(e.key===familyKey)choose(-1)});
   }
   async function across(kind){
     const {body,dialog}=modal(kind==='saved'?'All favorites':'Recently viewed');
@@ -227,7 +251,7 @@
 
   if(portal&&profileAllowed){
     const where=$('.ss-club,.ss-header',portal);
-    const bar=el('div','gear-tools gear-dashboard');bar.append(familyButton());shoppingFor(bar);
+    const bar=el('div','gear-tools gear-dashboard');personalization(bar);
     bar.append(btn('Favorites','',()=>across('saved')),btn('Recently viewed','',()=>across('recent')));
     const orders=$('#ss-returning')?.content;
     if(orders?.querySelector('a'))bar.append(btn('Buy again','',()=>{
@@ -254,20 +278,26 @@
     const sizeRadio='fieldset[data-option-id$="-size" i] input[type=radio],input[type=radio][name^="Size-" i]';
     if(heading&&profileAllowed){
       const line=el('div','gear-tools gear-profile-line');
-      const inputs=all('input[name^="properties["]',pdp).filter(f=>f.type!=='hidden'&&(
-        f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||
-        (f.closest('.ss-aop-buyer')&&/(name|number)\]$/i.test(f.name))));
-      if(inputs.length){line.append(familyButton());shoppingFor(line)}
+      const inputs=all('input[name^="properties["]',pdp).filter(printable);
+      const pair=pairedSleeves(inputs);
+      if(inputs.length){personalization(line)}
       const groups=new Map();
       for(const input of inputs){
         const slot=input.name.replace(/(name|number)\]$/i,'').trim().toLowerCase();
+        if(pair.includes(input)){groups.set('hoodie-pair',{name:pair[0],number:pair[1]});continue}
         const box=input.closest('.ss-pers-fields,.ss-name-detail')||slot;
         if(!groups.has(box))groups.set(box,{});
         groups.get(box)[/number\]$/i.test(input.name)?'number':'name']=input;
       }
       for(const fields of groups.values()){
         const wrap=el('div','gear-tools'),save=familyButton(fields);
-        function syncSave(){wrap.style.display=Object.values(fields).some(f=>!f.disabled&&f.value.trim())?'flex':'none'}
+        function syncSave(){
+          const p=active();
+          const a=fields.name?.value.trim(),b=fields.number?.value.trim();
+          const same=p&&(!a||a===p.name)&&(!b||b===p.number);
+          wrap.style.display=!same&&(a||b)&&(!b||/^(?:[0-9]{1,3}|[0-9][/-][0-9])$/.test(b))?'flex':'none';
+        }
+        addEventListener('ss:profiles-updated',syncSave);
         wrap.append(save);
         const last=Object.values(fields).at(-1);
         (last.closest('label')||last).after(wrap);
@@ -308,17 +338,13 @@
     const bar=el('div','gear-tools gear-store');
     if(has('favorites'))bar.append(btn('Favorites','',()=>list('saved')));
     if(has('recent'))bar.append(btn('Recently viewed','',()=>list('recent')));
-    if(profileAllowed){bar.append(familyButton());shoppingFor(bar)}
+    if(profileAllowed){personalization(bar)}
     if(heading)heading.after(bar);else grid.before(bar);
     function decorate(c){
       const id=cardId(c);
       if(!id||!cardLink(c)||c.dataset.gearReady||!productURL(c))return;
       c.dataset.gearReady='1';
       const strip=el('div','gear-actions');
-      const custom=c.closest('[data-ss-categories]')?.dataset.ssCategories.split(' ').includes('personalized');
-      if(has('quick')&&!demo){
-        strip.append(btn(custom?'Personalize':'Quick add','gear-add',()=>custom?location.assign(productURL(c)):quick(c)));
-      }
       if(has('favorites'))strip.append(heart(id,cardTitle(c)));
       if(strip.childElementCount)c.append(strip);
     }
@@ -348,7 +374,7 @@
       const position=scope+'return';
       grid.addEventListener('click',e=>{
         const card=e.target.closest('.ss-card-shell');
-        if(!card||!e.target.closest('.ss-link-wrapper,.ss-card-image-hit,.gear-add'))return;
+        if(!card||!e.target.closest('.ss-link-wrapper,.ss-card-image-hit'))return;
         try{sessionStorage.setItem(position,JSON.stringify({id:cardId(card),top:card.getBoundingClientRect().top,
           cat:$('[data-ss-category][aria-pressed=true]')?.dataset.ssCategory,sort:$('[data-ss-sort]')?.value,time:Date.now()}))}catch{}
       },true);
@@ -369,103 +395,4 @@
   }
   addEventListener('pageshow',sync);addEventListener('storage',sync);sync();
 
-  // Recheck membership and product availability on each opening. A custom
-  // form, plan or unsupported quantity rule always uses the full page.
-  async function quick(c){
-    const url=productURL(c);if(!url)return;
-    const {dialog,body}=modal('Quick add');
-    const controller=new AbortController();
-    dialog.addEventListener('close',()=>controller.abort(),{once:true});
-    const page=el('a','gear-more','View full product →');page.href=url.href;
-    const image=el('img','gear-preview');image.src=cardImage(c);image.alt='';
-    const status=el('p','gear-copy','Checking options…');status.setAttribute('role','status');
-    const details=el('div','gear-summary'),info=el('div','');
-    info.append(el('h3','',cardTitle(c)),status);details.append(image,info);
-    body.append(details,page);
-    body.classList.add('gear-pending-options');
-    const timeout=setTimeout(()=>controller.abort(),11000);
-    let sending=false;
-    try{
-      const [res,events]=await Promise.all([
-        fetch(url,{signal:controller.signal,credentials:'same-origin',cache:'no-store'}),
-        import('@theme/events')
-      ]);
-      if(!res.ok||new URL(res.url).origin!==location.origin)throw Error();
-      const doc=new DOMParser().parseFromString(await res.text(),'text/html');
-      if(!dialog.open)return;
-      const meta=$('template#ss-gear-data',doc), form=$('.ss-pdp product-form-component form[action$="/cart/add"]',doc);
-      const m=meta?.dataset;
-      if(!m||m.owner!==cfg.owner||m.team!==team||m.id!==cardId(c)||!form)throw Error();
-      const native=$('.add-to-cart-button',form);
-      if(form.closest('product-form-component')?.getAttribute('on:submit')!=='/handleSubmit'||!native||native.disabled||native.getAttribute('aria-disabled')==='true'||native.type!=='submit'||native.hasAttribute('data-outreach-restricted')||form.querySelector('[name^="properties["], [name=selling_plan],input[type=file],.ss-pers,.ss-aop-buyer,[data-ss-area-pers],ss-hoodie-spin')){
-        status.textContent='Review this item on its product page.';
-        page.className='gear-primary';page.textContent='Choose options →';return;
-      }
-      const names=all('i',meta.content).map(i=>i.textContent);
-      const rows=all('b',meta.content).map(x=>({...x.dataset,options:JSON.parse(x.textContent)}));
-      if(!rows.length||!names.length||names.length>3)throw Error();
-      const picker=el('div','gear-pick'),add=btn('Add to bag','gear-primary',submit);
-      const choices=[];
-      const initially=rows.find(r=>r.id===url.searchParams.get('variant'))||rows.find(r=>r.id===$('[name=id]',form)?.value)||rows[0];
-      const group=sizeGroup(m.title),preferred=group&&profileAllowed?get(sizeKey(group),''):'';
-      const sizeIndex=names.findIndex(n=>/^size$/i.test(n));
-      let selected;
-      names.forEach((name,i)=>{
-        const label=el('label','gear-field',name),select=el('select','');
-        const values=[...new Set(rows.map(r=>r.options[i]))];
-        if(values.length>1)select.add(new Option('Choose '+name.toLowerCase(),''));
-        for(const value of values)select.add(new Option(value,value));
-        select.value=i===sizeIndex&&values.length>1?'':initially.options[i];
-        if(i===sizeIndex&&values.includes(preferred)){
-          label.append(btn('Use last size · '+preferred,'gear-link',()=>{select.value=preferred;update()}));
-        }
-        choices.push(select);label.append(select);picker.append(label);
-        if(values.length===1&&values[0]==='Default Title')label.hidden=true;
-        select.onchange=update;
-      });
-      const result=el('p','gear-result');result.setAttribute('role','status');
-      picker.append(add,result);page.before(picker);
-      function update(){
-        if(sending)return;
-        selected=rows.find(r=>choices.every((s,i)=>s.value===r.options[i]));
-        const match=selected||rows.find(r=>choices.every((s,i)=>!s.value||s.value===r.options[i]));
-        if(match?.img)image.src=match.img;
-        add.disabled=!selected;
-        status.textContent=selected?selected.price:match?'Choose your options':'Unavailable combination';
-        result.textContent=match?'':'Try a different color or size.';
-      }
-      update();
-      async function submit(){
-        if(!selected||sending||!dialog.open)return;
-        const row=selected;
-        sending=true;add.disabled=true;add.textContent='Adding…';choices.forEach(s=>s.disabled=true);
-        const payload=new FormData();
-        for(const field of all('input[type=hidden][name]',form)){
-          if(['form_type','utf8','product-id','section-id'].includes(field.name))payload.set(field.name,field.value);
-        }
-        payload.set('id',row.id);payload.set('quantity','1');
-        const sections=all('cart-items-component[data-section-id]').map(x=>x.dataset.sectionId);
-        if(sections.length)payload.set('sections',[...new Set(sections)].slice(0,5).join(','));
-        try{
-          const r=await fetch(window.Theme?.routes?.cart_add_url||'/cart/add.js',{method:'POST',body:payload,headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}});
-          const added=await r.json();
-          if(!dialog.open&&!r.ok)toast('Could not add this item. Check your bag.');
-          if(!r.ok||added.status){
-            result.textContent=added.description||'This option is unavailable. Check the product page.';
-            add.textContent='Unavailable';return;
-          }
-          if(String(added.variant_id||added.id)!==row.id)throw Error();
-          if(sizeIndex>=0)remember(m.title,row.options[sizeIndex]);
-          dialog.close();
-          document.dispatchEvent(new events.CartAddEvent({},row.id,{source:'product-form-component',itemCount:1,productId:m.id,sections:added.sections}));
-          if(!has('motion'))toast('Added to your bag');
-        }catch{
-          add.textContent='Check your bag';result.textContent='We could not confirm the addition. Check your bag before trying again.';
-          page.href='/cart';page.textContent='View bag →';toast('Check your bag before trying again.');
-        }
-      }
-    }catch{
-      if(dialog.open)status.textContent='Open the product to check options and availability.';
-    }finally{clearTimeout(timeout);body.classList.remove('gear-pending-options')}
-  }
 })();

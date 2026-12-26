@@ -455,7 +455,7 @@
       <script defer src="{{ 'ss-shop-tools.js' | asset_url }}" id="ss-shopping" data-css="{{ 'ss-shop-tools.css' | asset_url }}"
         data-owner="{% if template.suffix == 'outreach' %}demo{% else %}{{ customer.id | append: shop.permanent_domain | sha256 }}{% endif %}"
         data-team="{{ collection.handle | escape }}" data-family-src="{{ 'ss-family.js' | asset_url }}"
-        data-features="speed favorites recent family quick motion"></script>
+        data-features="speed favorites recent family motion"></script>
     {% endif %}
     {% if customer and template.suffix != 'outreach' and template.suffix != 'booth' and template.suffix != 'field-shop' and ss_field_demo != true %}
       {{ 'ss-experience.css' | asset_url | stylesheet_tag }}
@@ -511,9 +511,7 @@
     {% endif %}
 
     {% unless ss_field_demo %}
-    {% if settings.quick_add or settings.mobile_quick_add %}
-      {% render 'quick-add-modal' %}
-    {% endif %}
+
 
     {%- comment -%}
       STELLA & SAGE LINK PERSISTENCE
