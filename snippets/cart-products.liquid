@@ -230,7 +230,8 @@
                   {%- endif -%}
 
                   {% if ss_source and item.parent_relationship.parent == null and item.item_components.size == 0 and item.selling_plan_allocation == blank and template.suffix != 'outreach' and template.suffix != 'booth' and template.suffix != 'field-shop' %}
-                    <a class="ss-bag-edit" href="{{ item.product.url | split: '?' | first | escape }}?variant={{ item.variant.id }}&amp;sh={{ ss_source.handle | url_encode }}" data-bag-id="{{ item.product.id }}">Review &amp; edit</a>
+                    <a class="ss-bag-edit" href="{{ item.product.url | split: '?' | first | escape }}?variant={{ item.variant.id }}&amp;sh={{ ss_source.handle | url_encode }}" data-bag-id="{{ item.product.id }}"
+                      {% if item.properties.size > 0 %}data-print-values="{{ item.properties | json | escape }}"{% endif %}>Review &amp; edit</a>
                   {% endif %}
                   {% if item.line_level_discount_allocations.size > 0 %}
                     <ul

@@ -67,3 +67,37 @@
     }
   });
 })();
+
+// Summarize only claims in this item's published copy. Keep the size chart
+// and full material notes available in the original disclosure below.
+(()=>{
+  const root=document.querySelector('.ss-pdp'),description=root?.querySelector('[data-ss-description]');
+  const details=description?.closest('details');
+  if(!details||root.querySelector('.ss-material-card'))return;
+  const copy=description.textContent.split(/size guide|size chart|how to measure/i)[0].replace(/\s+/g,' ').toLowerCase();
+  const printing=description.textContent.toLowerCase();
+  const facts=[];
+  const pick=(title,options)=>{
+    const match=options.find(([re])=>re.test(copy));
+    if(match)facts.push([title,match[1]]);
+  };
+  pick('Feel',[[/brushed fleece/,'Brushed fleece'],[/soft.{0,25}fleece|cozy fleece/,'Soft fleece'],[/exceptionally soft/,'Extra soft'],[/soft, lived-in color/,'Soft'],[/lived-in feel|broken-in feel/,'Lived-in'],[/soft.{0,25}tri-blend/,'Soft tri-blend'],[/cotton.feel/,'Cotton feel'],[/soft\b/,'Soft'],[/structured/,'Structured'],[/smooth/,'Smooth']]);
+  const weight=copy.match(/\b(\d{1,2}(?:\.\d+)?)\s*oz\b/);
+  if(weight&&/fabric|weight|cotton|jersey|fleece/.test(copy))facts.push(['Fabric weight',weight[1]+' oz']);
+  else pick('Weight',[[/heavyweight/,'Heavy'],[/midweight/,'Midweight'],[/lightweight/,'Light']]);
+  pick('Fit',[[/relaxed(?: unisex| fit|-fit)/,'Relaxed'],[/classic youth fit/,'Classic youth'],[/regular[ -]fit/,'Regular'],[/form[ -]fitting|fitted look/,'Fitted'],[/slim[ -]fit/,'Slim'],[/classic[ -]fit/,'Classic'],[/oversized fit/,'Oversized'],[/retail fit/,'Retail']]);
+  pick('Stretch',[[/(four|4)[ -]way stretch/,'Four-way'],[/(two|2)[ -]way stretch/,'Two-way'],[/non[ -]stretch|no stretch/,'None'],[/stretchy|for stretch|fabric stretches|stretch fabric/,'Flexible'],[/flexible/,'Flexible']]);
+  if(root.querySelector('.ss-aop-buyer,ss-hoodie-spin')||/all[ -]over print|printed (?:on fabric |as separate panels |on the leg panels )?before (?:cutting|sewing|the trunks|the shirt is sewn)/.test(printing))facts.push(['Print','All-over']);
+  else if(/dtflex/.test(printing))facts.push(['Print','DTF Flex']);
+  else if(/direct.to.film|\bdtf\b/.test(printing))facts.push(['Print','Direct to film']);
+  else if(/direct.to.garment|\bdtg\b/.test(printing))facts.push(['Print','Direct to garment']);
+  else if(/sublimation/.test(printing))facts.push(['Print','Sublimation']);
+  if(facts.length<2)return;
+  const card=document.createElement('dl');
+  card.className='ss-material-card';card.setAttribute('aria-label','Fabric, fit and printing');
+  for(const [key,value] of facts){
+    const cell=document.createElement('div'),term=document.createElement('dt'),def=document.createElement('dd');
+    term.textContent=key;def.textContent=value;cell.append(term,def);card.append(cell);
+  }
+  details.before(card);
+})();
