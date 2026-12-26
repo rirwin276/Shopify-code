@@ -252,7 +252,15 @@
     apEditorLoading.querySelector('button').addEventListener('click', function() { apOpenEditorModal(_apEditorLaunchUrl); });
   }
 
+  function apCheckEditor() {
+    if (!_apEditorWaitsForReady || !_apEditorOpenId || !_apEditorSrcOrigin ||
+        !apEditorOverlay.classList.contains('ap-editor-loading')) return;
+    apEditorIframe.contentWindow.postMessage({type:'pb:check',openId:_apEditorOpenId},_apEditorSrcOrigin);
+  }
+  window.addEventListener('pageshow',apCheckEditor);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)apCheckEditor()});
   if (apEditorIframe) apEditorIframe.addEventListener('load', function() {
+    apCheckEditor();
     // Older placement editors and the logo uploader do not send readiness.
     if (_apEditorWaitsForReady || !_apEditorOpenId) return;
     try { if (apEditorIframe.contentWindow.location.href==='about:blank') return; }
@@ -329,7 +337,12 @@
     apEditorOverlay.classList.add('open');
     apEditorOverlay.setAttribute('aria-hidden', 'false');
     document.body.classList.add('ap-editor-open');
+    apEditorIframe.loading = 'eager';
     apEditorIframe.src = url;
+    var currentOpen = _apEditorOpenId;
+    [1800,5200,9500,14000].forEach(function(ms){
+      setTimeout(function(){if(currentOpen===_apEditorOpenId)apCheckEditor()},ms);
+    });
     _apEditorSlowTimer = setTimeout(function() {
       if (!apEditorOverlay.classList.contains('ap-editor-loading')) return;
       apEditorLoading.querySelector('span').textContent = 'This is taking longer than usual. You can retry or close the editor.';

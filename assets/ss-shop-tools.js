@@ -104,12 +104,13 @@
   const familyKey=key+'family';
   const sizeKey=group=>key+'size:'+group;
   const profileAllowed=has('family')&&!demo;
-  function familyButton(){
-    return btn('Family profiles','gear-family',async e=>{
+  function familyButton(fields){
+    return btn(fields?'Save to Family profiles':'Family profiles',fields?'gear-last':'gear-family',async e=>{
       const b=e.currentTarget;b.disabled=true;
       try{
         const {openProfiles}=await import(cfg.familySrc);
-        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,group:sizeGroup(data?.title||''),sizeKey});
+        const seed=fields?{name:fields.name?.value.trim()||'',number:fields.number?.value.trim()||''}:null;
+        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed});
       }catch{toast('Profiles could not load. Please try again.')}
       finally{b.disabled=false}
     });
@@ -140,7 +141,26 @@
     const group=sizeGroup(data.title||'');
     const sizeRadio='fieldset[data-option-id$="-size" i] input[type=radio],input[type=radio][name^="Size-" i]';
     if(heading&&profileAllowed){
-      const line=el('div','gear-tools gear-profile-line');line.append(familyButton());
+      const line=el('div','gear-tools gear-profile-line');
+      const inputs=all('input[name^="properties["]',pdp).filter(f=>f.type!=='hidden'&&(
+        f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||
+        (f.closest('.ss-aop-buyer')&&/(name|number)\]$/i.test(f.name))));
+      if(inputs.length)line.append(familyButton());
+      const groups=new Map();
+      for(const input of inputs){
+        const slot=input.name.replace(/(name|number)\]$/i,'').trim().toLowerCase();
+        const box=input.closest('.ss-pers-fields,.ss-name-detail')||slot;
+        if(!groups.has(box))groups.set(box,{});
+        groups.get(box)[/number\]$/i.test(input.name)?'number':'name']=input;
+      }
+      for(const fields of groups.values()){
+        const wrap=el('div','gear-tools'),save=familyButton(fields);
+        function syncSave(){wrap.style.display=Object.values(fields).some(f=>!f.disabled&&f.value.trim())?'flex':'none'}
+        wrap.append(save);
+        const last=Object.values(fields).at(-1);
+        (last.closest('label')||last).after(wrap);
+        Object.values(fields).forEach(f=>f.addEventListener('input',syncSave));syncSave();
+      }
       const variants=$('variant-picker',pdp);
       if(variants)variants.before(line);else heading.after(line);
       const size=get(sizeKey(group),'');
@@ -151,6 +171,7 @@
           r.click();toast('Size '+size+' selected');
         });line.append(pick);
       }
+      if(!line.childElementCount)line.remove();
       pdp.addEventListener('change',e=>{if(e.target.matches(sizeRadio)&&e.target.checked)remember(data.title,e.target.value)});
     }
     // Shopify handles touch scrolling. Warm the next photo on the first swipe.
