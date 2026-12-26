@@ -531,8 +531,8 @@
     ctx.globalAlpha=.97;
     letter(ctx,t,name,digits,tile);ctx.restore();
   }
-  function galleryLayers(box,alt){
-    return Array.from(box.querySelectorAll('ss-aop-preview'),p=>p.photoLayer)
+  function galleryLayers(box,alt,value){
+    return Array.from(box.querySelectorAll('ss-aop-preview'),p=>value?p.proofLayer?.(value):p.photoLayer)
       .filter(l=>l&&(l.name||l.digits)&&(l.hoodie?views[alt]?.[l.side]:l.pose?.[0]===alt));
   }
   function drawLayers(ctx,alt,layers){
@@ -875,6 +875,36 @@
   }
   customElements.define('ss-hoodie-review',HoodieReview);
 
+  // Older hoodies have gallery photos but no separate print-crop URL.
+  customElements.define('ss-hoodie-proof',class extends HTMLElement{
+    owns(input){
+      const key=titles[this.dataset.panel];
+      return input?.name==='properties['+key+' name]'||input?.name==='properties['+key+' number]';
+    }
+    async ssProof(value){
+      const box=this.closest('fieldset'),side=this.dataset.panel;
+      const photos=Array.from(this.closest('.shopify-section')?.querySelectorAll('media-gallery .product-media img')||[]);
+      const img=photos.find(i=>views[i.alt]?.[side]);
+      if(!img)throw new Error('No matching product view');
+      const photo=await image(img.currentSrc||img.src);
+      const c=canvas(800,800),ctx=c.getContext('2d');
+      ctx.scale(2,2);ctx.drawImage(photo,0,0,400,400);
+      const layers=[];
+      for(const panel of box.querySelectorAll('ss-hoodie-proof')){
+        const side=panel.dataset.panel,key=titles[side];
+        if(!views[img.alt][side])continue;
+        const get=part=>value(box.querySelector('input[name="properties['+key+' '+part+']"]'));
+        const name=get('name'),digits=get('number');
+        if(!name&&!digits)continue;
+        const t=JSON.parse(panel.dataset.letter),url=letteringTile(t.fill);
+        const [tile]=await Promise.all([url?image(url):null,font(jerseyArcFace(t)),loadDesign(t)]);
+        layers.push({hoodie:true,tile,t,side,name,digits});
+      }
+      drawLayers(ctx,img.alt,layers);
+      return c;
+    }
+  });
+
   class PanelPreview extends HTMLElement {
     connectedCallback() {
       if(this.mounted) return;
@@ -937,7 +967,7 @@
           profile.setAttribute('aria-pressed','true');zoom.setAttribute('aria-pressed','false');
           switchView.append(profile,zoom);
         }
-        const whole=(c,layer)=>{
+        const whole=(c,layer,value)=>{
           const size=c===big?1200:800;
           if(c.width!==size||c.height!==size)c.width=c.height=size;
           // Keep the repeated strip reads on one surface on mobile GPUs.
@@ -946,16 +976,16 @@
           if(folded){foldedSide(ctx,side,art,layer);return;}
           if(hoodie&&sleeve&&!photo){hoodieSleeve(ctx,art,layer,box.dataset.fabric);return;}
           ctx.drawImage(photo,0,0,400,400);
-          drawLayers(ctx,pose[0],galleryLayers(box,pose[0]));
+          drawLayers(ctx,pose[0],galleryLayers(box,pose[0],value));
         };
-        const readFields=()=>{
+        const makeLayer=(value)=>{
           const example=box.hasAttribute('data-examples');
-          let name=example&&field?'SMITH':field?.value.trim()||'';
+          let name=example&&field?'SMITH':value(field)||'';
           const shortSleeve=panel&&['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel)&&['left','right'].includes(side);
-          let digits=example&&number?'07':number?.value.trim()||'';
+          let digits=example&&number?'07':value(number)||'';
           if(shortSleeve&&number&&!example)[name,digits]=sleeveEntry(name,digits);
           if(shortSleeve&&!name&&!field?.required){name=digits;digits='';}
-          const secondName=second&&name?(example?'JONES':second.value.trim()):'';
+          const secondName=second&&name?(example?'JONES':value(second)):'';
           const words=[name,secondName,digits].filter(Boolean).join(secondName?' · ':' ');
           let display=second?{...t,secondName}:t;
           if(shortSleeve){
@@ -965,13 +995,23 @@
               // heights only across sleeves using the same print geometry.
               if(!!row.dataset.sleeveStyle!==!!t.sleeveStyle)continue;
               const [first,num]=row.querySelectorAll('input');
-              if(!example&&!first?.value.trim()&&!num?.value.trim())continue;
+              if(!example&&!value(first)&&!value(num))continue;
               span=Math.min(span,Number(row.dataset.sleeveSpan)||t.size);
-              paired||=!!first?.value.trim()&&!!num?.value.trim();
+              paired||=!!value(first)&&!!value(num);
             }
             display={...t,sleeveSpan:span,sleevePairNumber:paired};
           }
-          return this.photoLayer={pose,side,hoodie,t:display,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
+          return {pose,side,hoodie,t:display,tile,name,digits,words,label:(example?'Sample ':'')+key+' '+words};
+        };
+        const readFields=()=>this.photoLayer=makeLayer(input=>input?.value.trim());
+        this.proofLayer=value=>ready?makeLayer(value):null;
+        this.ssProof=value=>{
+          if(!ready)throw new Error('Preview unavailable');
+          const layer=makeLayer(value),c=canvas(1,1);
+          if(photo||folded||(hoodie&&sleeve))whole(c,layer,value);
+          else if(panel)panelDetail(c,art,layer.t,tile,layer.name,layer.digits,false,box.dataset.panelModel);
+          else paint(c,side,layer.t,art,tile,layer.name,layer.digits,false);
+          return c;
         };
         const painted=new WeakMap();
         const redraw=()=>{
