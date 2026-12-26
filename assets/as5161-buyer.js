@@ -311,6 +311,12 @@
       changes.observe(section,{childList:true,subtree:true});
       signal.addEventListener('abort',()=>changes.disconnect());
       prepare();
+      for(const f of fields)f.input.ssProof=async(value,color)=>{
+        const {full,view}=await render(f.layer,value(f.input),color||variant()?.color);
+        const proof=canvas(view[2],view[3]);
+        proof.getContext('2d').drawImage(full,...view,0,0,proof.width,proof.height);
+        return proof;
+      };
       const update=async (f,select=false)=>{
         const ticket=f.ticket=Symbol();
         const color=variant()?.color, value=f.input.value.trim();
