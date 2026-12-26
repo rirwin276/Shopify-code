@@ -383,11 +383,11 @@
             {%- assign ss_compact_tee = key -%}
           {%- endif -%}
         {%- endfor -%}
-        {%- if ss_compact_tee != blank and product.tags contains 'stella-sage-3978' -%}
+        {%- if ss_compact_tee != blank -%}
           {% render 'as5161-text', product: product, form_id: product_form_id, tri: true, tee_key: ss_compact_tee %}
-        {%- elsif product.tags contains 'pro-builder-tri3413' and product.tags contains 'stella-sage-3978' -%}
+        {%- elsif product.tags contains 'pro-builder-tri3413' -%}
           {% render 'as5161-text', product: product, form_id: product_form_id, tri: true %}
-        {%- elsif product.tags contains 'pro-builder-as5161' and product.tags contains 'stella-sage-3978' -%}
+        {%- elsif product.tags contains 'pro-builder-as5161' -%}
           {% render 'as5161-text', product: product, form_id: product_form_id %}
         {%- endif -%}
         {%- assign ss_area_names = product.metafields.custom.area_personalization.value -%}
