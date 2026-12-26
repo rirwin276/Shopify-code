@@ -155,7 +155,22 @@
       var response = await fetch(api + '/api/demo/status', {cache:'no-store', headers:{Authorization:'Bearer ' + token, Accept:'application/json'}, signal:controller.signal});
       var data = await response.json().catch(function () { return {}; });
       if (mine !== generation) return;
-      if (response.status === 401 || response.status === 404 || response.status === 410) { status({phase:'expired'}); return; }
+      if (response.status === 410 || (response.ok && data.phase === 'expired')) {
+        status({phase:'expired'}); return;
+      }
+      if ([401, 403, 404].includes(response.status)) {
+        clearInterval(clockTimer); clockTimer = null;
+        visible($('[data-demo-ready-actions]'), false);
+        visible($('[data-demo-recovery]'), true);
+        visible($('[data-demo-spinner]'), false);
+        visible($('[data-build-exit]'), true);
+        visible(root.querySelector('.ss-demo-return'), false);
+        text('[data-demo-save-label]', 'Private preview');
+        text('[data-demo-status-title]', 'Reopen your private link');
+        text('[data-demo-status-copy]', 'We couldn’t verify this session. Open your original return link in the browser you used to build your store, or try Check again.');
+        text('[data-demo-timing]', 'If you already activated your store, sign in and check My stores.');
+        return;
+      }
       if (!response.ok) throw new Error('Status unavailable');
       current.handle = data.storefront_handle || current.handle; current.storeName = data.storefront_name || current.storeName; save(current); status(data);
     } catch (_) {
