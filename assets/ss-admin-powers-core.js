@@ -325,12 +325,15 @@
     apEnsureEditorLoading();
     var library = editorUrl && editorUrl.pathname.endsWith('/relay/library/art-picker');
     var logo = editorUrl && editorUrl.searchParams.get('slot') === 'settings-logo';
-    var title = library ? 'Image library' : logo ? 'Change store logo' : 'Product editor';
+    var quick = editorUrl && editorUrl.searchParams.get('ssreview')==='1' && editorUrl.searchParams.has('sspick');
+    var lettering = quick && editorUrl.searchParams.get('ssstyle')==='1';
+    var title = library ? 'Image library' : logo ? 'Change store logo' : lettering ? 'Store lettering' : quick ? 'Product review' : 'Product editor';
     document.getElementById('apEditorTitle').textContent = title;
     apEditorIframe.title = title;
     apEditorOverlay.classList.toggle('ap-identity-modal', !!(library || logo));
-    apEditorLoading.querySelector('strong').textContent = library || logo ? title : 'Opening builder…';
-    apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : 'Preparing your artwork';
+    apEditorLoading.querySelector('strong').textContent = library || logo ? title : lettering ? 'Opening store lettering…' : quick ? 'Preparing product review…' : 'Opening builder…';
+    apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : quick ? 'Checking available colors and preparing your artwork.' : 'Preparing your artwork';
+    apEditorLoading.querySelector('button').textContent = quick ? 'Retry review' : 'Retry opening';
     apEditorLoading.querySelector('button').hidden = true;
     apEditorOverlay.classList.add('ap-editor-loading');
     apEditorIframe.setAttribute('inert', '');
@@ -340,14 +343,14 @@
     apEditorIframe.loading = 'eager';
     apEditorIframe.src = url;
     var currentOpen = _apEditorOpenId;
-    [1800,5200,9500,14000].forEach(function(ms){
+    (quick ? [1800,5200,9500,14000,22000,30000,39000] : [1800,5200,9500,14000]).forEach(function(ms){
       setTimeout(function(){if(currentOpen===_apEditorOpenId)apCheckEditor()},ms);
     });
     _apEditorSlowTimer = setTimeout(function() {
       if (!apEditorOverlay.classList.contains('ap-editor-loading')) return;
-      apEditorLoading.querySelector('span').textContent = 'This is taking longer than usual. You can retry or close the editor.';
+      apEditorLoading.querySelector('span').textContent = quick ? 'Still preparing your product. You can wait a little longer, retry, or return to designs.' : 'This is taking longer than usual. You can retry or close the editor.';
       apEditorLoading.querySelector('button').hidden = false;
-    }, 15000);
+    }, quick ? 40000 : 15000);
     if (apEditorClose) apEditorClose.focus({preventScroll:true});
     _apEditorKeydown = function(e){ if (e.key === 'Escape' && !apLeaveDialog?.open) { e.preventDefault(); e.stopPropagation(); apRequestEditorClose(); } };
     document.addEventListener('keydown', _apEditorKeydown);
