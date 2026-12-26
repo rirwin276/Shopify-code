@@ -574,7 +574,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
               <div class="ss-store-grid">
 
                 {% if ss_dashboard_customer.tags contains 'storefront-admin--stella-sage-3978' and template.suffix != 'booth' %}
-                  {% if is_god or ss_dashboard_customer.id == 9044359741690 %}
+                  {% if is_god and ss_dashboard_customer.id != 9044359741690 %}
                     {% assign ss_review_url = '/apps/ss/admin/product-lab/embroidery/review?store=stella-sage-3978' %}
                     <div class="ss-store-card ss-clickrow" role="link" tabindex="0" data-href="{{ ss_review_url }}" style="border-color:#c8d8cd">
                       <div class="ss-col-identity">
