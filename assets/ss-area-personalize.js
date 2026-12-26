@@ -33,7 +33,17 @@
       input.setCustomValidity(optionalBlank?'':!ready?'Please wait for the name preview to load.':
         (!/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(text)?'Enter the name you want printed on this area.':''));
     }
-    function draw(){
+    input.ssProof=async function(value,chosen){
+      const photo=garmentUrl(chosen||color);
+      const background=await image(photo.url);
+      if(!background||!family||!drawHelper)throw new Error('Preview unavailable');
+      const output=document.createElement('canvas');
+      output.width=output.height=canvas.width;
+      paintArea(output,background,photo.printed,[value(input),value(input2)].filter(Boolean),false);
+      return output;
+    };
+    function draw(){paintArea(canvas,background,printed,nameLines(),true)}
+    function paintArea(canvas,background,printed,lines,live){
       var ctx=canvas.getContext('2d'),size=canvas.width;ctx.clearRect(0,0,size,size);
       if(!background||!drawHelper||!family)return;
       // A print-area detail view makes a short name readable on mobile. The
@@ -48,20 +58,20 @@
       // the flat print file into the print box — rougher, but it still shows
       // the buyer what their name sits next to.
       if(base&&!printed)ctx.drawImage(base,area.left,area.top,area.width,area.height);
-      var p=cfg.placement,lines=nameLines();
-      status.textContent=lines.length?'Check your spelling in the preview.':cfg.required?'Your name will appear in the preview.':'No name added.';
+      var p=cfg.placement;
+      if(live)status.textContent=lines.length?'Check your spelling in the preview.':cfg.required?'Your name will appear in the preview.':'No name added.';
       if(lines.length)drawHelper.draw(ctx,lines,{left:area.left+p.left*area.width,top:area.top+p.top*area.height,width:p.width*area.width,height:p.height*area.height},family,cfg.color_hex,cfg.outline_color_hex,pattern?{image:pattern,size:area.width/4.5,x:area.left,y:area.top}:null);
     }
     function fail(){ready=false;valid();status.textContent='The name preview could not load. Reload this page to review your name before ordering.';}
     // The garment photo for this colour: the one with the store's artwork
     // already printed on it when the build made one, otherwise the blank.
-    function garmentUrl(){
+    function garmentUrl(color){
       var withArt=(cfg.preview_mockups||{})[color];
       return {url:withArt||maps[color]||'',printed:!!withArt};
     }
     function loadColor(){
       var request=++revision;ready=false;valid();status.textContent='Loading name preview…';
-      var pick=garmentUrl();
+      var pick=garmentUrl(color);
       if(!pick.url){fail();return Promise.resolve();}
       return image(pick.url).then(function(img){
         if(request!==revision)return;
