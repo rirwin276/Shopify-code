@@ -56,9 +56,16 @@
 #apQuick .qtiles button{padding-bottom:10px}
 #apQuick .qtiles button:focus-visible{outline:3px solid #ab761f;outline-offset:2px}
 #apQuick .qfilter button[aria-pressed=true]{background:#10263d;color:white}
+#apQuick .qbtop{gap:10px}
+#apQuick .qbtop img{width:60px;height:60px}
+#apQuick .qbtop button{font-size:13px;padding:9px 8px;min-height:42px;margin:3px 0}
+#apQuick .qbtop .letters{background:#11283f;color:#fff}
+#apQuick .letterStatus:empty{display:none}
+#apQuick .letterStatus{font-weight:700;color:#785210}
+@media(max-width:420px){#apQuick .qbtop img{width:45px;height:45px}#apQuick .qbtop button{font-size:12px;padding:8px 5px}}
 </style>
-<div class="qbtop"><img alt="Current logo"><div><small>{{ qb_sport }} · Admin only</small><h2>Quick Build</h2><button type="button" class="change">Change logo</button></div></div>
-<p>Pick a design to review up to 3 colors. Save your lettering style in Pro Builder.</p>
+<div class="qbtop"><img alt="Current logo"><div><small>{{ qb_sport }} · Admin only</small><h2>Quick Build</h2><button type="button" class="change">Change logo</button> <button type="button" class="letters">Name &amp; number</button></div></div>
+<p class="letterStatus" role="status"></p><p>Pick a design, then choose up to 3 shirt colors.</p>
 <div class="qfilter"><button aria-pressed="true">All 35</button><button>Premium</button><button>With sleeves</button><button>Family</button><button>Name &amp; number</button><button>USA</button></div>
 <div class="qtiles"></div>
 <dialog id="ssPick" aria-labelledby="qTitle"><button class="qclose" aria-label="Close">×</button><h2 id="qTitle">Choose a logo</h2><p>This changes the front of every Quick Build preview. Your store logo and existing products stay the same.</p>
@@ -71,11 +78,11 @@ function sizeArt(key,side,w,h,ratio,chest){
  const hood=['arm380','arm1543','arm317','as5161','arm1661'].includes(key);
  // A left chest origin only applies on the front, never on a back or sleeve.
  chest=chest && side==='front';
- const backInset={arm411:.035,arm380:.04,arm1661:.035,arm1543:.157,arm317:.225,as5161:.157,tee307:.095,tee586:.10,tee71:.12,arm356:.115,tri3413:.11};
- const capW=sleeve?.86:back?.86:chest?.275:ratio>1.42?.80:.70;
- const capH=sleeve?.78:back?(hood?.68:.75):chest?.30:hood?.64:.59;
+ const backInset={arm411:.008,arm380:.04,arm1661:.035,arm1543:.157,arm317:.225,as5161:.157,tee307:.095,tee586:.064,tee71:.12,arm356:.115,tri3413:.11};
+ const capW=sleeve?.86:back?.966:chest?.32:ratio>1.42?.91:.84;
+ const capH=sleeve?.78:back?Math.min(.95,.985-(backInset[key]??.12)):chest?.35:hood?.75:.69;
  const width=Math.min(w*capW,h*capH*ratio),height=width/ratio;
- const x=(chest?(zip?.785:.769):.5)*w-width/2;
+ const x=(chest?(zip?.77:.75):.5)*w-width/2;
  const y=sleeve?(h-height)*(h>w*2?.14:.46):back?h*(backInset[key]??.12):chest?h*(zip?.17:.155):hood?(h-height)*.44:h*(ratio>1.42?.175:.126);
  return {x,y,width,height}
 }
@@ -83,20 +90,27 @@ function bright(hex){
  const c=hex.replace('#','').match(/../g).map(x=>parseInt(x,16));
  return c[0]*.299+c[1]*.587+c[2]*.114>140
 }
+// Precomputed visible vector bounds for the curated catalog only. Keep a bleed margin.
+const quickBounds={"file/ss-heritage-gridiron-eagle.svg":[12.15,28,588.76,570.95],"file/ss-heritage-match-scarf.svg":[16.59,31.1,592.2,585.85],"file/ss-heritage-sideline-expert.svg":[33.8,14.83,559.0,599.09],"file/ss-matchday.svg":[10.18,31.08,844.64,843.92],"file/ss-nightfield.svg":[36.99,41.42,814.87,821.58],"mo/ss-fan-v2-01-01.svg":[34,12,303,354],"mo/ss-fan-v2-01-02.svg":[13.33,4.6,331.39,361.19],"mo/ss-fan-v2-01-03.svg":[2.23,3.28,353.34,355.56],"mo/ss-fan-v2-01-04.svg":[10.11,5.99,337.59,343.99],"mo/ss-fan-v2-01-05.svg":[11,34.13,337.91,307.88],"mo/ss-fan-v2-01-06.svg":[2.01,21.6,355.49,332.4],"mo/ss-fan-v2-01-07.svg":[12.9,9.9,339.1,353.4],"mo/ss-fan-v2-01-08.svg":[2.2,2.8,353.8,362.97],"mo/ss-fan-v2-01-09.svg":[2,43.22,358.9,287.45],"mo/ss-fan-v2-01-10.svg":[10.06,23.8,345.35,325.4],"mo/ss-fan-v2-02-01.svg":[8.99,29.97,340.97,301.11],"mo/ss-fan-v2-02-02.svg":[19.02,7.5,318.84,341.55],"mo/ss-fan-v2-02-03.svg":[6.52,9,344.07,334.83],"mo/ss-fan-v2-02-04.svg":[6.01,18.02,347.93,321.65],"mo/ss-fan-v2-02-05.svg":[8.97,4.13,320.89,357.97],"mo/ss-fan-v2-02-06.svg":[2.1,12.5,351.68,337.5],"mo/ss-fan-v2-02-07.svg":[5.06,29.71,353.79,309.04],"mo/ss-fan-v2-02-08.svg":[8.16,40.5,327.62,289.33],"mo/ss-fan-v2-02-09.svg":[2.23,24.33,361.97,319.24],"mo/ss-fan-v2-02-10.svg":[4.72,13,344.28,341.67],"mo/ss-fan-v2-05-01.svg":[11.9,7.04,342.1,338.73],"mo/ss-fan-v2-05-02.svg":[24,32.7,316,316.12],"mo/ss-fan-v2-05-03.svg":[15.24,11,330.89,343.71],"mo/ss-fan-v2-05-04.svg":[8.1,13.97,347.59,342.9],"mo/ss-fan-v2-05-05.svg":[23,14.5,313.39,327.53],"mo/ss-fan-v2-05-06.svg":[6.18,14.56,348.43,339.91],"mo/ss-fan-v2-05-07.svg":[22,16.9,321,340.81],"mo/ss-fan-v2-05-08.svg":[4.7,11.3,349.14,337.6],"mo/ss-fan-v2-05-09.svg":[12.42,16,334.58,322.4],"mo/ss-fan-v2-05-10.svg":[10.2,8.5,339.79,342.45]};
+function fittedArt(path,svg){
+ const b=quickBounds[path];if(!b)return svg;
+ const [x,y,w,h]=b,pad=Math.max(w,h)*.014,width=w+2*pad,height=h+2*pad;
+ return svg.replace(/<svg[^>]*>/,tag=>tag.replace(/viewBox="[^"]*"/,'viewBox="'+[x-pad,y-pad,width,height].join(' ')+'"').replace(/width="[^"]*"/,'width="'+Math.round(width*4)+'"').replace(/height="[^"]*"/,'height="'+Math.round(height*4)+'"'))
+}
 function inks(original,team,light,patriotic,contrast=false){
- const ink=patriotic?'#081d37':light?'#0b2039':'#ffffff';
+ const ink=patriotic?(light?'#081d37':'#ffffff'):light?'#0b2039':'#ffffff';
  const accent=patriotic?'#be2030':team?(light?'#007f94':'#17d6e3'):(light?'#925608':'#efbe52');
  let text=original.replace(/--c1:\s*#[\da-f]+/gi,'--c1:'+ink).replace(/--c2:\s*#[\da-f]+/gi,'--c2:'+accent);
- if(contrast){
+ if(contrast||patriotic){
   // Preserve the stars and stripes across both dark and light garment variants.
   if(text.includes('viewBox="0 0 792 612"')&&text.includes('M18,108v213.1l756')){
    return text.replace(/<svg[^>]*>/,tag=>tag+'<rect x="9" y="99" width="774" height="414" fill="#fff"/>')
   }
   const vb=text.match(/viewBox="([^"]+)"/);
   if(vb){
-   const [x,y,w,h]=vb[1].split(/[ ,]+/).map(Number),r=w*.006;
+   const [x,y,w,h]=vb[1].split(/[ ,]+/).map(Number),r=w*(patriotic?.012:.006);
    const body=text.slice(text.indexOf('>',text.indexOf('<svg'))+1,text.lastIndexOf('</svg>'));
-   if(!body.includes('id="'))text=text.replace(vb[0],`viewBox="${x-r} ${y-r} ${w+2*r} ${h+2*r}"`).replace(/<svg[^>]*>/,tag=>tag+'<g stroke="#ffffff" stroke-linejoin="round" stroke-width="'+r*(body.includes('scale(.1)')?10:1)+'">'+body+'</g>');
+   if(!body.includes('id="'))text=text.replace(vb[0],`viewBox="${x-r} ${y-r} ${w+2*r} ${h+2*r}"`).replace(/<svg[^>]*>/,tag=>tag+'<g stroke="#ffffff" paint-order="stroke fill" stroke-linejoin="round" stroke-width="'+r*(body.includes('scale(.1)')?10:1)+'">'+body+'</g>');
   }
  }
  return text
@@ -120,6 +134,12 @@ function showPrice(b,j){
 }
 function initial(j){
  const rows=p[ideas[j][0]][4];
+ if(isPersonal(j)&&savedStyle?.style){
+  const style=savedStyle.style;
+  const edge=style.edge&&style.edge!=='none'?style.edge:style.color;
+  const match=rows.find(r=>sample.rev===savedStyle.rev&&r[0]===sample.color)||rows.find(r=>/^#[0-9a-f]{6}$/i.test(edge)&&bright(edge)!==bright(r[1]));
+  if(match)return match
+ }
  const preferred={26:"Natural Raw",27:"Carolina Blue",28:"Sandstone",30:"Crimson",31:"Black Heather",2:"Natural",23:"Carolina Blue"}[j];
  if(preferred&&rows.some(r=>r[0]===preferred))return rows.find(r=>r[0]===preferred)
  const options=rows.slice(0,5).filter(r=>bright(r[1]));
@@ -146,19 +166,29 @@ async function picture(el,j,front){
  else if(path==='number'){
  // Align the sample cap line and number with the editor's name and gap bands.
  const nameOnly=mode==='name';
- art.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440"><g fill="'+(bright(row[1])?'#111':'#fff')+'" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold"><text x="200" y="99" textLength="365" lengthAdjust="spacingAndGlyphs" font-size="130">EMMA</text>'+(nameOnly?'':'<text x="200" y="409" textLength="365" lengthAdjust="spacingAndGlyphs" font-size="385">24</text>')+'</g></svg>')
+ const safeName=String(sample.name||'').replace(/[^\p{L} .'-]/gu,'').trim()||'EMMA';
+ const safeNum=String(sample.number||'').replace(/[^0-9]/g,'')||'24';
+ const fill=savedStyle?.style?.color,outline=savedStyle?.style?.edge;
+ const primary=/^#[a-f0-9]{6}$/i.test(fill)?fill:(bright(row[1])?'#111':'#fff');
+ const stroke=/^#[a-f0-9]{6}$/i.test(outline)?outline:'none';
+ if(sample.ink&&sample.rev===savedStyle?.rev&&!nameOnly)art.src=sample.ink;
+ else
+ art.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440"><g fill="'+primary+'" stroke="'+stroke+'" stroke-width="6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold"><text x="200" y="99" textLength="365" lengthAdjust="spacingAndGlyphs" font-size="130">'+safeName+'</text>'+(nameOnly?'':'<text x="200" y="409" textLength="365" lengthAdjust="spacingAndGlyphs" font-size="385">'+safeNum+'</text>')+'</g></svg>')
  }else{
  if(!cache.has(path))cache.set(path,fetch(base+'/pro-builder-assets/designs/'+path).then(r=>{if(!r.ok)throw Error();return r.text()}).catch(e=>{cache.delete(path);throw e}));
- art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(inks(await cache.get(path),team,bright(row[1]),usa(j)).replace(/width="3600" height="3600"/,'width="480" height="480"'))
+ art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(inks(fittedArt(path,await cache.get(path)),team,bright(row[1]),usa(j)).replace(/width="3600" height="3600"/,'width="480" height="480"'))
  }
  await art.decode();if(!await ready)throw Error();
- const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,.10-p[i][7]),width:box.width,height:box.width*1.1}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag');
+ const fullSample=path==='number'&&!front&&art.src.startsWith('data:image/png');
+ const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,(fullSample?0:.10)-p[i][7]),width:box.width,height:box.width*(fullSample?art.naturalHeight/art.naturalWidth:1.1)}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag');
  Object.assign(art.style,{left:box.left+pos.x+'%',top:box.top+pos.y+'%',width:pos.width+'%',height:pos.height+'%'});el.append(art)
 }
-function launch(j){
+function launch(j,only=false){
  if(!window.apOpenEditorModal||!logo)return;
  const url=new URL(base+'/editor/pro-shirt/'+p[ideas[j][0]][0]),svg=/\.svg(\?|$)/i.test(logo)&&logo!==ctx.shopLogoSrc;
  url.search=new URLSearchParams({shop_handle:ctx.shopHandle,secret:ctx.editorSecret,mode:'embedded',logo_url:svg?ctx.shopLogoSrc:logo,return_url:location.origin+location.pathname+location.search,sspick:j,sscolor:initial(j)[0],ssreview:'1'});
+ if(isPersonal(j))url.searchParams.set('ssexample','1');
+ if(only)url.searchParams.set('ssstyle','1');
  if(svg)url.searchParams.set('sssvg',logo);
  window.apOpenEditorModal(url.href)
 }
@@ -181,7 +211,52 @@ filters.forEach((b,k)=>b.onclick=()=>{
  const j=+item.dataset.i;item.hidden=![true,j>=26&&j<=31,hasSleeve(j),[1,5,8,13,14,15,16,17,18,19,20,21].includes(j),ideas[j][2]==='number',usa(j)||hasSleeve(j)][k]
  }
 });
+const sampleKey='ss.quick.example.'+ctx.shopHandle;
+let sample={},savedStyle=null,seq=0;
+try{sample=JSON.parse(localStorage.getItem(sampleKey))||{}}catch{}
+const isPersonal=j=>ideas[j][2]==='number';
+function repaintNames(){
+ for(const old of list.querySelectorAll('.qstage')){
+   if(!isPersonal(+old.dataset.i))continue;
+   watch.unobserve(old);const next=old.cloneNode(false);old.replaceWith(next);watch.observe(next)
+ }
+}
+function showStyle(value,justSaved=false){
+ savedStyle=value;
+ const status=$('.letterStatus');
+ const ink=value?.pro?.color||'';
+ const label=ink.includes('camo_')?'Camo · ':'';
+ status.textContent=value?.style?(justSaved?'Saved · ':'Store style · ')+label+(sample.name||'EMMA')+' '+(sample.number||'24'):'';
+ if(value?.style&&sample.rev!==value.rev)sample.ink='';
+ repaintNames()
+}
+async function refreshStyle(){
+ const ticket=++seq;
+ try{
+   const res=await fetch('/apps/ss/admin/product-lab/all-over-bag/lettering-preset?store='+encodeURIComponent(ctx.shopHandle),{cache:'no-store'});
+   if(!res.ok)return;
+   const value=await res.json();
+   if(ticket===seq&&Object.hasOwn(value,'style'))showStyle(value)
+ }catch{}
+}
+window.addEventListener('message',e=>{
+ const frame=document.getElementById('apEditorIframe'),data=e.data;
+ if(e.origin!==base||!frame||e.source!==frame.contentWindow||data?.store!==ctx.shopHandle)return;
+ const url=new URL(frame.src,location.href);
+ if(url.origin!==base||!url.pathname.startsWith('/editor/pro-shirt/')||!url.searchParams.has('sspick'))return;
+ if(data.type==='qb:example'&&e.ports[0]){
+  e.ports[0].postMessage({name:sample.name,number:sample.number});e.ports[0].close()
+ }
+ if(data.type!=='qb:saved'||url.searchParams.get('ssstyle')!=='1'||!data.rev)return;
+ ++seq;
+ sample={name:String(data.name||'').toUpperCase().slice(0,14),number:String(data.number||'').slice(0,3),rev:data.rev,color:data.color,ink:String(data.ink||'').startsWith('data:image/png;base64,')?data.ink:''};
+ try{localStorage.setItem(sampleKey,JSON.stringify(sample))}catch{}
+ window.apCloseEditorModal?.();
+ showStyle(data.result,true);filters[4].click()
+});
+$('.letters').onclick=()=>launch(32,true);
 document.getElementById('apTabQuick').addEventListener('click',()=>{
+ refreshStyle();
  if(list.children.length)return;
  $('.change').hidden=library.length<2;
  library.forEach((src,k)=>{
