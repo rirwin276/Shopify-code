@@ -178,7 +178,7 @@
     var currentColor = root.getAttribute('data-initial-color') || '';
     var backMap = {};
     var bgImg = null, bgRequest = 0;
-    if(root.classList.contains('ss-outreach-sample')){
+    if(root.classList.contains('ss-outreach-sample')||root.classList.contains('ss-player-proof')){
       root.addEventListener('ss:sample-back',function(e){
         currentColor=e.detail.color;
         directMockup=e.detail.image;
