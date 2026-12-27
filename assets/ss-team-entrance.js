@@ -340,6 +340,7 @@ function attach(doc,preview=false){
  const state=doc.getElementById('ss-private-store-state');
  const hero=doc.querySelector('.ps-v3.ps-v3-has-logo');
  const team=teams[doc.querySelector('[data-ss-store-handle]')?.dataset.ssStoreHandle];
+ if(hero?.dataset.clubSport==='swimming'&&hero.hasAttribute('data-matchday'))return;
  const img=hero?.querySelector('img.ps-logo-img'), art=img?.closest('.ps-v3-art');
  if(!art||!team||!state||!match(team,img.src)||art.querySelector('.ss-team-replay'))return;
  const workshop=team[3]==='workshop';
@@ -471,8 +472,8 @@ function attach(doc,preview=false){
 const admin=document.querySelector('[data-ss-a3]');
 if(admin){
  const team=teams[admin.dataset.handle];
- if(match(team,admin.dataset.logo)){
-  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="'+(team[4]||'clean')+'"]'))option.textContent=team[2]+' · '+(durationFor(team)/1000)+' seconds';
+ if(!admin.dataset.clubPreview&&match(team,admin.dataset.logo)){
+  for(const option of admin.querySelectorAll('select[data-a3-field="logo_animation"] option[value="'+(team[4]||'clean')+'"]'))option.textContent=team[2]+' · '+(admin.dataset.handle==='clearwater-sharks-3978'?5.25:durationFor(team)/1000)+' seconds';
   const frame=admin.querySelector('[data-a3-frame]');
   frame?.addEventListener('load',()=>{if(frame.contentDocument)attach(frame.contentDocument,true)});
  }
