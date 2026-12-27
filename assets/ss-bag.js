@@ -165,7 +165,7 @@
       c.width=Math.round(proof.width*scale);c.height=Math.round(proof.height*scale);
       c.getContext('2d').drawImage(proof,0,0,c.width,c.height);
       const label=source.dataset.title||({left:'Left sleeve',right:'Right sleeve',front:'Front',back:'Back'})[source.dataset.panel]||
-        (source.matches('[data-ss-pers-name]')?'Name & number':source.name?keyOf(source).replace(/ (text|name)$/i,''):'Print');
+        (source.matches('[data-ss-pers-name]')?(source.closest('[data-ss-pers]')?.querySelector('[data-ss-pers-number]')?'Name & number':'Name'):source.name?keyOf(source).replace(/ (text|name)$/i,''):'Print');
       c.setAttribute('aria-label',label+' preview');c.setAttribute('role','img');output.push(c);
     }
     return output;
@@ -216,13 +216,14 @@
     const content=make('div','ss-fit-body'),status=make('p','ss-status','Loading your selection\u2026'),fallback=make('a','','View product \u2192');
     fallback.href=url.href;status.setAttribute('role','status');
     dialog.append(top,content,status,fallback);document.body.append(dialog);
-    close.onclick=()=>dialog.close();dialog.onclose=()=>{dialog.remove();link.focus()};
+    close.onclick=()=>dialog.close();dialog.onclose=()=>{dialog.remove();link.focus({preventScroll:true})};
     dialog.showModal();
     try{
-      const cart=await api('');
-      const line=cart.items.find(l=>l.key===row.dataset.key);
+      const id=link.dataset.bagId;
+      if(!/^\d+$/.test(id))throw Error();
+      const [cart,model]=await Promise.all([api(''),product(link,id)]);
+      const line=cart.items.find(l=>l.key===row.dataset.key&&String(l.product_id)===id);
       if(!line||line.selling_plan_allocation||line.parent_relationship||line.item_components?.length)throw Error();
-      const model=await product(link,line.product_id);
       if(!dialog.open)return;
       const {fields,variants,names}=model;
       if(props(line.properties).some(([k])=>!fields.some(f=>keyOf(f)===k)))throw Error();
@@ -254,7 +255,10 @@
       let selected,busy=false,timer,revision=0;
       function schedule(){
         const ticket=++revision;
-        clearTimeout(timer);proofs.replaceChildren();
+        clearTimeout(timer);
+        const height=proofs.offsetHeight;
+        proofs.style.minHeight=height&&fields.length&&selected&&Object.keys(values()).length?height+'px':'';
+        proofs.replaceChildren();
         if(!fields.length||!selected||!Object.keys(values()).length)return;
         proofs.textContent='Preparing preview…';
         timer=setTimeout(async()=>{
@@ -270,7 +274,8 @@
           }catch{
             if(ticket===revision)proofs.textContent='Preview unavailable. Check the print text below.';
           }
-        },280);
+          finally{if(ticket===revision)proofs.style.minHeight=''}
+        },200);
       }
       dialog.addEventListener('close',()=>{clearTimeout(timer);revision++});
       top.querySelector('h2').textContent='Edit bag item';
@@ -295,7 +300,7 @@
           if(!input.reportValidity())return;
         }
         if(fields.length&&!Object.keys(p).length&&(props(line.properties).length||fields.some(f=>f.matches('[data-ss-pers-name]')))){
-          status.textContent='Enter a name or number for this personalized item.';return;
+          status.textContent=fields.some(f=>f.matches('[data-ss-pers-name]'))&&!fields.some(f=>f.matches('[data-ss-pers-number]'))?'Enter a name for the back.':'Enter print details for this item.';return;
         }
         busy=true;dialog.oncancel=e=>e.preventDefault();close.disabled=save.disabled=true;
         all(content,'select,input').forEach(x=>x.disabled=true);fallback.hidden=true;

@@ -1,6 +1,6 @@
 // Device-only, signed-in profile preferences. Values only enter an order via
 // the existing form after an explicit selection. No profile metadata is sent.
-export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,group,choose,selected}){
+export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,localArea,group,choose,selected}){
   const {body,dialog}=modal('Personalization');
   const stored=get(familyKey,[]);
   let profiles=Array.isArray(stored)?stored.filter(p=>p&&typeof p.name==='string').map(p=>({
@@ -13,7 +13,7 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,grou
     profiles=next;return choose(index);
   }
   function list(){
-    body.replaceChildren(el('p','gear-copy','Choose a saved name to fill this item.'));
+    body.replaceChildren(el('p','gear-copy',localArea?'Apply a saved name to this print area.':'Choose a saved name to fill this item.'));
     if(!profiles.length)body.firstChild.textContent='Save a name and number to reuse on other items.';
     if(group){
       const order=groupEditor({el,btn,body,dialog,pdp,profiles,list,...group});

@@ -551,7 +551,12 @@
     function syncValidity() {
       if (!nameInput) return;
       var anything = nameLines().length > 0 || !!currentNumber();
-      nameInput.setCustomValidity(anything ? '' : numberInput ? 'Add a name or a number so we know what to print.' : 'Enter a name for the back.');
+      var first = nameInput.value.trim();
+      var second = line2Active() && name2Input ? name2Input.value.trim() : '';
+      nameInput.setCustomValidity(first && !hasName(first) ? 'Include a letter in the name.' :
+        second && !hasName(first) ? 'Enter the first line above first.' :
+        anything ? '' : numberInput ? 'Add a name or a number so we know what to print.' : 'Enter a name for the back.');
+      if (name2Input) name2Input.setCustomValidity(second && !hasName(second) ? 'Include a letter in the second line.' : '');
     }
 
     // Leaving ONE side blank is usually deliberate, so it asks rather than
@@ -579,7 +584,7 @@
 
     function showWarn(message, onConfirm) {
       // With no modal markup, never stand between the buyer and the sale.
-      if (!warnModal) { onConfirm(); return; }
+      if (!warnModal) { confirmed = true; onConfirm(); return; }
       if (warnBody) warnBody.textContent = message;
       pendingAction = onConfirm;
       // Move to <body>: an ancestor with a CSS transform would otherwise

@@ -454,6 +454,11 @@ function attach(doc,preview=false){
  },true);
  function enter(fromProduct){
   sync();if(!active)return;
+  const seen='ss-team-seen:'+location.pathname;
+  try{
+   fromProduct=fromProduct||!!sessionStorage.getItem(seen);
+   sessionStorage.setItem(seen,'1');
+  }catch{}
   if(!workshop&&(reduce.matches||fromProduct)){stop();return}
   play(false,reduce.matches||fromProduct);
  }

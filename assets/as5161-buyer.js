@@ -239,7 +239,7 @@
           if(chosen===area){
             const targets=models.length?models:matches;
             const index=[...g.querySelectorAll('slideshow-slide')].findIndex(slide=>targets.some(img=>slide.contains(img)));
-            if(index>=0&&typeof g.slideshow?.select==='function')g.slideshow.select(index,undefined,{animate:false});
+            if(index>=0&&g.slideshow?.current!==index&&typeof g.slideshow?.select==='function')g.slideshow.select(index,undefined,{animate:false});
           }
         });
         chosen=null;
@@ -273,6 +273,15 @@
           !bases?'Loading previews…':'Your preview updates as you type.';
       }
       const mapURL='https://printfulautomation-production.up.railway.app/editor/pro-shirt/'+(tee||(tri?'tri3413':'as5161'))+'/mockups-public';
+      // The map covers every color for this model. Share it only within this widget.
+      let mapRequest;
+      function getMap(){
+        if(!mapRequest)mapRequest=fetch(mapURL,{signal}).then(r=>{
+          if(!r.ok)throw Error();
+          return r.json();
+        }).catch(error=>{mapRequest=null;throw error});
+        return mapRequest;
+      }
       async function prepare(){
         const color=variant()?.color;
         if(signal.aborted)return;
@@ -281,7 +290,8 @@
         baseColor=color;const current=++version;
         clear();views=bases=null;message();
         try{
-          const map=await fetch(mapURL,{signal}).then(r=>r.json());
+          const map=await getMap();
+          if(current!==version||signal.aborted)return;
           const ready=await Promise.all(areas.map(async area=>{
             const img=gallery()&&sidePhoto(gallery(),area,color)[0];
             const original=assets.find(u=>matchesArea(u,area,color))||img?.src;
@@ -320,7 +330,7 @@
       const update=async (f,select=false)=>{
         const ticket=f.ticket=Symbol();
         const color=variant()?.color, value=f.input.value.trim();
-        f.full=null;
+        f.full=null;f.ink=null;
         if(!f.layer||!color){fitNotice(f,null);f.button.hidden=true;return}
         try{
           const sleeve=f.layer.area.startsWith('sleeve_');
@@ -346,7 +356,7 @@
         b.type='button';b.onclick=fn;return b;
       }
       for(const f of fields){
-        f.input.addEventListener('input',()=>{f.edited=true;update(f,true)},{signal});
+        f.input.addEventListener('input',e=>{f.edited=true;update(f,e.isTrusted)},{signal});
         f.button.addEventListener('click',()=>{
           if(!f.full)return;
           const actions=node('div','','relax-actions');
@@ -364,6 +374,7 @@
         const check=()=>{
           if(id===variant()?.id)return;
           id=variant()?.id;
+          if(baseColor&&baseColor===variant()?.color)return;
           prepare();fields.forEach(f=>{f.button.hidden=true;update(f)});
         };
         const observer=new MutationObserver(check);
@@ -398,7 +409,7 @@
           dialog.replaceChildren(node('strong','Choose a color and size'),action('Edit',()=>dialog.close()));
           dialog.showModal();return;
         }
-        dialog.replaceChildren(node('strong',tee?.startsWith('arm')?'Review your design':tri?'Review your tee':'Review your hoodie'),node('p',v.color+' · Size '+v.size+' · Qty '+qty+' · '+v.price+(Number(qty)>1?' each':'')));
+        dialog.replaceChildren(node('strong','Review your design'),node('p',v.color+' · Size '+v.size+' · Qty '+qty+' · '+v.price+(Number(qty)>1?' each':'')));
         rows.forEach(([label,value],i)=>{
           const row=node('div','','relax-row'),detail=node('div','');
           detail.append(node('small',label),document.createTextNode('\n'+value));row.append(detail);

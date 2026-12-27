@@ -168,7 +168,7 @@
   {% endif %}
   {% liquid
     assign sports = 'hockey,baseball,softball,track,football,basketball,volleyball,tennis,lacrosse,wrestling,cross-country,golf,cheer,soccer,swimming' | split: ','
-    assign club_scene = club_sport
+    assign club_scene = ''
     if use_club_theme
       if sports contains ps_appearance.sport_theme
         assign club_sport = ps_appearance.sport_theme
@@ -179,9 +179,10 @@
           assign club_sport = ''
         endunless
       endif
+      assign club_scene = club_sport
       if sports contains ps_appearance.sport_intro
         assign club_scene = ps_appearance.sport_intro
-      elsif ps_appearance.sport_intro == 'none' or ps_appearance.logo_animation == 'off'
+      elsif ps_appearance.sport_intro == 'none' or ps_appearance.sport_intro == 'off' or ps_appearance.logo_animation == 'off'
         assign club_scene = ''
       endif
     endif

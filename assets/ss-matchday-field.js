@@ -35,13 +35,13 @@ function play(auto){
   let r=Math.min(devicePixelRatio,1800/Math.max(innerWidth,innerHeight));
   screen.width=Math.round(innerWidth*r);screen.height=Math.round(innerHeight*r);
   let draw=makePitch(screen,logo,tint);
-  draw(0);document.body.append(dlg);dlg.showModal();if(auto)window.ssClubReady();timeout=setTimeout(end,6300);
+  draw(0);document.body.append(dlg);dlg.showModal();if(auto)window.ssClubReady();timeout=setTimeout(end,auto?2900:6300);
   try{if(!manual)sessionStorage.setItem(seen,'1')}catch{}
   let origin;
   function tick(now){
    if(done)return;
    try{
-    origin??=now;let t=(now-origin)/1000;
+    origin??=now;let t=(now-origin)/1000*(auto?1.55:1);
     if(t>=3.35||!hero.isConnected)return end();
     draw(t)
     if(t>2.65){let x=(t-2.65)/.7;if(!dlg.hasAttribute("data-ending"))dlg.setAttribute("data-ending","");dlg.style.opacity=1-x*x*(3-2*x)}

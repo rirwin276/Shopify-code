@@ -30,10 +30,10 @@
           <button type="button" hidden aria-label="Enlarge {{ field.label | escape }} preview"><canvas width="340" height="440"></canvas>Enlarge</button>
         </div>
       {% endfor %}
-      <small role="status">All four views update as you type.</small>
+      <small role="status">Your preview updates as you type.</small>
     </fieldset>
   {% endif %}
-  <dialog aria-label="Hoodie preview and review"></dialog>
+  <dialog aria-label="Review personalization for {{ product.title | escape }}"></dialog>
 </ss-relax-review>
 <style>
   ss-relax-review{display:block;width:100%;min-width:0;line-height:1.4}

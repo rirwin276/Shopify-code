@@ -15,8 +15,9 @@
   const activeScene=s=>s.sport_intro!=='none';
   const legacyPilot=['clearwater-sharks-3978','sapphire-shooters-3978'].includes(root.dataset.handle);
   const autoSport=!savedRaw.sport_theme;
+  let followTheme=!savedRaw.sport_intro&&savedRaw.logo_animation!=='off';
   if(!savedRaw.sport_theme)savedRaw.sport_theme=(!savedRaw.theme_v3||savedRaw.theme_v3==='stadium'||legacyPilot)?defaultSport:'none';
-  if(!savedRaw.sport_intro)savedRaw.sport_intro=savedRaw.logo_animation==='off'?'none':defaultSport;
+  if(!savedRaw.sport_intro)savedRaw.sport_intro=savedRaw.logo_animation==='off'?'none':savedRaw.sport_theme;
   const art=v=>Array.from(choices.options).find(o=>o.value===v)?.dataset.art||'';
   function sportsPreview(doc){
     const hero=doc.querySelector('.ps-v3'),main=doc.getElementById('MainContent')
@@ -80,7 +81,7 @@
    $('[data-use-logo]').hidden=!scene
    $('[data-logo-notice]').hidden=!scene
    $('[data-logo-notice]').textContent='A sport entrance is active. Choose a logo animation to switch back.'
-   $('[data-scene-note]').textContent=scene?'The scene uses colors from your logo. Visitors can skip or replay it.':draft.logo_animation==='off'?'The store opens directly with no animation.':'The animation chosen under Logo will play.'
+   $('[data-scene-note]').textContent=scene?'Plays once per tab in your team colors. Visitors can skip or replay it.':draft.logo_animation==='off'?'The store opens directly with no animation.':'The animation chosen under Logo will play.'
    
    $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;if(el.type==="checkbox")el.checked=!!draft[k];else el.value=k==="sport_intro"&&!scene&&draft.logo_animation==="off"?"off":String(draft[k])});
    $$("[data-a3-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(!themed&&b.dataset.a3Theme===draft.theme_v3))});
@@ -153,12 +154,13 @@
   $$("[data-a3-replay]").forEach(function(b){b.addEventListener("click",()=>replay(!!b.closest("fieldset")))});
   $('[data-play-sport]').onclick=()=>replay()
   $('[data-match-theme]').onclick=()=>{draft.sport_theme=draft.sport_intro;changed(false)}
-  $('[data-use-logo]').onclick=()=>{draft.sport_intro='none';changed(false)}
-  $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input",function(){draft[k]=el.type==="checkbox"?el.checked:k==="grid_columns"?Number(el.value):el.value;if(k==='theme_v3')draft.sport_theme='none';
+  $('[data-use-logo]').onclick=()=>{followTheme=false;draft.sport_intro='none';changed(false)}
+  $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input",function(){if(k==='sport_intro'||k==='logo_animation')followTheme=false;draft[k]=el.type==="checkbox"?el.checked:k==="grid_columns"?Number(el.value):el.value;if(k==='theme_v3')draft.sport_theme='none';
+   if(followTheme&&(k==='sport_theme'||k==='theme_v3'))draft.sport_intro=draft.sport_theme;
    if(k==='logo_animation')draft.sport_intro='none';
    if(k==='sport_intro'&&draft.sport_intro==='off'){draft.sport_intro='none';draft.logo_animation='off'}
    changed(false)})});
-  $$("[data-a3-theme]").forEach(function(b){b.addEventListener("click",function(){draft.sport_theme='none';draft.theme_v3=b.dataset.a3Theme;changed(false)})});
+  $$("[data-a3-theme]").forEach(function(b){b.addEventListener("click",function(){draft.sport_theme='none';if(followTheme)draft.sport_intro='none';draft.theme_v3=b.dataset.a3Theme;changed(false)})});
   $$("[data-a3-device]").forEach(function(b){b.addEventListener("click",function(){var mobile=b.dataset.a3Device==="mobile";frame.parentElement.classList.toggle("mobile",mobile);$$("[data-a3-device]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))})})});
   $("[data-a3-edit]").addEventListener("click",function(){$("[data-a3-controls]").scrollIntoView({block:"start",behavior:"smooth"})});
   $("[data-a3-refresh]").addEventListener("click",function(){loadPreview(true)});
@@ -200,7 +202,7 @@
      if(!equal(UI.normalize(data.settings),pending))throw Error("Some settings were not saved. Please retry.");
      if(!prospect){var read=await fetch(endpoint(),{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}}),stored=await read.json().catch(function(){return {}});if(!read.ok||stored.ok!==true||!stored.settings||stored.settings.version!==3||!equal(UI.normalize(stored.settings),pending))throw Error("Saved appearance could not be verified. Refresh to confirm before retrying.");saved=UI.normalize(stored.settings)}else saved=UI.normalize(data.settings);
     }
-    draft=Object.assign({},saved);dirty=false;render(false);status(outreach?"Saved for this demo only":"Appearance saved and verified.");
+    followTheme=false;draft=Object.assign({},saved);dirty=false;render(false);status(outreach?"Saved for this demo only":"Appearance saved and verified.");
    }catch(e){dirty=true;status("Could not confirm save: "+e.message,true)}
    finally{busy=false;root.classList.remove("ao-saving");$("[data-a3-controls]").inert=false;button.disabled=false;button.textContent=root.classList.contains("ao-studio")?"Save design":"Save appearance"}
   }
@@ -222,7 +224,7 @@
      current=await readCurrent();
     }
     if(current.logo_animation!==value)throw Error("Animation change not confirmed. Refresh to check.");
-    saved=UI.normalize(current);if(!dirty)draft=Object.assign({},saved);draft.logo_animation=value;draft.sport_intro='none';syncMotion(value);
+    saved=UI.normalize(current);if(!dirty)draft=Object.assign({},saved);followTheme=false;draft.logo_animation=value;draft.sport_intro='none';syncMotion(value);
     render(value!=="off");status(dirty?"Animation saved. Other appearance changes are unsaved.":"Animation saved and verified.");
    }finally{busy=false;saveBtn.disabled=false}
   });

@@ -38,11 +38,9 @@
  }
  function update(){
   queued=0;
-  if(activeRoot){activeRoot.style.removeProperty('--ss-pers-visible-top');activeRoot=null}
-  if(!small.matches||document.hidden)return;
   var field=document.activeElement;
-  if(!field||!field.matches||!field.matches(FIELDS))return;
-  var root=rootOf(field);
+  var root=small.matches&&!document.hidden&&field?.matches?.(FIELDS)?rootOf(field):null;
+  if(activeRoot&&activeRoot!==root){activeRoot.style.removeProperty('--ss-pers-visible-top');activeRoot=null}
   if(!root||!root.hasAttribute('data-ss-preview-inline'))return;
   var dock=root.querySelector('[data-ss-pers-preview-dock]');
   if(!dock)return;
@@ -51,7 +49,8 @@
   // Only the sticky offset changes; the preview stays in its own column and
   // is NEVER hidden due to viewport/keyboard measurement.
   var y=stickyTop(top,height,dock.getBoundingClientRect().height,rect);
-  root.style.setProperty('--ss-pers-visible-top',Math.round(y)+'px');
+  var offset=Math.round(y)+'px';
+  if(root.style.getPropertyValue('--ss-pers-visible-top')!==offset)root.style.setProperty('--ss-pers-visible-top',offset);
   activeRoot=root;
  }
  function schedule(){if(!queued)queued=window.requestAnimationFrame(update)}

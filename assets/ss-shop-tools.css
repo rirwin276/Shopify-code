@@ -8,8 +8,13 @@
 .gear-tools .gear-family:before{content:"";display:inline-block;width:9px;height:10px;border-inline:3px solid #c29541;transform:skewX(-18deg);margin:0 8px 0 2px;box-sizing:border-box}
 .gear-dashboard{justify-content:flex-end;margin:0 0 10px}
 .gear-store{grid-column:1/-1;width:var(--ss-shop-width,96%);justify-content:flex-start;margin:0 auto;gap:4px 18px;color:var(--v3-ink,#102238)}
-.gear-store button{color:inherit}
-.gear-store button:first-child:before{content:"♡";font:20px/1 system-ui;margin-right:4px;vertical-align:-2px}
+.gear-store button{color:inherit;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear-store button:not(.gear-family){flex-shrink:0}
+.gear-profile-line button{min-width:0;overflow-wrap:anywhere}
+.gear-field-actions{justify-content:space-between;gap:4px 8px}
+.gear-tools .gear-inline{font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor}
+.gear-panel{overscroll-behavior:contain}
+button.gear-store-favorite:before{content:"♡";font:20px/1 system-ui;margin-right:4px;vertical-align:-2px}
 .gear-profile-line{border-bottom:1px solid #e0e4e6;margin-bottom:6px}
 .gear-tools .gear-last{color:#765520;font-size:12px}
 .gear-actions{padding:3px 9px 9px;gap:5px;margin-top:auto;justify-content:flex-end}
@@ -58,14 +63,14 @@ button.gear-heart,.gear-panel button.gear-heart{width:44px;height:44px;display:g
  .gear-actions{padding-inline:5px}
  .gear-actions .gear-add{font-size:12px}
 }
-@media(max-width:365px){.gear-store .gear-family:before,.gear-store button:first-child:before{display:none}}
+@media(max-width:365px){.gear-store .gear-family:before,.gear-store .gear-store-favorite:before{display:none}}
 @media(prefers-reduced-motion:no-preference){
  .gear-motion :is(.gear-tools,.gear-panel,.gear-actions) button,.gear-motion .ss-pdp .variant-option__button-label{transition:transform .16s ease,background-color .2s}
- .gear-motion :is(.gear-tools,.gear-panel,.gear-actions) button:active,.gear-motion .ss-pdp .variant-option__button-label:active{transform:scale(.96)}
+ .gear-motion :is(.gear-tools,.gear-panel,.gear-actions) button:active,.gear-motion .ss-pdp .variant-option__button-label:active{transform:scale(.985)}
  .gear-motion .gear-panel[open],.gear-motion .gear-toast{animation:gear-show .2s ease-out}
  .gear-motion .gear-heart[aria-pressed=true] svg{animation:gear-beat .32s ease-out}
  .gear-motion .ss-card-shell .ss-img-primary{transition:opacity .22s ease}
- @keyframes gear-beat{55%{transform:scale(1.23)}}
+ @keyframes gear-beat{55%{transform:scale(1.1)}}
  @keyframes gear-show{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 }
 .gear-panel .gear-body.gear-pending-options:after,.gear-pending:before{content:"";display:block;background:linear-gradient(105deg,#b5c0cb15 20%,#c7d1dd55 45%,#b5c0cb15 70%);background-size:220% 100%;pointer-events:none}
@@ -83,5 +88,5 @@ button.gear-heart,.gear-panel button.gear-heart{width:44px;height:44px;display:g
 @media(scripting:enabled){
  html:has(#ss-shopping:not([data-owner=demo])) .ss-private-catalog .ss-card-shell:not([data-gear-ready]):after{content:"";display:block;min-height:56px}
  html:has(#ss-shopping) .ss-private-catalog .ss-v3-catalog-heading:not(:has(+.gear-store)){margin-bottom:44px!important}
- html:has(#ss-shopping:not([data-owner=demo])) #MainContent:has(#ss-gear-data) .ss-pdp variant-picker:not(.gear-profile-line + variant-picker){margin-top:57px}
+ html:has(#ss-shopping:not([data-owner=demo])) #MainContent:has(#ss-gear-data) .ss-pdp:has([data-ss-pers-name],[data-ss-area-name],.ss-aop-buyer input,ss-relax-review input) variant-picker:not(.gear-profile-line + variant-picker){margin-top:57px}
 }

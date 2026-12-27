@@ -110,7 +110,7 @@
       try{
         const {openProfiles}=await import(cfg.familySrc);
         const seed=fields?{name:fields.name?.value.trim()||'',number:fields.number?.value.trim()||''}:null;
-        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,
+        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,localArea:!!target,
           group:!fields&&profileAllowed&&pdp&&has('family-order')?{printable,pairedSleeves}:null,
           choose:i=>choose(i,target),selected});
       }catch{toast('Profiles could not load. Please try again.')}
@@ -154,7 +154,7 @@
     if(!profileAllowed)return;
     const badge=familyButton();
     bar.append(badge);
-    const tracked=new Map(),manual=new Set();
+    const tracked=new Map(),manual=new Set(),preserved=new Set();
     let busy=false;
     const fields=()=>pdp?all('input[name^="properties["]',pdp).filter(printable):[];
     function update(f,v){
@@ -162,14 +162,14 @@
       f.dispatchEvent(new Event('input',{bubbles:true}));
       f.dispatchEvent(new Event('change',{bubbles:true}));
     }
-    function fill(){
+    function fill(explicit=false){
       if(!pdp||busy)return;
       busy=true;
       try{
         const p=active(),inputs=fields(),[left,right]=pairedSleeves(inputs);
         const applied=[];let incompatible=false;
         for(const f of inputs){
-          if(f.disabled||manual.has(f.name))continue;
+          if(f.disabled||manual.has(f.name)||preserved.has(f.name))continue;
           const prior=tracked.get(f.name);
           if(f.value&&f.value!==prior)continue;
           let v='';
@@ -188,21 +188,27 @@
           else tracked.delete(f.name);
         }
         if(incompatible)toast('Some details don’t fit this product. Check the print fields.');
-        else if(applied.length)toast('Personalization applied. Review the preview.');
+        else if(explicit&&applied.length)toast('Personalization applied. Review the preview.');
       }finally{busy=false}
     }
     function refresh(event){
       // Only an explicit choice beside a print area can replace its manual edits.
-      if(event?.type==='ss:profiles-updated'&&Array.isArray(event.detail)){
-        for(const f of event.detail){
-          manual.delete(f.name);tracked.set(f.name,f.value);
+      const explicit=event?.type==='ss:profiles-updated';
+      if(explicit){
+        preserved.clear();
+        if(Array.isArray(event.detail)){
+          const selectedNames=new Set(event.detail.map(f=>f.name));
+          for(const f of fields()){
+            if(!selectedNames.has(f.name)){preserved.add(f.name);continue}
+            manual.delete(f.name);tracked.set(f.name,f.value);
+          }
         }
       }
       const p=active();
       badge.textContent=p?'Personalization · '+(p.label||p.name||'#'+p.number):'Personalization';
       badge.classList.toggle('gear-active',!!p);
       badge.setAttribute('aria-haspopup','dialog');
-      fill();
+      fill(explicit);
     }
     if(pdp){
       pdp.addEventListener('input',e=>{
@@ -307,7 +313,7 @@
         function syncSave(){
           const p=active();
           const a=fields.name?.value.trim(),b=fields.number?.value.trim();
-          const same=p&&(!a||a===p.name)&&(!b||b===p.number);
+          const same=p&&(a===undefined||a===p.name)&&(b===undefined||b===p.number);
           wrap.style.display=!same&&(a||b)&&(!b||/^(?:[0-9]{1,3}|[0-9][/-][0-9])$/.test(b))?'flex':'none';
         }
         addEventListener('ss:profiles-updated',syncSave);
@@ -373,7 +379,7 @@
   if(grid){
     const heading=$('.ss-private-catalog .ss-v3-catalog-heading');
     const bar=el('div','gear-tools gear-store');
-    if(has('favorites'))bar.append(btn('Favorites','',()=>list('saved')));
+    if(has('favorites'))bar.append(btn('Favorites','gear-store-favorite',()=>list('saved')));
     if(has('recent'))bar.append(btn('Recently viewed','',()=>list('recent')));
     if(profileAllowed){personalization(bar)}
     if(heading)heading.after(bar);else grid.before(bar);
@@ -395,8 +401,8 @@
       const seen=new Set();let intent;
       function warm(c){
         if(!c||demo||document.hidden||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
-        const u=new URL(cardLink(c)?.href||location.href);
-        if(u.origin!==location.origin||!u.pathname.includes('/products/')||seen.has(u.href)||seen.size>=3)return;
+        const u=productURL(c);
+        if(!u||seen.has(u.href)||seen.size>=3)return;
         const link=el('link','');link.rel='prefetch';link.as='document';link.href=u.href;
         link.fetchPriority='low';document.head.append(link);seen.add(u.href);
       }
