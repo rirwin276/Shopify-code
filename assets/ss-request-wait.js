@@ -106,13 +106,14 @@
       const state = await res.json();
       if (state.handle !== handle || state.ready !== true || state.status !== 'active') return;
       checking = false;
-      stage(3, 'Build complete', 'Your store is ready.', 'Take a look at your starter products and share your store when you’re ready.');
+      stage(3, 'Build complete', 'Your store is ready.', 'Check your gear, then invite your group.');
       try { window.ssJourneyEvent?.('create_ready'); window.ssJourneyEvent?.('account_ready'); } catch (_) {}
       const open = find('[data-open-built-store]');
       open.href = '/collections/' + encodeURIComponent(handle);
       open.hidden = false;
       const dashboard = find('.ss-demo-button[data-build-exit]');
       dashboard.classList.replace('ss-demo-button--dark','ss-demo-button--light');
+      window.ssReadyGear?.(room,handle,open.href,true);
     } catch (_) {
       // A status check never changes the outcome of the submission.
     } finally {

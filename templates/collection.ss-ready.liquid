@@ -1,0 +1,22 @@
+{%- layout none -%}
+{%- liquid
+  capture level
+    render 'private-store-access', handle: collection.handle
+  endcapture
+  assign level = level | strip
+  assign shown = 0
+-%}
+{%- if level == 'admin' or level == 'preview' -%}
+{"handle":{{ collection.handle | json }},"admin":{% if level == 'admin' %}true{% else %}false{% endif %},"images":[
+{%- for item in collection.products limit: 24 -%}
+  {%- if item.available and item.tags contains collection.handle and item.featured_image.width -%}
+    {%- unless item.tags contains 'demo-placement-replaced' -%}
+      {%- if shown > 0 -%},{%- endif -%}
+      {{- item.featured_image | image_url: width: 320 | json -}}
+      {%- assign shown = shown | plus: 1 -%}
+      {%- if shown == 3 -%}{%- break -%}{%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+]}
+{%- else -%}{}{%- endif -%}

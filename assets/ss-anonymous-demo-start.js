@@ -66,6 +66,7 @@
     visible(root.querySelector('.ss-demo-return'), true);
     visible(root.querySelector('.ss-wait-other'), true);
     visible($('[data-demo-ready-actions]'), false);
+    if(phase!=='ready')visible($('[data-final-gear]'),false);
     visible($('[data-demo-recovery]'), false);
     var spinner = $('[data-demo-spinner]');
     if (spinner) { spinner.hidden = false; spinner.classList.toggle('is-done', phase === 'ready' || phase === 'claimed'); }
@@ -92,9 +93,9 @@
     if (phase === 'ready' || phase === 'claimed') {
       clearInterval(clockTimer); clockTimer = null;
       stage(4);
-      text('[data-demo-status-title]', name + (phase === 'ready' ? ' is ready to explore.' : ' is yours.'));
-      text('[data-demo-status-copy]', phase === 'ready' ? 'Your real store is ready. Explore the products and normal admin tools, then sign in to claim it if you like it.' : 'Your products and saved changes are connected to your account.');
-      text('[data-demo-timing]', phase === 'ready' ? 'Purchasing, sharing and inviting members unlock after you claim the store.' : 'Opening your real store now.');
+      text('[data-demo-status-title]', name + (phase === 'ready' ? ' is ready.' : ' is yours.'));
+      text('[data-demo-status-copy]', phase === 'ready' ? 'Check your gear, then sign in to keep this store for free.' : 'Your products and saved changes are connected to your account.');
+      text('[data-demo-timing]', phase === 'ready' ? 'Activate to share your store and take orders.' : 'Your store is ready to share.');
       var waitingRoom = '/pages/request-storefront-form?view=start-team-store';
       // Completed demos use the same Shopify collection as the claimed store.
       var storeHandle = String(state.storefront_handle || '');
@@ -113,6 +114,7 @@
       safeLink('[data-open-admin]', validHandle ? '/pages/admin-powers?shop=' + encodeURIComponent(storeHandle) + (phase === 'ready' ? '&prospect_demo=1' : '') : waitingRoom, waitingRoom);
       safeLink('[data-claim-store]', validHandle ? '/pages/join-store?shop=' + encodeURIComponent(storeHandle) : waitingRoom, waitingRoom);
       visible($('[data-demo-ready-actions]'), true);
+      if(validHandle && phase==='ready')window.ssReadyGear?.(root,storeHandle,realPreview,false);
       window.ssPreviewOutcome?.(phase, current.journeyAt);
       if (phase === 'claimed') {
         text('[data-open-preview]', 'Open my store →');
@@ -233,6 +235,8 @@
         text('[data-demo-save-label]', 'Saving your request');
         text('[data-demo-status-title]', 'Let’s get your store started.');
         text('[data-demo-status-copy]', 'We’re securely saving your logo and team details. Your build will begin as soon as they’re received.');
+        const gear=$('[data-final-gear]');
+        if(gear){gear.hidden=true;gear.replaceChildren();delete gear.dataset.store}
         text('[data-demo-timing]', 'Keep this page open while we save your request. You can explore the tips below.');
         visible(root.querySelector('.ss-demo-return'), false);
         visible(root.querySelector('.ss-wait-other'), false);

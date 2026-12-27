@@ -106,3 +106,13 @@ body .studio-buy button:enabled {background:linear-gradient(115deg,#0a1929,#203d
   #MainContent .ap-workspace.ap-workspace-v3 .ap-hero .ap-hero-logo {width:54px!important;height:54px!important;border-radius:13px!important}
   #MainContent .ap-workspace.ap-workspace-v3 .ap-hero-actions {grid-column:1/-1!important;grid-row:2!important;border:0!important;padding:0!important}
 }
+
+/* A compact row of four production tools and a second row of three store controls. */
+#MainContent .ap-organized .ap-main-tabs :is(#apTabBtnMembers,#apTabBtnMessages,#apTabBtnSettings):not(.active){color:#475971!important}
+@media(max-width:989px){
+ #MainContent .ap-organized.ap-workspace-v3 .ap-main-tabs:has(#apTabQuick){display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:3px!important}
+ #MainContent .ap-organized .ap-main-tabs:has(#apTabQuick) .ap-main-tab-btn{grid-column:span 3;min-height:46px!important;min-width:0!important;padding:5px 1px!important;margin:0!important;border:0!important;flex-direction:column!important;justify-content:center!important}
+ #MainContent .ap-organized .ap-main-tabs:has(#apTabQuick) :is(#apTabBtnMembers,#apTabBtnMessages,#apTabBtnSettings){grid-column:span 4}
+ #MainContent .ap-organized .ap-main-tabs:has(#apTabQuick) .ap-tab-label{font-size:clamp(11px,3.1vw,13px)!important;line-height:1.15!important;white-space:normal!important;text-align:center!important}
+ #MainContent .ap-organized .ap-main-tabs:has(#apTabQuick) .ap-tab-icon{display:none!important}
+}

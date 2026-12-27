@@ -58,7 +58,8 @@
     if(bar.hidden)return;
     const field=missing();
     const buy=!field && box.bottom<=0 && canBuy(b);
-    const label=field?.matches('input')?'Personalize':field?'Choose options':buy?'Add to cart':canBuy(b)?'Review selection':'Review options';
+    const option=field?.querySelector('legend')?.textContent.trim()||'';
+    const label=field?.matches('input')?'Personalize':field?(/^size/i.test(option)?'Choose size':/^colou?r/i.test(option)?'Choose color':'Choose options'):buy?'Add to cart':canBuy(b)?'View options':'Check options';
     if(action.textContent!==label)action.textContent=label;
     action.dataset.buy=buy?'yes':'no';
     const price=bar.querySelector('span');
@@ -122,7 +123,7 @@
  try{
   if(!localStorage.getItem(key)&&!['quick','design','add'].some(k=>localStorage.getItem('ss.tips.1.'+k))&&
    !Array.from(document.querySelectorAll('dialog[open],[role="dialog"]')).some(el=>el.offsetWidth&&el.getAttribute('aria-hidden')!=='true'&&getComputedStyle(el).visibility==='visible')&&
-   !location.hash&&admin.classList.contains('active'))show();
+   !location.hash&&!document.querySelector('#apShareOverlay.open')&&admin.classList.contains('active'))show();
  }catch{}
 })();
 document.addEventListener('toggle',e=>{
@@ -141,3 +142,76 @@ document.addEventListener('toggle',e=>{
   film.hidden=false;film.parentNode.append(media);
  }
 },true);
+
+// Decorative previews are fetched only after the builder has confirmed readiness.
+window.ssReadyGear=async (room,handle,href,signed)=>{
+ const row=room.querySelector('[data-final-gear]');
+ if(!row||!handle||row.dataset.store===handle||!/^[a-z0-9][a-z0-9-]{0,254}$/.test(handle))return;
+ const url=new URL(href,location.origin);
+ if(url.origin!==location.origin||url.pathname!=='/collections/'+handle)return;
+ row.dataset.store=handle;
+ url.searchParams.set('view','ss-ready');
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+ try{
+  const response=await fetch(url,{cache:'no-store',redirect:'error',credentials:'same-origin',signal:controller.signal});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(!row.isConnected||row.dataset.store!==handle||data.handle!==handle||!Array.isArray(data.images))return;
+  if(signed&&data.admin===true){
+    const share=room.querySelector('[data-ss-share-ready]');
+    if(share){
+     share.href='/pages/admin-powers?shop='+handle+'#share';
+     share.hidden=false;
+     const dashboard=room.querySelector('.ss-demo-button[data-build-exit]');
+     if(dashboard)dashboard.hidden=true;
+    }
+  }
+  for(const src of data.images.slice(0,3)){
+   const image=new URL(src,location.origin);
+   if(image.protocol!=='https:'||!(image.origin===location.origin&&image.pathname.startsWith('/cdn/shop/')||image.hostname==='cdn.shopify.com'))continue;
+   const img=new Image();img.alt='';img.decoding='async';img.hidden=true;
+   img.onload=()=>{if(img.parentNode===row&&row.dataset.store===handle){img.hidden=false;row.hidden=false}};
+   img.onerror=()=>img.remove();
+   row.append(img);img.src=image.href;
+  }
+ }catch{}finally{clearTimeout(timeout)}
+};
+
+// Store planning estimate, never a guaranteed carrier date. Leave embroidery on its separate timeline.
+(()=>{
+ const target='[data-ss-arrival]';
+ if(!document.querySelector(target))return;
+ function delivery(today){
+  const d=new Date(today.getFullYear(),today.getMonth(),today.getDate(),12);
+  const closed=()=>{
+   const m=d.getMonth()+1,n=d.getDate(),w=d.getDay();
+   if(w===0||w===6)return true;
+   // Observed fixed holidays, including New Year across the calendar boundary.
+   for(const [mm,dd] of [[1,1],[6,19],[7,4],[11,11],[12,25],[13,1]]){
+    const f=new Date(d.getFullYear(),mm-1,dd,12);
+    if(f.getDay()===6)f.setDate(f.getDate()-1);
+    else if(f.getDay()===0)f.setDate(f.getDate()+1);
+    if(+f===+d)return true;
+   }
+   return (w===1&&(((m===1||m===2)&&n>=15&&n<=21)||(m===5&&n>=25)||(m===9&&n<=7)||(m===10&&n>=8&&n<=14)))||(m===11&&w===4&&n>=22&&n<=28);
+  };
+  const advance=()=>{do{d.setDate(d.getDate()+1)}while(closed())};
+  // Five production weekdays and up to a week in transit.
+  for(let i=0;i<5;i++)advance();
+  d.setDate(d.getDate()+7);
+  if(closed())advance();
+  return d;
+ }
+ function update(){
+  const estimate=delivery(new Date());
+  const text='Estimated delivery by '+estimate.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'.';
+  document.querySelectorAll(target).forEach(el=>{if(el.textContent!==text)el.textContent=text});
+ }
+ update();
+ window.addEventListener('pageshow',update);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+ const root=document.querySelector('.ss-pdp');
+ if(root)new MutationObserver(records=>{
+  if(records.some(r=>Array.from(r.addedNodes).some(n=>n.matches?.(target)||n.querySelector?.(target))))update();
+ }).observe(root,{childList:true,subtree:true});
+})();

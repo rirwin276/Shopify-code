@@ -23,7 +23,7 @@
   const byDate = (a,b) => b.time - a.time;
   const format = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric'});
 
-  function notice({title,name,image,time}) {
+  function notice({title,name,image,time,productPath}) {
     const row = document.createElement('li');
     const thumb = document.createElement('img');
     thumb.alt = '';
@@ -41,7 +41,13 @@
     const date = document.createElement('time');
     date.dateTime = new Date(time).toISOString();
     date.textContent = format.format(time);
-    row.append(thumb,copy,date);
+    if(typeof productPath==='string' && /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?products\/[a-z0-9_-]+$/i.test(productPath)){
+      const link=document.createElement('a');
+      link.href=productPath;
+      link.className='smh-product-link';
+      link.append(thumb,copy,date);
+      row.append(link);
+    }else row.append(thumb,copy,date);
     return row;
   }
 
@@ -49,7 +55,7 @@
   const updates = [];
   for (const store of stores) {
     const item = (store.items || []).find(p => p && p.title && p.image && recent(p.published * 1000));
-    if (item) updates.push({title:'New at ' + store.name, name:item.title, image:item.image, time:item.published * 1000});
+    if (item) updates.push({productPath:item.url,title:'New at ' + store.name, name:item.title, image:item.image, time:item.published * 1000});
   }
   updates.sort(byDate).slice(0,3).forEach(update => list.append(notice(update)));
   get('empty').hidden = list.childElementCount > 0;
@@ -59,6 +65,14 @@
   function announce(entry) {
     if (!root.isConnected || !entry || entry.time <= releaseTime) return;
     const row = notice(entry);
+    if(!entry.gate){
+      const link=document.createElement('a');
+      link.className='smh-product-link';
+      link.href='/pages/private-storefronts#product-catalog';
+      link.title='Browse the catalog';
+      link.append(...Array.from(row.children));
+      row.append(link);
+    }
     if (releaseRow) releaseRow.replaceWith(row);
     else list.append(row);
     releaseRow = row;

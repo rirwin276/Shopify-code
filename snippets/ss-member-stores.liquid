@@ -154,7 +154,7 @@
         endif
         assign image = item.featured_image | image_url: width: 192
       -%}
-      {"title":{{ item.title | json }},"image":{{ image | json }},"published":{{ published }}}
+      {"url":{{ item.url | split: '?' | first | json }},"title":{{ item.title | json }},"image":{{ image | json }},"published":{{ published }}}
       {%- break -%}
     {%- endfor -%}
   {%- endcapture -%}

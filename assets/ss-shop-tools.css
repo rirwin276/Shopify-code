@@ -88,5 +88,16 @@ button.gear-heart,.gear-panel button.gear-heart{width:44px;height:44px;display:g
 @media(scripting:enabled){
  html:has(#ss-shopping:not([data-owner=demo])) .ss-private-catalog .ss-card-shell:not([data-gear-ready]):after{content:"";display:block;min-height:56px}
  html:has(#ss-shopping) .ss-private-catalog .ss-v3-catalog-heading:not(:has(+.gear-store)){margin-bottom:44px!important}
- html:has(#ss-shopping:not([data-owner=demo])) #MainContent:has(#ss-gear-data) .ss-pdp:has([data-ss-pers-name],[data-ss-area-name],.ss-aop-buyer input,ss-relax-review input) variant-picker:not(.gear-profile-line + variant-picker){margin-top:57px}
+ html:has(#ss-shopping:not([data-owner=demo])) #MainContent:has(#ss-gear-data) .ss-pdp:has([data-ss-pers-name],[data-ss-area-name],.ss-aop-buyer input,ss-relax-review input):not(:has(.gear-profile-line)) variant-picker{margin-top:48px}
+}
+
+#MainContent .ss-pdp .gear-tools.gear-profile-line {border:0;margin:4px 0 0;padding:0;gap:4px 10px}
+#MainContent .ss-pdp .gear-tools.gear-profile-line button.gear-family {min-height:44px;padding:6px 2px;background:transparent;border:0;color:#253c55;font-size:14px;box-shadow:none}
+#MainContent .ss-pdp .gear-profile-line + variant-picker {margin-top:0!important;padding-top:0}
+#MainContent .ss-pdp .gear-profile-line + variant-picker .variant-option--buttons:first-of-type{margin-top:4px}
+@media(max-width:760px){
+ body:has(.ss-pdp) #header-component[data-sticky-state="active"],
+ body:has(.ss-pdp) #header-component .header__row {background:#faf9f5!important}
+ body:has(.ss-pdp) #header-group .header-section{background:#faf9f5}
+ #MainContent .ss-pdp :is(variant-picker,fieldset,.ss-pers-fields,.product-form-buttons){scroll-margin-block:90px}
 }

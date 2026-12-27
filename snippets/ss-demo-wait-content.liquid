@@ -19,8 +19,10 @@
             <ol class="ss-demo-progress" aria-label="Build stages">
               <li class="is-active" aria-current="step">Request</li><li>Building</li><li>Ready</li>
             </ol>
+            <div class="ss-final-gear" data-final-gear hidden aria-hidden="true"></div>
             <div class="ss-demo-ready-actions">
               <a class="ss-demo-button ss-demo-button--dark" data-open-built-store hidden>Open my store →</a>
+              <a class="ss-demo-button ss-demo-button--light" data-ss-share-ready hidden>Share my store</a>
               <a class="ss-demo-button ss-demo-button--dark" href="{{ portal_url | escape }}" data-build-exit hidden>Back to dashboard</a>
             </div>
           </section>
@@ -55,10 +57,11 @@
               {% if customer %}Back to dashboard{% else %}Back to homepage{% endif %}
             </a>
           {% endunless %}
+          <div class="ss-final-gear" data-final-gear hidden aria-hidden="true"></div>
           <div class="ss-demo-ready-actions" data-demo-ready-actions hidden>
-            <a class="ss-demo-button ss-demo-button--dark" data-open-preview href="#">Explore my store →</a>
-            <a class="ss-demo-button ss-demo-button--light" data-open-admin href="#">Open Admin Powers</a>
-            <a class="ss-demo-claim-link" data-claim-store href="#">Activate my free store</a>
+            <a class="ss-demo-button ss-demo-button--dark" data-open-preview href="#">Open my store →</a>
+            <a class="ss-demo-button ss-demo-button--light" data-claim-store href="#">Activate my free store</a>
+            <a class="ss-demo-claim-link" data-open-admin href="#">Open Admin Powers</a>
           </div>
           <div data-demo-recovery hidden><button class="ss-demo-button ss-demo-button--light" data-demo-retry type="button">Check again</button><a href="/pages/support">Get help</a></div>
           <p class="ss-wait-expiry" data-demo-expiry hidden></p>

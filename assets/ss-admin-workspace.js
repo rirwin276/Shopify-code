@@ -20,6 +20,16 @@
     root.classList.add('ap-organized');
     const storeName = get('.ap-hero-info h1')?.textContent.trim() || '';
     get('.ap-hero-info')?.insertAdjacentHTML('afterbegin','<span class="ao-kicker">Admin powers</span>');
+    if(location.hash==='#share'){
+      const share=get('#apBtnShareStore');
+      if(share && !share.disabled){
+        share.click();
+        if(get('#apShareOverlay.open')){
+          get('#apShareClose')?.focus({preventScroll:true});
+          history.replaceState(history.state,'',location.pathname+location.search);
+        }
+      }
+    }
     const nav = get('.ap-main-tabs-wrap');
     nav?.insertAdjacentHTML('afterbegin','<span class="ao-caption">Manage store</span>');
     const tabs = get('.ap-main-tabs');

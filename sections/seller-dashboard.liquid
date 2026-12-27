@@ -35,7 +35,7 @@
 {% assign form_access_url = section.settings.form_access_url | default: '' %}
 {% assign form_product_url = section.settings.form_product_url | default: '' %}
 {% assign allow_any_member_to_add_people = section.settings.allow_any_member_to_add_people | default: false %}
-{% assign request_btn_label = 'Create a New Storefront' %}
+{% assign request_btn_label = 'Build a store' %}
 
 {% assign display_name = '' %}
 {% if ss_dashboard_customer %}
@@ -396,7 +396,7 @@
     <div class="ss-wrap">
 
       {%- comment -%}
-        Shown here because this page is where "Create a New Storefront" is
+        Shown here because this page is where "Build a store" is
         clicked from. Renders nothing while product building is running.
       {%- endcomment -%}
       {% unless ss_outreach_demo %}{% render 'service-status-banner' %}{% endunless %}
@@ -492,7 +492,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
             <p>Sign in to manage private storefronts, shop stores you’ve joined, edit product placement, build new merch, and keep every group store in one clean place.</p>
             <div class="ss-action-row">
               <a class="ss-btn-primary" href="{{ routes.storefront_login_url }}?return_to={{ portal_url | url_encode }}">Sign in</a>
-              <a class="ss-btn-secondary" href="{{ storefront_request_url }}">Create a Storefront</a>
+              <a class="ss-btn-secondary" href="{{ storefront_request_url }}">Build a store</a>
             </div>
           </div>
 
@@ -1165,29 +1165,6 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
                 </div>
               {% endif %}
 
-              <div class="ss-mobile-insights">
-                <div class="ss-insights-card">
-                  <div class="ss-insights-title">Insights</div>
-                  <div class="ss-stats">
-                    <div class="ss-stat">
-                      <div class="ss-stat-label">Studios</div>
-                      <div class="ss-stat-value">{{ store_count }}</div>
-                    </div>
-                    <div class="ss-stat">
-                      <div class="ss-stat-label">Products Live</div>
-                      <div class="ss-stat-value">{{ total_products_all }}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ss-mobile-cta">
-                <a class="ss-btn-primary ss-btn-cta" href="{{ storefront_request_url }}">
-                  Create a New Storefront
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-                <a class="ss-btn-secondary" href="{{ explainer_url }}">How it works</a>
-              </div>
 
             {% else %}
               <div class="ss-card ss-empty-state">
@@ -1206,51 +1183,6 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
             {% endif %}
           </div>
 
-          <div class="ss-block ss-block-hero">
-            <div class="ss-hero">
-              <div class="ss-hero-left">
-                <div class="ss-hero-kicker">Your private storefront platform</div>
-
-                <div class="ss-hero-title">
-                  One dashboard for every team, brand, and community you run.
-                </div>
-
-                <div class="ss-hero-sub">
-                  Your storefront and products are generated automatically using your uploaded brand assets and placement rules.
-                  Once live, take a quick look at mockups to confirm everything looks perfect before ordering.
-                </div>
-
-                <div class="ss-hero-actions ss-desktop-cta">
-                  <a class="ss-btn-primary ss-btn-cta" href="{{ storefront_request_url }}">
-                    Create a New Storefront
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                  </a>
-                  <a class="ss-btn-secondary" href="{{ explainer_url }}">How it works</a>
-                </div>
-              </div>
-
-              <div class="ss-hero-right ss-desktop-insights">
-                <div class="ss-stats">
-                  <div class="ss-stat">
-                    <div class="ss-stat-label">Studios</div>
-                    <div class="ss-stat-value">{{ store_count }}</div>
-                  </div>
-                  <div class="ss-stat">
-                    <div class="ss-stat-label">Products Live</div>
-                    <div class="ss-stat-value">{{ total_products_all }}</div>
-                  </div>
-                </div>
-
-                <div class="ss-banner">
-                  <div class="ss-banner-dot"></div>
-                  <div class="ss-banner-text">
-                    <strong>Status:</strong>
-                    Automated provisioning is active. Your storefront updates as products publish.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
 
         </div>
 
