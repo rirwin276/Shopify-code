@@ -282,6 +282,11 @@ $('.letters').onclick=()=>launch(32,true);
 document.getElementById('apTabQuick').addEventListener('click',()=>{
  refreshStyle();
  if(list.children.length)return;
+ // Warm the most common player tee only after an admin opens this tab.
+ // No shop, customer image or design is sent. Never gate rendering on this.
+ if(!navigator.connection?.saveData && !document.hidden){
+   fetch(base+'/editor/pro-shirt/tee71/review-stock',{headers:{'X-Editor-Secret':ctx.editorSecret},cache:'no-store',priority:'low',redirect:'error'}).catch(()=>{});
+ }
  $('.change').hidden=library.length<2;
  library.forEach((src,k)=>{
  const b=document.createElement('button'),img=new Image();b.type='button';b.dataset.url=src;img.loading='lazy';img.alt='';img.src=src;b.append(img,k?'Logo '+k:'Store logo');b.onclick=()=>{choose(src);pop.close()};$('.marks').append(b)
