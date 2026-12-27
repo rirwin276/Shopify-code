@@ -4,10 +4,11 @@ const preview=document.currentScript?.hasAttribute('data-sport-preview');
 if(preview){
  const editor=document.querySelector('[data-ss-a3]');
  editor?.addEventListener('club-intro',e=>{
-  const target=editor.querySelector('[data-a3-frame]')?.contentDocument?.querySelector('.ps-v3[data-club-sport]');
-  if(target)attach(target,true,e.detail);
+  if(e.detail?.kind!=='soccer')return;
+  const target=editor.querySelector('[data-a3-frame]')?.contentDocument?.querySelector('.ps-v3');
+  if(target)attach(target,true,e.detail.color);
  });
-}else attach(document.querySelector('[data-club-sport="soccer"][data-matchday], [data-matchday="sapphire-shooters-3978"]:not([data-club-sport])'),false);
+}else attach(document.querySelector('[data-club-scene][data-matchday]'),false);
 function attach(hero,manual,accent){
 if(!hero||(!manual&&hero.dataset.readyMatch)||!window.HTMLDialogElement)return;
 const logo=hero.querySelector('.ps-logo-img'),button=hero.querySelector('[data-replay-goal]');

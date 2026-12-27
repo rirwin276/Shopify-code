@@ -9,28 +9,83 @@
   var frame=$("[data-a3-frame]"),panel=root.closest(".ap-main-panel"),outreach=root.dataset.outreach==="true",prospect=root.dataset.prospect==="true",savedRaw=readJSON(root.dataset.settings),saved,draft,dirty=false,busy=false,loaded=false,loading=false,frameReady=false,requestNo=0;
   if(!savedRaw.layout&&root.dataset.legacyLayout&&root.dataset.legacyLayout!=="private-store")savedRaw.layout=root.dataset.legacyLayout;
   if(outreach){if(!savedRaw.logo_animation)savedRaw.logo_animation="stadium";try{var temp=JSON.parse(sessionStorage.getItem(UI.demoKey())||"null");if(temp)savedRaw=temp}catch(e){}}
-  const sportMode=!!root.dataset.clubPreview;
-  if(sportMode && savedRaw.logo_animation!=='off')savedRaw.logo_animation='stadium';
+  const defaultSport=root.dataset.clubPreview||'none';
+  const choices=$('[data-a3-field="sport_theme"]');
+  const activeTheme=s=>s.sport_theme!=='none';
+  const activeScene=s=>s.sport_intro!=='none';
+  const legacyPilot=['clearwater-sharks-3978','sapphire-shooters-3978'].includes(root.dataset.handle);
+  const autoSport=!savedRaw.sport_theme;
+  if(!savedRaw.sport_theme)savedRaw.sport_theme=(!savedRaw.theme_v3||savedRaw.theme_v3==='stadium'||legacyPilot)?defaultSport:'none';
+  if(!savedRaw.sport_intro)savedRaw.sport_intro=savedRaw.logo_animation==='off'?'none':defaultSport;
+  const art=v=>Array.from(choices.options).find(o=>o.value===v)?.dataset.art||'';
+  function sportsPreview(doc){
+    const hero=doc.querySelector('.ps-v3'),main=doc.getElementById('MainContent')
+    if(!hero||!main)return
+    let sheet=doc.querySelector('[data-ss-sport-sheet]')
+    if(activeTheme(draft)){
+      if(!sheet||!sheet.textContent.includes('--ss-venue:')){
+        if(sheet)sheet.remove()
+        sheet=doc.importNode($('template[data-scene-style]').content.querySelector('style'),true);doc.head.appendChild(sheet)
+      }
+      hero.dataset.clubSport=draft.sport_theme
+      main.style.setProperty('--ss-venue','url("'+art(draft.sport_theme)+'")')
+      main.style.setProperty('--match-accent',draft.primary_color)
+      hero.toggleAttribute('data-explicit-benefits',draft.show_benefits)
+      const logo=hero.querySelector('.ps-logo-img')
+      if(logo&&window.ssVenuePalette){
+        if(logo.naturalWidth)window.ssVenuePalette(main,hero,logo)
+        else logo.addEventListener('load',()=>{if(activeTheme(draft))window.ssVenuePalette(main,hero,logo)},{once:true})
+      }
+    }else{
+      delete hero.dataset.clubSport
+      for(let k of ['--ss-venue','--match-accent','--venue-ink'])main.style.removeProperty(k)
+    }
+    const action=hero.querySelector('[data-replay-goal]')
+    if(action){action.hidden=!activeScene(draft);action.onclick=()=>replay()}
+    if(activeScene(draft)){
+      hero.dataset.clubScene=draft.sport_intro
+      hero.dataset.poolAccent=draft.logo_secondary_color
+      let bg=main.querySelector('[data-ss-venue]')
+      if(!bg){bg=doc.createElement('img');bg.hidden=true;bg.alt='';bg.dataset.ssVenue='';main.appendChild(bg)}
+      if(bg.getAttribute('src')!==art(draft.sport_intro))bg.setAttribute('src',art(draft.sport_intro))
+    }else delete hero.dataset.clubScene
+  }
   function intro(doc,value,manual){
-   if(!sportMode)return UI.replay(doc,value,manual);
+   if(!activeScene(draft))return UI.replay(doc,value,manual);
    const hero=doc.querySelector('.ps-v3');
    if(hero){delete hero.dataset.ssIntro;hero.dataset.animation='off'}
-   if(manual&&value!=='off')root.dispatchEvent(new CustomEvent('club-intro',{detail:draft.primary_color}));
+   if(manual){
+    if(!hero?.querySelector('.ps-logo-img')?.naturalWidth){status('Wait for your logo to load, then preview again.',true);return}
+    const kind=['soccer','swimming'].includes(draft.sport_intro)?draft.sport_intro:'field'
+    root.dispatchEvent(new CustomEvent('club-intro',{detail:{kind,color:draft.logo_primary_color}}))
+   }
   }
   var hasGeneratedEntrance=!!$('select[data-a3-field="logo_animation"] option[value="custom"]');
   if(hasGeneratedEntrance&&(!savedRaw.logo_animation||savedRaw.initial_look_v1===true&&savedRaw.logo_animation==="stadium"))savedRaw.logo_animation="custom";
   if(!hasGeneratedEntrance&&savedRaw.logo_animation==="custom")savedRaw.logo_animation="off";
+  if(autoSport&&savedRaw.sport_theme!=='none')savedRaw.show_benefits=false;
   saved=UI.normalize(savedRaw);draft=Object.assign({},saved);
   var palette=savedRaw.logo_primary_color&&savedRaw.logo_secondary_color?{primary:saved.logo_primary_color,secondary:saved.logo_secondary_color}:null;
-  var stateFields=["theme_v3","banner_style","banner_layout","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","catalog_enabled","featured_enabled"];
+  var stateFields=["sport_theme","sport_intro","theme_v3","banner_style","banner_layout","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","catalog_enabled","featured_enabled"];
   function status(msg,error){var e=$("[data-a3-status]");e.textContent=msg;e.dataset.error=String(!!error)}
   var syncDraft=function(){},syncMotion=function(){};
   function render(replay){
    syncDraft();
-   $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;if(el.type==="checkbox")el.checked=!!draft[k];else el.value=String(draft[k])});
-   $$("[data-a3-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.a3Theme===draft.theme_v3))});
+   const scene=activeScene(draft),themed=activeTheme(draft)
+   const thumb=(el,enabled,key)=>{el.hidden=!enabled;el.style.backgroundImage=enabled?'url("'+art(key)+'")':''}
+   thumb($('[data-art-theme]'),themed,draft.sport_theme)
+   thumb($('[data-art-intro]'),scene,draft.sport_intro)
+   $('[data-play-sport]').disabled=!scene||!frameReady
+   $('[data-match-theme]').hidden=!scene||draft.sport_intro===draft.sport_theme
+   $('[data-use-logo]').hidden=!scene
+   $('[data-logo-notice]').hidden=!scene
+   $('[data-logo-notice]').textContent='A sport entrance is active. Choose a logo animation to switch back.'
+   $('[data-scene-note]').textContent=scene?'Your logo and colors appear automatically. Visitors can skip or replay the scene.':draft.logo_animation==='off'?'The store opens directly with no animation.':'The animation chosen under Logo will play.'
+   
+   $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;if(el.type==="checkbox")el.checked=!!draft[k];else el.value=k==="sport_intro"&&!scene&&draft.logo_animation==="off"?"off":String(draft[k])});
+   $$("[data-a3-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(!themed&&b.dataset.a3Theme===draft.theme_v3))});
    $$("[data-a3-hex]").forEach(function(o){o.textContent=draft[o.dataset.a3Hex].toUpperCase()});
-   if(frameReady){try{var doc=frame.contentDocument;if(doc&&doc.getElementById("ss-private-store-state")){UI.apply(doc,draft);if(replay&&!sportMode)intro(doc,draft.logo_animation,true)}}catch(e){}}
+   if(frameReady){try{var doc=frame.contentDocument;if(doc&&doc.getElementById("ss-private-store-state")){UI.apply(doc,draft);sportsPreview(doc)}}catch(e){}}
   }
   function changed(replay){dirty=!equal(saved,draft);render(replay);status(dirty?"Unsaved changes":"Current design")}
   function loadError(message){loaded=false;loading=false;status(message,true);$("[data-a3-refresh]").disabled=false;frame.setAttribute("aria-label",message)}
@@ -61,7 +116,7 @@
    // The sandbox strips the live page bootstrap. Reserve the same stage
    // in the snapshot before the iframe can paint a cached logo.
    var hero=main.querySelector(".ps-v3.ps-v3-has-logo");
-   if(hero&&!sportMode&&draft.logo_animation!=="off")hero.dataset.ssIntro="pending";
+   if(hero&&!activeScene(draft)&&draft.logo_animation!=="off")hero.dataset.ssIntro="pending";
    out.body.appendChild(out.importNode(main,true));
    return "<!doctype html>"+out.documentElement.outerHTML;
   }
@@ -69,7 +124,7 @@
    var doc;try{doc=frame.contentDocument}catch(e){return}
    if(!doc||!doc.getElementById("ss-private-store-state")||doc.body.dataset.a3Ready)return;
    doc.body.dataset.a3Ready="true";frameReady=true;loaded=true;loading=false;$("[data-a3-refresh]").disabled=false;
-   UI.apply(doc,draft);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);intro(doc,draft.logo_animation,false);
+   render(false);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);intro(doc,draft.logo_animation,false);
    if(UI.catalogControls)UI.catalogControls(doc);
    doc.addEventListener("click",function(e){
     var b=e.target.closest("a,button");if(!b)return;
@@ -94,10 +149,16 @@
   }
   frame.addEventListener("load",bindFrame);
   if(panel){new MutationObserver(function(){if(panel.classList.contains("active"))loadPreview(false)}).observe(panel,{attributes:true,attributeFilter:["class"]})}
-  function replay(){if(!frameReady)return;try{var d=frame.contentDocument;d.documentElement.scrollTop=0;d.body.scrollTop=0;var nav=document.querySelector(".ap-workspace-v3 .ap-main-tabs-wrap"),top=nav&&window.matchMedia("(max-width:850px)").matches?Math.max(0,parseFloat(getComputedStyle(nav).top)||0)+nav.getBoundingClientRect().height+10:12;var box=frame.getBoundingClientRect();if(box.top<top||box.top>innerHeight*.52)window.scrollTo({top:Math.max(0,scrollY+box.top-top),behavior:"instant"});intro(d,draft.logo_animation,true)}catch(e){}}
-  $$("[data-a3-replay]").forEach(function(b){b.addEventListener("click",replay)});
-  $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input",function(){draft[k]=el.type==="checkbox"?el.checked:k==="grid_columns"?Number(el.value):el.value;changed(k==="logo_animation"||k==="theme_v3")})});
-  $$("[data-a3-theme]").forEach(function(b){b.addEventListener("click",function(){draft.theme_v3=b.dataset.a3Theme;changed(true)})});
+  function replay(logoOnly){if(!frameReady){status('The preview is still loading. Try again in a moment.',true);return}try{var d=frame.contentDocument;d.documentElement.scrollTop=0;d.body.scrollTop=0;var nav=document.querySelector(".ap-workspace-v3 .ap-main-tabs-wrap"),top=nav&&window.matchMedia("(max-width:850px)").matches?Math.max(0,parseFloat(getComputedStyle(nav).top)||0)+nav.getBoundingClientRect().height+10:12;var box=frame.getBoundingClientRect();if(box.top<top||box.top>innerHeight*.52)window.scrollTo({top:Math.max(0,scrollY+box.top-top),behavior:"instant"});if(logoOnly===true)UI.replay(d,draft.logo_animation,true);else intro(d,draft.logo_animation,true)}catch(e){}}
+  $$("[data-a3-replay]").forEach(function(b){b.addEventListener("click",()=>replay(!!b.closest("fieldset")))});
+  $('[data-play-sport]').onclick=()=>replay()
+  $('[data-match-theme]').onclick=()=>{draft.sport_theme=draft.sport_intro;changed(false)}
+  $('[data-use-logo]').onclick=()=>{draft.sport_intro='none';changed(false)}
+  $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input",function(){draft[k]=el.type==="checkbox"?el.checked:k==="grid_columns"?Number(el.value):el.value;if(k==='theme_v3')draft.sport_theme='none';
+   if(k==='logo_animation')draft.sport_intro='none';
+   if(k==='sport_intro'&&draft.sport_intro==='off'){draft.sport_intro='none';draft.logo_animation='off'}
+   changed(false)})});
+  $$("[data-a3-theme]").forEach(function(b){b.addEventListener("click",function(){draft.sport_theme='none';draft.theme_v3=b.dataset.a3Theme;changed(false)})});
   $$("[data-a3-device]").forEach(function(b){b.addEventListener("click",function(){var mobile=b.dataset.a3Device==="mobile";frame.parentElement.classList.toggle("mobile",mobile);$$("[data-a3-device]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))})})});
   $("[data-a3-edit]").addEventListener("click",function(){$("[data-a3-controls]").scrollIntoView({block:"start",behavior:"smooth"})});
   $("[data-a3-refresh]").addEventListener("click",function(){loadPreview(true)});
@@ -119,7 +180,7 @@
   }
   async function logoColors(reset){
    var button=$("[data-a3-logo-colors]");button.disabled=true;
-   try{var p;try{p=await readPalette(true)}catch(error){if(!palette)throw error;p=palette}if(reset)draft=UI.normalize({theme_v3:"stadium",logo_animation:pilot?draft.logo_animation:hasGeneratedEntrance?"custom":"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
+   try{var p;try{p=await readPalette(true)}catch(error){if(!palette)throw error;p=palette}if(reset)draft=UI.normalize({sport_intro:defaultSport,sport_theme:defaultSport,theme_v3:"stadium",logo_animation:pilot?draft.logo_animation:hasGeneratedEntrance?"custom":"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
    catch(e){status("Could not read the logo colors. Your chosen colors are unchanged.",true)}
    finally{button.disabled=false}
   }
@@ -155,13 +216,13 @@
    }
    try{
     var current=await readCurrent();
-    if(current.logo_animation!==value){
-     var r=await fetch(endpoint(),{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({},current,{logo_animation:value})),signal:AbortSignal.timeout(30000)});
+    if(current.logo_animation!==value||activeScene(current)){
+     var r=await fetch(endpoint(),{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({},current,{logo_animation:value,sport_intro:'none'})),signal:AbortSignal.timeout(30000)});
      if(!r.ok||!(await r.json()).ok)throw Error("Could not save your animation choice. Refresh and try again.");
      current=await readCurrent();
     }
     if(current.logo_animation!==value)throw Error("Animation change not confirmed. Refresh to check.");
-    saved=UI.normalize(current);if(!dirty)draft=Object.assign({},saved);draft.logo_animation=value;syncMotion(value);
+    saved=UI.normalize(current);if(!dirty)draft=Object.assign({},saved);draft.logo_animation=value;draft.sport_intro='none';syncMotion(value);
     render(value!=="off");status(dirty?"Animation saved. Other appearance changes are unsaved.":"Animation saved and verified.");
    }finally{busy=false;saveBtn.disabled=false}
   });
@@ -175,7 +236,7 @@
    const nav=document.createElement('div');
    nav.className='ao-design-nav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Design controls');
    controls.prepend(nav);
-   const labels=controls.querySelector('.ss-banner-settings')?['Theme','Banner','Colors','Logo','Layout']:['Theme','Colors','Logo','Layout'];
+   const labels=controls.querySelector('.ss-banner-settings')?['Theme','Banner','Colors','Logo','Store entrance','Layout']:['Theme','Colors','Logo','Store entrance','Layout'];
    function choose(index){
     fields.forEach((el,i)=>{el.hidden=i!==index;nav.children[i].setAttribute('aria-pressed',String(index===i))});
    }
@@ -220,7 +281,7 @@
    const undo=historyBar.children[0],redo=historyBar.children[1],discard=historyBar.children[2];
    const past=[],future=[];
    let current={...draft},lastField=null,lastTime=0;
-   syncMotion=value=>{for(const item of [...past,...future,current])item.logo_animation=value};
+   syncMotion=value=>{for(const item of [...past,...future,current]){item.logo_animation=value;item.sport_intro="none"}};
    function move(from,to){
     if(!from.length||busy)return;
     to.push(current);current=from.pop();draft={...current};lastField=null;

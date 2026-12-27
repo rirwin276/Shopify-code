@@ -166,32 +166,42 @@
     {% capture club_sport %}{% render 'ss-sport-default', club_collection: collection, club: entry, club_handle: handle %}{% endcapture %}
     {% assign club_sport = club_sport | strip %}
   {% endif %}
-  {% if club_sport != blank %}
-    {% assign slot = 'stadium' %}
-    {% if ps_appearance.theme_v3 == blank %}{% assign slot = 'minimal' %}{% endif %}
-    {% if handle == 'sapphire-shooters-3978' %}
-      {% assign slot = 'heritage_classic' %}
-      {% elsif handle == 'clearwater-sharks-3978' %}
-      {% assign slot = 'heritage_classic' %}
-      {% endif %}
-    {% assign md_accent = ps_appearance.primary_color | default: ps_appearance.logo_primary_color | default: '#25ead9' | color_to_hex %}
-    {% if handle == 'sapphire-shooters-3978' and md_accent == '#0891b2' %}{% assign md_accent = '#25ead9' %}{% endif %}
-    {% assign md_light = md_accent | color_brightness %}
-    {% if md_light < 97 %}{% assign md_accent = md_accent | color_lighten: 34 | color_to_hex %}{% endif %}
-    {% if ps_appearance.theme_v3 == blank and club_sport == 'hockey' %}
-      {% comment %}New builds can have legacy layout presets or no settings. Let the rink follow the selected sport until the owner chooses a theme.{% endcomment %}
-      {% capture rink_markup %}{% render 'ss-club-pitch', sport: club_sport, accent: md_accent, slot: 'minimal' %}{% endcapture %}
-      {{ rink_markup | replace: '[data-theme-v3="minimal"]', '[data-theme-v3]' }}
-    {% else %}
-      {% render 'ss-club-pitch', sport: club_sport, accent: md_accent, slot: slot %}
-    {% endif %}
-    {% assign club_motion = ps_appearance.logo_animation | default: 'stadium' %}
-    {% if store_logo != blank and club_motion != 'off' %}
+  {% liquid
+    assign sports = 'hockey,baseball,softball,track,football,basketball,volleyball,tennis,lacrosse,wrestling,cross-country,golf,cheer,soccer,swimming' | split: ','
+    assign club_scene = club_sport
+    if use_club_theme
+      if sports contains ps_appearance.sport_theme
+        assign club_sport = ps_appearance.sport_theme
+      elsif ps_appearance.sport_theme == 'none'
+        assign club_sport = ''
+      elsif ps_appearance.theme_v3 != blank and ps_appearance.theme_v3 != 'stadium'
+        unless handle == 'clearwater-sharks-3978' or handle == 'sapphire-shooters-3978'
+          assign club_sport = ''
+        endunless
+      endif
+      if sports contains ps_appearance.sport_intro
+        assign club_scene = ps_appearance.sport_intro
+      elsif ps_appearance.sport_intro == 'none' or ps_appearance.logo_animation == 'off'
+        assign club_scene = ''
+      endif
+    endif
+    if store_logo == blank
+      assign club_scene = ''
+    endif
+    assign md_accent = ps_appearance.primary_color | default: ps_appearance.logo_primary_color | default: '#25ead9' | color_to_hex
+  %}
+  {% if club_sport != blank or club_scene != blank %}
+    {% render 'ss-club-pitch', sport: club_sport, accent: md_accent %}
+    {% if club_sport != blank %}<script defer src="{{ 'ss-venue-colors.js' | asset_url }}"></script>{% endif %}
+    {% if club_scene != blank %}
       {% assign ss_matchday = true %}
-      {% case club_sport %}
+      {% case club_scene %}
         {% when 'soccer' %}<script src="{{ 'ss-matchday.js' | asset_url }}" defer></script>
         {% when 'swimming' %}<script src="{{ 'ss-matchday-swim.js' | asset_url }}" defer></script>
-        {% else %}<script src="{{ 'ss-matchday-field.js' | asset_url }}" defer></script>
+        {% else %}
+          {% assign scene_asset = 'ss-venue-' | append: club_scene | append: '.webp' %}
+          <img data-ss-venue hidden aria-hidden="true" alt="" style="display:none" fetchpriority="high" src="{{ scene_asset | asset_url }}">
+          <script src="{{ 'ss-matchday-field.js' | asset_url }}" defer></script>
       {% endcase %}
     {% endif %}
   {% endif %}
@@ -201,13 +211,17 @@
     assign md_art = store_logo.id | append: '' | split: '/' | last
     if handle == 'iron-pines-hockey-club-1690' and md_name == 'iron pines hockey club' and md_art == '48430278607098' and logo_url contains 'v=1797998352'
       assign md_wordmark = true
+    elsif handle == 'harbor-hawks-baseball-1690' and md_name == 'harbor hawks baseball' and md_art == '48418990620922' and logo_url contains 'v=1797962254'
+      assign md_wordmark = true
+    elsif handle == 'surge-softball-1690' and md_name == 'surge softball' and md_art == '48418992390394' and logo_url contains 'v=1797962271'
+      assign md_wordmark = true
     elsif handle == 'sapphire-shooters-3978' and md_name == 'sapphire shooters' and md_art == '40791849894138' and logo_url contains 'v=1787961027'
       assign md_wordmark = true
     elsif handle == 'clearwater-sharks-3978' and md_name == 'clearwater sharks' and md_art == '47870493982970' and logo_url contains 'v=1796686495'
       assign md_wordmark = true
     endif
   %}
-  <section{% if md_wordmark and club_sport != blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-pool-accent="{{ ps_appearance.logo_secondary_color | default: ps_appearance.secondary_color | default: '#e0faff' | color_to_hex | escape }}" data-tint="{% if club_sport == 'swimming' %}{{ ps_appearance.logo_primary_color | default: md_accent | color_to_hex | escape }}{% else %}{{ md_accent | escape }}{% endif %}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
+  <section{% if ps_appearance.sport_theme != blank and ps_appearance.show_benefits %} data-explicit-benefits{% endif %}{% if md_wordmark and club_sport != blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-club-scene="{{ club_scene }}" data-pool-accent="{{ ps_appearance.logo_secondary_color | default: ps_appearance.secondary_color | default: '#e0faff' | color_to_hex | escape }}" data-tint="{% if club_scene == 'swimming' %}{{ ps_appearance.logo_primary_color | default: md_accent | color_to_hex | escape }}{% else %}{{ md_accent | escape }}{% endif %}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
     {% if ps_v3 and store_logo != blank %}
       {% assign ps_motion = ps_appearance.logo_animation | default: 'clean' %}
       {% if collection.id == 467871596794 and handle == 'j-combs-and-company-llc-2906' and ps_motion == 'clean' %}
@@ -221,7 +235,7 @@
         (function(hero) {
           var state = document.getElementById('ss-private-store-state');
           if (!state || state.dataset.v3 !== 'true') return;
-          {% if club_sport != blank %}state.dataset.logoAnimation='off';delete state.dataset.ssLaunchIntro;return;{% endif %}
+          {% if ss_matchday %}state.dataset.logoAnimation='off';delete state.dataset.ssLaunchIntro;return;{% endif %}
           {% if ps_canoe %}if (state.dataset.logoAnimation === 'clean') return;{% endif %}
           if (state.dataset.logoAnimation === 'off') {
             const intro = state.dataset.ssLaunchIntro;

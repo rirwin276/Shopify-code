@@ -19,15 +19,18 @@ function colors(img,base='#24dace',alt='#ffba32'){
  }catch{return [base,alt]}
 }
 
-const main=document.getElementById('MainContent'),hero=main?.querySelector('[data-club-sport]'),logo=hero?.querySelector('.ps-logo-img')
-if(!logo)return
-const apply=()=>{
+window.ssVenuePalette=function(main,hero,logo){
+
  let pair=colors(logo,hero.dataset.tint||'#38bfd1',hero.dataset.poolAccent||'#13263d')
  const brightness=x=>[1,3,5].reduce((s,n,i)=>s+parseInt(x.slice(n,n+2),16)*[.299,.587,.114][i],0)
  pair.sort((a,b)=>brightness(b)-brightness(a))
  main.style.setProperty('--match-accent',pair[0])
  main.style.setProperty('--venue-ink',brightness(pair[1])>126?'#102038':pair[1])
 }
+
+const main=document.getElementById('MainContent'),hero=main?.querySelector('[data-club-sport]'),logo=hero?.querySelector('.ps-logo-img')
+if(!logo)return
+const apply=()=>window.ssVenuePalette(main,hero,logo)
 if(logo.naturalWidth)apply()
 logo.addEventListener('load',apply)
 })()

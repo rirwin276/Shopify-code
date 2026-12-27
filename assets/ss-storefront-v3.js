@@ -8,13 +8,15 @@
  function color(v,f){return /^#[a-f0-9]{6}$/i.test(String(v||""))?String(v).toLowerCase():f}
  function contrast(hex){var n=[1,3,5].map(function(i){var x=parseInt(hex.slice(i,i+2),16)/255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return n[0]*.2126+n[1]*.7152+n[2]*.0722>.179?"#111111":"#ffffff"}
  var backgrounds=["auto", "crest", "stripes", "lights", "waves", "aurora", "grid", "track", "halo", "plain"], positions=["auto", "classic", "reverse", "center", "compact"];
+ const allowedSports=new Set('hockey,baseball,softball,track,football,basketball,volleyball,tennis,lacrosse,wrestling,cross-country,golf,cheer,soccer,swimming'.split(','));
+ function sportChoice(val){return allowedSports.has(val)?val:'none'}
  function normalize(s){
   s=s&&typeof s==="object"?s:{};
   var legacy={pro:"night",heritage:"heritage",spray:"stadium",split:"coastal",gradient:"coastal",classic:"minimal",original:"minimal"};
   var theme=THEME.includes(s.theme_v3)?s.theme_v3:legacy[s.layout]||(s.style==="dark"?"night":s.pattern==="stripes"?"heritage":s.pattern==="dots"?"stadium":s.pattern==="diagonal"||s.style==="bold"?"coastal":"minimal");
   if(s.enabled===false&&!THEME.includes(s.theme_v3))theme="minimal";
   var primary=color(s.primary_color,"#1f2937"),secondary=color(s.secondary_color,"#d4af37");
-  return {version:3,enabled:true,theme_v3:theme,banner_style:backgrounds.includes(s.banner_style)?s.banner_style:"auto",banner_layout:positions.includes(s.banner_layout)?s.banner_layout:"auto",primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"clean",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
+  return {version:3,enabled:true,sport_theme:sportChoice(s.sport_theme),sport_intro:sportChoice(s.sport_intro),theme_v3:theme,banner_style:backgrounds.includes(s.banner_style)?s.banner_style:"auto",banner_layout:positions.includes(s.banner_layout)?s.banner_layout:"auto",primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"clean",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
  }
  function decorate(doc,state){
   var hero=doc.querySelector(".ps-v3"),card=hero&&hero.querySelector(".ps-hero-card");

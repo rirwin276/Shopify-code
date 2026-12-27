@@ -4,10 +4,11 @@ const preview=document.currentScript?.hasAttribute('data-sport-preview');
 if(preview){
  const editor=document.querySelector('[data-ss-a3]');
  editor?.addEventListener('club-intro',e=>{
-  const target=editor.querySelector('[data-a3-frame]')?.contentDocument?.querySelector('.ps-v3[data-club-sport]');
-  if(target)attach(target,true,e.detail);
+  if(e.detail?.kind!=='swimming')return;
+  const target=editor.querySelector('[data-a3-frame]')?.contentDocument?.querySelector('.ps-v3');
+  if(target)attach(target,true,e.detail.color);
  });
-}else attach(document.querySelector('[data-club-sport="swimming"][data-matchday]'),false);
+}else attach(document.querySelector('[data-club-scene][data-matchday]'),false);
 function attach(hero,manual,accent){
 if(!hero||(!manual&&hero.dataset.readyMatch)||!window.HTMLDialogElement)return;
 const logo=hero.querySelector('.ps-logo-img'),button=hero.querySelector('[data-replay-goal]');
