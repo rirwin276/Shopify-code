@@ -35,13 +35,13 @@
         </span>
       </button>
 
-      <a class="ss-help__action" href="{{ return_url }}">
+      <button class="ss-help__action" type="button" data-ss-return aria-expanded="false" aria-controls="report-order-problem">
         <span class="ss-help__icon" aria-hidden="true">↶</span>
         <span>
           <strong>Request a return</strong>
-          <small>Start from your account or order-status page.</small>
+          <small>Tell us which item and why.</small>
         </span>
-      </a>
+      </button>
 
       <a class="ss-help__action" href="mailto:{{ contact_email | escape }}">
         <span class="ss-help__icon" aria-hidden="true">✉</span>
@@ -147,7 +147,7 @@
         <h2>Here for your group, too.</h2>
         <p>Need help joining a store, updating a design, or getting your group started?</p>
         <a href="/pages/private-storefronts">See how stores work <span aria-hidden="true">→</span></a>
-        <a href="#contact-support">Ask us a question <span aria-hidden="true">→</span></a>
+        <a href="mailto:{{ contact_email | escape }}">Ask us a question <span aria-hidden="true">→</span></a>
       </aside>
     </section>
 
@@ -393,21 +393,30 @@
   const status = root.querySelector('[data-ss-case-status]');
   const endpoint = {{ form_endpoint | json }};
 
-  const openPanel = () => {
+  const triggers = root.querySelectorAll('[data-ss-open-case],[data-ss-return]');
+  let lastTrigger=triggers[0], focusTimer;
+  const openPanel = (source=triggers[0]) => {
+    lastTrigger=source;
+    const issue=panel.querySelector('[name="issue_type"]');
+    if(source?.hasAttribute('data-ss-return'))issue.value='return';
+    else if(issue.value==='return')issue.value='';
+    clearTimeout(focusTimer);
     panel.hidden = false;
-    root.querySelector('[data-ss-open-case]')?.setAttribute('aria-expanded', 'true');
+    triggers.forEach(t=>t.setAttribute('aria-expanded','true'));
     const contact = root.querySelector('#contact-support');
     if (contact) contact.hidden = true;
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(() => panel.querySelector('input[name="order_number"]')?.focus(), 350);
+    focusTimer=window.setTimeout(() => panel.querySelector('input[name="order_number"]')?.focus(), 350);
   };
 
-  root.querySelector('[data-ss-open-case]')?.addEventListener('click', openPanel);
+  triggers.forEach(t=>t.addEventListener('click',()=>openPanel(t)));
   root.querySelector('[data-ss-close-case]')?.addEventListener('click', () => {
     panel.hidden = true;
-    const trigger = root.querySelector('[data-ss-open-case]');
-    trigger?.setAttribute('aria-expanded', 'false');
-    trigger?.focus();
+    clearTimeout(focusTimer);
+    triggers.forEach(t=>t.setAttribute('aria-expanded','false'));
+    lastTrigger?.focus();
+    const contact=root.querySelector('#contact-support');
+    if(contact)contact.hidden=false;
   });
 
   const params = new URLSearchParams(window.location.search);
