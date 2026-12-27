@@ -187,6 +187,34 @@ async function picture(el,j,front){
  const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,(fullSample?0:.10)-p[i][7]),width:box.width,height:box.width*(fullSample?art.naturalHeight/art.naturalWidth:1.1)}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag');
  Object.assign(art.style,{left:box.left+pos.x+'%',top:box.top+pos.y+'%',width:pos.width+'%',height:pos.height+'%'});el.append(art)
 }
+// This sample uses the picker art only. No availability or print decisions
+// can be made until the editor independently confirms the review.
+function samplePanel(j){
+ const card=list.querySelector('button[data-i="'+j+'"]');
+ if(!card)return null;
+ const panel=document.createElement('div');
+ panel.className='ap-sample';
+ panel.innerHTML='<div class="ap-pair"></div><small>Sample preview · Colors confirmed in review</small>';
+ const wrap=panel.firstChild;
+ for(const front of [true,false]){
+   const figure=document.createElement('figure'),label=document.createElement('figcaption');
+   label.textContent=front?'Front':j===3?'Sleeve':'Back';
+   const view=document.createElement('div');view.className='ap-look';
+   const source=card.querySelector(front?'.mini':'.qstage:not(.mini)');
+   const photos=source?[...source.querySelectorAll('img')]:[];
+   if(photos.length===2&&photos.every(img=>img.complete&&img.naturalWidth)){
+     for(const img of photos)view.append(img.cloneNode(false));
+     view.dataset.loaded='true';
+   }else{
+     const stage=document.createElement('div');
+     picture(stage,j,front).then(()=>{
+       view.replaceChildren(...stage.children);view.dataset.loaded='true'
+     }).catch(()=>{view.textContent='Preview pending'});
+   }
+   figure.append(view,label);wrap.append(figure)
+ }
+ return panel
+}
 function launch(j,only=false){
  if(!window.apOpenEditorModal||!logo||document.body.classList.contains('ap-editor-open'))return;
  if(new URLSearchParams(location.search).get('shop')!==ctx.shopHandle)return;
@@ -195,7 +223,9 @@ function launch(j,only=false){
  if(isPersonal(j))url.searchParams.set('ssexample','1');
  if(only)url.searchParams.set('ssstyle','1');
  if(svg)url.searchParams.set('sssvg',logo);
- window.apOpenEditorModal(url.href)
+ let panel=null;
+ if(!only&&isPersonal(j))try{panel=samplePanel(j)}catch{}
+ window.apOpenEditorModal(url.href,panel)
 }
 const watch=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){
  watch.unobserve(e.target);

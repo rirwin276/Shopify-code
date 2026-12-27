@@ -597,7 +597,7 @@
 #apTravel{position:fixed;inset:0;z-index:1000003;display:grid;place-items:center;text-align:center}
 #apTravel,#apEditorOverlay .ap-editor-loading-screen{background:#09182a;color:#fffaf0}
 #apTravel .ap-editor-loading-copy,#apEditorOverlay .ap-editor-loading-copy{
- animation:apMarkIn .18s ease-out .16s both;text-align:center
+ animation:apMarkIn .15s ease-out both;text-align:center
 }
 #apEditorOverlay .ap-editor-loading-copy strong,#apTravel .ap-editor-loading-copy strong{
  color:#fffaf0;display:block;font:700 20px/1.2 Arial,Helvetica,sans-serif;letter-spacing:-.025em
@@ -610,7 +610,7 @@
 .ap-tide{position:relative;margin:0 auto 32px;width:min(61vw,244px,34svh);aspect-ratio:1;perspective:760px;pointer-events:none}
 .ap-tide+.ap-editor-spinner{display:none}
 .ap-tide::after{content:"";position:absolute;left:21%;right:21%;bottom:-7%;height:7%;background:radial-gradient(ellipse,#030c19a8,transparent 70%)}
-.ap-crest{position:absolute;inset:0;transform-style:preserve-3d;animation:apSculpt 6.4s cubic-bezier(.45,0,.55,1) infinite}
+.ap-crest{position:absolute;inset:0;transform-style:preserve-3d;animation:apSculpt 7s cubic-bezier(.45,0,.55,1) infinite}
 .ap-crest img,.ap-crest i,.ap-crest .ap-gild{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain;border-radius:0!important}
 .ap-crest img{transform:translateZ(4.8px)}
 .ap-crest i,.ap-crest .ap-gild{display:none}
@@ -621,7 +621,28 @@
  .ap-crest .ap-gild{transform:translateZ(5px);background:linear-gradient(116deg,transparent 41%,#ffe49c30 46%,#fffce6bb 50%,transparent 55%);background-size:300% 100%;animation:apGlint 3.2s ease-in-out infinite}
 }
 @keyframes apGlint{0%,10%{background-position:100% 0}85%,100%{background-position:0 0}}
-@keyframes apSculpt{0%,100%{transform:rotateX(-6deg) rotateY(-34deg)}50%{transform:rotateX(6deg) rotateY(34deg)}}
+@keyframes apSculpt{0%,100%{transform:rotateX(-4deg) rotateY(-28deg)}50%{transform:rotateX(4deg) rotateY(28deg)}}
+.ap-tide:before{content:"";position:absolute;inset:-12%;background:radial-gradient(ellipse,#ffd88414,transparent 69%);pointer-events:none}
+.ap-tide.ap-lit .ap-crest img{animation:apPolish 7s ease-in-out infinite}
+@keyframes apPolish{0%,100%{filter:brightness(.98)}25%,75%{filter:brightness(1.14)}50%{filter:brightness(1.02)}}
+#apEditorOverlay .ap-editor-loading-copy.ap-has-sample{width:min(100%,510px);margin:auto}
+.ap-has-sample .ap-tide{width:min(42vw,170px,22svh);margin-bottom:22px}
+.ap-has-sample .ap-crest i{transform-origin:center}
+.ap-sample{margin:18px auto 12px;max-width:min(100%,65svh);font:500 13px/1.4 system-ui;color:#c6d2df}
+.ap-sample .ap-pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;border-radius:18px;background:#e4e8ed;overflow:hidden;box-shadow:0 14px 34px #02091536}
+.ap-sample figure{display:block;margin:0;padding:6px 0 11px;background:#fff;color:#25384e;min-width:0}
+.ap-sample figcaption{font:650 13px/1.35 system-ui;color:inherit;text-align:center}
+.ap-sample small{display:block;margin:12px auto 0;font:inherit}
+.ap-sample .ap-look{aspect-ratio:1;position:relative;display:grid;place-items:center;overflow:hidden}
+.ap-sample .ap-look:empty::before{content:"";width:65%;height:90%;background:#eef1f4;clip-path:polygon(0 14%,35% 0,44% 6%,56% 6%,65% 0,100% 14%,93% 36%,82% 31%,82% 100%,18% 100%,18% 31%,7% 36%)}
+.ap-sample .ap-look img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none;margin:0}
+#apEditorOverlay .ap-editor-loading-copy.ap-has-sample>span{font:600 14px/1.45 system-ui;color:#fff9ea;margin-top:0}
+.ap-sample::after{content:"";display:block;width:68%;height:3px;margin:18px auto 0;border-radius:4px;background:linear-gradient(90deg,#bb8740,#f9de96) left center/33% 100% no-repeat,#ffffff26;transition:background-size .32s ease}
+[data-step="2"]>.ap-sample::after{background-size:66% 100%,auto}
+[data-step="3"]>.ap-sample::after{background-size:92% 100%,auto}
+@media(max-height:600px){.ap-has-sample .ap-tide{width:13svh;margin-bottom:10px}.ap-sample{margin:8px auto;max-width:50svh}.ap-sample::after{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.ap-tide.ap-lit .ap-crest img{animation:none!important}.ap-sample::after{transition:none}}
+
 #apEditorOverlay .ap-editor-loading-copy,#apTravel .ap-editor-loading-copy{position:relative;width:min(360px,100%);padding-bottom:62px}
 #apEditorOverlay .ap-editor-loading-copy strong,#apTravel .ap-editor-loading-copy strong{font-family:system-ui,sans-serif;text-wrap:balance}
 #apEditorOverlay .ap-editor-loading-copy span{display:block;min-height:3.2em;line-height:1.5;text-wrap:balance}

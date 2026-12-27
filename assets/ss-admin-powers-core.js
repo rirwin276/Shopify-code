@@ -221,6 +221,7 @@
     const crest=document.createElement('div');
     crest.className='ap-crest';
     mark.onerror=()=>stage.remove();
+    mark.onload=()=>stage.classList.add('ap-lit');
     mark.src=apEditorOverlay.dataset.mark;
     // Use the transparent face itself for every slice of the metal edge.
     crest.style.setProperty('--ap-face','url('+JSON.stringify(mark.src)+')');
@@ -300,8 +301,12 @@
         }
         return;
       }
-      if (data.state === 'preparing' && reviewPhase === 'loading' && apEditorLoading.querySelector('button').hidden) {
-        apEditorLoading.querySelector('span').textContent='Placing your artwork on the garment.';
+      if (reviewPhase === 'loading' && apEditorLoading.querySelector('button').hidden) {
+        const step={preparing:2,artwork:2,preview:3}[data.state];
+        if(step && step>Number(apEditorLoading.firstChild.dataset.step)){
+          apEditorLoading.firstChild.dataset.step=String(step);
+          apEditorLoading.querySelector('span').textContent=step===2?'2 of 3 · Fitting your artwork':'3 of 3 · Checking the preview';
+        }
       }
       if (data.state === 'retry' && reviewPhase === 'problem') { apOpenEditorModal(_apEditorLaunchUrl); return; }
       if (data.state === 'editing' || data.state === 'publishing') {
@@ -347,13 +352,14 @@
   });
 
   var apReturnFocus;
-  function apOpenEditorModal(url) {
+  function apOpenEditorModal(url,samplePanel) {
     if (!apEditorOverlay || !apEditorIframe) {
       // Modal DOM missing — fall back to new tab so the user isn't stuck
       window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
     if (!apEditorOverlay.classList.contains('open')) apReturnFocus = document.activeElement;
+    if(!samplePanel && url===_apEditorLaunchUrl && apEditorLoading)samplePanel=apEditorLoading.querySelector('.ap-sample');
     _apEditorLaunchUrl = url;
     apLibraryVisible(false);
     _apEditorOpenId = Date.now().toString(36) + '-' + (++_apEditorSequence);
@@ -384,8 +390,13 @@
     document.getElementById('apEditorTitle').textContent = title;
     apEditorIframe.title = title;
     apEditorOverlay.classList.toggle('ap-identity-modal', !!(library || logo));
+    const copy=apEditorLoading.firstChild;
+    copy.querySelector('.ap-sample')?.remove();
+    copy.classList.toggle('ap-has-sample',!!(quick&&!lettering&&samplePanel));
+    if(quick&&!lettering&&samplePanel)copy.querySelector('strong').after(samplePanel);
+    copy.dataset.step='1';
     apEditorLoading.querySelector('strong').textContent = library || logo ? title : lettering ? 'Opening store lettering…' : quick ? 'Preparing '+(editorUrl.searchParams.get('sscard')||'product review')+'…' : 'Opening builder…';
-    apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : quick ? 'Checking available colors and preparing your artwork.' : 'Preparing your artwork';
+    apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : quick ? '1 of 3 · Checking available colors' : 'Preparing your artwork';
     apEditorLoading.querySelector('button').textContent = quick ? 'Retry review' : 'Retry opening';
     apEditorLoading.querySelector('button').hidden = true;
     apEditorOverlay.classList.add('ap-editor-loading');
@@ -401,7 +412,7 @@
     });
     if(quick)setTimeout(function(){
       if(currentOpen===_apEditorOpenId && reviewPhase==='loading'){
-        apEditorLoading.querySelector('span').textContent='Checking availability and preparing the preview.';
+        if(apEditorLoading.firstChild.dataset.step==='1')apEditorLoading.querySelector('span').textContent='1 of 3 · Still checking stock. You can keep waiting.';
       }
     },12000);
     _apEditorSlowTimer = setTimeout(function() {
@@ -462,6 +473,7 @@
     clearTimeout(_apEditorSlowTimer);
     apLibraryVisible(false);
     _apEditorOpenId = '';
+    apEditorLoading?.querySelector('.ap-sample')?.remove();
     reviewPhase = '';
     if (apEditorClose) apEditorClose.style.removeProperty('visibility');
     _apEditorWaitsForReady = false;
