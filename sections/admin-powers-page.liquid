@@ -719,7 +719,9 @@
   {% unless is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %}
     {% case shop_handle %}
       {% when 'stella-sage-3978' %}{% assign qb_sport = 'Football' %}
-      {% when 'sapphire-shooters-3978' %}{% assign qb_sport = 'Soccer' %}
+      {% else %}
+        {% capture qb_sport %}{% render 'ss-sport-default', club_collection: collections[shop_handle], club: shop_meta, club_handle: shop_handle %}{% endcapture %}
+        {% assign qb_sport = qb_sport | strip | default: shop_meta.type_of_store.value | downcase | strip | capitalize | default: 'Store' %}
     {% endcase %}
   {% endunless %}
 {% endif %}
