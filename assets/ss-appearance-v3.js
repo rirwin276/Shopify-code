@@ -9,6 +9,14 @@
   var frame=$("[data-a3-frame]"),panel=root.closest(".ap-main-panel"),outreach=root.dataset.outreach==="true",prospect=root.dataset.prospect==="true",savedRaw=readJSON(root.dataset.settings),saved,draft,dirty=false,busy=false,loaded=false,loading=false,frameReady=false,requestNo=0;
   if(!savedRaw.layout&&root.dataset.legacyLayout&&root.dataset.legacyLayout!=="private-store")savedRaw.layout=root.dataset.legacyLayout;
   if(outreach){if(!savedRaw.logo_animation)savedRaw.logo_animation="stadium";try{var temp=JSON.parse(sessionStorage.getItem(UI.demoKey())||"null");if(temp)savedRaw=temp}catch(e){}}
+  const sportMode=!!root.dataset.clubPreview;
+  if(sportMode && savedRaw.logo_animation!=='off')savedRaw.logo_animation='stadium';
+  function intro(doc,value,manual){
+   if(!sportMode)return UI.replay(doc,value,manual);
+   const hero=doc.querySelector('.ps-v3');
+   if(hero){delete hero.dataset.ssIntro;hero.dataset.animation='off'}
+   if(manual&&value!=='off')root.dispatchEvent(new CustomEvent('club-intro',{detail:draft.primary_color}));
+  }
   var hasGeneratedEntrance=!!$('select[data-a3-field="logo_animation"] option[value="custom"]');
   if(hasGeneratedEntrance&&(!savedRaw.logo_animation||savedRaw.initial_look_v1===true&&savedRaw.logo_animation==="stadium"))savedRaw.logo_animation="custom";
   if(!hasGeneratedEntrance&&savedRaw.logo_animation==="custom")savedRaw.logo_animation="off";
@@ -22,7 +30,7 @@
    $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;if(el.type==="checkbox")el.checked=!!draft[k];else el.value=String(draft[k])});
    $$("[data-a3-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.a3Theme===draft.theme_v3))});
    $$("[data-a3-hex]").forEach(function(o){o.textContent=draft[o.dataset.a3Hex].toUpperCase()});
-   if(frameReady){try{var doc=frame.contentDocument;if(doc&&doc.getElementById("ss-private-store-state")){UI.apply(doc,draft);if(replay)UI.replay(doc,draft.logo_animation,true)}}catch(e){}}
+   if(frameReady){try{var doc=frame.contentDocument;if(doc&&doc.getElementById("ss-private-store-state")){UI.apply(doc,draft);if(replay&&!sportMode)intro(doc,draft.logo_animation,true)}}catch(e){}}
   }
   function changed(replay){dirty=!equal(saved,draft);render(replay);status(dirty?"Unsaved changes":"Current design")}
   function loadError(message){loaded=false;loading=false;status(message,true);$("[data-a3-refresh]").disabled=false;frame.setAttribute("aria-label",message)}
@@ -53,7 +61,7 @@
    // The sandbox strips the live page bootstrap. Reserve the same stage
    // in the snapshot before the iframe can paint a cached logo.
    var hero=main.querySelector(".ps-v3.ps-v3-has-logo");
-   if(hero&&draft.logo_animation!=="off")hero.dataset.ssIntro="pending";
+   if(hero&&!sportMode&&draft.logo_animation!=="off")hero.dataset.ssIntro="pending";
    out.body.appendChild(out.importNode(main,true));
    return "<!doctype html>"+out.documentElement.outerHTML;
   }
@@ -61,7 +69,7 @@
    var doc;try{doc=frame.contentDocument}catch(e){return}
    if(!doc||!doc.getElementById("ss-private-store-state")||doc.body.dataset.a3Ready)return;
    doc.body.dataset.a3Ready="true";frameReady=true;loaded=true;loading=false;$("[data-a3-refresh]").disabled=false;
-   UI.apply(doc,draft);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);UI.replay(doc,draft.logo_animation,false);
+   UI.apply(doc,draft);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);intro(doc,draft.logo_animation,false);
    if(UI.catalogControls)UI.catalogControls(doc);
    doc.addEventListener("click",function(e){
     var b=e.target.closest("a,button");if(!b)return;
@@ -86,7 +94,7 @@
   }
   frame.addEventListener("load",bindFrame);
   if(panel){new MutationObserver(function(){if(panel.classList.contains("active"))loadPreview(false)}).observe(panel,{attributes:true,attributeFilter:["class"]})}
-  function replay(){if(!frameReady)return;try{var d=frame.contentDocument;d.documentElement.scrollTop=0;d.body.scrollTop=0;var nav=document.querySelector(".ap-workspace-v3 .ap-main-tabs-wrap"),top=nav&&window.matchMedia("(max-width:850px)").matches?Math.max(0,parseFloat(getComputedStyle(nav).top)||0)+nav.getBoundingClientRect().height+10:12;var box=frame.getBoundingClientRect();if(box.top<top||box.top>innerHeight*.52)window.scrollTo({top:Math.max(0,scrollY+box.top-top),behavior:"instant"});UI.replay(d,draft.logo_animation,true)}catch(e){}}
+  function replay(){if(!frameReady)return;try{var d=frame.contentDocument;d.documentElement.scrollTop=0;d.body.scrollTop=0;var nav=document.querySelector(".ap-workspace-v3 .ap-main-tabs-wrap"),top=nav&&window.matchMedia("(max-width:850px)").matches?Math.max(0,parseFloat(getComputedStyle(nav).top)||0)+nav.getBoundingClientRect().height+10:12;var box=frame.getBoundingClientRect();if(box.top<top||box.top>innerHeight*.52)window.scrollTo({top:Math.max(0,scrollY+box.top-top),behavior:"instant"});intro(d,draft.logo_animation,true)}catch(e){}}
   $$("[data-a3-replay]").forEach(function(b){b.addEventListener("click",replay)});
   $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"?"change":"input",function(){draft[k]=el.type==="checkbox"?el.checked:k==="grid_columns"?Number(el.value):el.value;changed(k==="logo_animation"||k==="theme_v3")})});
   $$("[data-a3-theme]").forEach(function(b){b.addEventListener("click",function(){draft.theme_v3=b.dataset.a3Theme;changed(true)})});
