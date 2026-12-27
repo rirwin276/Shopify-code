@@ -809,8 +809,11 @@
     if (directMockup) {
       loadBg(currentColor);
     } else if (mockupsUrl) {
-      fetch(mockupsUrl)
-        .then(function (r) { return r.json(); })
+      var cache = relax && form ? (form.ssPublicMockups ??= new Map()) : new Map();
+      if (!cache.has(mockupsUrl)) cache.set(mockupsUrl, fetch(mockupsUrl)
+        .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
+        .catch(function (error) { cache.delete(mockupsUrl); throw error; }));
+      cache.get(mockupsUrl)
         .then(function (data) {
           backMap = (data && data.back) || {};
           loadBg(currentColor);

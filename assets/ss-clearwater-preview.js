@@ -8,8 +8,10 @@
   let sample=true;
   function selected(){
     try{
-      const index=sessionStorage.getItem(key+'shoppingFor');
-      const p=index!==null&&JSON.parse(localStorage.getItem(key+'family')||'[]')[Number(index)];
+      const list=JSON.parse(localStorage.getItem(key+'family')||'[]');
+      const index=localStorage.getItem(key+'shoppingFor')??sessionStorage.getItem(key+'shoppingFor')??(list.length===1?'0':null);
+      if(index==='-1')return null;
+      const p=index!==null&&list[Number(index)];
       return p||(sample?{name:'SAMPLE',number:'07'}:null);
     }catch{return null}
   }

@@ -5,7 +5,7 @@
 #ss-guest-home .hero .copy{min-width:0}
 #ss-guest-home #showcase .hero h1{white-space:normal;text-wrap:balance;overflow-wrap:normal}
 #ss-guest-home #showcase .ss-tour-link{font-size:14px;line-height:1.5;text-decoration-thickness:1px;text-underline-offset:4px}
-#ss-guest-home .btn.gold,.ss-show .bar .btn.gold{background:var(--studio-gold);color:#0d2035;border-color:transparent;box-shadow:none}
+.ss-guest .gh-btn.gh-gold,#ss-guest-home .btn.gold,.ss-show .bar .btn.gold{border-radius:12px;background:var(--studio-gold);color:#0d2035;border-color:transparent;box-shadow:none}
 #ss-guest-home .actions .btn,.ss-show .bar .btn,#ss-guest-home .btn{border-radius:12px;min-height:46px}
 #ss-guest-home .hero .intro{max-width:47ch;line-height:1.48}
 #ss-guest-home #reviews blockquote{font-family:var(--studio-font);font-size:clamp(18px,1.6vw,23px);letter-spacing:-.024em;line-height:1.45}
@@ -138,3 +138,14 @@ html.ss-policy-page body .ss-policy-summary{background:#102237;border-radius:18p
 html.ss-policy-page body .ss-policy-summary>p:not(.ss-policy-summary__eyebrow){color:#dee6ed}
 html.ss-policy-page body .ss-policy-summary h2{font-family:var(--studio-font);letter-spacing:-.035em}
 html.ss-policy-page body .ss-policy-summary .ss-policy-summary__item span{color:#dce4eb}
+
+/* Shared actions only. Leave team artwork, swatches and checkout brands intact. */
+#MainContent .ss-pdp .product-form-buttons .add-to-cart-button:enabled:not([aria-disabled=true]),body .studio-buy button:enabled,
+dialog.gear-panel .gear-small,dialog.gear-panel .gear-primary[type=submit],dialog.gear-panel .gear-multiple{
+ background:var(--studio-ink)!important;color:white!important;border-color:var(--studio-ink)!important;border-radius:12px!important;box-shadow:none!important
+}
+body .studio-buy button:enabled{min-height:44px;padding:10px 18px}
+@media(hover:hover){
+ #MainContent .ss-pdp .product-form-buttons .add-to-cart-button:enabled:not([aria-disabled=true]):hover,body .studio-buy button:enabled:hover{background:#203f5a!important}
+ .ss-guest .gh-btn.gh-gold:hover,.ss-fit .ss-update:enabled:hover{background:#e7c484}
+}

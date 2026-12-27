@@ -7,13 +7,13 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,loca
     label:String(p.label||p.name),name:p.name,number:String(p.number??'')
   })):[];
   if(profiles.length&&stored.some(p=>p&&('fit' in Object(p)||'shirt' in Object(p)||'hoodie' in Object(p))))put(familyKey,profiles);
-  const note='Saved only in this browser for this account. Use a nickname if you prefer. Avoid saving on a shared device.';
+  const note='Your selection fills compatible products automatically. Saved only in this browser for your account.';
   function save(next,index){
     if(!put(familyKey,next))return false;
     profiles=next;return choose(index);
   }
   function list(){
-    body.replaceChildren(el('p','gear-copy',localArea?'Apply a saved name to this print area.':'Choose a saved name to fill this item.'));
+    body.replaceChildren(el('p','gear-copy',localArea?'Apply a saved name to this print area.':pdp?'Choose a saved name to fill this item.':'Choose a name to use on personalized products.'));
     if(!profiles.length)body.firstChild.textContent='Save a name and number to reuse on other items.';
     if(group){
       const order=groupEditor({el,btn,body,dialog,pdp,profiles,list,...group});
@@ -29,7 +29,7 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,loca
       row.append(btn(selected()===String(index)?'Apply again':'Use','gear-small',()=>{if(choose(index))dialog.close()}));
       body.append(row);
     }
-    if(selected()!==null)body.append(btn('Turn off personalization','gear-link',()=>{if(choose(-1))dialog.close()}));
+    if(selected()!==null)body.append(btn('Turn off autofill','gear-link',()=>{if(choose(-1))dialog.close()}));
     body.append(btn('＋ Save a new name','gear-primary',()=>edit()),el('small','gear-note',note));
   }
   function edit(p){

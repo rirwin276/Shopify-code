@@ -1,6 +1,6 @@
 /* Keep the storefront's own color scheme. These controls live on neutral surfaces. */
 :is(.ss-fit,.cart-drawer__dialog,.gear-panel,.ss-return-product,.ss-arrival,.ss-bag-edit,.gear-tools){
-  --ss-navy:#102035;--ss-line:#dfe3e7;--ss-gold:#edce8c;
+  --ss-navy:var(--studio-ink,#102237);--ss-line:#dfe3e7;--ss-gold:var(--studio-gold,#efd092);
   -webkit-tap-highlight-color:transparent;
 }
 :is(.gear-panel,.gear-tools,.ss-fit,.cart-drawer__dialog,.ss-private-catalog,.ss-pdp,.ap-wrap,.ss-portal) :is(a,button,select,input):focus-visible{
@@ -59,7 +59,7 @@ dialog.ss-fit{box-sizing:border-box;border:0;color:#112136;background:#fff;paddi
 }
 .gear-tools.gear-dashboard{gap:6px;background:#f0eee7;padding:6px;border-radius:16px;margin:16px 0 24px}
 .gear-tools.gear-dashboard button{border-radius:11px;min-width:0;padding:7px 10px;flex:auto;background:#fff;color:#182b42;box-shadow:0 1px 3px #182b420d}
-.gear-tools:is(.gear-dashboard,.gear-store,.gear-profile-line) button.gear-active{background:#12243a;color:white;border-radius:11px;padding:8px 12px}
+.gear-tools:is(.gear-dashboard,.gear-store,.gear-profile-line) button.gear-active{background:var(--studio-ink,#102237);color:white;border-radius:12px;padding:8px 12px}
 .ss-bag-print{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ss-bag-print canvas,.ss-bag-print label:first-of-type,.ss-bag-print small{grid-column:1/-1}
 .ss-bag-print canvas{width:min(100%,24dvh,218px)}
@@ -81,7 +81,7 @@ html:has(#ss-shopping:not([data-owner=demo])) .ss-private-catalog .ss-card-shell
 
 .ss-pdp .gear-field-actions{justify-content:flex-end;gap:4px 10px;margin:3px 0}
 .ss-pdp .gear-field-actions>label{margin:0 auto 0 0}
-.ss-pdp .gear-field-actions button.gear-inline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 14px;border:1px solid #d4dce3;border-radius:999px;background:#f5f7fa;color:#112840;font:650 13px/1.25 var(--studio-font,system-ui);cursor:pointer}
+.ss-pdp .gear-field-actions button.gear-inline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 14px;border:1px solid #d4dce3;border-radius:12px;text-decoration:none;background:var(--studio-paper,#faf9f6);color:var(--studio-ink,#102237);font:650 13px/1.25 var(--studio-font,system-ui);cursor:pointer}
 .ss-pdp .gear-field-actions button.gear-inline:before{content:"";width:9px;height:11px;box-sizing:border-box;transform:skewX(-18deg);border-inline:3px solid #ac7e32}
 .ss-pdp .gear-field-actions button.gear-inline:hover{border-color:#8e9eaf;background:#edf2f6}
 

@@ -273,14 +273,15 @@
           !bases?'Loading previews…':'Your preview updates as you type.';
       }
       const mapURL='https://printfulautomation-production.up.railway.app/editor/pro-shirt/'+(tee||(tri?'tri3413':'as5161'))+'/mockups-public';
-      // The map covers every color for this model. Share it only within this widget.
-      let mapRequest;
+      // The back lettering widget also needs this public color map.
+      // Share only an identical URL on the same form, in either script order.
       function getMap(){
-        if(!mapRequest)mapRequest=fetch(mapURL,{signal}).then(r=>{
+        const cache=form.ssPublicMockups??=new Map();
+        if(!cache.has(mapURL))cache.set(mapURL,fetch(mapURL).then(r=>{
           if(!r.ok)throw Error();
           return r.json();
-        }).catch(error=>{mapRequest=null;throw error});
-        return mapRequest;
+        }).catch(error=>{cache.delete(mapURL);throw error}));
+        return cache.get(mapURL);
       }
       async function prepare(){
         const color=variant()?.color;

@@ -122,7 +122,23 @@
     if(group&&profileAllowed&&value)put(sizeKey(group),value);
   };
   const activeKey=key+'shoppingFor';
-  const selected=()=>{try{return sessionStorage.getItem(activeKey)}catch{return null}};
+  // Keep the choice beside the browser's account-scoped list. A missing
+  // preference is different from a shopper explicitly turning it off.
+  function selected(){
+    try{
+      let index=localStorage.getItem(activeKey);
+      if(index===null){
+        const list=get(familyKey,[]);
+        if(!Array.isArray(list)||!list.length)return null;
+        const old=sessionStorage.getItem(activeKey);
+        if(old!==null&&/^\d+$/.test(old)&&list[Number(old)]){
+          index=old;
+          try{localStorage.setItem(activeKey,index)}catch{}
+        }else if(list.length===1)index='0';
+      }
+      return index!==null&&/^\d+$/.test(index)?index:null;
+    }catch{return null}
+  }
   function active(){
     const token=selected();
     const p=token==null?null:get(familyKey,[])?.[Number(token)];
@@ -130,8 +146,8 @@
   }
   function choose(index,target){
     try{
-      if(index<0)sessionStorage.removeItem(activeKey);
-      else sessionStorage.setItem(activeKey,String(index));
+      localStorage.setItem(activeKey,String(index));
+      try{sessionStorage.removeItem(activeKey)}catch{}
     }catch{toast('Could not remember your selection.');return false}
     window.dispatchEvent(new CustomEvent('ss:profiles-updated',{detail:index>=0?target:null}));
     return true;
@@ -225,7 +241,12 @@
     refresh();
     addEventListener('pageshow',refresh);
     addEventListener('ss:profiles-updated',refresh);
-    addEventListener('storage',e=>{if(e.key===familyKey)choose(-1)});
+    addEventListener('storage',e=>{
+      // Another tab must never replace a design in progress or reset its default.
+      if(e.key!==familyKey&&e.key!==activeKey&&e.key!==null)return;
+      if(pdp)for(const f of fields())if(f.value)preserved.add(f.name);
+      refresh();
+    });
   }
   async function across(kind){
     const {body,dialog}=modal(kind==='saved'?'All favorites':'Recently viewed');
@@ -295,9 +316,12 @@
     if(heading&&has('favorites'))heading.append(heart(data.id,heading.innerText));
     const group=sizeGroup(data.title||'');
     const sizeRadio='fieldset[data-option-id$="-size" i] input[type=radio],input[type=radio][name^="Size-" i]';
-    if(heading&&profileAllowed){
+    if(profileAllowed){
+      const selector='input[name^="properties["]';
+      const initial=()=>all(selector,pdp).filter(printable);
+      function install(inputs){
       const line=el('div','gear-tools gear-profile-line');
-      const inputs=all('input[name^="properties["]',pdp).filter(printable);
+
       const pair=pairedSleeves(inputs);
       if(inputs.length){personalization(line)}
       const groups=new Map();
@@ -347,7 +371,7 @@
         Object.values(fields).forEach(f=>f.addEventListener('input',syncSave));syncSave();
       }
       const variants=$('variant-picker',pdp);
-      if(variants)variants.before(line);else heading.after(line);
+      if(variants)variants.before(line);else if(heading)heading.after(line);else if(inputs.length)(inputs[0].closest('form')||inputs[0]).before(line);else pdp.prepend(line);
       const size=get(sizeKey(group),'');
       if(group&&size&&all(sizeRadio,pdp).some(r=>r.value===size)){
         const pick=btn('Last size · '+size,'gear-last',()=>{
@@ -357,6 +381,19 @@
         });line.append(pick);
       }
       if(!line.childElementCount)line.remove();
+      return line;
+      }
+      const inputs=initial();
+      const line=install(inputs);
+      if(!inputs.length){
+        const later=new MutationObserver(records=>{
+          if(!records.some(r=>Array.from(r.addedNodes).some(n=>n.matches?.(selector)||n.querySelector?.(selector))))return;
+          const ready=initial();
+          if(!ready.length)return;
+          later.disconnect();line.remove();install(ready);
+        });
+        later.observe(pdp,{childList:true,subtree:true});
+      }
       pdp.addEventListener('change',e=>{if(e.target.matches(sizeRadio)&&e.target.checked)remember(data.title,e.target.value)});
     }
     // Shopify handles touch scrolling. Warm the next photo on the first swipe.

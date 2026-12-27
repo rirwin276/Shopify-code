@@ -6,15 +6,16 @@
 
     var toast = document.createElement('div');
     toast.className = 'ap-rebuilding-toast';
+    toast.setAttribute('role','status');
     toast.innerHTML =
-      '<strong>Building your product now…</strong><br>' +
-      'Your Products list will update automatically. ' +
+      '<strong>Build queued</strong><br>' +
+      'Check progress in Products. ' +
       '<button type="button" class="ap-rebuilding-toast__close" aria-label="Dismiss">✕</button>';
     document.body.appendChild(toast);
     toast.querySelector('.ap-rebuilding-toast__close')
       .addEventListener('click', function(){ toast.remove(); });
-    // Auto-dismiss after 15s so the admin view returns to a clean state.
-    setTimeout(function(){ if (toast && toast.parentNode) toast.remove(); }, 15000);
+    // Auto-dismiss after 5s so the admin view returns to a clean state.
+    setTimeout(function(){ if (toast && toast.parentNode) toast.remove(); }, 5000);
   }
 
   (function apMaybeShowRebuildingToast(){
@@ -1070,7 +1071,7 @@
     heading.style.cssText = 'font-size:16px;line-height:1.35';
     heading.textContent = state === 'failed' ? 'Build failed. Please try again.' :
       state === 'delayed' ? 'Build delayed. Check with support.' :
-      state === 'succeeded' ? 'Finishing your product…' : 'Building your product now…';
+      state === 'succeeded' ? 'Finishing your product…' : state === 'queued' ? 'Build queued' : 'Building your product…';
     box.append(heading, name);
     if(state !== 'failed' && state !== 'delayed'){
       var meter = document.createElement('progress');
@@ -1119,22 +1120,26 @@
     if(SSAP.isProspectDemo || !apProductsAllContainer) return;
     if(force === 'initial' && apProductsSpinner) apProductsSpinner.style.display = 'block';
     var seq = ++apBuildSeq;
+    // Forced refreshes need both resources. Fetch together, then apply the
+    // build list first so an item being replaced never flashes in the grid.
+    var pending = force ? apFetchProducts().catch(function(){return null;}) : null;
     try {
       var res = await fetch(apBuildUrl('product-builds'), {cache:'no-store'});
       if(!res.ok) throw Error('Build status unavailable');
       var list = (await res.json()).builds;
-      if(seq !== apBuildSeq || !Array.isArray(list)) return;
+      if(seq !== apBuildSeq) return;
+      if(!Array.isArray(list)) throw Error('Build status unavailable');
       var changed = JSON.stringify(list) !== JSON.stringify(apBuilds);
       apBuilds = list;
       if(changed || force){
         if(changed && !list.length && apWaiting) apFinishing = true;
         if(changed && list.length) apRenderProducts(apLastProducts);
-        await apLoadProducts({silent:force !== 'initial' || list.length > 0, buildChange:true});
+        await apLoadProducts({silent:force !== 'initial' || list.length > 0, buildChange:true, pending:pending});
       } else if(apFinishing || Date.now()-apLastRefresh > 55000){
         await apLoadProducts({silent:true});
       }
     } catch(e){
-      if(seq === apBuildSeq && (force || Date.now()-apLastRefresh > 55000)) await apLoadProducts({silent:force !== 'initial'});
+      if(seq === apBuildSeq && (force || Date.now()-apLastRefresh > 55000)) await apLoadProducts({silent:force !== 'initial',pending:pending});
     } finally {
       if(force === 'initial' && apProductsSpinner) apProductsSpinner.style.display = 'none';
       if(seq === apBuildSeq) apScheduleCheck();
@@ -1836,6 +1841,11 @@
       .replace(/"/g, '&quot;');
   }
 
+  async function apFetchProducts(){
+    var response=await fetch(apBuildUrl('products'),{cache:'no-store'});
+    if(!response.ok) throw Error('HTTP '+response.status);
+    return response.json();
+  }
   async function apLoadProducts(options){
     options = options || {};
     var requestId = ++apLoadSeq;
@@ -1847,12 +1857,7 @@
       apProductsStatus('', '');
     }
     try {
-      var res = await fetch(
-        AP_PROXY_URL + '/relay/store/' + encodeURIComponent(SSAP.shopHandle || '') + '/products?ts=' + Date.now(),
-        { cache: 'no-store' }
-      );
-      if(!res.ok) throw new Error('HTTP ' + res.status);
-      var data = await res.json();
+      var data = (options.pending && await options.pending) || await apFetchProducts();
       var products = Array.isArray(data) ? data : (data.products || []);
       if(requestId !== apLoadSeq) return;
       if (silent && !options.buildChange && apProductsAllContainer && (apProductsAllContainer.contains(document.activeElement) ||
