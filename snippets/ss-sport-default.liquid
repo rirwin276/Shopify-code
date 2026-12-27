@@ -1,0 +1,13 @@
+{%- comment -%}Only new collections after the launch snapshot opt in automatically. Legacy pilot predates sport metadata.{%- endcomment -%}
+{%- liquid
+  assign cid = club_collection.id | default: club.collection_gid.value | split: '/' | last | plus: 0
+  assign sport = club.type_of_store.value | downcase | strip | replace: ' ', '-'
+  if club_handle == 'sapphire-shooters-3978'
+    echo 'soccer'
+  elsif cid > 521609675002
+    case sport
+      when 'soccer', 'football', 'baseball', 'softball', 'hockey', 'basketball', 'volleyball', 'tennis', 'lacrosse', 'wrestling', 'swimming', 'track', 'cross-country', 'golf', 'cheer'
+        echo sport
+    endcase
+  endif
+-%}
