@@ -4,6 +4,8 @@
   assign sport = club.type_of_store.value | downcase | strip | replace: ' ', '-'
   if club_handle == 'sapphire-shooters-3978'
     echo 'soccer'
+  elsif club_handle == 'clearwater-sharks-3978' and cid == 519642022138
+    echo 'swimming'
   elsif cid > 521609675002
     case sport
       when 'soccer', 'football', 'baseball', 'softball', 'hockey', 'basketball', 'volleyball', 'tennis', 'lacrosse', 'wrestling', 'swimming', 'track', 'cross-country', 'golf', 'cheer'
