@@ -1,15 +1,23 @@
 (()=>{
 'use strict';
-const hero=document.querySelector('[data-club-sport="soccer"][data-matchday], [data-matchday="sapphire-shooters-3978"]:not([data-club-sport])');
-if(!hero||hero.dataset.readyMatch||!window.HTMLDialogElement)return;
+const preview=document.currentScript?.hasAttribute('data-sport-preview');
+if(preview){
+ const editor=document.querySelector('[data-ss-a3]');
+ editor?.addEventListener('club-intro',e=>{
+  const target=editor.querySelector('[data-a3-frame]')?.contentDocument?.querySelector('.ps-v3[data-club-sport]');
+  if(target)attach(target,true,e.detail);
+ });
+}else attach(document.querySelector('[data-club-sport="soccer"][data-matchday], [data-matchday="sapphire-shooters-3978"]:not([data-club-sport])'),false);
+function attach(hero,manual,accent){
+if(!hero||(!manual&&hero.dataset.readyMatch)||!window.HTMLDialogElement)return;
 const logo=hero.querySelector('.ps-logo-img'),button=hero.querySelector('[data-replay-goal]');
-if(!logo||!button)return;
+if(!logo||(!button&&!manual))return;
 hero.dataset.readyMatch='1';
-const tint=hero.dataset.tint||'#25ead9',motion=matchMedia('(prefers-reduced-motion: reduce)');
+const tint=accent||hero.dataset.tint||'#25ead9',motion=matchMedia('(prefers-reduced-motion: reduce)');
 const seen='matchday:'+hero.dataset.matchday+':v1';
 let stop=null;
 function play(auto){
- if(stop||document.hidden||!logo.naturalWidth||!hero.isConnected)return;
+ if(document.getElementById('ss-matchday')||stop||document.hidden||!logo.naturalWidth||!hero.isConnected)return;
  let dlg=document.createElement('dialog'),screen=document.createElement('canvas'),skip=document.createElement('button'),raf,timeout,done=false;
  dlg.id='ss-matchday';dlg.setAttribute('aria-label','Team soccer entrance');
  skip.type='button';skip.textContent='Skip intro ›';screen.setAttribute('aria-hidden','true');
@@ -27,7 +35,7 @@ function play(auto){
   screen.width=Math.round(innerWidth*r);screen.height=Math.round(innerHeight*r);
   let draw=makePitch(screen,logo,tint);
   draw(0);document.body.append(dlg);dlg.showModal();timeout=setTimeout(end,6300);
-  try{sessionStorage.setItem(seen,'1')}catch{}
+  try{if(!manual)sessionStorage.setItem(seen,'1')}catch{}
   let origin,last=false;
   function tick(now){
    if(done)return;
@@ -44,6 +52,7 @@ function play(auto){
 }
 function ready(){
  if(!logo.naturalWidth)return;
+ if(manual){play(false);return}
  button.hidden=false;button.onclick=()=>play(false);
  try{
   if(window.self!==window.top||motion.matches||window.Shopify?.designMode||performance.now()>4500||document.hidden||scrollY>40||location.hash||document.querySelector('dialog[open]')||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||sessionStorage.getItem(seen)||/\/products\//.test(document.referrer))return;
@@ -308,5 +317,6 @@ c.fillStyle=v;c.fillRect(0,0,W,H)
    c.restore()
   }
  }
+}
 }
 })();
