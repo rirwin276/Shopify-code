@@ -22,14 +22,17 @@
 #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="heritage_classic"]):has([data-ss-private-catalog]) {
   --ss-photo:linear-gradient(135deg,#fbf5e8,#efe6d4);
 }
-#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] {
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone],
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio].ss-private-catalog .product-grid__item .ss-card-shell.ss-show-other-side .ss-image-stage[data-ss-alt-tone] {
   background:var(--ss-photo)!important;
 }
-#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-image-stage[data-ss-tone] .ss-img-primary {
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-image-stage[data-ss-tone] .ss-img-primary,
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-image-stage[data-ss-alt-tone] .ss-img-secondary {
   -webkit-mask:var(--ss-silhouette) center/contain no-repeat;
   mask:var(--ss-silhouette) center/contain no-repeat;
 }
-#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] .ss-master-box {
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-card-shell:not(.ss-show-other-side) .ss-image-stage[data-ss-tone] .ss-master-box,
+#MainContent:has(#ss-private-store-state[data-v3="true"]) [data-ss-studio] .ss-card-shell.ss-show-other-side .ss-image-stage[data-ss-alt-tone] .ss-master-box {
   mix-blend-mode:normal;
   filter:var(--ss-depth);
 }

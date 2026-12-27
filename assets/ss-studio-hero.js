@@ -1,11 +1,11 @@
-// Only style product-only primary photos in private catalogs.
+// Only style front and back studio photos in private catalogs.
 (() => {
   const root = document.querySelector('[data-ss-private-catalog]');
   if (!root || !document.querySelector('#ss-private-store-state[data-v3="true"]') || !CSS.supports('selector(:has(*))') ||
       !CSS.supports('color','color-mix(in srgb, black, white)') || root.hasAttribute('data-ss-studio') ||
       !(CSS.supports('mask-size','contain') || CSS.supports('-webkit-mask-size','contain'))) return;
   root.setAttribute('data-ss-studio','');
-  const selector = '.ss-card-shell .ss-image-stage img.ss-img-primary';
+  const selector = '.ss-card-shell .ss-image-stage img:is(.ss-img-primary,.ss-img-secondary)';
   const jobs = new WeakMap();
   const cache = new Map();
 
@@ -169,6 +169,16 @@
     }
     // A second, tighter pass on darker garments excludes compression noise.
     // Estimate fabric tone from the center panel, away from the white field.
+    // Estimate lower fabric independently of the print. A navy logo on
+    // white must never turn the entire white shirt into background.
+    const tones=[];
+    for(let y=232;y<386;y+=4)for(let x=180;x<300;x+=4){
+      const j=4*(y*size+x);
+      const tone=Math.min(pixels[j],pixels[j+1],pixels[j+2]);
+      if(tone<252)tones.push(tone);
+    }
+    tones.sort((a,b)=>a-b);
+    const lightFabric=tones[Math.floor(tones.length*.8)]>=196;
     let sample=0;
     for (let y=160; y<360; y+=4) {
       for (let x=160; x<320; x+=4) {
@@ -176,10 +186,20 @@
         sample+=Math.min(pixels[j],pixels[j+1],pixels[j+2]);
       }
     }
-    if (sample/2000 < 201) {
+    if (!lightFabric && sample/2000 < 201) {
       for (let i=0; i<total; i++) {
         const j=i*4;
         if (Math.min(pixels[j],pixels[j+1],pixels[j+2])>234) region[i]=0;
+      }
+    }
+    // Close tiny gaps between light fibers before tracing the outside.
+    // Keep the interior, including white ink and highlights, fully opaque.
+    if(lightFabric){
+      const raw=region.slice();
+      for(let i=size+1;i<total-size-1;i++){
+        if(raw[i]||i%size<2||i%size>=size-2)continue;
+        if((raw[i-1]&&raw[i+1])||(raw[i-size]&&raw[i+size])||
+           (raw[i-2]&&raw[i+2])||(raw[i-2*size]&&raw[i+2*size]))region[i]=1;
       }
     }
     // Flood only edge-connected white. Keep enclosed prints and highlights.
@@ -246,11 +266,19 @@
       if (region[k-1]!==3 || region[k+1]!==3 || region[k-size]!==3 || region[k+size]!==3) edge++;
     }
     if (edge > size*10) return;
+    // Reject a damaged torso instead of displaying a partial garment.
+    if(lightFabric && !pose && !trucker){
+      for(let y=216;y<=336;y+=12){
+        let missing=0;
+        for(let x=182;x<=298;x++)if(region[y*size+x]!==3)missing++;
+        if(missing>12)return;
+      }
+    }
     const lightness = sum/count;
     // Thin straps on pale garments need the existing soft edge. On darker
     // garments pull the mask inward by two sample pixels (under 1 CSS pixel
     // on phone cards), then smooth coverage to avoid jagged sleeve edges.
-    const pale = lightness>205;
+    const pale = lightFabric || lightness>205;
     const core = pale ? null : new Uint8Array(total);
     if (!pale) {
       for (let i=0; i<count; i++) {
@@ -282,14 +310,15 @@
   function reset(img) {
     jobs.delete(img);
     img.style.removeProperty('--ss-silhouette');
-    img.closest('.ss-image-stage')?.removeAttribute('data-ss-tone');
+    img.closest('.ss-image-stage')?.removeAttribute(img.classList.contains('ss-img-secondary')?'data-ss-alt-tone':'data-ss-tone');
   }
   function prepare(img) {
     if (!img.matches(selector) || !root.contains(img)) return;
-    const src=img.src;
+    const src=img.currentSrc||img.src;
     if (!src) return reset(img);
     const url = new URL(src,document.baseURI);
     const file=url.pathname.split('/').pop();
+    const back=/(?:^|[_-])back(?:[_-]|\.)/i.test(file)||/\bback view\b/i.test(img.alt);
     const trucker=img.hasAttribute('data-ss-trucker') || /(?:^|[_-])(?:hat)?39165[_-]front(?:[_-]|\.)/i.test(file);
     const cut=img.getAttribute('data-ss-cut');
     const chest=cut==='polo' && /_chest_left_dtf_/i.test(file);
@@ -298,8 +327,8 @@
     // catalog IDs get the same checks without adding another product list.
     const first=/^aop\d+-[a-f0-9]{24}-1(?:_[a-f0-9-]+)*\.(?:jpe?g|webp|png|avif)$/i.test(file);
     const label=(img.alt||'').trim();
-    if (/lifestyle|on.model|_back_/i.test(file) || /lifestyle|\bmodels?\b|\bback view\b/i.test(label)) return reset(img);
-    if (numbered ? !first : !trucker && !chest && !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
+    if (/lifestyle|on.model/i.test(file) || /lifestyle|\bmodels?\b/i.test(label)) return reset(img);
+    if (numbered ? !first : !back && !trucker && !chest && !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
     if (jobs.get(img)===src) return;
     // A swatch keeps the same product and pose. Leave the last mask in place
     // until the replacement is ready, even while the new photo is loading.
@@ -309,21 +338,21 @@
     }
     if (!img.naturalWidth) return reset(img);
     jobs.set(img,src);
-    function valid() {return jobs.get(img)===src && img.src===src && root.contains(img)}
+    function valid() {return jobs.get(img)===src && (img.currentSrc||img.src)===src && root.contains(img)}
     function apply(result) {
       if (!valid()) return;
       if (!result) return reset(img);
       img.style.setProperty('--ss-silhouette',result);
-      img.closest('.ss-image-stage').dataset.ssTone='ready';
+      img.closest('.ss-image-stage').setAttribute(img.classList.contains('ss-img-secondary')?'data-ss-alt-tone':'data-ss-tone','ready');
     }
     const pose=first&&/^aop458-/i.test(file)?'beanie':img.hasAttribute('data-ss-windbreaker')?'jacket':cut||'';
-    const key=pose+'|'+src;
+    const key=[pose,trucker,back,src].join('|');
     if (cache.has(key)) return apply(cache.get(key));
     function process(source) {
       const run=()=>{
         if (!valid()) return;
         try {
-          const result=silhouette(source,trucker,pose);
+          const result=silhouette(source,!back&&trucker,back?'':pose);
           if (cache.size>=36) cache.delete(cache.keys().next().value);
           cache.set(key,result);
           apply(result);
@@ -353,6 +382,6 @@
         node.querySelectorAll(selector).forEach(prepare);
       }
     }
-  }).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['src','alt']});
+  }).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['src','srcset','sizes','alt']});
   root.querySelectorAll(selector).forEach(prepare);
 })();
