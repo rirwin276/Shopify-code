@@ -218,12 +218,18 @@
     mark.alt='';mark.width=180;mark.height=180;mark.fetchPriority='high';
     const stage=document.createElement('div');
     stage.className='ap-tide';stage.setAttribute('aria-hidden','true');
-    stage.innerHTML='<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width=".7"><circle cx="100" cy="100" r="94" opacity=".22"/><circle cx="100" cy="100" r="89" stroke-dasharray="1 10.65" opacity=".48"/><g class="ap-orbit"><circle cx="100" cy="100" r="94" stroke-dasharray="64 231.31" stroke-linecap="round"/><path fill="currentColor" d="M194 94l1.6 4.4L200 100l-4.4 1.6L194 106l-1.6-4.4L188 100l4.4-1.6z"/></g></svg>';
     const crest=document.createElement('div');
     crest.className='ap-crest';
     mark.onerror=()=>stage.remove();
     mark.src=apEditorOverlay.dataset.mark;
-    const shine=mark.cloneNode(false);
+    // Use the transparent face itself for every slice of the metal edge.
+    crest.style.setProperty('--ap-face','url('+JSON.stringify(mark.src)+')');
+    for(let z=-6;z<6;z++){
+      const edge=document.createElement('i');
+      edge.style.transform='translateZ('+(z*.8)+'px)';
+      crest.append(edge);
+    }
+    const shine=document.createElement('div');
     shine.className='ap-gild';
     crest.append(mark,shine);stage.append(crest);
     container.prepend(stage);
@@ -395,12 +401,12 @@
     });
     if(quick)setTimeout(function(){
       if(currentOpen===_apEditorOpenId && reviewPhase==='loading'){
-        apEditorLoading.querySelector('span').textContent='Still checking colors and artwork. This will open automatically.';
+        apEditorLoading.querySelector('span').textContent='Checking availability and preparing the preview.';
       }
     },12000);
     _apEditorSlowTimer = setTimeout(function() {
       if (!apEditorOverlay.classList.contains('ap-editor-loading')) return;
-      apEditorLoading.querySelector('span').textContent = quick ? 'Still preparing your product. You can wait a little longer, retry, or return to designs.' : 'This is taking longer than usual. You can retry or close the editor.';
+      apEditorLoading.querySelector('span').textContent = quick ? 'Still preparing your preview. You can wait or retry.' : 'This is taking longer than usual. You can retry or close the editor.';
       apEditorLoading.querySelector('button').hidden = false;
     }, quick ? 18000 : 15000);
     if (apEditorClose) apEditorClose.focus({preventScroll:true});

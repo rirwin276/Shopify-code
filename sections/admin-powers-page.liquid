@@ -1023,8 +1023,8 @@
   </div>
 
   <!-- BC3413 EDITOR MODAL -->
-  <link rel="preload" as="image" href="{{ 'ss-app-gold-180.png' | asset_url }}">
-  <div class="ap-editor-overlay" id="apEditorOverlay" data-mark="{{ 'ss-app-gold-180.png' | asset_url }}" aria-hidden="true">
+  <link rel="preload" as="image" href="{{ settings.logo | image_url: width: 480 | escape }}">
+  <div class="ap-editor-overlay" id="apEditorOverlay" data-mark="{{ settings.logo | image_url: width: 480 | escape }}" aria-hidden="true">
     <div class="ap-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="apEditorTitle">
       <div class="ap-editor-header">
         <span id="apEditorTitle">✏️ Edit Logo Placement</span>
