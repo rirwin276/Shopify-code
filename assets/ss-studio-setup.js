@@ -8,13 +8,14 @@
   const shell=form.closest('.sf-container'), type=get('OrgType'), name=get('StoreName'), color=form.querySelector('.sf-field--color');
   const photo=get('MainLogoPreview'), submit=get('sf-submit-btn'), logo=get('MainLogoDrop')?.closest('.sf-block'), basics=name?.closest('.sf-block');
   if(!shell||!type||!color||!photo||!submit||!logo||!basics||!get('HiddenHandle'))return;
+  const sport=get('SportInput');
   const signed=form.dataset.signedIn==='true', picked=()=>form.querySelector('[name=primary_color]:checked');
   const key='ss:setup:1:'+(get('SF_CUST_ID')?.value||'guest');
   const make=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
   const bar=make('div','studio-track','<div><span></span><small></small></div><progress max="4" value="1" aria-label="Store setup"></progress><h2 tabindex="-1"></h2>');
   const buttons=make('div','studio-next','<button type="button" data-back>Back</button><button type="button" data-next>Continue →</button>');
   const error=make('p','studio-warning','');error.setAttribute('role','alert');
-  const review=make('section','studio-review','<strong></strong><p></p><div class="studio-looks"><div><img alt="Navy tee"><img alt="Your logo"></div><div><img alt="Latte hoodie"><img alt="Your logo"></div></div><small>Sample styles only. Colors and print positions may vary.</small><button type="button" data-restart>Edit details</button>');
+  const review=make('section','studio-review','<strong></strong><p></p><div class="studio-looks"><div><img alt="Navy tee"><img alt="Your logo"></div><div><img alt="Latte hoodie"><img alt="Your logo"></div></div><small>Sample styles only. Your store may use different colors and placements.</small><button type="button" data-restart>Edit details</button>');
   const pages=[basics,logo,color,review];
   const names=['Tell us about your group','Add your logo','Choose a shirt color','Review your store'];
   const nav=buttons.querySelector('[data-next]'),back=buttons.querySelector('[data-back]');
@@ -26,7 +27,7 @@
   color.querySelector('.sf-help').textContent='This is the color shoppers see first. You can offer more colors later.';
   color.querySelector('.sf-label').textContent='Preferred shirt color';
   shell.querySelector('.sf-h1').textContent='Build your free store';
-  shell.querySelector('.sf-sub').textContent=signed?'About two minutes to set up. We’ll build your store in about 15 minutes.':'Preview for free. Sign in to share your store and accept orders.';
+  shell.querySelector('.sf-sub').textContent=signed?'About two minutes to set up. We’ll build your store in about 15 minutes.':'No sign-in needed to preview. Sign in later to keep and share your store.';
   const callout=shell.querySelector('.sf-entry-choice');
   if(callout){callout.querySelector('strong').textContent='Already have an account?';callout.querySelector('span').textContent='';callout.querySelector('a').textContent='Sign in'}
   if(signed&&!submit.dataset.busy&&get('sf-limit-msg')?.classList.contains('sf-hidden'))submit.textContent='Build my free store';
@@ -41,14 +42,15 @@
   let step=0;
   const save=()=>{
    if(submit.dataset.busy)return;
-   try{sessionStorage.setItem(key,JSON.stringify({name:name.value,type:type.value,color:picked()?.value,at:Date.now()}));
-    tip.textContent='Details saved in this tab. Reattach your logo if you reload.'}catch(_){}
+   try{sessionStorage.setItem(key,JSON.stringify({name:name.value,type:type.value,sport:type.value==='Sports Team'?sport?.value:'',color:picked()?.value,at:Date.now()}));
+    tip.textContent='Details saved in this tab. Reloading clears your logo.'}catch(_){}
   };
   try{
    const raw=JSON.parse(sessionStorage.getItem(key));
    if(raw&&Date.now()-raw.at<7200000&&!name.value){
     name.value=raw.name||'';
     if(Array.from(type.options).some(o=>o.value===raw.type))type.value=raw.type;
+    if(sport && type.value==='Sports Team' && Array.from(sport.options).some(o=>o.value===raw.sport))sport.value=raw.sport;
     const swatch=Array.from(form.querySelectorAll('[name=primary_color]')).find(i=>i.value===raw.color);
     if(swatch)swatch.checked=true;
     type.dispatchEvent(new Event('change',{bubbles:true}));name.dispatchEvent(new Event('input',{bubbles:true}));
@@ -62,17 +64,17 @@
     if(!name.value.trim()||!get('HiddenHandle').value)return fail('Enter a store name with a letter or number.',name);
     if(!type.value)return fail('Choose a store type.',type);
     const required=Array.from(basics.querySelectorAll('[required]')).find(e=>e.offsetWidth&&!e.validity.valid);
-    if(required)return fail('Complete the highlighted field.',required);
+    if(required)return fail(required===sport?'Choose your sport or select Other sport.':'Complete the highlighted field.',required);
    }
    if(step===1){
     if(!photo.getAttribute('src')||get('MainLogoPreviewRow').classList.contains('sf-hidden'))return fail('Choose a logo to continue.');
-    if(signed&&typeof sfQualityState!=='undefined'&&(!sfQualityState.main.okToSubmit||sfQualityState.main.pending))return fail('Finish saving and reviewing your logo before continuing.');
+    if(typeof sfQualityState!=='undefined'&&(signed||sfQualityState.main.hasFile)&&(!sfQualityState.main.okToSubmit||sfQualityState.main.pending))return fail(sfQualityState.main.tier==='bad'?'Replace your logo to continue.':'Wait for the logo check to finish.');
    }
    if(step===2&&!picked())return fail('Choose a color or select No preference.');
    return true;
   }
   function show(index,focus=true){
-   step=index;
+   step=index;form.dataset.setupStep=String(index+1);tip.hidden=index!==0;
    error.textContent='';
    pages.forEach((p,i)=>{p.hidden=i!==step});
    bar.querySelector('span').textContent='Step '+(step+1)+' of 4';
@@ -80,21 +82,13 @@
    bar.querySelector('progress').value=step+1;
    const h=bar.querySelector('h2');h.textContent=names[step];
    back.hidden=!step;nav.hidden=step===3;
-   nav.textContent=step===2?'Review store →':'Continue →';
+   nav.textContent=['Add logo →','Choose color →','Review store →',''][step];
    if(step===3){
     review.querySelector('strong').textContent=name.value.trim();
-    review.querySelector('p').textContent=type.value+' · '+picked().value;
+    review.querySelector('p').textContent=(type.value==='Sports Team' && sport?sport.selectedOptions[0].textContent:type.value)+' · '+picked().value;
     const pics=review.querySelectorAll('img');
     pics[0].src=form.dataset.tee;pics[2].src=form.dataset.hoodie;
-    const upload=get('MainLogo')?.files?.[0];
-    const preview=photo.src;
-    const paint=src=>{if(photo.src===preview) pics[1].src=pics[3].src=src};
-    if(upload && preview.startsWith('blob:')){
-     const reader=new FileReader();
-     reader.onload=()=>paint(reader.result);
-     reader.onerror=()=>paint(preview);
-     reader.readAsDataURL(upload);
-    }else paint(preview);
+    pics[1].src=pics[3].src=photo.src;
     window.generateHandle?.();
    }
    if(focus){h.focus({preventScroll:true});bar.scrollIntoView({block:'start',behavior:'instant'})}
@@ -102,12 +96,13 @@
   function next(){if(step<3&&valid()){save();show(step+1)}}
   nav.onclick=next;back.onclick=()=>{if(!submit.dataset.busy)show(Math.max(0,step-1))};
   review.querySelector('button').onclick=()=>{if(!submit.dataset.busy)show(0)};
-  form.addEventListener('input',save);form.addEventListener('change',save);
+  form.addEventListener('input',save);form.addEventListener('change',()=>{error.textContent='';save()});
   form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===name&&!e.isComposing){e.preventDefault();next()}});
   form.addEventListener('submit',e=>{
    if(step!==3){e.preventDefault();e.stopImmediatePropagation();next();return}
   },true);
   new MutationObserver(()=>{if(shell.hidden||shell.style.display==='none')try{sessionStorage.removeItem(key)}catch(_){}}).observe(shell,{attributes:true,attributeFilter:['hidden','style']});
+  new MutationObserver(()=>{if(step===1)error.textContent=''}).observe(photo,{attributes:true,attributeFilter:['src']});
   show(0,false);
  }
  document.addEventListener('ss:request-ready',setup,{once:true});setup();

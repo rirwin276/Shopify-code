@@ -95,3 +95,7 @@ html:has(#ss-shopping:not([data-owner=demo])) .ss-private-catalog .ss-card-shell
 .ss-fit .ss-control,.ss-fit .ss-control select,.ss-fit .ss-control input{width:100%;min-width:0}
 .ss-line-proof small{position:absolute;right:3px;bottom:3px;padding:2px 5px;border-radius:7px;background:#102237;color:white;font-size:11px;line-height:1.4}
 .ss-bag-proofs figcaption{font-size:13px;font-weight:600}
+
+.ss-bag-proofs[aria-busy=true]:has(canvas){position:relative}
+.ss-bag-proofs[aria-busy=true] figure{opacity:.15}
+.ss-bag-proofs[aria-busy=true]:has(canvas)::after{content:"Updating preview…";position:absolute;inset:0;display:grid;place-items:center;color:#102237;font:600 14px system-ui}

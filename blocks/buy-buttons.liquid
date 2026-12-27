@@ -560,7 +560,7 @@
               </div>
             </div>
             {% unless ss_pers.name_only %}
-            <p class="ss-pers-note">Up to three digits, or two joined by / or &ndash; if a shirt is shared (2/9). Leave the name or the number blank if you don't want it{% unless template.suffix == 'field-shop' %} — the preview is exactly what gets printed{% endunless %}.</p>
+            <p class="ss-pers-note">Use a name, a number or both. Enter up to three digits, or two numbers like 2/9 for a shared shirt.</p>
             {% endunless %}
           </div>
           {%- comment -%}
@@ -573,12 +573,12 @@
             <div class="ss-pers-modal-backdrop" data-ss-pers-warn-cancel></div>
             <div class="ss-pers-modal-card" role="alertdialog" aria-modal="true"
               aria-labelledby="PersWarnTitle-{{ product.id }}" aria-describedby="PersWarnBody-{{ product.id }}">
-              <h2 class="ss-pers-modal-title" id="PersWarnTitle-{{ product.id }}" data-ss-pers-warn-title>Just checking</h2>
+              <h2 class="ss-pers-modal-title" id="PersWarnTitle-{{ product.id }}" data-ss-pers-warn-title>Confirm your print</h2>
               <p class="ss-pers-modal-body" id="PersWarnBody-{{ product.id }}" data-ss-pers-warn-body></p>
-              <p class="ss-pers-modal-note">However it looks in the preview is exactly how it gets made.</p>
+              <p class="ss-pers-modal-note">Check the spelling and numbers before adding to your bag.</p>
               <div class="ss-pers-modal-actions">
-                <button type="button" class="ss-pers-modal-btn ss-pers-modal-btn--go" data-ss-pers-warn-confirm>Yes, that's right</button>
-                <button type="button" class="ss-pers-modal-btn" data-ss-pers-warn-cancel>Let me change it</button>
+                <button type="button" class="ss-pers-modal-btn ss-pers-modal-btn--go" data-ss-pers-warn-confirm>Confirm</button>
+                <button type="button" class="ss-pers-modal-btn" data-ss-pers-warn-cancel>Edit details</button>
               </div>
             </div>
           </div>
@@ -612,13 +612,14 @@
             .ss-pers-modal-backdrop { position: absolute; inset: 0; background: rgba(17,16,14,0.45); }
             .ss-pers-modal-card { position: relative; width: min(420px, 100%); background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 24px 70px rgba(0,0,0,0.22); text-align: center; }
             .ss-pers-modal-title { margin: 0 0 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
-            .ss-pers-modal-body { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: rgba(17,16,14,0.75); }
+            .ss-pers-modal-body { overflow-wrap:anywhere; margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: rgba(17,16,14,0.75); }
             .ss-pers-modal-note { margin: 0 0 18px; font-size: 12.5px; color: rgba(17,16,14,0.5); }
             .ss-pers-modal-actions { display: flex; flex-direction: column; gap: 8px; }
             .ss-pers-modal-btn { appearance: none; border: 1px solid rgba(17,16,14,0.16); background: #fff; border-radius: 999px; padding: 13px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
-            .ss-pers-modal-btn--go { background: #11100e; border-color: #11100e; color: #fff; }
+            .ss-pers-modal-actions .ss-pers-modal-btn {border-radius:12px;color:#102237;}
+            .ss-pers-modal-actions .ss-pers-modal-btn--go { background:#f5cb69; border-color:#f5cb69; }
             .ss-pers-modal-btn:hover { border-color: rgba(17,16,14,0.4); }
-            .ss-pers-modal-btn--go:hover { background: #000; }
+            .ss-pers-modal-actions .ss-pers-modal-btn--go:hover { background:#edbd50; }
           </style>
         {%- endif -%}
         {%- if block_settings.gift_card_form and product.gift_card? -%}

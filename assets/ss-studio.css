@@ -91,7 +91,7 @@ body #MainContent:has(#ss-private-store-state[data-v3="true"]) .ss-private-catal
 .ss-pdp .studio-order-check{font-size:14px;line-height:1.45;color:#41536a;margin:6px 0}
 .studio-buy{display:none}
 @media(max-width:749px){
- body:not(:has(dialog[open],.drawer[open],.ss-overlay.open,.ss-tour-panel,.cart-drawer[open])) .studio-buy:not([hidden]){
+ body:not(:has(dialog[open],.drawer[open],.ss-overlay.open,.ss-tour-panel,.ss-pers-modal[aria-hidden=false],.cart-drawer[open])) .studio-buy:not([hidden]){
   display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffffff7;color:var(--studio-ink);position:fixed;inset:auto 0 0;z-index:8;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--studio-line);box-shadow:0 -4px 18px #14223809;font:600 15px/1.3 var(--studio-font)
  }
  .studio-buy span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -149,3 +149,29 @@ body .studio-buy button:enabled{min-height:44px;padding:10px 18px}
  #MainContent .ss-pdp .product-form-buttons .add-to-cart-button:enabled:not([aria-disabled=true]):hover,body .studio-buy button:enabled:hover{background:#203f5a!important}
  .ss-guest .gh-btn.gh-gold:hover,.ss-fit .ss-update:enabled:hover{background:#e7c484}
 }
+
+html.ss-request-v2 #sf-request-form.studio-steps .sf-sw:has(input:focus-visible){outline:2px solid #173553;outline-offset:1px}
+html.ss-request-v2 #sf-request-form.studio-steps .sf-sw:has(input:checked){box-shadow:inset 0 0 0 2px #173553}
+.studio-review strong{overflow-wrap:anywhere}
+
+.ss-tip,.ss-lessons{box-sizing:border-box;min-width:0;grid-column:1/-1;color:#10233a;font:500 15px/1.45 var(--studio-font,system-ui);text-align:left;letter-spacing:normal}
+.ss-tip{margin:6px 0 12px;max-width:720px}
+.ss-tip [hidden]{display:none!important}
+.ss-tip .ss-tip-body{border-radius:12px;background:#10243a;color:#fff;padding:13px 16px 8px;box-shadow:inset 3px 0 #efc269}
+.ss-tip .ss-tip-body strong,.ss-tip .ss-tip-body span{display:block;font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
+.ss-tip .ss-tip-body strong{font-weight:700;font-size:13px;color:#f7ce79;margin-bottom:4px}
+.ss-tip-actions{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+body .ss-tip button{font:650 14px/1.2 var(--studio-font,system-ui);border:none;text-transform:none;padding:8px 12px;min-height:42px;width:auto;letter-spacing:normal;border-radius:9px;background:transparent;color:white;cursor:pointer;box-shadow:none}
+body .ss-tip button.ss-tip-open{color:#17304c;background:#f6f3ec;border:1px solid #14253e22;font-size:13px}
+body .ss-tip .ss-tip-actions button:last-child{background:#f6cb72;color:#10243a;min-width:84px}
+body .ss-tip button:focus-visible,.ss-lesson summary:focus-visible{outline:3px solid #519ad3;outline-offset:2px}
+.ss-demo-wait .ss-lessons{background:#fff;border:1px solid #e3e4e4;max-width:820px;width:100%;margin:20px auto;padding:16px clamp(12px,3vw,26px);border-radius:16px}
+.ss-demo-wait .ss-lessons h2{color:#10243a;font:700 22px/1.25 var(--studio-font,system-ui);margin:0 0 12px}
+.ss-lessons details.ss-lesson{margin:0;background:transparent;padding:0;border:none;border-radius:0;border-top:1px solid #e5e7ea}
+.ss-lessons .ss-lesson summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:52px;color:#15293f;font:650 15px/1.32 var(--studio-font,system-ui);list-style:none;padding:8px 0}
+.ss-lesson summary::-webkit-details-marker{display:none}
+.ss-lessons .ss-lesson summary small{margin-left:auto;font:500 13px system-ui;color:#586677;font-variant-numeric:tabular-nums}
+.ss-lessons .ss-lesson summary:after{content:'+';color:#84642a;font:500 22px system-ui}
+.ss-lessons .ss-lesson[open] summary:after{content:'−'}
+.ss-lessons .ss-lesson p{margin:0 0 12px;color:#445567;font:500 15px/1.5 var(--studio-font,system-ui)}
+.ss-lessons .ss-lesson video:not([hidden]){width:100%;height:auto;aspect-ratio:16/9;background:#091b30;display:block;margin-bottom:15px;border-radius:10px}

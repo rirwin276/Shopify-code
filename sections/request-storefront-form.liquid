@@ -80,7 +80,7 @@
             </div>
 
             <div class="sf-field sf-hidden" id="SportType">
-              <label class="sf-label" for="SportInput">Which Sport? *</label>
+              <label class="sf-label" for="SportInput">Sport</label>
               <select id="SportInput" name="sport_type" class="sf-select">
                 <option value="" disabled selected>Select a sport...</option>
                 <option value="softball">Softball</option>
@@ -98,6 +98,7 @@
                 <option value="golf">Golf</option>
                 <option value="tennis">Tennis</option>
                 <option value="cheer">Cheer / Cheerleading</option>
+                <option value="Sports Team">Other sport</option>
               </select>
             </div>
 
@@ -346,11 +347,6 @@
       injectMainLogoFile(file, sessionId);
       await applyEditedPreview(file);
       closeUploaderModal();
-      // The completed preview directly below already confirms the upload.
-      // A second floating success box is especially distracting on mobile.
-      if (document.getElementById('sf-request-form')?.dataset.signedIn === 'true') {
-        sfToastShow("Logo saved. Your form is ready when you are.");
-      }
     } catch (err) {
       console.error(err);
       sfToastShow("Could not save that image. Please try again.");
@@ -382,7 +378,9 @@
   }
 
   async function applyEditedPreview(file) {
-    setText("MainLogoText", "✅ Ready");
+    Object.assign(sfQualityState.main,{hasFile:true,okToSubmit:false,tier:null});
+    updateSubmitEnabled();
+    setText("MainLogoText", "Checking logo…");
     document.getElementById("MainLogoDrop")?.classList.remove("sf-field-error");
     const imgEl = document.getElementById("MainLogoPreview");
     if (imgEl && imgEl.dataset.objectUrl) { try { URL.revokeObjectURL(imgEl.dataset.objectUrl); } catch (e) {} }
@@ -394,6 +392,7 @@
     setText("MainLogoQualitySub", "");
     const image = new Image();
     image.onload = () => {
+      if (imgEl?.dataset.objectUrl !== url) return;
       const longest = Math.max(image.naturalWidth || 0, image.naturalHeight || 0);
       let tier = "good";
       if (longest >= 3000) tier = "excellent";
@@ -401,11 +400,12 @@
       else if (longest >= 1200) tier = "risky";
       else tier = "bad";
       const copy = {
-        excellent: ["Excellent", "Awesome — should print great."],
-        good: ["Good", "Should print fine."],
-        risky: ["Good Enough", "Probably okay for simple logos, but not ideal."],
-        bad: ["Bad", "Too low-quality to print cleanly. Please edit again or choose a better file."]
+        excellent: ["Excellent", "High resolution for print."],
+        good: ["Good", "Ready for print."],
+        risky: ["Lower resolution", "Fine details may look soft. Use a larger original if available."],
+        bad: ["Too small", "Choose a logo at least 1,200 pixels on its longest side."]
       };
+      setText("MainLogoText", tier === 'bad' ? 'Replace logo' : 'Logo added');
       setBadge("MainLogoBadge", tier, copy[tier][0]);
       setText("MainLogoQualitySub", copy[tier][1]);
       sfQualityState.main.hasFile = true;
@@ -413,7 +413,7 @@
       sfQualityState.main.okToSubmit = (tier !== "bad");
       updateSubmitEnabled();
     };
-    image.onerror = () => { setBadge("MainLogoBadge", "bad", "Bad"); setText("MainLogoQualitySub", "Preview failed to load. Please try again."); sfQualityState.main = { tier: "bad", okToSubmit: false, hasFile: false, pending: false }; updateSubmitEnabled(); };
+    image.onerror = () => { if (imgEl?.dataset.objectUrl !== url) return; setText("MainLogoText","Replace logo"); setBadge("MainLogoBadge", "bad", "Try again"); setText("MainLogoQualitySub", "Preview failed to load. Please try again."); sfQualityState.main = { tier: "bad", okToSubmit: false, hasFile: false, pending: false }; updateSubmitEnabled(); };
     image.src = url;
   }
 

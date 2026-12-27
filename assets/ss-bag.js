@@ -258,9 +258,11 @@
         clearTimeout(timer);
         const height=proofs.offsetHeight;
         proofs.style.minHeight=height&&fields.length&&selected&&Object.keys(values()).length?height+'px':'';
-        proofs.replaceChildren();
-        if(!fields.length||!selected||!Object.keys(values()).length)return;
-        proofs.textContent='Preparing preview…';
+        if(!fields.length||!selected||!Object.keys(values()).length){
+          proofs.removeAttribute('aria-busy');proofs.replaceChildren();return;
+        }
+        proofs.setAttribute('aria-busy','true');
+        if(!proofs.querySelector('canvas'))proofs.textContent='Preparing preview…';
         timer=setTimeout(async()=>{
           try{
             const rendered=await draw(model,values(),selected,()=>dialog.open&&ticket===revision);
@@ -274,7 +276,7 @@
           }catch{
             if(ticket===revision)proofs.textContent='Preview unavailable. Check the print text below.';
           }
-          finally{if(ticket===revision)proofs.style.minHeight=''}
+          finally{if(ticket===revision){proofs.style.minHeight='';proofs.removeAttribute('aria-busy')}}
         },200);
       }
       dialog.addEventListener('close',()=>{clearTimeout(timer);revision++});

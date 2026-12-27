@@ -65,19 +65,17 @@
         </section>
 
         {% endif %}
-        {% render 'ss-wait-film', kind: 'welcome' %}
-        {% unless account_build %}{% render 'ss-wait-film', kind: 'claim' %}{% endunless %}
-        {% render 'ss-wait-film', kind: 'tutorial' %}
-        {% render 'ss-wait-film', kind: 'share' %}
-        {% render 'ss-wait-film', kind: 'admin' %}
-        {% render 'ss-wait-film', kind: 'appearance' %}
-
+        <section class="ss-lessons" aria-label="Store tutorials">
+          <h2>While we build</h2>
+          {% render 'ss-wait-film', kind: 'welcome' %}
+          {% unless account_build %}{% render 'ss-wait-film', kind: 'claim' %}{% endunless %}
+          {% render 'ss-wait-film', kind: 'admin' %}
+          {% render 'ss-wait-film', kind: 'quick' %}
+          {% render 'ss-wait-film', kind: 'tutorial' %}
+          {% render 'ss-wait-film', kind: 'appearance' %}
+          {% render 'ss-wait-film', kind: 'share' %}
+        </section>
         {% if account_build %}
-          <details class="ss-wait-optional">
-            <summary>Already have a separate preview store?</summary>
-            <p>This new store doesn’t need a claim step. The video below is for a different store you started while signed out.</p>
-            {% render 'ss-wait-film', kind: 'claim' %}
-          </details>
           <a class="ss-wait-exit" data-build-exit href="{{ portal_url | escape }}" hidden>Back to dashboard</a>
         {% else %}
         {% unless sample_build %}<div class="ss-demo-return">

@@ -567,8 +567,8 @@
       var hasNumber = !!currentNumber();
       if (hasName === hasNumber) return '';  // both filled, or both blank (hard stop)
       return hasName
-        ? 'This will print with no number — just the name.'
-        : 'This will print with no name — just the number.';
+        ? nameLines().join(' / ') + ' will print without a number.'
+        : currentNumber() + ' will print without a name.';
     }
 
     if (root.hasAttribute('data-bag-preview')) {
@@ -582,7 +582,9 @@
     var confirmed = false;
     var pendingAction = null;
 
+    var returnFocus;
     function showWarn(message, onConfirm) {
+      returnFocus = document.activeElement;
       // With no modal markup, never stand between the buyer and the sale.
       if (!warnModal) { confirmed = true; onConfirm(); return; }
       if (warnBody) warnBody.textContent = message;
@@ -600,6 +602,7 @@
       if (!warnModal) return;
       warnModal.classList.add('ss-pers-hidden');
       warnModal.setAttribute('aria-hidden', 'true');
+      if (!confirmed && returnFocus && returnFocus.isConnected) returnFocus.focus({preventScroll:true});
       pendingAction = null;
     }
 
@@ -619,7 +622,12 @@
         });
       }
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !warnModal.classList.contains('ss-pers-hidden')) hideWarn();
+        if (warnModal.classList.contains('ss-pers-hidden')) return;
+        if (e.key === 'Escape') hideWarn();
+        if (e.key === 'Tab') {
+          var cancel=warnModal.querySelector('button[data-ss-pers-warn-cancel]');
+          if (cancel && confirmBtn) { e.preventDefault(); (document.activeElement===confirmBtn ? cancel : confirmBtn).focus(); }
+        }
       });
     }
 

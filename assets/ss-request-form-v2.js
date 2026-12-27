@@ -70,12 +70,11 @@
     hideField('[name="user_count"]');
     hideField('[name="duration"]');
     hideField('#BranchInput');
-    hideField('#SportInput');
+
 
     var military = qs('#MilitaryBranch');
     if (military) military.classList.add('ss-request-v2-hidden');
-    var sport = qs('#SportType');
-    if (sport) sport.classList.add('ss-request-v2-hidden');
+
 
     var organization = qs('#OrgType');
     if (organization) {
@@ -145,6 +144,8 @@
   }
 
   function waitForForm() {
+    var mounted = qs('#sf-request-form');
+    if (mounted) { simplifyForm(mounted); return; }
     var attempts = 0;
     var timer = window.setInterval(function () {
       attempts += 1;
@@ -219,7 +220,7 @@
     if (isAdminPage) installAdminGuards();
   }
 
-  if (document.readyState === 'loading') {
+  if (document.readyState === 'loading' || (isRequestPage && document.readyState === 'interactive' && document.currentScript?.defer)) {
     document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
     init();

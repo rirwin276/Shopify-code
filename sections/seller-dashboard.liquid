@@ -1395,12 +1395,12 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
 
           <article class="ss-onboardingSlide" data-ss-onboarding-slide="1">
             <div class="ss-onboardingKicker">Dashboard</div>
-            <h2 class="ss-onboardingTitle">Everything lives in one simple dashboard.</h2>
+            <h2 class="ss-onboardingTitle">Find your store.</h2>
             <p class="ss-onboardingText">
-              Every store you create or join will live here. You can come back anytime to shop, manage, or build more products from one place.
+              Choose Shop Store to see the gear your members see.
             </p>
             <p class="ss-onboardingText">
-              Admin tools are only shown to store admins. Customers who join your store can shop or leave the store, but they will not have access to product editing or admin controls.
+              Choose Admin to manage a store you run.
             </p>
             <div class="ss-onboardingMiniGrid">
               <div><strong>Admins</strong><span>Manage products and store tools</span></div>
@@ -1410,31 +1410,31 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
 
           <article class="ss-onboardingSlide" data-ss-onboarding-slide="2">
             <div class="ss-onboardingKicker">Admin tools</div>
-            <h2 class="ss-onboardingTitle">Simple tools. Powerful control.</h2>
+            <h2 class="ss-onboardingTitle">Make the gear yours.</h2>
             <p class="ss-onboardingText">
-              Your admin page lets you view products, hide products, delete products, adjust logo placement, and choose product colors without using complicated design software.
+              Open Products to edit or hide a listing.
             </p>
             <p class="ss-onboardingText">
-              Pro Builders let you add more customizable merch with different images, front and back designs, and your store image library. Adding a new shirt later only takes a few minutes.
+              Try Quick Build where available, or open Add products to choose a style and place your artwork.
             </p>
             <div class="ss-onboardingMiniGrid ss-onboardingMiniGrid3">
               <div><strong>Edit</strong><span>Placement and colors</span></div>
               <div><strong>Build</strong><span>New products fast</span></div>
-              <div><strong>Store</strong><span>Up to 10 images</span></div>
+              <div><strong>Store design</strong><span>Theme and colors</span></div>
             </div>
           </article>
 
           <article class="ss-onboardingSlide" data-ss-onboarding-slide="3">
             <div class="ss-onboardingKicker">Storefront</div>
-            <h2 class="ss-onboardingTitle">Your beautiful store is almost ready to share.</h2>
+            <h2 class="ss-onboardingTitle">Share one link.</h2>
             <p class="ss-onboardingText">
-              Once the build finishes, your store will unlock and everyone can shop the finished merch directly from your private storefront.
+              Once your store opens, use Share in Admin Powers to copy your member link or show your QR code.
             </p>
             <p class="ss-onboardingText">
-              No collecting sizes. No chasing payments. No spreadsheets. Just share the link with your team, group, family, business, or event.
+              Everyone chooses their size and pays for their own order.
             </p>
             <div class="ss-onboardingCallout ss-onboardingCalloutReady">
-              Your store will open automatically when production is complete.
+              You can check the build on your dashboard.
             </div>
           </article>
         </div>
@@ -1714,25 +1714,10 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
       var pillText = document.getElementById('ssOnboardingPillText');
 
       var onboardingMediaSlides = [
-        { kind: 'logo', pill: 'Store build started' },
-        {
-          kind: 'shot',
-          pill: 'Your dashboard',
-          label: 'Dashboard preview',
-          src: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/dashboard_onboarding_modual.png?v=1778737340'
-        },
-        {
-          kind: 'shot',
-          pill: 'Admin powers',
-          label: 'Admin tools preview',
-          src: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/admin_dashbaord_onboard_modual.png?v=1778737340'
-        },
-        {
-          kind: 'shot',
-          pill: 'Your storefront',
-          label: 'Storefront preview',
-          src: 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/storefront_onboard_modual.png?v=1778737340'
-        }
+        {kind:'logo',pill:'Store build started'},
+        {kind:'logo',pill:'Your dashboard'},
+        {kind:'logo',pill:'Admin Powers'},
+        {kind:'logo',pill:'Share your store'}
       ];
 
       function withFreshToken(src){
