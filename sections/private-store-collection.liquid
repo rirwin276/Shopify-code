@@ -193,7 +193,7 @@
       assign md_wordmark = true
     endif
   %}
-  <section{% if md_wordmark and club_sport != blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-tint="{{ md_accent | escape }}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
+  <section{% if md_wordmark and club_sport != blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-pool-accent="{{ ps_appearance.logo_secondary_color | default: ps_appearance.secondary_color | default: '#e0faff' | color_to_hex | escape }}" data-tint="{% if club_sport == 'swimming' %}{{ ps_appearance.logo_primary_color | default: md_accent | color_to_hex | escape }}{% else %}{{ md_accent | escape }}{% endif %}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
     {% if ps_v3 and store_logo != blank %}
       {% assign ps_motion = ps_appearance.logo_animation | default: 'clean' %}
       {% if collection.id == 467871596794 and handle == 'j-combs-and-company-llc-2906' and ps_motion == 'clean' %}
