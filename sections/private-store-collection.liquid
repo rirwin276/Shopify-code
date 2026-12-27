@@ -178,7 +178,13 @@
     {% if handle == 'sapphire-shooters-3978' and md_accent == '#0891b2' %}{% assign md_accent = '#25ead9' %}{% endif %}
     {% assign md_light = md_accent | color_brightness %}
     {% if md_light < 97 %}{% assign md_accent = md_accent | color_lighten: 34 | color_to_hex %}{% endif %}
-    {% render 'ss-club-pitch', sport: club_sport, accent: md_accent, slot: slot %}
+    {% if ps_appearance.theme_v3 == blank and club_sport == 'hockey' %}
+      {% comment %}New builds can have legacy layout presets or no settings. Let the rink follow the selected sport until the owner chooses a theme.{% endcomment %}
+      {% capture rink_markup %}{% render 'ss-club-pitch', sport: club_sport, accent: md_accent, slot: 'minimal' %}{% endcapture %}
+      {{ rink_markup | replace: '[data-theme-v3="minimal"]', '[data-theme-v3]' }}
+    {% else %}
+      {% render 'ss-club-pitch', sport: club_sport, accent: md_accent, slot: slot %}
+    {% endif %}
     {% assign club_motion = ps_appearance.logo_animation | default: 'stadium' %}
     {% if store_logo != blank and club_motion != 'off' %}
       {% assign ss_matchday = true %}
