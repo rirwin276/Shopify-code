@@ -56,9 +56,11 @@ function ready(){
  button.hidden=false;button.onclick=()=>play(false);
  try{
   if(window.self!==window.top||motion.matches||window.Shopify?.designMode||performance.now()>4500||document.hidden||scrollY>40||location.hash||document.querySelector('dialog[open]')||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||sessionStorage.getItem(seen)||/\/products\//.test(document.referrer))return;
+  if(window.ssClubReady===false || (typeof window.ssClubReady==='function'&&!window.ssClubReady()))return;
   play(true)
- }catch{}
+ }catch{}finally{if(typeof window.ssClubReady==='function')window.ssClubReady()}
 }
+if(!manual)logo.addEventListener('error',()=>{if(typeof window.ssClubReady==='function')window.ssClubReady()},{once:true});
 if(logo.complete)ready();else logo.addEventListener('load',ready,{once:true});
 function makePitch(canvas,logo,tint){
  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,m=Math.min(w,h)
