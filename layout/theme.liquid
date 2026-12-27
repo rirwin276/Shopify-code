@@ -80,7 +80,17 @@
   <head>
     {% comment %}Keep both team and public sample collections covered until their sport scene is ready.{% endcomment %}
     {% if request.page_type == 'collection' and content_for_layout contains ' data-matchday="' and request.design_mode == false %}
-    <style>html[data-club-loading]{background:#061b31}html[data-club-loading]::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#061b31;animation:ssClubFailOpen 0s 2s forwards}@keyframes ssClubFailOpen{to{visibility:hidden;pointer-events:none}}</style>
+    <style>
+      /* A navigation snapshot can paint above a modal, including its backdrop. */
+      html[data-club-loading],html[data-club-loading] body,
+      html:has(body > #ss-matchday[open]:not([data-ending])) {background:#061b31!important}
+      html[data-club-loading] body > :not(#ss-matchday),
+      body:has(> #ss-matchday[open]:not([data-ending])) > :not(#ss-matchday) {
+        opacity:0!important;pointer-events:none!important;transition:none!important;
+      }
+      html[data-club-loading]::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#061b31;pointer-events:none}
+      html[data-club-loading]::view-transition,html:has(#ss-matchday[open])::view-transition{display:none!important}
+    </style>
     <script>
     (function(){
       const root=document.documentElement;
@@ -91,9 +101,9 @@
           /\/products\//.test(document.referrer)||sessionStorage.getItem('matchday:'+{{ collection.handle | json }}+':v1'))return;
         const deadline=performance.now()+1750;
         const reveal=()=>{root.removeAttribute('data-club-loading');window.ssClubReady=false};
+        setTimeout(reveal,1750);
         root.setAttribute('data-club-loading','');
         window.ssClubReady=(check)=>{const ok=root.hasAttribute('data-club-loading')&&performance.now()<deadline;if(!check||!ok)reveal();return ok};
-        setTimeout(reveal,1750);
         addEventListener('pagehide',reveal,{once:true});
         document.addEventListener('visibilitychange',reveal,{once:true});
       }catch{root.removeAttribute('data-club-loading')}
@@ -262,6 +272,10 @@
     {%- comment -%} SS SEO metadata ownership: layout owns primary metadata; the snippet owns social metadata. {%- endcomment -%}
     {%- render 'meta-tags', primary_metadata_in_layout: true, seo_title: ss_seo_title, seo_description: ss_seo_description, store_preview_image: ss_preview_img, store_preview_entry: ss_store_entry -%}
     {%- render 'stylesheets' -%}
+    {% if request.page_type == 'collection' and content_for_layout contains ' data-matchday="' and request.design_mode == false %}
+      <style>@view-transition {navigation:none}</style>
+      <script>addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()},{once:true})</script>
+    {% endif %}
     {%- render 'fonts' -%}
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
