@@ -27,6 +27,7 @@
   var syncDraft=function(){},syncMotion=function(){};
   function render(replay){
    syncDraft();
+   if(sportMode)$$('[data-a3-replay]').forEach(b=>{b.disabled=draft.logo_animation==='off';b.hidden=b.disabled});
    $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;if(el.type==="checkbox")el.checked=!!draft[k];else el.value=String(draft[k])});
    $$("[data-a3-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.a3Theme===draft.theme_v3))});
    $$("[data-a3-hex]").forEach(function(o){o.textContent=draft[o.dataset.a3Hex].toUpperCase()});
@@ -176,6 +177,7 @@
    nav.className='ao-design-nav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Design controls');
    controls.prepend(nav);
    const labels=controls.querySelector('.ss-banner-settings')?['Theme','Banner','Colors','Logo','Layout']:['Theme','Colors','Logo','Layout'];
+   if(sportMode&&logoIndex>=0)labels[logoIndex]='Entrance';
    function choose(index){
     fields.forEach((el,i)=>{el.hidden=i!==index;nav.children[i].setAttribute('aria-pressed',String(index===i))});
    }
