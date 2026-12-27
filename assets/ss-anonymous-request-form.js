@@ -50,7 +50,9 @@
   function selectedColor() { var picked = form.querySelector('input[name="primary_color"]:checked'); return picked ? picked.value : ''; }
   function typeOfStore() {
     var type = document.getElementById('OrgType');
-    return type ? String(type.value || '').trim() : '';
+    var kind = type ? String(type.value || '').trim() : '';
+    var sport = document.getElementById('SportInput');
+    return kind === 'Sports Team' && sport ? sport.value : kind;
   }
   function valid() {
     return !!(typeOfStore() && selectedColor() && document.getElementById('StoreName').value.trim() && input && input.files && input.files[0]);
@@ -97,6 +99,10 @@
     update(); return false;
   };
   window.toggleConditionals = function () {
+    var group = document.getElementById('SportType'), sport = document.getElementById('SportInput'), org = document.getElementById('OrgType');
+    var team = !!org && org.value === 'Sports Team';
+    if (group) group.classList.toggle('sf-hidden', !team);
+    if (sport) sport.required = team;
     var hidden = document.getElementById('SF_TYPE_OF_STORE'); if (hidden) hidden.value = typeOfStore(); update();
   };
   window.generateHandle = function () {
@@ -148,6 +154,6 @@
     }
   };
   if (input) input.addEventListener('change', previewFile);
-  form.addEventListener('input', update); form.addEventListener('change', update);
+  form.addEventListener('input', update); form.addEventListener('change', window.toggleConditionals);
   generateHandle(); toggleConditionals(); update();
 })();
