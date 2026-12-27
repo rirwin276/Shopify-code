@@ -286,7 +286,7 @@
       }
       if (data.state === 'problem') reviewPhase = 'problem';
       if (data.state === 'ready') {
-        reviewPhase = new URL(apEditorIframe.src).searchParams.get('ssstyle') === '1' ? 'lettering' : 'review';
+        reviewPhase = data.lettering || new URL(apEditorIframe.src).searchParams.get('ssstyle') === '1' ? 'lettering' : 'review';
         apLibraryVisible(false);
       }
     }
@@ -344,14 +344,20 @@
     var library = editorUrl && editorUrl.pathname.endsWith('/relay/library/art-picker');
     var logo = editorUrl && editorUrl.searchParams.get('slot') === 'settings-logo';
     var quick = editorUrl && editorUrl.searchParams.get('ssreview')==='1' && editorUrl.searchParams.has('sspick');
-    quick = quick && ['stella-sage-3978','sapphire-shooters-3978'].includes(editorUrl.searchParams.get('shop_handle'));
+    quick = quick && _apEditorWaitsForReady && !!SSAP.shopHandle && editorUrl.searchParams.get('shop_handle') === SSAP.shopHandle;
+    if (editorUrl && editorUrl.searchParams.has('ssmodel') && (!quick ||
+        editorUrl.pathname.split('/').pop() !== editorUrl.searchParams.get('ssmodel'))) {
+      apCloseEditorModal();
+      window.alert('Product selection changed. Please choose the design again.');
+      return;
+    }
     reviewPhase = quick ? 'loading' : '';
     var lettering = quick && editorUrl.searchParams.get('ssstyle')==='1';
     var title = library ? 'Image library' : logo ? 'Change store logo' : lettering ? 'Store lettering' : quick ? 'Product review' : 'Product editor';
     document.getElementById('apEditorTitle').textContent = title;
     apEditorIframe.title = title;
     apEditorOverlay.classList.toggle('ap-identity-modal', !!(library || logo));
-    apEditorLoading.querySelector('strong').textContent = library || logo ? title : lettering ? 'Opening store lettering…' : quick ? 'Preparing product review…' : 'Opening builder…';
+    apEditorLoading.querySelector('strong').textContent = library || logo ? title : lettering ? 'Opening store lettering…' : quick ? 'Preparing '+(editorUrl.searchParams.get('sscard')||'product review')+'…' : 'Opening builder…';
     apEditorLoading.querySelector('span').textContent = library ? 'Loading artwork…' : logo ? 'Opening image upload…' : quick ? 'Checking available colors and preparing your artwork.' : 'Preparing your artwork';
     apEditorLoading.querySelector('button').textContent = quick ? 'Retry review' : 'Retry opening';
     apEditorLoading.querySelector('button').hidden = true;

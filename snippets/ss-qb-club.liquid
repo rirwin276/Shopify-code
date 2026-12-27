@@ -50,6 +50,8 @@
  #apQuick .qtiles span{font-size:12px}
  #apQuick .qfilter button{font-size:13px;padding:9px;min-height:42px}
 }
+#apQuick .letterStatus{min-height:1.45em}
+#apQuick .qtiles strong>div{white-space:nowrap}
 #apQuick .qtiles strong{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:3px;border-top:1px solid #e9edf0;padding-top:9px;font-size:13px}
 #apQuick .qtiles b{color:#102436}
 #apQuick .qtiles span:nth-child(4){margin-bottom:9px}
@@ -60,7 +62,7 @@
 #apQuick .qbtop img{width:60px;height:60px}
 #apQuick .qbtop button{font-size:13px;padding:9px 8px;min-height:42px;margin:3px 0}
 #apQuick .qbtop .letters{background:#11283f;color:#fff}
-#apQuick .letterStatus:empty{display:none}
+#apQuick .letterStatus:empty{visibility:hidden}
 #apQuick .letterStatus{font-weight:700;color:#785210}
 @media(max-width:420px){#apQuick .qbtop img{width:45px;height:45px}#apQuick .qbtop button{font-size:12px;padding:8px 5px}}
 </style>
@@ -159,7 +161,7 @@ async function crop(src){
 }
 async function picture(el,j,front){
  const [i,,path,mode]=ideas[j],side=front?0:j===3?2:1,box=p[i][3][side],row=initial(j),img=new Image(),art=new Image();
- img.alt=art.alt='';img.src=row[side+2].replace('@',base).replace('~',cdn);el.replaceChildren(img);
+ img.alt=art.alt='';img.fetchPriority='low';img.decoding='async';img.src=row[side+2].replace('@',base).replace('~',cdn);el.replaceChildren(img);
  const ready=img.decode().then(()=>true,()=>false);
  if(front)art.src=await mark;
  else if(path==='number'){
@@ -186,9 +188,10 @@ async function picture(el,j,front){
  Object.assign(art.style,{left:box.left+pos.x+'%',top:box.top+pos.y+'%',width:pos.width+'%',height:pos.height+'%'});el.append(art)
 }
 function launch(j,only=false){
- if(!window.apOpenEditorModal||!logo)return;
+ if(!window.apOpenEditorModal||!logo||document.body.classList.contains('ap-editor-open'))return;
+ if(new URLSearchParams(location.search).get('shop')!==ctx.shopHandle)return;
  const url=new URL(base+'/editor/pro-shirt/'+p[ideas[j][0]][0]),svg=/\.svg(\?|$)/i.test(logo)&&logo!==ctx.shopLogoSrc;
- url.search=new URLSearchParams({shop_handle:ctx.shopHandle,secret:ctx.editorSecret,mode:'embedded',logo_url:svg?ctx.shopLogoSrc:logo,return_url:location.origin+location.pathname+location.search,ssteam:team,sspick:j,sscolor:initial(j)[0],ssreview:'1'});
+ url.search=new URLSearchParams({shop_handle:ctx.shopHandle,secret:ctx.editorSecret,mode:'embedded',logo_url:svg?ctx.shopLogoSrc:logo,return_url:location.origin+location.pathname+location.search,ssteam:team,sspick:j,ssmodel:p[ideas[j][0]][0],sscard:ideas[j][1],sscolor:initial(j)[0],ssreview:'1'});
  if(isPersonal(j))url.searchParams.set('ssexample','1');
  if(only)url.searchParams.set('ssstyle','1');
  if(svg)url.searchParams.set('sssvg',logo);
@@ -197,7 +200,7 @@ function launch(j,only=false){
 const watch=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){
  watch.unobserve(e.target);
  picture(e.target,+e.target.dataset.i,e.target.classList.contains('mini')).catch(()=>{e.target.textContent='See review'})
-}},{rootMargin:'150px'});
+}},{rootMargin:'60px'});
 function choose(src){
  logo=src;mark=crop(src);$('.qbtop img').src=src;
  for(const b of root.querySelectorAll('.marks button'))b.setAttribute('aria-pressed',b.dataset.url===src);
@@ -273,6 +276,8 @@ window.addEventListener('message',e=>{
  toast.style.cssText='position:fixed;bottom:10vh;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:14px 20px;border-radius:14px;background:#12334a;color:white;z-index:2147483646;font:600 15px system-ui;pointer-events:none';
  document.body.append(toast);setTimeout(()=>toast.remove(),3500)
 });
+let pressedCard=null;
+list.addEventListener('pointercancel',()=>{pressedCard=null});
 $('.letters').onclick=()=>launch(32,true);
 document.getElementById('apTabQuick').addEventListener('click',()=>{
  refreshStyle();
@@ -288,7 +293,14 @@ document.getElementById('apTabQuick').addEventListener('click',()=>{
  const [i,title]=ideas[j],b=document.createElement('button');b.type='button';b.dataset.i=j;
  b.innerHTML='<div class="pair"><div class="qstage"></div><div class="qstage mini"></div></div><b></b><span></span><span></span><strong></strong>';
  b.children[1].textContent=title;b.children[2].textContent=p[i][1];b.children[3].textContent=ideas[j][2]==='number'?(ideas[j][3]==='name'?'Logo + last name':'Logo + name & number'):j===3?'Front + sleeve':hasSleeve(j)?'Front + back + sleeve':'Front + back';
- showPrice(b,j);b.onclick=()=>launch(j);list.append(b);
+ showPrice(b,j);
+ b.addEventListener('pointerdown',()=>{pressedCard=b});
+ b.onclick=e=>{
+   const same=!e.detail||!pressedCard||pressedCard===b;
+   pressedCard=null;
+   if(same&&b.dataset.i===String(j)&&b.children[1].textContent===title)launch(j)
+ };
+ list.append(b);
  for(const el of b.firstChild.children){el.dataset.i=j;watch.observe(el)}
  }
  filters[0].textContent='All '+list.children.length;
