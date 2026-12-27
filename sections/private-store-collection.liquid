@@ -156,7 +156,13 @@
   {% endif %}
 
   {% assign ss_matchday = false %}
-  {% if ps_v3 and template.suffix == 'private-store' %}
+  {% assign use_club_theme = false %}
+  {% if template.suffix == 'private-store' %}
+    {% assign use_club_theme = true %}
+  {% elsif template.suffix == 'outreach' and ps_access == 'outreach' and ss_demo_teams contains handle %}
+    {% assign use_club_theme = true %}
+  {% endif %}
+  {% if ps_v3 and use_club_theme %}
     {% capture club_sport %}{% render 'ss-sport-default', club_collection: collection, club: entry, club_handle: handle %}{% endcapture %}
     {% assign club_sport = club_sport | strip %}
   {% endif %}
