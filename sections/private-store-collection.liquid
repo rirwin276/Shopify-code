@@ -195,14 +195,9 @@
     {% if club_sport != blank %}<script defer src="{{ 'ss-venue-colors.js' | asset_url }}"></script>{% endif %}
     {% if club_scene != blank %}
       {% assign ss_matchday = true %}
-      {% case club_scene %}
-        {% when 'soccer' %}<script src="{{ 'ss-matchday.js' | asset_url }}" defer></script>
-        {% when 'swimming' %}<script src="{{ 'ss-matchday-swim.js' | asset_url }}" defer></script>
-        {% else %}
-          {% assign scene_asset = 'ss-venue-' | append: club_scene | append: '.webp' %}
-          <img data-ss-venue hidden aria-hidden="true" alt="" style="display:none" fetchpriority="high" src="{{ scene_asset | asset_url }}">
-          <script src="{{ 'ss-matchday-field.js' | asset_url }}" defer></script>
-      {% endcase %}
+      {% assign scene_asset = 'ss-venue-' | append: club_scene | append: '.webp' %}
+      <img data-ss-venue hidden aria-hidden="true" alt="" style="display:none" fetchpriority="high" src="{{ scene_asset | asset_url }}">
+      <script src="{{ 'ss-matchday-field.js' | asset_url }}" defer></script>
     {% endif %}
   {% endif %}
   {% liquid

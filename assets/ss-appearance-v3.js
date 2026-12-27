@@ -80,7 +80,7 @@
    $('[data-use-logo]').hidden=!scene
    $('[data-logo-notice]').hidden=!scene
    $('[data-logo-notice]').textContent='A sport entrance is active. Choose a logo animation to switch back.'
-   $('[data-scene-note]').textContent=scene?'Your logo and colors appear automatically. Visitors can skip or replay the scene.':draft.logo_animation==='off'?'The store opens directly with no animation.':'The animation chosen under Logo will play.'
+   $('[data-scene-note]').textContent=scene?'The scene uses colors from your logo. Visitors can skip or replay it.':draft.logo_animation==='off'?'The store opens directly with no animation.':'The animation chosen under Logo will play.'
    
    $$("[data-a3-field]").forEach(function(el){var k=el.dataset.a3Field;if(el.type==="checkbox")el.checked=!!draft[k];else el.value=k==="sport_intro"&&!scene&&draft.logo_animation==="off"?"off":String(draft[k])});
    $$("[data-a3-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(!themed&&b.dataset.a3Theme===draft.theme_v3))});
