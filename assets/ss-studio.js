@@ -87,67 +87,44 @@
   sync();
 })();
 
-// Small, optional screen guides. Never move focus on arrival or block the task.
+// One optional introduction for the entire admin workspace.
 (()=>{
- if(window.top!==window || window.Shopify?.designMode)return;
- const one=s=>document.querySelector(s);
- function start(){
-  if(one('.ap-wrap--prospect-demo,.ss-tour-active,.ss-tour-panel,[data-outreach-restricted]'))return;
-  function guide(anchor,id,title,tips){
-   if(!anchor||anchor.dataset.ssTip)return;
-   anchor.dataset.ssTip='1';
-   const key='ss.tips.1.'+id;
-   const box=document.createElement('aside');
-   box.className='ss-tip';
-   box.setAttribute('aria-label',title);
-   box.innerHTML='<button type="button" class="ss-tip-open"></button><div class="ss-tip-body" hidden><div aria-live="polite" aria-atomic="true"><strong></strong><span></span></div><div class="ss-tip-actions"><button type="button">Skip</button><button type="button">Next</button></div></div>';
-   const [open,skip,next]=box.querySelectorAll('button'),body=box.querySelector('.ss-tip-body');
-   open.textContent=title+' · Quick tour';
-   let page=0;
-   function show(focus){
-    open.hidden=true;body.hidden=false;
-    box.querySelector('strong').textContent=title+'  ·  '+(page+1)+' of '+tips.length;
-    box.querySelector('span').textContent=tips[page];
-    next.textContent=page===tips.length-1?'Done':'Next';
-    if(focus)next.focus({preventScroll:true});
-   }
-   function close(){
-    body.hidden=true;open.hidden=false;page=0;
-    open.focus({preventScroll:true});
-   }
-   skip.onclick=close;next.onclick=()=>++page<tips.length?show(false):close();
-   open.onclick=()=>show(true);
-   box.addEventListener('keydown',e=>{if(e.key==='Escape'&&!body.hidden){e.stopPropagation();close()}});
-   anchor.after(box);
-   function first(){
-    if(!box.getClientRects().length)return false;
-    try{if(!localStorage.getItem(key)){localStorage.setItem(key,'1');show(false)}}catch{}
-    return true;
-   }
-   if(!first() && window.ResizeObserver){
-    const o=new ResizeObserver(()=>{if(first())o.disconnect()});o.observe(box);
-   }
-  }
-  const qs=new URLSearchParams(location.search);
-  if(!qs.has('new_store')&&!qs.has('store_handle')){
-   guide(one('#club-stores'),'stores','My stores',['Choose Shop Store to see the gear in a store you’ve joined.',one('.ss-admin-btn')?'Use Admin on a store you manage to add products or share the store.':'Join another store through its invitation link. It will appear here.']);
-  }
-  const admin=one('.ap-workspace-v3 #apPanelProducts .ap-panel-head');
-  if(admin){
-   guide(admin,'admin','Products',['Hide an item to take it off the storefront without deleting it.',one('#apTabQuick')?'Try Quick Build for a template or Add products for more control.':'Open Add products to pick another style and design it.','Use Share to invite members by link or QR code.']);
-   guide(one('#apPanelAddProducts > h2'),'add','Add products',['Search for a style or filter the catalog. Open a product to customize it.','Check your artwork on each color and printed side before you build.']);
-   guide(one('#apQuick .qbtop'),'quick','Quick Build',['Use the Name & number filter to find a Player tee. The example text is for preview only.','Compare up to three colors. If the lettering blends in, change the ink or shirt color.','Check both sides before you build. Buyers enter their own details when ordering.']);
-   guide(one('#apPanelAppearance > h2'),'design','Store design',['Choose a theme and adjust the colors. Use Preview entrance when available to check the opening.','Compare Mobile and Desktop, then choose Save appearance.']);
-  }
-  const shop=one('.gear-tools.gear-store');
-  if(shop?.querySelector('button'))guide(shop,'browse','Shopping',['Open an item to check colors, sizes and personalization options.',shop.querySelector('.gear-store-favorite')?'Tap the heart to save a favorite. Find it here under Favorites.':'Check the name and size for each person before adding an item to your bag.']);
-  const fields=one('.ss-pdp .gear-profile-line');
-  if(fields&&one('.ss-pdp .gear-inline'))guide(fields,'personal','Personalization',['Check any details filled in for you. Choose Saved names beside a field to switch people.','Check spelling and size before adding to your bag. For another person, add a separate item.']);
- }
- if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',start,{once:true});
- if(document.readyState!=='loading')start();
+ if(window.top!==window || window.Shopify?.designMode || window.SSOutreach)return;
+ const main=document.getElementById('MainContent');
+ if(!main || window.SSAP?.isProspectDemo || main.querySelector('.ap-wrap--prospect-demo,[data-outreach-restricted]') || document.querySelector('#ss-page-help'))return;
+ const admin=main.querySelector('.ap-workspace-v3 #apPanelProducts');
+ if(!admin&&!main.querySelector('.ss-pdp,.ss-private-catalog,#club-stores'))return;
+ const foot=document.createElement('div'),help=document.createElement('a');
+ foot.id='ss-page-help';
+ help.href='/pages/support';
+ help.textContent='Help';
+ foot.append(help);
+ main.after(foot);
+ if(!admin||!window.HTMLDialogElement?.prototype.showModal)return;
+ const dialog=document.createElement('dialog');
+ dialog.id='ss-admin-intro';
+ dialog.setAttribute('aria-labelledby','ss-admin-intro-title');
+ dialog.innerHTML='<div><h2 id="ss-admin-intro-title">Admin Powers</h2><p>Use <b>Products</b> to edit or hide gear.'+
+ (main.querySelector('#apTabQuick')?' Try <b>Quick Build</b> for a ready-made design.':' Open <b>Add products</b> to create something new.')+
+ '</p><p>Change the look in <b>Store design</b>. When you’re ready, use <b>Share</b> to invite your group.</p><button type="button" autofocus>Got it</button></div>';
+ document.body.append(dialog);
+ const key='ss.tips.1.admin';
+ const show=()=>{
+  if(dialog.open)return;
+  dialog.showModal();
+  try{localStorage.setItem(key,'1')}catch{}
+ };
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ const replay=document.createElement('button');
+ replay.type='button';replay.textContent='Help';replay.setAttribute('aria-haspopup','dialog');
+ replay.onclick=show;help.replaceWith(replay);
+ try{
+  if(!localStorage.getItem(key)&&!['quick','design','add'].some(k=>localStorage.getItem('ss.tips.1.'+k))&&
+   !Array.from(document.querySelectorAll('dialog[open],[role="dialog"]')).some(el=>el.offsetWidth&&el.getAttribute('aria-hidden')!=='true'&&getComputedStyle(el).visibility==='visible')&&
+   !location.hash&&admin.classList.contains('active'))show();
+ }catch{}
 })();
-
 document.addEventListener('toggle',e=>{
  const lesson=e.target;
  if(!lesson.matches?.('details.ss-lesson'))return;

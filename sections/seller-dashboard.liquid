@@ -1813,7 +1813,9 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
       document.body.style.overflow = 'hidden';
     }
 
-    initNewStoreOnboarding();
+    // Keep the old walkthrough available only for explicit preview links.
+    if (new URLSearchParams(location.search).get('force_onboarding') === '1' ||
+        new URLSearchParams(location.search).get('test_onboarding') === '1') initNewStoreOnboarding();
     // ---------------------------
     // Click rows
     // ---------------------------
