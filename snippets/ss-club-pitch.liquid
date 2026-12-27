@@ -15,6 +15,11 @@
 {% when 'golf' %}{% assign field = 'M15 354Q90 240 257 274T442 248T695 299Q530 448 15 354ZM408 299V46L539 96L408 136M376 299q32 -14 64 0 -32 14 -64 0M35 283Q160 159 305 222T699 153' %}
 {% when 'cheer' %}{% assign field = 'M112 185L517 48V392L112 255ZM112 185Q62 220 112 255M198 270L221 359H284L257 304M517 48Q624 220 517 392M587 219H696M585 147L668 99M585 293L668 341M351 129L371 191L436 191L384 232L404 295L351 258L298 295L318 232L266 191H331Z' %}
 {% endcase %}
+{% if sport == 'hockey' or sport == 'baseball' or sport == 'softball' or sport == 'track' %}
+{% assign venue_asset = 'ss-venue-' | append: sport | append: '.webp' %}
+<img hidden aria-hidden="true" alt="" data-ss-venue fetchpriority="high" style="display:none" src="{{ venue_asset | asset_url }}">
+<script defer src="{{ 'ss-venue-colors.js' | asset_url }}"></script>
+{% endif %}
 <span hidden data-match-lines="{{ field | escape }}"></span>
 <style>
 #ss-matchday[open]{position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;border-radius:0;background:#030e1f;overflow:hidden;animation:none;transform:none}
@@ -159,4 +164,28 @@
  & .ss-private-catalog .ss-catalog-controls .ss-category-tab:is(.active,:not(.active)){border:0!important;box-shadow:none!important;background:transparent!important;color:#e1ecf8!important;border-radius:0!important;min-height:44px;padding-inline:9px!important}
  & .ss-private-catalog .ss-catalog-controls .ss-category-tab.active{color:var(--md-light)!important;box-shadow:inset 0 -3px var(--md-light)!important}
 }
+{% if sport == 'hockey' or sport == 'baseball' or sport == 'softball' or sport == 'track' %}
+#MainContent:has(#ss-private-store-state[data-v3][data-theme-v3="{{ slot }}"]):has(section.ps-v3[data-club-sport="{{ sport }}"]){
+ --ss-venue:url("{{ venue_asset | asset_url }}");
+ --venue-ink:#122238;
+ --venue-highlight:color-mix(in srgb,var(--match-accent) 78%,white);
+ --venue-dark:color-mix(in srgb,var(--venue-ink) 42%,#030c1c);
+ --venue-panel:color-mix(in srgb,var(--venue-ink) 17%,#061322);
+ background:radial-gradient(ellipse 90% 500px at 60% 0,color-mix(in srgb,var(--match-accent) 27%,transparent),transparent),linear-gradient(180deg,var(--venue-dark),var(--venue-panel) 540px,#040d18 1500px)!important;
+ & section.ps-hero.ps-v3[data-club-sport] .ps-hero-card{
+   isolation:isolate;overflow:hidden;background:linear-gradient(0deg,var(--venue-dark),transparent 32%,transparent 80%,#03091287),radial-gradient(ellipse at center,#040915ab,transparent 72%),var(--ss-venue) center 52%/100% auto no-repeat,var(--venue-dark)!important;
+   box-shadow:inset 0 -2px var(--match-accent)!important;
+ }
+ & section.ps-hero.ps-v3[data-club-sport] .ps-hero-card::before{display:none!important}
+ & section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-logo-img{filter:drop-shadow(0 3px 7px #000b)!important}
+ & section.ps-hero.ps-v3[data-club-sport] .ps-hero-card [data-replay-goal]:not([hidden]){background:#041220a8!important;border-radius:100%!important;top:9px;right:9px;color:white!important}
+ & .ss-private-catalog{--md-light:var(--venue-highlight);--md-deep:var(--venue-dark);--md-deck:color-mix(in srgb,var(--match-accent) 4%,#f9fbfd)}
+ & .ss-private-catalog .ss-v3-catalog-heading output{font-weight:600!important}
+ & .ss-private-catalog .gear-tools.gear-store>button{font-size:clamp(11px,3vw,14px)!important}
+ & .ss-private-catalog .ss-catalog-controls .ss-category-tab.active{color:var(--venue-highlight)!important}
+ & .ss-private-catalog .product-grid .product-grid__item{box-shadow:0 5px 18px #0002!important;border-radius:14px!important}
+ & .ss-private-catalog .product-grid .ss-info-deck{border-top:2px solid color-mix(in srgb,var(--match-accent) 40%,#dae5ea)!important}
+ & .ss-private-catalog .product-grid .ss-info-deck .ss-price{color:var(--venue-dark)!important}
+}
+{% endif %}
 </style>

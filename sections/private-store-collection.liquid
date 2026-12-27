@@ -187,7 +187,13 @@
     assign md_wordmark = false
     assign md_name = store_name | strip | downcase
     assign md_art = store_logo.id | append: '' | split: '/' | last
-    if handle == 'sapphire-shooters-3978' and md_name == 'sapphire shooters' and md_art == '40791849894138' and logo_url contains 'v=1787961027'
+    if handle == 'iron-pines-hockey-club-1690' and md_name == 'iron pines hockey club' and md_art == '48430278607098' and logo_url contains 'v=1797998352'
+      assign md_wordmark = true
+    elsif handle == 'harbor-hawks-baseball-1690' and md_name == 'harbor hawks baseball' and md_art == '48418990620922' and logo_url contains 'v=1797962254'
+      assign md_wordmark = true
+    elsif handle == 'surge-softball-1690' and md_name == 'surge softball' and md_art == '48418992390394' and logo_url contains 'v=1797962271'
+      assign md_wordmark = true
+    elsif handle == 'sapphire-shooters-3978' and md_name == 'sapphire shooters' and md_art == '40791849894138' and logo_url contains 'v=1787961027'
       assign md_wordmark = true
     elsif handle == 'clearwater-sharks-3978' and md_name == 'clearwater sharks' and md_art == '47870493982970' and logo_url contains 'v=1796686495'
       assign md_wordmark = true
