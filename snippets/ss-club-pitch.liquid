@@ -1,6 +1,8 @@
 <style data-ss-sport-sheet>
 #ss-matchday[open]{position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;border-radius:0;background:#030e1f;overflow:hidden;animation:none;transform:none}
-#ss-matchday::backdrop{background:transparent}
+#ss-matchday[open]{transition:none!important;animation:none!important;opacity:1}
+#ss-matchday::backdrop{background:#061b31;transition:none!important;animation:none!important}
+#ss-matchday[data-ending]::backdrop{background:transparent}
 #ss-matchday canvas{width:100%;height:100%;display:block}
 #ss-matchday button,[data-matchday] [data-replay-goal]{font:600 14px/1.2 system-ui;color:white;background:#04142ccc;border:1px solid #ffffff77;border-radius:40px;padding:10px 16px;cursor:pointer;min-height:44px}
 #ss-matchday button{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px}

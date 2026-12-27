@@ -80,7 +80,7 @@
   <head>
     {% comment %}Keep both team and public sample collections covered until their sport scene is ready.{% endcomment %}
     {% if request.page_type == 'collection' and content_for_layout contains ' data-matchday="' and request.design_mode == false %}
-    <style>html[data-club-loading]::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#061b31;animation:ssClubFailOpen 0s 2s forwards}@keyframes ssClubFailOpen{to{visibility:hidden;pointer-events:none}}</style>
+    <style>html[data-club-loading]{background:#061b31}html[data-club-loading]::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#061b31;animation:ssClubFailOpen 0s 2s forwards}@keyframes ssClubFailOpen{to{visibility:hidden;pointer-events:none}}</style>
     <script>
     (function(){
       const root=document.documentElement;
@@ -92,7 +92,7 @@
         const deadline=performance.now()+1750;
         const reveal=()=>{root.removeAttribute('data-club-loading');window.ssClubReady=false};
         root.setAttribute('data-club-loading','');
-        window.ssClubReady=()=>{const ok=performance.now()<deadline;reveal();return ok};
+        window.ssClubReady=(check)=>{const ok=root.hasAttribute('data-club-loading')&&performance.now()<deadline;if(!check||!ok)reveal();return ok};
         setTimeout(reveal,1750);
         addEventListener('pagehide',reveal,{once:true});
         document.addEventListener('visibilitychange',reveal,{once:true});

@@ -35,7 +35,7 @@ function play(auto){
   let r=Math.min(devicePixelRatio,1200/Math.max(innerWidth,innerHeight));
   screen.width=Math.round(innerWidth*r);screen.height=Math.round(innerHeight*r);
   let draw=makePool(screen,logo,tint);
-  draw(0);document.body.append(dlg);dlg.showModal();timeout=setTimeout(end,6300);
+  draw(0);document.body.append(dlg);dlg.showModal();if(auto)window.ssClubReady();timeout=setTimeout(end,6300);
   try{if(!manual)sessionStorage.setItem(seen,'1')}catch{}
   let origin,last=false;
   function tick(now){
@@ -44,7 +44,7 @@ function play(auto){
     origin??=now;let t=(now-origin)/1000;
     if(t>=5.25||!hero.isConnected)return end();
     if(!last){draw(Math.min(4.2,t));last=t>=4.2}
-    if(t>4.55){let x=(t-4.55)/.7;dlg.style.opacity=1-x*x*(3-2*x)}
+    if(t>4.55){let x=(t-4.55)/.7;if(!dlg.hasAttribute("data-ending"))dlg.setAttribute("data-ending","");dlg.style.opacity=1-x*x*(3-2*x)}
     raf=requestAnimationFrame(tick);
    }catch{end()}
   }
@@ -57,7 +57,7 @@ function ready(){
  button.hidden=false;button.onclick=()=>play(false);
  try{
   if(window.self!==window.top||motion.matches||window.Shopify?.designMode||performance.now()>4500||document.hidden||scrollY>40||location.hash||document.querySelector('dialog[open]')||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||sessionStorage.getItem(seen)||/\/products\//.test(document.referrer))return;
-  if(window.ssClubReady===false || (typeof window.ssClubReady==='function'&&!window.ssClubReady()))return;
+  if(typeof window.ssClubReady!=='function'||!window.ssClubReady(true))return;
   play(true)
  }catch{}finally{if(typeof window.ssClubReady==='function')window.ssClubReady()}
 }

@@ -201,20 +201,32 @@
   function apRevealEditor() {
     const id = _apEditorOpenId;
     // Let the frame paint before removing its cover. Ignore stale opens.
-    requestAnimationFrame(function(){requestAnimationFrame(function(){
+    const reveal=function(){
       if (!id || id !== _apEditorOpenId) return;
       clearTimeout(_apEditorSlowTimer);
       apEditorOverlay.classList.remove('ap-editor-loading');
       apEditorIframe.removeAttribute('inert');
-    })});
+    };
+    // iOS can suspend frame callbacks during a sheet transition.
+    const fallback=setTimeout(reveal,180);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(fallback);reveal()}));
   }
 
   function addMark(container){
     if(!apEditorOverlay || !apEditorOverlay.dataset.mark)return;
     const mark=document.createElement('img');
-    mark.alt='';mark.width=68;mark.height=68;mark.src=apEditorOverlay.dataset.mark;
-    mark.className='ap-turn-mark';
-    container.prepend(mark);
+    mark.alt='';mark.width=180;mark.height=180;mark.fetchPriority='high';
+    const stage=document.createElement('div');
+    stage.className='ap-tide';stage.setAttribute('aria-hidden','true');
+    stage.innerHTML='<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width=".7"><circle cx="100" cy="100" r="94" opacity=".22"/><circle cx="100" cy="100" r="89" stroke-dasharray="1 10.65" opacity=".48"/><g class="ap-orbit"><circle cx="100" cy="100" r="94" stroke-dasharray="64 231.31" stroke-linecap="round"/><path fill="currentColor" d="M194 94l1.6 4.4L200 100l-4.4 1.6L194 106l-1.6-4.4L188 100l4.4-1.6z"/></g></svg>';
+    const crest=document.createElement('div');
+    crest.className='ap-crest';
+    mark.onerror=()=>stage.remove();
+    mark.src=apEditorOverlay.dataset.mark;
+    const shine=mark.cloneNode(false);
+    shine.className='ap-gild';
+    crest.append(mark,shine);stage.append(crest);
+    container.prepend(stage);
   }
   // Full-page builders keep the current view covered until navigation.
   function navigateToBuilder(url){
@@ -275,7 +287,16 @@
     if (event.source !== apEditorIframe.contentWindow || event.origin !== _apEditorSrcOrigin || data.openId !== _apEditorOpenId) return;
     if (reviewPhase) {
       // The builder underneath can report readiness before the review exists.
-      if (data.quickReview !== true) return;
+      if (data.quickReview !== true) {
+        if(data.state==='problem' && reviewPhase==='loading'){
+          apEditorLoading.querySelector('span').textContent='Artwork is taking longer than expected. You can wait or retry.';
+          apEditorLoading.querySelector('button').hidden=false;
+        }
+        return;
+      }
+      if (data.state === 'preparing' && reviewPhase === 'loading' && apEditorLoading.querySelector('button').hidden) {
+        apEditorLoading.querySelector('span').textContent='Placing your artwork on the garment.';
+      }
       if (data.state === 'retry' && reviewPhase === 'problem') { apOpenEditorModal(_apEditorLaunchUrl); return; }
       if (data.state === 'editing' || data.state === 'publishing') {
         reviewPhase = '';
@@ -381,7 +402,7 @@
       if (!apEditorOverlay.classList.contains('ap-editor-loading')) return;
       apEditorLoading.querySelector('span').textContent = quick ? 'Still preparing your product. You can wait a little longer, retry, or return to designs.' : 'This is taking longer than usual. You can retry or close the editor.';
       apEditorLoading.querySelector('button').hidden = false;
-    }, quick ? 40000 : 15000);
+    }, quick ? 18000 : 15000);
     if (apEditorClose) apEditorClose.focus({preventScroll:true});
     _apEditorKeydown = function(e){ if (e.key === 'Escape' && !apLeaveDialog?.open) { e.preventDefault(); e.stopPropagation(); apRequestEditorClose(); } };
     document.addEventListener('keydown', _apEditorKeydown);
