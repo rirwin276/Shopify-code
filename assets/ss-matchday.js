@@ -1,17 +1,17 @@
 (()=>{
 'use strict';
-const hero=document.querySelector('[data-matchday="sapphire-shooters-3978"]');
+const hero=document.querySelector('[data-club-sport="soccer"][data-matchday], [data-matchday="sapphire-shooters-3978"]:not([data-club-sport])');
 if(!hero||hero.dataset.readyMatch||!window.HTMLDialogElement)return;
 const logo=hero.querySelector('.ps-logo-img'),button=hero.querySelector('[data-replay-goal]');
 if(!logo||!button)return;
 hero.dataset.readyMatch='1';
 const tint=hero.dataset.tint||'#25ead9',motion=matchMedia('(prefers-reduced-motion: reduce)');
-const seen='matchday:sapphire-shooters-3978:v1';
+const seen='matchday:'+hero.dataset.matchday+':v1';
 let stop=null;
 function play(auto){
  if(stop||document.hidden||!logo.naturalWidth||!hero.isConnected)return;
  let dlg=document.createElement('dialog'),screen=document.createElement('canvas'),skip=document.createElement('button'),raf,timeout,done=false;
- dlg.id='ss-matchday';dlg.setAttribute('aria-label','Sapphire Shooters soccer entrance');
+ dlg.id='ss-matchday';dlg.setAttribute('aria-label','Team soccer entrance');
  skip.type='button';skip.textContent='Skip intro ›';screen.setAttribute('aria-hidden','true');
  dlg.append(screen,skip);
  function end(){
@@ -46,7 +46,7 @@ function ready(){
  if(!logo.naturalWidth)return;
  button.hidden=false;button.onclick=()=>play(false);
  try{
-  if(motion.matches||window.Shopify?.designMode||performance.now()>4500||document.hidden||scrollY>40||location.hash||document.querySelector('dialog[open]')||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||sessionStorage.getItem(seen)||/\/products\//.test(document.referrer))return;
+  if(window.self!==window.top||motion.matches||window.Shopify?.designMode||performance.now()>4500||document.hidden||scrollY>40||location.hash||document.querySelector('dialog[open]')||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||sessionStorage.getItem(seen)||/\/products\//.test(document.referrer))return;
   play(true)
  }catch{}
 }
@@ -302,7 +302,9 @@ c.fillStyle=v;c.fillRect(0,0,W,H)
    c.save();c.globalAlpha=sm((t-3.12)/1.05)
    const width=Math.min(W*.73,H*.6)
    c.shadowColor=tint+'88';c.shadowBlur=H*.05
-   c.drawImage(logo,(W-width)/2,(H-width)/2,width,width)
+   const scale=width/Math.max(logo.naturalWidth,logo.naturalHeight)
+   const lw=logo.naturalWidth*scale,lh=logo.naturalHeight*scale
+   c.drawImage(logo,(W-lw)/2,(H-lh)/2,lw,lh)
    c.restore()
   }
  }
