@@ -78,6 +78,7 @@
 <!doctype html>
 <html class="no-js{% if request.design_mode %} shopify-design-mode{% endif %}" lang="{{ request.locale.iso_code }}">
   <head>
+    {% comment %}Keep both team and public sample collections covered until their sport scene is ready.{% endcomment %}
     {% if request.page_type == 'collection' and content_for_layout contains ' data-matchday="' and request.design_mode == false %}
     <style>html[data-club-loading]::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#061b31;animation:ssClubFailOpen 0s 2s forwards}@keyframes ssClubFailOpen{to{visibility:hidden;pointer-events:none}}</style>
     <script>
