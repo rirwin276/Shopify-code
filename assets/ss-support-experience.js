@@ -22,6 +22,43 @@
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;');
 
+  // Include the contact header and multipart newline expansion in the API limit.
+  function describe(node) {
+    const form = new FormData(node);
+    if (node.hasAttribute('data-ss-case-form')) {
+      const phone = String(form.get('phone') || '').trim();
+      const textPermission = form.get('text_permission') === 'yes' ? 'Yes' : 'No';
+      const originalDescription = String(form.get('description') || '').trim();
+      return `Cell phone: ${phone || '(not provided)'}\nText permission: ${textPermission}\n\n${originalDescription}`;
+    } else {
+      const name = String(form.get('contact_name') || '').trim();
+      const phone = String(form.get('contact_phone') || '').trim();
+      const subject = String(form.get('contact_subject') || '').trim();
+      const message = String(form.get('contact_message') || '').trim();
+      const textPermission = form.get('contact_text_permission') === 'yes' ? 'Yes' : 'No';
+      return `GENERAL SUPPORT MESSAGE\n\nName: ${name}\nCell phone: ${phone || '(not provided)'}\nText permission: ${textPermission}\nSubject: ${subject}\n\nMessage:\n${message}`;
+    }
+  }
+
+  function watchLength(node) {
+    const field = node.querySelector('textarea');
+    const hint = document.createElement('small');
+    hint.setAttribute('role', 'status');
+    field.after(hint);
+    function validate() {
+      const remaining = 4000 - Array.from(describe(node).replace(/\r?\n/g, '\r\n')).length;
+      const error = remaining < 0 ? 'Shorten your message by ' + (-remaining) + ' characters.' :
+        field.value && Array.from(field.value.trim()).length < 12 ? 'Please enter at least 12 characters.' : '';
+      field.setCustomValidity(error);
+      hint.textContent = remaining < 0 ? error : remaining < 250 ? remaining + ' characters left' : '';
+      hint.hidden = !hint.textContent;
+    }
+    node.addEventListener('input', validate);
+    node.addEventListener('change', validate);
+    node.addEventListener('reset', () => queueMicrotask(validate));
+    node.addEventListener('submit', validate, true);
+  }
+
   const readError = async (response, fallback) => {
     try {
       const data = await response.json();
@@ -56,13 +93,6 @@
       title: 'My orders',
       description: 'Open an order to view fulfillment and tracking updates.',
       icon: '↗'
-    });
-
-    setAction(actions[2], {
-      href: '/policies/refund-policy',
-      title: 'Refund policy',
-      description: 'See which production and delivery problems qualify for help.',
-      icon: '✓'
     });
 
     setAction(actions[3], {
@@ -145,6 +175,7 @@
         if (phoneInput && context.phone) phoneInput.value = context.phone;
       }
 
+      watchLength(caseForm);
       caseForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -159,13 +190,7 @@
 
         try {
           const data = new FormData(caseForm);
-          const phone = String(data.get('phone') || '').trim();
-          const textPermission = data.get('text_permission') === 'yes' ? 'Yes' : 'No';
-          const originalDescription = String(data.get('description') || '').trim();
-          data.set(
-            'description',
-            `Cell phone: ${phone || '(not provided)'}\nText permission: ${textPermission}\n\n${originalDescription}`
-          );
+          data.set('description', describe(caseForm));
 
           const response = await fetch(ENDPOINT, {
             method: 'POST',
@@ -254,10 +279,10 @@
 
     const openContact = () => {
       if (casePanel) casePanel.hidden = true;
-      root.querySelector('[data-ss-open-case]')?.setAttribute('aria-expanded', 'false');
+      root.querySelectorAll('[data-ss-open-case],[data-ss-return]').forEach(t => t.setAttribute('aria-expanded', 'false'));
       contactPanel.hidden = false;
       contactPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.setTimeout(() => contactPanel.querySelector('input[name="contact_name"]')?.focus(), 350);
+      window.setTimeout(() => !contactPanel.hidden && contactPanel.querySelector('input[name="contact_name"]')?.focus(), 350);
     };
 
     root.addEventListener('click', (event) => {
@@ -276,6 +301,7 @@
     const contactForm = contactPanel.querySelector('[data-ss-contact-form]');
     const contactStatus = contactPanel.querySelector('[data-ss-contact-status]');
 
+    watchLength(contactForm);
     contactForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!contactForm.reportValidity()) return;
@@ -288,13 +314,8 @@
 
       try {
         const form = new FormData(contactForm);
-        const name = String(form.get('contact_name') || '').trim();
         const email = String(form.get('contact_email') || '').trim();
-        const phone = String(form.get('contact_phone') || '').trim();
         const subject = String(form.get('contact_subject') || '').trim();
-        const message = String(form.get('contact_message') || '').trim();
-        const textPermission = form.get('contact_text_permission') === 'yes' ? 'Yes' : 'No';
-
         const data = new FormData();
         data.set('order_number', 'GENERAL');
         data.set('email', email);
@@ -302,10 +323,7 @@
         data.set('item', subject);
         data.set('preferred_resolution', 'help');
         data.set('website', '');
-        data.set(
-          'description',
-          `GENERAL SUPPORT MESSAGE\n\nName: ${name}\nCell phone: ${phone || '(not provided)'}\nText permission: ${textPermission}\nSubject: ${subject}\n\nMessage:\n${message}`
-        );
+        data.set('description', describe(contactForm));
 
         const response = await fetch(ENDPOINT, {
           method: 'POST',

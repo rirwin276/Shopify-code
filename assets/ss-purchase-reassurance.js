@@ -1,14 +1,15 @@
 /* Stella & Sage purchase reassurance
- * Adds made-to-order guidance beside purchase decisions, keeps the public
- * support page aligned with the refund rules, and improves Shopify policy pages.
+ * Adds made-to-order guidance beside purchase decisions, and improves Shopify policy pages.
  */
 (() => {
   'use strict';
 
-  const PRODUCT_PATH = /^\/products\//;
+  const PRODUCT_PATH = /^\/(?:collections\/[^/]+\/)?products\//;
   const CART_PATH = /^\/cart\/?$/;
-  const SUPPORT_PATH = /^\/pages\/support\/?$/;
   const POLICY_PATH = /^\/policies\//;
+
+  const shopping = PRODUCT_PATH.test(location.pathname) || CART_PATH.test(location.pathname);
+  if (!shopping && !POLICY_PATH.test(location.pathname)) return;
 
   const styleId = 'ss-purchase-reassurance-style';
   if (!document.getElementById(styleId)) {
@@ -162,59 +163,13 @@
     const note = document.createElement('div');
     note.className = 'ss-event-note';
     note.innerHTML = `
-      <strong>Final review before checkout</strong>
-      Every item is custom made to order and all sales are final except verified
-      production or delivery errors. Check size, color, spelling, name, number,
-      shipping address, and event timing carefully. Allow <b>3–5 business days for fulfillment,
-      followed by up to one week for shipping.</b> Delivery estimates are not
-      guaranteed arrival dates. <a href="/pages/support#shipping">Shipping &amp; delivery</a>
+      <strong>Check size, color and personalization before checkout.</strong>
+      Made to order. Sales are final except for verified production or delivery errors.
+      Allow 3–5 business days for production and up to a week for shipping.
+      Delivery dates are estimates. <a href="/pages/support#shipping">Shipping</a> · <a href="/policies/refund-policy">Refund policy</a>
     `;
 
     checkout.parentElement?.insertBefore(note, checkout);
-  }
-
-  function supportPolicyCopy() {
-    if (!SUPPORT_PATH.test(location.pathname)) return;
-
-    const policyCopy = document.querySelector('.ss-help__policy-copy');
-    if (policyCopy && policyCopy.dataset.ssFinalSaleCopy !== 'true') {
-      policyCopy.dataset.ssFinalSaleCopy = 'true';
-      policyCopy.innerHTML = `
-        <p><strong>All products are custom made to order:</strong> Every item is produced specifically for the buyer. All sales are final except for verified production, fulfillment, or delivery errors.</p>
-        <p><strong>Eligible problems:</strong> Contact us if an item arrives damaged or defective, is misprinted, differs from the approved order, contains a production-caused personalization error, is the wrong item, color, or size, is missing from the shipment, or the package is confirmed lost in transit. Approved cases may receive a replacement or refund.</p>
-        <p><strong>Not eligible:</strong> We do not refund or exchange orders because the buyer selected the wrong size or color, entered the wrong spelling or number, changed their mind, dislikes the fit, feel, color, or design, supplied an incorrect address, or no longer needs the item. If we printed the approved artwork correctly, disliking the colors or how they look together does not qualify. Review all details and size charts before checkout.</p>
-        <p><strong>Claim timing:</strong> Report damaged, defective, misprinted, missing, or incorrect items within 30 days of delivery. A verified printing error, such as missing ink or the wrong ink color, qualifies for review. Lost-package claims must be submitted within 30 days after the estimated delivery date. Include clear photos whenever an item was received.</p>
-        <p><strong>Event dates:</strong> Production and delivery estimates are not guaranteed arrival dates. Missing a tournament, trip, ceremony, or other event date does not by itself make an otherwise correctly produced order refundable.</p>
-        <div class="ss-help__policy-links">
-          <a href="/policies/refund-policy">Full refund policy</a>
-          <a href="/pages/support#shipping">Shipping policy</a>
-          <a href="/pages/online-tracking">Track an order</a>
-        </div>
-      `;
-    }
-
-    const actions = document.querySelectorAll('.ss-help__action');
-    actions.forEach((action) => {
-      const title = action.querySelector('strong');
-      const copy = action.querySelector('small');
-      if (title?.textContent.trim() === 'Request a return') {
-        title.textContent = 'Review refund eligibility';
-        if (copy) copy.textContent = 'Custom orders are final sale except verified production or delivery errors.';
-      }
-    });
-
-    const issueSelect = document.querySelector('select[name="issue_type"]');
-    if (issueSelect && issueSelect.dataset.ssFinalSaleOptions !== 'true') {
-      issueSelect.dataset.ssFinalSaleOptions = 'true';
-      const labels = {
-        'size-or-color': 'Wrong size or color was shipped',
-        personalization: 'Name or number was produced incorrectly',
-        return: 'I ordered incorrectly or changed my mind'
-      };
-      Array.from(issueSelect.options).forEach((option) => {
-        if (labels[option.value]) option.textContent = labels[option.value];
-      });
-    }
   }
 
   function policyPage() {
@@ -347,7 +302,6 @@
       queued = false;
       productNote();
       cartNote();
-      supportPolicyCopy();
       policyPage();
     });
   }
@@ -359,7 +313,7 @@
   }
 
   const target = document.querySelector('main') || document.body;
-  if (target && typeof MutationObserver !== 'undefined') {
+  if (shopping && target && typeof MutationObserver !== 'undefined') {
     new MutationObserver(install).observe(target, { childList: true, subtree: true });
   }
 })();

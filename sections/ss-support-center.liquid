@@ -5,7 +5,7 @@
   - Return-policy guidance and FAQs
 {% endcomment %}
 
-{% assign tracking_url = section.settings.tracking_url | default: '/pages/online-tracking' %}
+{% assign tracking_url = section.settings.tracking_url | default: '/account' %}
 {% assign return_url = section.settings.return_url | default: routes.account_url %}
 {% assign contact_email = section.settings.contact_email | default: shop.email %}
 {% assign form_endpoint = section.settings.form_endpoint | default: 'https://printfulautomation-production.up.railway.app/support/cases' %}
@@ -39,7 +39,7 @@
         <span class="ss-help__icon" aria-hidden="true">↶</span>
         <span>
           <strong>Request a return</strong>
-          <small>Tell us which item and why.</small>
+          <small>Check eligibility for a made-to-order item.</small>
         </span>
       </button>
 
@@ -57,7 +57,7 @@
         <div>
           <p class="ss-help__eyebrow">ORDER HELP</p>
           <h2>Tell us what went wrong</h2>
-          <p>Include clear photos for damaged, defective, incorrect, or misprinted items. This helps us resolve the problem faster.</p>
+          <p>Report damaged, defective, incorrect, or misprinted items within 30 days of delivery. Include clear photos.</p>
         </div>
         <button type="button" class="ss-help__close" data-ss-close-case aria-label="Close support form">×</button>
       </div>
@@ -83,8 +83,8 @@
               <option value="wrong-item">Wrong item received</option>
               <option value="missing-item">Item missing from shipment</option>
               <option value="lost-shipment">Shipment appears lost or stalled</option>
-              <option value="size-or-color">Size or color concern</option>
-              <option value="personalization">Name or number problem</option>
+              <option value="size-or-color">Wrong size or color was shipped</option>
+              <option value="personalization">Name or number was produced incorrectly</option>
               <option value="return">Return request</option>
               <option value="other">Something else</option>
             </select>
@@ -107,7 +107,7 @@
           </label>
 
           <label class="ss-help__photos">
-            <span>Photos <small>(up to 4, 6 MB each)</small></span>
+            <span>Photos <small>(up to 4, 6 MB each, 18 MB total)</small></span>
             <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple>
           </label>
         </div>
@@ -171,11 +171,11 @@
         </details>
         <details>
           <summary>What happens if an item arrives damaged or misprinted?</summary>
-          <p>Send the order number, the email used at checkout, a description, and clear photos of the item and packaging. We will compare the order with the production record and work toward a replacement or refund when approved.</p>
+          <p>Contact us within 30 days of delivery. Send the order number, the email used at checkout, a description, and clear photos of the item and packaging. We will compare the order with the production record and work toward a replacement or refund when approved.</p>
         </details>
         <details>
           <summary>Can I exchange a made-to-order item for another size?</summary>
-          <p>Made-to-order sizing exchanges are not automatically covered. Submit a request and we will review what options are available. Size charts should be reviewed before checkout.</p>
+          <p>If we sent a different size than you ordered, report it within 30 days of delivery. We can’t exchange an item if you selected the wrong size. Please check the size chart before ordering.</p>
         </details>
         <details>
           <summary>Can personalized names or numbers be changed after ordering?</summary>
@@ -197,12 +197,13 @@
         <h2>Clear answers before you order</h2>
       </div>
       <div class="ss-help__policy-copy">
-        <p><strong>Production problems:</strong> If an item arrives damaged, defective, misprinted, missing, or different from what was ordered, report it with clear photos. Approved cases may receive a replacement or refund.</p>
-        <p><strong>Personalized items:</strong> Products made with a buyer-entered name or number are normally final sale unless they were produced incorrectly or arrived damaged.</p>
-        <p><strong>Size, color, or change of mind:</strong> Because each item is made to order, these requests are not normally eligible for a free replacement. Contact us and we will review the options.</p>
-        <p><strong>Event dates:</strong> Production and delivery estimates are not guaranteed arrival dates. Order early when purchasing for a tournament, trip, ceremony, or other fixed event.</p>
+        <p><strong>All products are custom made to order:</strong> Every item is produced specifically for the buyer. All sales are final except for verified production, fulfillment, or delivery errors.</p>
+        <p><strong>Eligible problems:</strong> Contact us if an item arrives damaged or defective, is misprinted, differs from the approved order, contains a production-caused personalization error, is the wrong item, color, or size, is missing from the shipment, or the package is confirmed lost in transit. Approved cases may receive a replacement or refund.</p>
+        <p><strong>Not eligible:</strong> We do not refund or exchange orders because the buyer selected the wrong size or color, entered the wrong spelling or number, changed their mind, dislikes the fit, feel, color, or design, supplied an incorrect address, or no longer needs the item. If we printed the approved artwork correctly, disliking the colors or how they look together does not qualify. Review all details and size charts before checkout.</p>
+        <p><strong>Claim timing:</strong> Report damaged, defective, misprinted, missing, or incorrect items within 30 days of delivery. A verified printing error, such as missing ink or the wrong ink color, qualifies for review. Lost-package claims must be submitted within 30 days after the estimated delivery date. Include clear photos whenever an item was received.</p>
+        <p><strong>Event dates:</strong> Production and delivery estimates are not guaranteed arrival dates. Missing a tournament, trip, ceremony, or other event date does not by itself make an otherwise correctly produced order refundable.</p>
         <div class="ss-help__policy-links">
-          <a href="/policies/refund-policy">Refund policy</a>
+          <a href="/policies/refund-policy">Full refund policy</a>
           <a href="/pages/support#shipping">Shipping policy</a>
           <a href="{{ tracking_url }}">Track an order</a>
         </div>
@@ -406,7 +407,7 @@
     const contact = root.querySelector('#contact-support');
     if (contact) contact.hidden = true;
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    focusTimer=window.setTimeout(() => panel.querySelector('input[name="order_number"]')?.focus(), 350);
+    focusTimer=window.setTimeout(() => !panel.hidden && panel.querySelector('input[name="order_number"]')?.focus(), 350);
   };
 
   triggers.forEach(t=>t.addEventListener('click',()=>openPanel(t)));
@@ -415,8 +416,6 @@
     clearTimeout(focusTimer);
     triggers.forEach(t=>t.setAttribute('aria-expanded','false'));
     lastTrigger?.focus();
-    const contact=root.querySelector('#contact-support');
-    if(contact)contact.hidden=false;
   });
 
   const params = new URLSearchParams(window.location.search);
