@@ -1,4 +1,4 @@
-{%- comment -%}Only new collections after the launch snapshot opt in automatically. Legacy pilot predates sport metadata.{%- endcomment -%}
+{%- comment -%}Only new collections after the launch snapshot opt in automatically. Sapphire and Clearwater predate sport metadata. Match Clearwater by handle and collection ID to avoid applying its swim scene to a replacement store.{%- endcomment -%}
 {%- liquid
   assign cid = club_collection.id | default: club.collection_gid.value | split: '/' | last | plus: 0
   assign sport = club.type_of_store.value | downcase | strip | replace: ' ', '-'
