@@ -170,7 +170,7 @@
     if(!profileAllowed)return;
     const badge=familyButton();
     bar.append(badge);
-    const tracked=new Map(),manual=new Set(),preserved=new Set();
+    const tracked=new Map(),manual=new Map(),preserved=new Set();
     let busy=false;
     const fields=()=>pdp?all('input[name^="properties["]',pdp).filter(printable):[];
     function update(f,v){
@@ -185,7 +185,19 @@
         const p=active(),inputs=fields(),[left,right]=pairedSleeves(inputs);
         const applied=[];let incompatible=false;
         for(const f of inputs){
-          if(f.disabled||manual.has(f.name)||preserved.has(f.name))continue;
+          if(f.disabled)continue;
+          // A variant refresh can replace the input node. Restore only the same
+          // field on this product, including a shopper's deliberate blank.
+          if(manual.has(f.name)){
+            const previous=manual.get(f.name);
+            if(previous.node!==f&&previous.value!==f.value&&(!f.value||f.value===previous.auto)){
+              if(f.maxLength<0||previous.value.length<=f.maxLength)update(f,previous.value);
+              else incompatible=true;
+            }
+            previous.node=f;
+            continue;
+          }
+          if(preserved.has(f.name))continue;
           const prior=tracked.get(f.name);
           if(f.value&&f.value!==prior)continue;
           let v='';
@@ -194,7 +206,7 @@
             else if(/number\]$/i.test(f.name)||f.matches('[data-ss-pers-number]'))v=p.number;
             else v=p.name||(/sleeve (name|text)\]$/i.test(f.name)&&f.closest('[data-ss-hoodie],ss-relax-review')?p.number:'');
           }
-          v=String(v||'').trim();
+          v=String(v??'').trim();
           if(f.maxLength>0&&v.length>f.maxLength){incompatible=true;v=''}
           if(v===f.value)continue;
           if(v&&f.closest('.ss-name-detail'))f.closest('.ss-name-detail').open=true;
@@ -229,7 +241,9 @@
     if(pdp){
       pdp.addEventListener('input',e=>{
         if(!busy&&e.isTrusted&&e.target.matches('input[name^="properties["]')&&printable(e.target)){
-          manual.add(e.target.name);tracked.delete(e.target.name);
+          const f=e.target;
+          manual.set(f.name,{node:f,value:f.value,auto:tracked.get(f.name)??manual.get(f.name)?.auto});
+          tracked.delete(f.name);
         }
       },true);
       const selector='input[name^="properties["]';
@@ -453,6 +467,7 @@
       grid.addEventListener('pointerdown',e=>{if(e.target.closest('.ss-link-wrapper,.ss-card-image-hit'))warm(e.target.closest('.ss-card-shell'))},{passive:true});
       const position=scope+'return';
       grid.addEventListener('click',e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;
         const card=e.target.closest('.ss-card-shell');
         if(!card||!e.target.closest('.ss-link-wrapper,.ss-card-image-hit'))return;
         try{sessionStorage.setItem(position,JSON.stringify({id:cardId(card),top:card.getBoundingClientRect().top,
@@ -462,13 +477,17 @@
         let last;try{last=JSON.parse(sessionStorage.getItem(position));sessionStorage.removeItem(position)}catch{}
         if(e.persisted||!last||Date.now()-last.time>1800000||location.hash)return;
         if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward'&&!document.referrer.includes('/products/'))return;
+        if(!Number.isFinite(last.top)||!last.id)return;
         const sort=$('[data-ss-sort]');
         if(sort&&last.sort&&sort.value!==last.sort){sort.value=last.sort;sort.dispatchEvent(new Event('change',{bubbles:true}))}
         const cat=all('[data-ss-category]').find(b=>!b.hidden&&b.dataset.ssCategory===last.cat);
         if(cat&&cat.getAttribute('aria-pressed')!=='true')cat.click();
         requestAnimationFrame(()=>requestAnimationFrame(()=>{
           const c=all('.ss-card-shell',grid).find(c=>cardId(c)===last.id);
-          if(c?.offsetWidth)window.scrollBy({top:c.getBoundingClientRect().top-last.top,behavior:'instant'});
+          if(c?.offsetWidth){
+            const delta=c.getBoundingClientRect().top-last.top;
+            if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+          }
         }));
       });
     }

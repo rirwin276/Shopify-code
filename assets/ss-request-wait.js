@@ -130,13 +130,14 @@
     }
   }
   function building() {
-    stage(1, 'Request received', 'Your new store is building.',
-      'You can leave this page. Your store will appear on your dashboard shortly. No need to submit again.');
+    stage(1, 'Request received', 'Your store is building.',
+      'You can leave this page and check your dashboard. No need to submit again.');
     checking = true;
     poll();
   }
   function accepted() {
     finishUpload();
+    form.dispatchEvent(new Event('ss:setup-accepted'));
     try {
       localStorage.removeItem('sf_pending_form_v1');
       localStorage.removeItem('sf_pending_form_v2');

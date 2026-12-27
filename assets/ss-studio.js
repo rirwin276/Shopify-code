@@ -7,7 +7,9 @@
     };
     fit();
     document.fonts?.ready.then(fit);
-    window.addEventListener('resize',fit);
+    let scheduled=false;
+    const resize=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;fit()})};
+    window.addEventListener('resize',resize,{passive:true});
   }
   if (location.pathname.endsWith('/policies/refund-policy')) {
     const titles = ['No Returns or Exchanges','Manufacturing Defects & Fulfillment Errors','Chargebacks & Fraud Protection','Agreement to Terms'];
@@ -38,6 +40,7 @@
   }
   const root=document.querySelector('.ss-pdp');
   if(!root || document.querySelector('.studio-buy')) return;
+  const mobile=matchMedia('(max-width:749px)');
   const bar=document.createElement('div');
   bar.hidden=true;
   bar.className='studio-buy';
@@ -51,15 +54,16 @@
       (el.matches('fieldset') && el.querySelector('input[type=radio]:enabled') && !el.querySelector('input:checked'))));
   }
   function sync(){
+    if(!mobile.matches){bar.hidden=true;return}
     const b=native();
     const box=b?.getBoundingClientRect();
     const visible=box && box.top < innerHeight && box.bottom > 0;
-    bar.hidden=!box?.width || visible || innerWidth>760 || document.activeElement?.matches('input,textarea,select,[contenteditable=true]') || !!b.closest('[hidden],[inert]') || getComputedStyle(b).visibility==='hidden';
+    bar.hidden=!box?.width || visible || document.activeElement?.matches('input,textarea,select,[contenteditable=true]') || !!b.closest('[hidden],[inert]') || getComputedStyle(b).visibility==='hidden';
     if(bar.hidden)return;
     const field=missing();
     const buy=!field && box.bottom<=0 && canBuy(b);
     const option=field?.querySelector('legend')?.textContent.trim()||'';
-    const label=field?.matches('input')?'Personalize':field?(/^size/i.test(option)?'Choose size':/^colou?r/i.test(option)?'Choose color':'Choose options'):buy?'Add to cart':canBuy(b)?'View options':'Check options';
+    const label=field?.matches('input')?'Personalize':field?(/^size/i.test(option)?'Choose size':/^colou?r/i.test(option)?'Choose color':'Choose options'):buy?'Add to cart':canBuy(b)?'Review selection':'Check options';
     if(action.textContent!==label)action.textContent=label;
     action.dataset.buy=buy?'yes':'no';
     const price=bar.querySelector('span');
@@ -82,10 +86,17 @@
   });
   document.body.append(bar);
   let frame;
-  function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;sync()})}
-  new MutationObserver(schedule).observe(root,{subtree:true,childList:true,attributes:true,characterData:true});
+  function schedule(){if(mobile.matches&&!frame)frame=requestAnimationFrame(()=>{frame=0;sync()})}
+  const watch=new MutationObserver(schedule);
+  function breakpoint(){
+    watch.disconnect();
+    if(mobile.matches)watch.observe(root,{subtree:true,childList:true,attributes:true,characterData:true,
+      attributeFilter:['disabled','aria-disabled','aria-busy','data-outreach-restricted','class','style','hidden','inert','required','checked','aria-hidden']});
+    sync()
+  }
+  mobile.addEventListener('change',breakpoint);
   ['input','change','scroll','resize','focusin','focusout','load'].forEach(event=>window.addEventListener(event,schedule,{passive:true}));
-  sync();
+  breakpoint();
 })();
 
 // One optional introduction for the entire admin workspace.
@@ -130,6 +141,7 @@ document.addEventListener('toggle',e=>{
  const lesson=e.target;
  if(!lesson.matches?.('details.ss-lesson'))return;
  const film=lesson.querySelector('video');
+ if(!film)return;
  if(!lesson.open){film.pause();return}
  lesson.parentNode.querySelectorAll('.ss-lesson[open]').forEach(other=>{if(other!==lesson)other.open=false});
  if(film.dataset.poster&&!film.poster)film.poster=film.dataset.poster;
@@ -162,8 +174,6 @@ window.ssReadyGear=async (room,handle,href,signed)=>{
     if(share){
      share.href='/pages/admin-powers?shop='+handle+'#share';
      share.hidden=false;
-     const dashboard=room.querySelector('.ss-demo-button[data-build-exit]');
-     if(dashboard)dashboard.hidden=true;
     }
   }
   for(const src of data.images.slice(0,3)){

@@ -297,6 +297,9 @@
     refresh();
   }
   function start() { document.querySelectorAll('[data-ss-quick]').forEach(bind); }
-  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start, {once:true});
+  // Deferred workspace scripts register eligibility and polo launch on DOMContentLoaded.
+  if (document.readyState === 'loading' ||
+      (document.readyState === 'interactive' && document.currentScript?.defer && !document.currentScript.async))
+    document.addEventListener('DOMContentLoaded', start, {once:true});
   else setTimeout(start, 0);
 })();

@@ -1,7 +1,7 @@
 .ss-quick{
-  --qb-ink:#11243d;--qb-line:#dddcd2;--qb-muted:#506179;
+  --qb-ink:var(--studio-ink,#102237);--qb-line:var(--studio-line,#dfe4e8);--qb-muted:#506179;
   margin:24px auto 32px;width:min(1220px,calc(100% - 24px));padding:18px 20px 12px;
-  border:1px solid var(--qb-line);border-radius:16px;color:var(--qb-ink);background:#fcfbf7;
+  border:1px solid var(--qb-line);border-radius:16px;color:var(--qb-ink);background:var(--studio-paper,#faf9f6);
   box-sizing:border-box;font:inherit;text-align:left;letter-spacing:normal;clear:both;
 }
 .ss-quick[data-workspace]{margin:18px auto;width:100%}
@@ -29,7 +29,7 @@
 .ss-quick [data-notice]{line-height:1.35;margin:5px 0 0}
 .ss-quick dialog{isolation:isolate;position:fixed;inset:0;box-sizing:border-box;padding:25px 22px 14px;
   width:min(380px,92%);max-height:88vh;max-height:88dvh;overflow:auto;border:0;border-radius:16px;margin:auto;
-  background:#fbfaf5;color:var(--qb-ink);text-align:center;box-shadow:0 24px 70px #03132442}
+  background:var(--studio-paper,#faf9f6);color:var(--qb-ink);text-align:center;box-shadow:0 24px 70px #03132442}
 .ss-quick dialog::backdrop{background:#061427a6}
 .ss-quick dialog h2{margin:0 0 9px;letter-spacing:-.03em;line-height:1.13;font-family:inherit;font-size:23px;font-weight:800;color:inherit}
 .ss-quick dialog p{font:inherit;line-height:1.45;color:#465568;font-size:15px;margin:0 0 19px}

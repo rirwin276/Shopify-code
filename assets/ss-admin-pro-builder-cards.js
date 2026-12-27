@@ -1859,9 +1859,9 @@
     if ($('#ss-catalog-css')) return;
     var s = document.createElement('style');
     s.id = 'ss-catalog-css';
-    s.textContent = CSS + `.ap-workspace #apPanelAddProducts .ao-shop-head{padding:17px 20px;border-radius:16px;background:radial-gradient(ellipse at 92% -80%,#467f83,transparent 70%),linear-gradient(120deg,#102438,#1a3e56);color:white;margin-bottom:14px}
+    s.textContent = CSS + `.ap-workspace #apPanelAddProducts .ao-shop-head{padding:17px 20px;border-radius:16px;background:var(--studio-ink,#102237);color:white;margin-bottom:14px}
 .ap-workspace #apPanelAddProducts .ao-shop-head h2,.ap-workspace #apPanelAddProducts .ao-shop-head .ao-heading{color:white!important;line-height:1.12}
-.ap-workspace #apPanelAddProducts .ao-heading:before{content:'TEAM SHOP  /  DESIGN STUDIO';display:block;font:750 10px/1.2 system-ui;color:#efd598;letter-spacing:1.7px;margin-bottom:6px}
+
 .ap-workspace #apPanelAddProducts .ao-shop-head .ao-guide{background:#ffffff12;color:white!important;border:1px solid #ffffff50;padding:8px 12px;border-radius:24px}
 .ap-workspace #apPanelAddProducts .ss-cat{border-radius:18px!important;overflow:hidden;transition:box-shadow .2s,border-color .2s}
 .ap-workspace #apPanelAddProducts .ss-cat__media{aspect-ratio:1.04;background:linear-gradient(145deg,#fff,var(--wash,#edf3f4))!important}
@@ -1871,7 +1871,7 @@
 .ss-look-dots{display:flex;align-items:center;gap:4px;margin:8px 0 4px;font:650 11px/1.3 system-ui;color:#385167}
 .ss-look-dot{display:block;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px #172b4133}
 .ss-look-dots small{font:inherit;margin-left:2px}
-.ss-look-print{display:inline-flex;align-items:center;gap:5px;font:650 11px/1.3 system-ui;color:#24535c;margin:8px 0 4px}
+.ss-look-print{display:inline-flex;align-items:center;gap:5px;font:650 11px/1.3 var(--studio-font,system-ui);color:#385167;margin:8px 0 4px}
 .ss-look-print:before{content:"";width:14px;height:14px;border-radius:50%;background:linear-gradient(130deg,#12495b 35%,#7cb5a9 35% 65%,#e9bb67 65%)}
 body .ss-overlay .ss-modal.ss-with-looks{width:min(950px,96vw)!important;height:min(690px,92dvh)!important;max-height:96dvh!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}
 body .ss-overlay .ss-with-looks .ss-modal__img{background:#f4f6f5;min-width:0;min-height:0;height:auto!important;display:flex;flex-direction:column}
@@ -1995,26 +1995,33 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
     window.addEventListener('ss:organizer-ready',function(){renderCategoryNav();applyCategoryFilter()},{once:true});
     loadBagPilot();
 
-    var tries = 0;
-    var pricesRequested = false;
-    var catalogRequested = false;
-    var timer = setInterval(function () {
-      if (shouldRun()) {
-        renderCards(false);
-        if (!pricesRequested) { pricesRequested = true; if (window.SSOutreach) window.SSOutreach.ready.then(refreshPrices).catch(function(){}); else fetchLivePrices(); }
-        if (!catalogRequested) { catalogRequested = true; fetchDynamicCatalog(); }
-      }
-      if ($('#apCustomBuildersContainer') || ++tries >= 240) clearInterval(timer);
-    }, 125);
-
-    var obs = new MutationObserver(function () {
-      if (!shouldRun()) return;
+    // Only process mount/replacement of the catalog or its direct cards.
+    var requested = false, scheduled = false;
+    function syncCatalog() {
+      scheduled = false;
       var c = $('#apCustomBuildersContainer');
-      if (c && (c.getAttribute('data-ss-v') !== VERSION || c.children.length !== BUILDERS.length)) {
-        setTimeout(function () { renderCards(false); }, 30);
-      }
-    });
-    obs.observe(document.documentElement, {childList: true, subtree: true});
+      if (!c) return;
+      if (c.getAttribute('data-ss-v') !== VERSION || c.children.length !== BUILDERS.length) renderCards(false);
+      if (requested) return;
+      requested = true;
+      if (window.SSOutreach) window.SSOutreach.ready.then(refreshPrices).catch(function(){});
+      else fetchLivePrices();
+      fetchDynamicCatalog();
+    }
+    function scheduleCatalog() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(syncCatalog);
+    }
+    new MutationObserver(function(records){
+      if (scheduled) return;
+      if (records.some(function(r){
+        return r.target.id === 'apCustomBuildersContainer' || Array.from(r.addedNodes).some(function(node){
+          return node.nodeType === 1 && (node.id === 'apCustomBuildersContainer' || node.querySelector('#apCustomBuildersContainer'));
+        });
+      })) scheduleCatalog();
+    }).observe(document.body, {childList:true, subtree:true});
+    scheduleCatalog();
   }
 
   ready(boot);

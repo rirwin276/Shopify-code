@@ -82,13 +82,14 @@
     var logoNode = $('[data-demo-team-logo]');
     var logoSource = safeLogo(current.logoThumb || state.logo_url || '');
     if (logoNode && logoSource) {
-      logoNode.src = logoSource; visible(logoNode, true); visible($('[data-demo-team-initials]'), false);
+      if (logoNode.getAttribute('src') !== logoSource) logoNode.src = logoSource;
+      visible(logoNode, true); visible($('[data-demo-team-initials]'), false);
     }
     var labels = {
       saved:['Starting your store build.', 'Your logo and team name are saved.', 1],
       store:['Setting up your store.', 'We’re connecting your logo and store details.', 1],
       products:['Your store is building.', 'We’re adding your logo to your starter products.', 2],
-      finishing:['A few finishing touches.', 'We’re checking your preview before you step inside.', 2]
+      finishing:['A few finishing touches.', 'We’re checking your product previews.', 2]
     };
     if (phase === 'ready' || phase === 'claimed') {
       clearInterval(clockTimer); clockTimer = null;
@@ -131,6 +132,7 @@
       return;
     }
     if (phase === 'expired' || phase === 'failed') {
+      clearInterval(clockTimer); clockTimer = null;
       if (spinner) spinner.hidden = true;
       text('[data-demo-status-title]', phase === 'expired' ? 'Ready for a fresh start?' : 'This is taking longer than expected.');
       text('[data-demo-status-copy]', phase === 'expired' ? 'This unclaimed preview has expired. You can create a new store below.' : 'Your request is saved. Check again or contact us for help with your store.');
@@ -145,10 +147,10 @@
       text('[data-demo-timing]', 'Still working on your gear. You can leave this tab and return here in this browser.');
     }
     if (!clockTimer) startClock();
-    timer = setTimeout(poll, document.hidden ? 20000 : 5000);
+    if (!document.hidden) timer = setTimeout(poll, 5000);
   }
   async function poll() {
-    if (!current || !current.token || checking) return;
+    if (!current || !current.token || checking || document.hidden) return;
     clearTimeout(timer); checking = true;
     var mine = generation; var token = current.token;
     controller = new AbortController();
@@ -159,7 +161,12 @@
       if (mine !== generation) return;
       if (response.status === 401 || response.status === 404 || response.status === 410) { status({phase:'expired'}); return; }
       if (!response.ok) throw new Error('Status unavailable');
-      current.handle = data.storefront_handle || current.handle; current.storeName = data.storefront_name || current.storeName; save(current); status(data);
+      var handle = data.storefront_handle || current.handle;
+      var storeName = data.storefront_name || current.storeName;
+      if (current.handle !== handle || current.storeName !== storeName) {
+        current.handle = handle; current.storeName = storeName; save(current);
+      }
+      status(data);
     } catch (_) {
       if (mine !== generation) return;
       text('[data-demo-status-copy]', 'The connection paused. Your build can continue while we reconnect.');
@@ -214,7 +221,11 @@
     catch (_) { input.focus(); input.select(); text('[data-demo-copy-result]', 'Link selected. Tap Copy in your browser.'); }
   });
   if ($('[data-demo-logo]')) $('[data-demo-logo]').addEventListener('change', function (e) { text('[data-demo-file-copy]', e.target.files[0] ? e.target.files[0].name : 'PNG, JPG, or WebP · maximum 12 MB'); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && current) poll(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!current || !current.token) return;
+    if (document.hidden) stop();
+    else poll();
+  });
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', function (e) { if (e.persisted && current) poll(); });
   if (!embedded) {
@@ -231,6 +242,8 @@
     window.SSPreviewWaitingRoom = {
       begin: function (details) {
         stop(); current = details; visible(root, true); panel(waitPanel); stage(0); startClock();
+        visible($('[data-build-exit]'),false);
+        visible($('[data-demo-recovery]'),false);
         text('[data-demo-team-name]', details.storeName || 'Your team');
         text('[data-demo-save-label]', 'Saving your request');
         text('[data-demo-status-title]', 'Let’s get your store started.');
@@ -246,6 +259,7 @@
         details.journeyAt = details.createdAt;
         window.ssPreviewOutcome?.('accepted', details.journeyAt);
         stop(); save(details);
+        document.getElementById('sf-request-form')?.dispatchEvent(new Event('ss:setup-accepted'));
         var url = '/pages/request-storefront-form?view=start-team-store';
         if (window.SSRequestWait) window.SSRequestWait.record(url);
         else history.replaceState(null, '', url);

@@ -10,9 +10,11 @@ if(preview){
  });
 }else attach(document.querySelector('[data-club-scene][data-matchday]'),false);
 function attach(hero,manual,accent){
-if(!hero||(!manual&&hero.dataset.readyMatch)||!window.HTMLDialogElement)return;
+function release(){if(!manual&&typeof window.ssClubReady==='function')window.ssClubReady()}
+if(!hero||!window.HTMLDialogElement)return release();
+if(!manual&&hero.dataset.readyMatch)return;
 const logo=hero.querySelector('.ps-logo-img'),button=hero.querySelector('[data-replay-goal]');
-if(!logo||(!button&&!manual))return;
+if(!logo||(!button&&!manual))return release();
 hero.dataset.readyMatch='1';
 const tint=accent||hero.dataset.tint||'#25ead9',motion=matchMedia('(prefers-reduced-motion: reduce)');
 const seen='matchday:'+hero.dataset.matchday+':v1';
@@ -61,28 +63,29 @@ function ready(){
   play(true)
  }catch{}finally{if(typeof window.ssClubReady==='function')window.ssClubReady()}
 }
-if(!manual)logo.addEventListener('error',()=>{if(typeof window.ssClubReady==='function')window.ssClubReady()},{once:true});
+if(!manual)logo.addEventListener('error',release,{once:true});
 const background=hero.ownerDocument.querySelector('[data-ss-venue]')
 function startReady(){
- if(!background){if(!manual&&typeof window.ssClubReady==="function")window.ssClubReady();return}
+ if(!logo.naturalWidth)return release();
+ if(!background)return release();
  if(background.complete){
   if(background.naturalWidth)return ready()
   if(!manual&&typeof window.ssClubReady==='function')window.ssClubReady()
   return
  }
- let started=false,expired=false
+ let started=false,expired=false,deadline
  const begin=()=>{
   if(started)return
-  started=true
+  started=true;clearTimeout(deadline)
   if(expired&&background.naturalWidth){button.hidden=false;button.onclick=()=>play(false);return}
   if(background.naturalWidth)ready()
   else if(!manual&&typeof window.ssClubReady==='function')window.ssClubReady()
  }
  background.addEventListener('load',begin,{once:true})
  background.addEventListener('error',begin,{once:true})
- if(!manual)setTimeout(()=>{
+ if(!manual)deadline=setTimeout(()=>{
   // Let shoppers through on a slow connection. Keep replay once the photo arrives.
-  if(!started){expired=true;if(typeof window.ssClubReady==='function')window.ssClubReady()}
+  if(!started){expired=true;release()}
  },1200)
 }
 if(logo.complete)startReady();else logo.addEventListener('load',startReady,{once:true});

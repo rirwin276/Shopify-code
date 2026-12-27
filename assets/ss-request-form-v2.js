@@ -99,7 +99,7 @@
     }
 
     var title = qs('.sf-h1');
-    if (title) title.textContent = 'Request a Storefront';
+    if (title) title.textContent = 'Build your free store';
     var subtitle = qs('.sf-sub');
     if (subtitle) subtitle.textContent = 'Upload your logo, pick a preferred shirt color, and we will build your private merch store.';
 
@@ -114,7 +114,7 @@
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'ss-request-upload-button';
-        button.textContent = 'Choose Image';
+        button.textContent = 'Choose image';
         drop.appendChild(button);
       }
     }
@@ -143,20 +143,18 @@
     document.dispatchEvent(new Event("ss:request-ready"));
   }
 
-  function waitForForm() {
-    var mounted = qs('#sf-request-form');
-    if (mounted) { simplifyForm(mounted); return; }
-    var attempts = 0;
-    var timer = window.setInterval(function () {
-      attempts += 1;
-      var form = qs('#sf-request-form');
-      if (form) {
-        window.clearInterval(timer);
-        simplifyForm(form);
-      } else if (attempts >= 100) {
-        window.clearInterval(timer);
-      }
-    }, 80);
+  function onMount(selector, callback) {
+    var mounted = qs(selector);
+    if (mounted) { callback(mounted); return; }
+    var observer = new MutationObserver(function () {
+      var node = qs(selector);
+      if (!node) return;
+      observer.disconnect();
+      clearTimeout(expiry);
+      callback(node);
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    var expiry = setTimeout(function () { observer.disconnect(); }, 10000);
   }
 
   function installAdminGuards() {
@@ -198,25 +196,16 @@
     window.addEventListener('orientationchange', function () { window.setTimeout(setViewportHeight, 250); });
     if (window.visualViewport) window.visualViewport.addEventListener('resize', setViewportHeight);
 
-    var attempts = 0;
-    var timer = window.setInterval(function () {
-      attempts += 1;
-      var overlay = syncOverlay();
-      if (overlay && overlay.dataset.ssScopedGuard !== '1') {
-        overlay.dataset.ssScopedGuard = '1';
-        try {
-          var observer = new MutationObserver(syncOverlay);
-          observer.observe(overlay, { attributes: true, attributeFilter: ['class', 'aria-hidden'] });
-        } catch (error) {}
-        window.clearInterval(timer);
-      } else if (attempts >= 100) {
-        window.clearInterval(timer);
-      }
-    }, 100);
+    onMount('#apFrwOverlay', function (overlay) {
+      if (overlay.dataset.ssScopedGuard === '1') return;
+      overlay.dataset.ssScopedGuard = '1';
+      syncOverlay();
+      new MutationObserver(syncOverlay).observe(overlay, {attributes:true, attributeFilter:['class','aria-hidden']});
+    });
   }
 
   function init() {
-    if (isRequestPage) waitForForm();
+    if (isRequestPage) onMount('#sf-request-form', simplifyForm);
     if (isAdminPage) installAdminGuards();
   }
 

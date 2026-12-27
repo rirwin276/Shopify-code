@@ -27,7 +27,7 @@
   color.querySelector('.sf-help').textContent='This is the color shoppers see first. You can offer more colors later.';
   color.querySelector('.sf-label').textContent='Preferred shirt color';
   shell.querySelector('.sf-h1').textContent='Build your free store';
-  shell.querySelector('.sf-sub').textContent=signed?'About two minutes to set up. We’ll build your store in about 15 minutes.':'No sign-in needed to preview. Sign in later to keep and share your store.';
+  shell.querySelector('.sf-sub').textContent=signed?'Setup takes about two minutes. Follow the build from your dashboard.':'No sign-in needed to preview. Sign in later to keep and share your store.';
   const callout=shell.querySelector('.sf-entry-choice');
   if(callout){callout.querySelector('strong').textContent='Already have an account?';callout.querySelector('span').textContent='';callout.querySelector('a').textContent='Sign in'}
   if(signed&&!submit.dataset.busy&&get('sf-limit-msg')?.classList.contains('sf-hidden'))submit.textContent='Build my free store';
@@ -40,10 +40,11 @@
   form.append(tip);
   form.classList.add('studio-steps');
   let step=0;
+  let accepted=false;
   const save=()=>{
-   if(submit.dataset.busy)return;
+   if(accepted||submit.dataset.busy)return;
    try{sessionStorage.setItem(key,JSON.stringify({name:name.value,type:type.value,sport:type.value==='Sports Team'?sport?.value:'',color:picked()?.value,at:Date.now()}));
-    tip.textContent='Details saved in this tab. Reloading clears your logo.'}catch(_){}
+    if(tip.textContent!=='Details saved in this tab. Reloading clears your logo.')tip.textContent='Details saved in this tab. Reloading clears your logo.'}catch(_){}
   };
   try{
    const raw=JSON.parse(sessionStorage.getItem(key));
@@ -87,8 +88,9 @@
     review.querySelector('strong').textContent=name.value.trim();
     review.querySelector('p').textContent=(type.value==='Sports Team' && sport?sport.selectedOptions[0].textContent:type.value)+' · '+picked().value;
     const pics=review.querySelectorAll('img');
-    pics[0].src=form.dataset.tee;pics[2].src=form.dataset.hoodie;
-    pics[1].src=pics[3].src=photo.src;
+    [form.dataset.tee,photo.src,form.dataset.hoodie,photo.src].forEach((src,i)=>{
+     if(src&&pics[i].getAttribute('src')!==src)pics[i].src=src;
+    });
     window.generateHandle?.();
    }
    if(focus){h.focus({preventScroll:true});bar.scrollIntoView({block:'start',behavior:'instant'})}
@@ -101,7 +103,8 @@
   form.addEventListener('submit',e=>{
    if(step!==3){e.preventDefault();e.stopImmediatePropagation();next();return}
   },true);
-  new MutationObserver(()=>{if(shell.hidden||shell.style.display==='none')try{sessionStorage.removeItem(key)}catch(_){}}).observe(shell,{attributes:true,attributeFilter:['hidden','style']});
+  // Hiding the form starts an upload. Clear the draft only on acceptance.
+  form.addEventListener('ss:setup-accepted',()=>{accepted=true;try{sessionStorage.removeItem(key)}catch(_){}},{once:true});
   new MutationObserver(()=>{if(step===1)error.textContent=''}).observe(photo,{attributes:true,attributeFilter:['src']});
   show(0,false);
  }

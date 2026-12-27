@@ -9,7 +9,7 @@
                 </div>
                 <div><strong data-receipt-name></strong><small data-receipt-label>Sending request</small></div>
               </div>
-              <div class="ss-build-summary__clock" data-usual-time><small>Usual build time</small><strong>15 min</strong></div>
+              <div class="ss-build-summary__clock" data-usual-time hidden><small>Estimated build</small><strong>15 min</strong></div>
               <a class="ss-build-close" href="{{ portal_url | escape }}" data-build-exit aria-label="Close and return to dashboard" hidden>×</a>
             </div>
             <div class="ss-build-summary__status" role="status" aria-live="polite" aria-atomic="true">
@@ -78,9 +78,7 @@
           {% render 'ss-wait-film', kind: 'appearance' %}
           {% render 'ss-wait-film', kind: 'share' %}
         </section>
-        {% if account_build %}
-          <a class="ss-wait-exit" data-build-exit href="{{ portal_url | escape }}" hidden>Back to dashboard</a>
-        {% else %}
+        {% unless account_build %}
         {% unless sample_build %}<div class="ss-demo-return">
           <strong>Your progress is saved in this browser.</strong>
           <p data-demo-return-copy>You can close this page and return here to continue.</p>
@@ -122,5 +120,5 @@
           </section>
         </div>
         {% unless sample_build %}<details class="ss-wait-other"><summary>Need a different store?</summary><button class="ss-demo-start-over" type="button" data-demo-start-over>Start a different store</button></details>{% endunless %}
-        {% endif %}
+        {% endunless %}
       </div>
