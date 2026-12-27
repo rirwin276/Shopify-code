@@ -163,23 +163,37 @@
   {% if club_sport != blank %}
     {% assign slot = 'stadium' %}
     {% if ps_appearance.theme_v3 == blank %}{% assign slot = 'minimal' %}{% endif %}
-    {% assign goal_slot = 'stadium' %}
     {% if handle == 'sapphire-shooters-3978' %}
       {% assign slot = 'heritage_classic' %}
-      {% assign goal_slot = 'velocity' %}
-    {% endif %}
+      {% elsif handle == 'clearwater-sharks-3978' %}
+      {% assign slot = 'heritage_classic' %}
+      {% endif %}
     {% assign md_accent = ps_appearance.primary_color | default: ps_appearance.logo_primary_color | default: '#25ead9' | color_to_hex %}
     {% if handle == 'sapphire-shooters-3978' and md_accent == '#0891b2' %}{% assign md_accent = '#25ead9' %}{% endif %}
     {% assign md_light = md_accent | color_brightness %}
     {% if md_light < 97 %}{% assign md_accent = md_accent | color_lighten: 34 | color_to_hex %}{% endif %}
     {% render 'ss-club-pitch', sport: club_sport, accent: md_accent, slot: slot %}
     {% assign club_motion = ps_appearance.logo_animation | default: 'stadium' %}
-    {% if club_sport == 'soccer' and store_logo != blank and club_motion == goal_slot %}
+    {% if store_logo != blank and club_motion != 'off' %}
       {% assign ss_matchday = true %}
-      <script src="{{ 'ss-matchday.js' | asset_url }}" defer></script>
+      {% case club_sport %}
+        {% when 'soccer' %}<script src="{{ 'ss-matchday.js' | asset_url }}" defer></script>
+        {% when 'swimming' %}<script src="{{ 'ss-matchday-swim.js' | asset_url }}" defer></script>
+        {% else %}<script src="{{ 'ss-matchday-field.js' | asset_url }}" defer></script>
+      {% endcase %}
     {% endif %}
   {% endif %}
-  <section{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-tint="{{ md_accent | escape }}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
+  {% liquid
+    assign md_wordmark = false
+    assign md_name = store_name | strip | downcase
+    assign md_art = store_logo.id | append: '' | split: '/' | last
+    if handle == 'sapphire-shooters-3978' and md_name == 'sapphire shooters' and md_art == '40791849894138' and logo_url contains 'v=1787961027'
+      assign md_wordmark = true
+    elsif handle == 'clearwater-sharks-3978' and md_name == 'clearwater sharks' and md_art == '47870493982970' and logo_url contains 'v=1796686495'
+      assign md_wordmark = true
+    endif
+  %}
+  <section{% if md_wordmark and club_sport != blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-tint="{{ md_accent | escape }}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
     {% if ps_v3 and store_logo != blank %}
       {% assign ps_motion = ps_appearance.logo_animation | default: 'clean' %}
       {% if collection.id == 467871596794 and handle == 'j-combs-and-company-llc-2906' and ps_motion == 'clean' %}
@@ -193,7 +207,7 @@
         (function(hero) {
           var state = document.getElementById('ss-private-store-state');
           if (!state || state.dataset.v3 !== 'true') return;
-          {% if ss_matchday %}state.dataset.logoAnimation='off';delete state.dataset.ssLaunchIntro;return;{% endif %}
+          {% if club_sport != blank %}state.dataset.logoAnimation='off';delete state.dataset.ssLaunchIntro;return;{% endif %}
           {% if ps_canoe %}if (state.dataset.logoAnimation === 'clean') return;{% endif %}
           if (state.dataset.logoAnimation === 'off') {
             const intro = state.dataset.ssLaunchIntro;
@@ -214,6 +228,7 @@
         </div></div>
       {% endif %}
       <div class="ps-hero-card">
+        {% if ss_matchday %}<button type="button" hidden data-replay-goal aria-label="Replay intro" title="Replay intro"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg></button>{% endif %}
 
         <div class="ps-hero-main">
           {% render 'logo-frame-contrast' %}
@@ -249,14 +264,14 @@
 
             <h1 class="ps-title">{% if ps_hckc and store_name == 'Hoosier Canoe and Kayak' %}Hoosier Canoe <span class="hckc-line">and Kayak</span>{% else %}{{ store_name | escape }}{% endif %}</h1>
 
-            <p class="ps-sub"{% if ps_hckc and ps_appearance.welcome_message == blank %} data-hckc-default{% endif %}{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
+            <p class="ps-sub"{% if ps_appearance.welcome_message == blank %} data-md-default{% endif %}{% if ps_hckc and ps_appearance.welcome_message == blank %} data-hckc-default{% endif %}{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
 
             <div class="ps-meta-row">
               <span{% if ps_access == 'outreach' %} data-outreach-base-count="{{ collection.products_count }}"{% endif %}>{{ collection.products_count }} {% if collection.products_count == 1 %}item{% else %}items{% endif %}</span>
               <span>{% if is_booth_preview %}Checkout disabled{% else %}Direct checkout{% endif %}</span>
               <span>Reorder anytime</span>
             </div>
-            {% if ss_matchday %}<button type="button" hidden data-replay-goal>↻ Replay intro</button>{% endif %}
+            
           </div>
         </div>
 
