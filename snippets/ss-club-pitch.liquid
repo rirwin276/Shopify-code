@@ -15,6 +15,7 @@
 {% when 'golf' %}{% assign field = 'M15 354Q90 240 257 274T442 248T695 299Q530 448 15 354ZM408 299V46L539 96L408 136M376 299q32 -14 64 0 -32 14 -64 0M35 283Q160 159 305 222T699 153' %}
 {% when 'cheer' %}{% assign field = 'M112 185L517 48V392L112 255ZM112 185Q62 220 112 255M198 270L221 359H284L257 304M517 48Q624 220 517 392M587 219H696M585 147L668 99M585 293L668 341M351 129L371 191L436 191L384 232L404 295L351 258L298 295L318 232L266 191H331Z' %}
 {% endcase %}
+<span hidden data-match-lines="{{ field | escape }}"></span>
 <style>
 #ss-matchday[open]{position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;border-radius:0;background:#030e1f;overflow:hidden;animation:none;transform:none}
 #ss-matchday::backdrop{background:transparent}
@@ -116,5 +117,24 @@
 }
 @media(max-width:379px){
  #MainContent:has(#ss-private-store-state[data-v3][data-theme-v3="{{ slot }}"]):has(section.ps-v3[data-club-sport]) .ss-private-catalog .product-grid .ss-card-shell .ss-swatch-row[data-ss-interactive-swatches] .ss-side-toggle:not([hidden]){flex:1 0 100%;margin:1px 0 0}
+}
+/* Compact club masthead. Keep an accessible heading even with a verified wordmark. */
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;grid-template-areas:"logo" "copy" "actions"!important;justify-items:center;align-items:center;gap:0!important;min-height:0!important;padding:8px 12px 12px!important;border-bottom:0!important;border-radius:16px!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card:has(+.ps-v3-benefits:not([hidden])){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-logo{grid-area:logo!important;width:min(92%,490px)!important;height:clamp(154px,22vh,221px)!important;margin:0 auto!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport]:not(.ps-v3-has-logo) .ps-hero-card .ps-logo{height:55px!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-copy{grid-area:copy!important;text-align:center!important;margin:0!important;max-width:100%!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-title{font-size:clamp(21px,2.1vw,32px)!important;line-height:1.09!important;margin:5px auto 2px!important;overflow-wrap:anywhere}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport][data-md-wordmark]:has(.ps-logo-img) .ps-hero-card .ps-copy .ps-title{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;margin:0!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-eyebrow,#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-meta-row,#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-sub[data-md-default],#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-shop-anchor,#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-action-panel a[href="/pages/portal"],#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-action-panel:not(:has(.ps-demo-cta,a.ps-btn-ghost:not([href="/pages/portal"]))) {display:none!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-action-panel{grid-area:actions!important;justify-content:center!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-copy .ps-sub:not([hidden]):not([data-md-default]){margin:5px auto 0!important;max-width:62ch}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-v3-benefits:not([hidden]){margin:0!important;border-radius:0 0 16px 16px;background:#081f36!important;border:0!important;box-shadow:inset 0 -3px var(--match-accent,#3adbd1);padding:9px 4px 12px!important;display:flex!important;justify-content:center;gap:clamp(12px,5vw,80px)!important;font-size:11px!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card [data-replay-goal]:not([hidden]){position:absolute;inset:9px 9px auto auto;z-index:12;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;color:white;border:1px solid #ffffff50;background:#04162cbf;border-radius:50%}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card [data-replay-goal]:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:768px){
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-logo{height:clamp(119px,18svh,158px)!important;width:calc(100% - 74px)!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card{padding:6px 8px 9px!important}
+#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-v3-benefits:not([hidden]){font-size:clamp(8px,2.4vw,11px)!important;gap:3px!important;justify-content:space-around;letter-spacing:0!important;padding:7px 2px 10px!important}
 }
 </style>
