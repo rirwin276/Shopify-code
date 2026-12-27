@@ -156,27 +156,30 @@
   {% endif %}
 
   {% assign ss_matchday = false %}
-  {% if handle == 'sapphire-shooters-3978' and template.suffix == 'private-store' and ps_v3 and store_logo != blank and ps_appearance.logo_animation == 'velocity' %}
-    {% assign ss_matchday = true %}
-    {% assign md_accent = ps_appearance.primary_color | default: '#25ead9' | color_to_hex %}
-    {% if md_accent == '#0891b2' %}{% assign md_accent = '#25ead9' %}{% endif %}
-    <style>
-#ss-matchday[open]{position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;border-radius:0;background:#030e1f;overflow:hidden;animation:none;transform:none}
-#ss-matchday::backdrop{background:transparent}
-#ss-matchday canvas{width:100%;height:100%;display:block}
-#ss-matchday button,[data-matchday] [data-replay-goal]{font:600 14px/1.2 system-ui;color:white;background:#04142ccc;border:1px solid #ffffff77;border-radius:40px;padding:10px 16px;cursor:pointer;min-height:44px}
-#ss-matchday button{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px}
-[data-matchday] [data-replay-goal]{margin:10px 0 0;border-color:var(--match-accent)}
-[data-matchday] [data-replay-goal][hidden]{display:none!important}
-#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-matchday] .ps-hero-card{background:radial-gradient(ellipse at 74% 52%,color-mix(in srgb,var(--match-accent) 19%,transparent),transparent 60%),repeating-linear-gradient(112deg,transparent 0 68px,#ffffff06 69px 135px),linear-gradient(110deg,#08182e,#0b2541 65%,#07152b)!important;border:0!important;border-bottom:4px solid var(--match-accent)!important;border-radius:16px!important}
-#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-matchday] .ps-hero-card::before{background:center right/auto 135% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 440' fill='none' stroke='%236fffea' stroke-width='2'%3E%3Crect x='2' y='2' width='696' height='436'/%3E%3Cpath d='M350 2v436M2 90h110v260H2m0-190h40v120H2M698 90H588v260h110m0-190h-40v120h40M112 167a62 62 0 0 1 0 106m476 0a62 62 0 0 1 0-106'/%3E%3Ccircle cx='350' cy='220' r='65'/%3E%3C/svg%3E")!important;transform:rotate(-12deg)!important;opacity:.17!important}
-#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-matchday] .ps-hero-card .ps-copy :is(.ps-title,.ps-sub,.ps-eyebrow,.ps-meta-row span){color:white!important;text-shadow:none!important}
-#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-matchday] .ps-hero-card .ps-copy .ps-title{font-family:'Barlow Condensed',Impact,sans-serif!important;font-style:italic!important;font-weight:900!important;text-transform:uppercase!important}
-#MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-matchday] .ps-hero-card .ps-meta-row span{background:#112c48!important}
-</style>
-    <script src="{{ 'ss-matchday.js' | asset_url }}" defer></script>
+  {% if ps_v3 and template.suffix == 'private-store' %}
+    {% capture club_sport %}{% render 'ss-sport-default', club_collection: collection, club: entry, club_handle: handle %}{% endcapture %}
+    {% assign club_sport = club_sport | strip %}
   {% endif %}
-  <section{% if ss_matchday %} data-matchday="{{ handle }}" data-tint="{{ md_accent | escape }}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
+  {% if club_sport != blank %}
+    {% assign slot = 'stadium' %}
+    {% if ps_appearance.theme_v3 == blank %}{% assign slot = 'minimal' %}{% endif %}
+    {% assign goal_slot = 'stadium' %}
+    {% if handle == 'sapphire-shooters-3978' %}
+      {% assign slot = 'heritage_classic' %}
+      {% assign goal_slot = 'velocity' %}
+    {% endif %}
+    {% assign md_accent = ps_appearance.primary_color | default: ps_appearance.logo_primary_color | default: '#25ead9' | color_to_hex %}
+    {% if handle == 'sapphire-shooters-3978' and md_accent == '#0891b2' %}{% assign md_accent = '#25ead9' %}{% endif %}
+    {% assign md_light = md_accent | color_brightness %}
+    {% if md_light < 97 %}{% assign md_accent = md_accent | color_lighten: 34 | color_to_hex %}{% endif %}
+    {% render 'ss-club-pitch', sport: club_sport, accent: md_accent, slot: slot %}
+    {% assign club_motion = ps_appearance.logo_animation | default: 'stadium' %}
+    {% if club_sport == 'soccer' and store_logo != blank and club_motion == goal_slot %}
+      {% assign ss_matchday = true %}
+      <script src="{{ 'ss-matchday.js' | asset_url }}" defer></script>
+    {% endif %}
+  {% endif %}
+  <section{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-tint="{{ md_accent | escape }}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
     {% if ps_v3 and store_logo != blank %}
       {% assign ps_motion = ps_appearance.logo_animation | default: 'clean' %}
       {% if collection.id == 467871596794 and handle == 'j-combs-and-company-llc-2906' and ps_motion == 'clean' %}
@@ -236,7 +239,7 @@
             <div class="ps-eyebrow">
               {% if ps_hckc %}<svg class="hckc-lock" style="display:none" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>{% endif %}
               <span class="ps-live-dot"></span>
-              {% if ss_matchday %}Soccer · Team Store{% else %}Private Storefront{% endif %}
+              {% if club_sport != blank %}{{ club_sport | replace: "-", " " | capitalize | escape }} · Team Store{% else %}Private Storefront{% endif %}
               {% if ps_v3 and is_booth_preview == false %}
                 {% if ps_access == 'admin' or ps_access == 'member' %}
                   <span data-ss-community-count="{{ handle | escape }}" hidden></span>
