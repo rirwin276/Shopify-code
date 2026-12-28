@@ -137,7 +137,8 @@
       });
       body.set('storefront_name', document.getElementById('StoreName').value.trim());
       body.set('type_of_store', typeOfStore()); body.set('primary_color', selectedColor());
-      body.set('storefront_logo_file', file); body.set('website', '');
+      body.set('storefront_logo_file', file);
+      body.set('reviewed_session',document.getElementById('SF_MAIN_SESSION')?.value||''); body.set('website', '');
       record('create_submitted');
       var response = await fetch(api + '/api/demo/storefront-request', {method:'POST', body:body});
       var data = await response.json().catch(function () { return {}; });

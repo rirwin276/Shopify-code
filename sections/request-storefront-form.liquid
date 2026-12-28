@@ -202,7 +202,7 @@
 </div>
 
 <script>
-  const SF_UPLOADER_BASE = "{{ studio_uploader_base_url | escape }}".replace(/\/+$/,'');
+  const SF_UPLOADER_BASE = "{% if customer %}{{ studio_uploader_base_url | escape }}{% else %}{{ anonymous_preview_api_base_url | escape }}{% endif %}".replace(/\/+$/,'');
   const SF_ADMIN_EMAIL = "{{ admin_email | escape }}".toLowerCase();
   const SF_USER_EMAIL = ("{{ customer.email | escape }}").toLowerCase();
   const SF_IS_ADMIN = (SF_USER_EMAIL === SF_ADMIN_EMAIL);
@@ -324,45 +324,42 @@
 
   window.addEventListener("message", async (event) => {
     const msg = event?.data;
+    if(event.source!==document.getElementById('sf-uploader-iframe')?.contentWindow)return;
+    if(event.origin!==new URL(SF_UPLOADER_BASE).origin)return;
+    if(msg?.type==='studio-uploader:close'){closeUploaderModal();return}
     if (!msg || typeof msg !== "object" || msg.type !== "studio-uploader:done") return;
     try { if (event.origin !== new URL(SF_UPLOADER_BASE).origin) return; } catch (e) { return; }
 
-    const finalizeUrl = msg.finalize_url || "";
-    const directFinalImageUrl = msg.final_image_url || "";
-    const sessionId = msg.session_id || "";
-    const filename = msg.filename || "main_logo.png";
-    const mime = msg.mime || "image/png";
-    if (!finalizeUrl || !sessionId) { sfToastShow("Could not save that image. Please try again."); return; }
-
+    const id=msg.session_id;
+    if(!/^[a-f0-9-]{36}$/i.test(id)||sfQualityState.main.pending)return;
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),30000);
+    const frame=document.getElementById("sf-uploader-iframe");
+    const modal=document.getElementById("sf-uploader-modal");
+    const help=modal.querySelector('.sf-modal-help');
+    const old=help.textContent;
+    help.textContent='Saving your logo…';
     setPending(true);
-    try {
-      const finalizeRes = await fetch(finalizeUrl, { method: "POST", headers: { "Accept": "application/json" }, cache: "no-store" });
-      if (!finalizeRes.ok) throw new Error("Finalize failed " + finalizeRes.status);
-      const finalizeJson = await finalizeRes.json();
-      if (!finalizeJson || finalizeJson.status !== "ok") throw new Error("Finalize returned invalid response");
-      let imageUrl = finalizeJson.final_image_url || directFinalImageUrl || "";
-      if (!imageUrl) throw new Error("Finalize response missing final_image_url");
-      imageUrl = new URL(imageUrl, SF_UPLOADER_BASE).toString();
-      const file = await fileFromSavedImage(imageUrl, filename, mime);
-      injectMainLogoFile(file, sessionId);
+    try{
+      const options={signal:ctrl.signal,cache:'no-store'};
+      if(msg.saved!==true){
+        const result=await fetch(SF_UPLOADER_BASE+'/finalize/'+id,{...options,method:'POST'});
+        if(!result.ok)throw Error('Save failed')
+      }
+      const res=await fetch(SF_UPLOADER_BASE+'/final-file/'+id,options);
+      if(!res.ok)throw Error('Image unavailable');
+      const blob=await res.blob();
+      if(!blob.size||!blob.type.startsWith('image/png'))throw Error('Invalid logo');
+      if(modal.classList.contains('sf-hidden')||event.source!==frame.contentWindow)return;
+      const file=new File([blob],'storefront_logo.png',{type:'image/png'});
+      injectMainLogoFile(file,id);
       await applyEditedPreview(file);
-      closeUploaderModal();
-    } catch (err) {
-      console.error(err);
-      sfToastShow("Could not save that image. Please try again.");
-    } finally {
-      setPending(false);
-      updateSubmitEnabled();
+      closeUploaderModal()
+    }catch(e){
+      sfToastShow('Could not save. Tap Done to retry.')
+    }finally{
+      clearTimeout(timer);help.textContent=old;setPending(false);updateSubmitEnabled()
     }
   });
-
-  async function fileFromSavedImage(imageUrl, filename, mime) {
-    const imageRes = await fetch(imageUrl + (imageUrl.includes("?") ? "&" : "?") + "t=" + Date.now(), { method: "GET", cache: "no-store" });
-    if (!imageRes.ok) throw new Error("Image fetch failed " + imageRes.status);
-    const blob = await imageRes.blob();
-    if (!blob || blob.size === 0) throw new Error("Image fetch returned empty blob");
-    return new File([blob], filename || "main_logo.png", { type: mime || blob.type || "image/png" });
-  }
 
   function injectMainLogoFile(file, sessionId) {
     const input = document.getElementById("MainLogo");
@@ -512,6 +509,7 @@
     if (!mainInput || !mainInput.files || mainInput.files.length === 0 || (mainInput.files[0] && mainInput.files[0].size === 0)) formData.delete("storefront_logo_file");
     const ms = (document.getElementById("SF_MAIN_SESSION")?.value || "").trim();
     if (!ms) formData.delete("main_session_id");
+    else formData.delete("storefront_logo_file");
     formData.delete("secondary_session_id");
     formData.delete("storefront_logo_secondary");
 
