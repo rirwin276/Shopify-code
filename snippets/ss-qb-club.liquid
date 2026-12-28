@@ -284,14 +284,7 @@ function launch(j,only=false){
  let panel=null;
  if(!only&&isPersonal(j))try{panel=samplePanel(j)}catch{}
  window.apOpenEditorModal(url.href,panel,prepared);
- if(!only&&findOverlay()?.classList.contains("open")){
-   const closed=new MutationObserver(()=>{
-     if(overlay.classList.contains("open"))return;
-     closed.disconnect();
-     if(staged.size<3&&list.querySelector(`button[data-i="${j}"]:not([hidden])`))prepareCard(j);
-   });
-   closed.observe(overlay,{attributes:true,attributeFilter:["class"]});
- }
+
 }
 const watch=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){
  watch.unobserve(e.target);
