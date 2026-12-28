@@ -353,7 +353,15 @@
   });
 
   var apReturnFocus;
-  function apOpenEditorModal(url,samplePanel) {
+  const standardEditorFrame=apEditorIframe;
+  function restoreStandardFrame(){
+    if(apEditorIframe===standardEditorFrame)return;
+    apEditorIframe.remove();
+    apEditorIframe=standardEditorFrame;
+    apEditorIframe.id='apEditorIframe';
+    apEditorIframe.style.removeProperty('display');
+  }
+  function apOpenEditorModal(url,samplePanel,prepared) {
     if (!apEditorOverlay || !apEditorIframe) {
       // Modal DOM missing — fall back to new tab so the user isn't stuck
       window.open(url, '_blank', 'noopener,noreferrer');
@@ -361,6 +369,7 @@
     }
     if (!apEditorOverlay.classList.contains('open')) apReturnFocus = document.activeElement;
     if(!samplePanel && url===_apEditorLaunchUrl && apEditorLoading)samplePanel=apEditorLoading.querySelector('.ap-sample');
+    restoreStandardFrame();
     _apEditorLaunchUrl = url;
     apLibraryVisible(false);
     _apEditorOpenId = Date.now().toString(36) + '-' + (++_apEditorSequence);
@@ -385,6 +394,25 @@
       window.alert('Product selection changed. Please choose the design again.');
       return;
     }
+    let reuse=false;
+    if(quick && prepared && prepared.isConnected && prepared.parentNode===standardEditorFrame.parentNode &&
+       prepared.hasAttribute('data-ready-card') && editorUrl.origin==='https://printfulautomation-production.up.railway.app'){
+      const target=new URL(prepared.src),id=target.searchParams.get('pb_open_id');
+      target.searchParams.set('pb_open_id',_apEditorOpenId);
+      if(id && target.href===url){
+        _apEditorOpenId=id;
+        standardEditorFrame.removeAttribute('id');
+        standardEditorFrame.style.setProperty('display','none','important');
+        apEditorIframe=prepared;
+        prepared.id='apEditorIframe';
+        prepared.removeAttribute('data-ready-card');
+        prepared.removeAttribute('aria-hidden');
+        prepared.removeAttribute('tabindex');
+        prepared.removeAttribute('style');
+        reuse=true;
+      }
+    }
+    if(prepared&&!reuse)prepared.remove();
     reviewPhase = quick ? 'loading' : '';
     var lettering = quick && editorUrl.searchParams.get('ssstyle')==='1';
     var title = library ? 'Image library' : logo ? 'Change store logo' : lettering ? 'Store lettering' : quick ? 'Product review' : 'Product editor';
@@ -406,7 +434,8 @@
     apEditorOverlay.setAttribute('aria-hidden', 'false');
     document.body.classList.add('ap-editor-open');
     apEditorIframe.loading = 'eager';
-    apEditorIframe.src = url;
+    if(reuse){apCheckEditor();setTimeout(apCheckEditor,120)}
+    else apEditorIframe.src = url;
     var currentOpen = _apEditorOpenId;
     (quick ? [1800,5200,9500,14000,22000,30000,39000] : [1800,5200,9500,14000]).forEach(function(ms){
       setTimeout(function(){if(currentOpen===_apEditorOpenId)apCheckEditor()},ms);
@@ -483,6 +512,7 @@
     apEditorOverlay.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('ap-editor-open');
     // Clear iframe so the editor stops running (and next open starts fresh)
+    restoreStandardFrame();
     apEditorIframe.src = 'about:blank';
     if (apReturnFocus && apReturnFocus.isConnected) apReturnFocus.focus({preventScroll:true});
     apReturnFocus = null;
