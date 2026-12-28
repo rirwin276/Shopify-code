@@ -222,8 +222,8 @@
       }
       const p=active();
       const title=p?'Personalization · '+(p.label||p.name||'#'+p.number):'Personalization';
-      badge.textContent=bar.matches('.ss-v3-catalog-heading')?'Personalization':title;
-      badge.setAttribute('aria-label',title);
+      badge.textContent=bar.matches('.ss-print-heading')?'Saved names':bar.matches('.ss-v3-catalog-heading')?'Personalization':title;
+      badge.setAttribute('aria-label',bar.matches('.ss-print-heading')?'Saved names · '+title:title);
       badge.classList.toggle('gear-active',!!p);
       badge.setAttribute('aria-haspopup','dialog');
       fill(explicit);
@@ -327,7 +327,10 @@
       const line=el('div','gear-tools gear-profile-line');
 
       const pair=pairedSleeves(inputs);
-      if(inputs.length){personalization(line)}
+      // One picker next to a single print area. Keep area-specific choices on multi-print items.
+      const back=inputs[0]?.closest('[data-ss-pers]');
+      const printHeading=back&&inputs.every(f=>back.contains(f))?back.querySelector('.ss-print-heading'):null;
+      if(inputs.length)personalization(printHeading||line);
       const groups=new Map();
       for(const input of inputs){
         const slot=input.name.replace(/(name|number)\]$/i,'').trim().toLowerCase();
@@ -362,7 +365,7 @@
           wrap.after(proof);
           group.forEach(f=>f.addEventListener('input',review));review();
         }
-        for(const f of pair.includes(last)?group:[group[0]]){
+        if(!printHeading)for(const f of pair.includes(last)?group:[group[0]]){
           const row=el('div','gear-tools gear-field-actions'),pick=familyButton(null,group);
           pick.setAttribute('aria-haspopup','dialog');
           pick.setAttribute('aria-label','Saved names for '+f.name.slice(11,-1));
@@ -377,7 +380,7 @@
       const variants=$('variant-picker',pdp);
       if(variants)variants.before(line);else if(heading)heading.after(line);else if(inputs.length)(inputs[0].closest('form')||inputs[0]).before(line);else pdp.prepend(line);
       const size=get(sizeKey(group),'');
-      if(group&&size&&all(sizeRadio,pdp).some(r=>r.value===size)){
+      if(group&&size&&all(sizeRadio,pdp).some(r=>r.value===size&&!r.checked)){
         const pick=btn('Last size · '+size,'gear-last',()=>{
           const r=all(sizeRadio,pdp).find(input=>input.value===size);
           if(!r||r.disabled||r.dataset.optionAvailable==='false')return toast('Choose another size for this color.');

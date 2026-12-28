@@ -209,3 +209,66 @@ body:has(.ss-pdp) .content-for-layout { background:#fcfbf7; overflow-x:clip; }
 .ss-pdp .ss-material-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:15px 12px;position:relative;background:#f7f5ee;border:1px solid #e3decf;border-radius:16px;padding:16px;margin:12px 0 16px;text-align:left}
 .ss-pdp .ss-material-card dt{font:700 11px/1.25 var(--studio-font,system-ui);text-transform:uppercase;letter-spacing:.08em;color:#765723}
 .ss-pdp .ss-material-card dd{font:650 15px/1.3 var(--studio-font,system-ui);color:#11263c;margin:4px 0 0;overflow-wrap:anywhere}
+
+/* Keep product choices together without shrinking the touch targets. */
+#MainContent .ss-pdp.product-information .ss-gear-heading h1 {
+  font-size:clamp(24px,2.15vw,34px);line-height:1.12;
+}
+#MainContent .ss-pdp.product-information .ss-gear-heading p {margin-bottom:2px;letter-spacing:.06em}
+#MainContent .ss-pdp.product-information product-price .price {font-size:20px}
+#MainContent .ss-pdp variant-picker.variant-picker {display:block;padding-block:0!important;margin-block:6px 0!important}
+#MainContent .ss-pdp variant-picker .variant-picker__form {display:flex;flex-direction:column;gap:7px}
+#MainContent .ss-pdp variant-picker fieldset.variant-option--buttons {
+  margin:0!important;padding:0;gap:4px;min-width:0;flex-wrap:wrap;
+}
+#MainContent .ss-pdp variant-picker .variant-option--buttons legend {margin-bottom:3px;line-height:24px;font-size:14px}
+#MainContent .ss-pdp variant-picker [data-ss-sizes] .variant-option__button-label {
+  min-width:44px;min-height:44px;padding:6px 8px;font-size:14px;justify-content:center;
+  border-radius:9px;box-shadow:none;flex:0 0 auto;
+}
+#MainContent .ss-pdp variant-picker [data-ss-colors] .variant-option__button-label {min-width:44px;min-height:44px}
+#MainContent .ss-pdp .ss-print-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;min-height:32px;
+}
+#MainContent .ss-pdp .ss-print-heading .ss-pers-kicker {
+  color:var(--ss-ink);font-size:15px;font-weight:700;letter-spacing:normal;text-transform:none;
+}
+#MainContent .ss-pdp .ss-print-heading button.gear-family {
+  background:none;border:0;font:600 13px/1.25 var(--studio-font,system-ui);
+  min-height:44px;padding:0 2px;color:#24496b;text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+#MainContent .ss-pdp.product-information .ss-pers:has(.ss-print-heading) {
+  padding:2px 12px 9px;margin:9px 0 0;border:1px solid #dfe4e9;border-radius:13px;background:#f7f9fb;
+}
+#MainContent .ss-pdp.product-information .ss-pers .ss-pers-grid {
+  display:grid;grid-template-columns:minmax(88px,40%) minmax(0,1fr);gap:12px;align-items:start;
+}
+#MainContent .ss-pdp .ss-pers .ss-pers-fields {gap:3px}
+#MainContent .ss-pdp .ss-pers .ss-pers-label {margin:0;font-size:13px;line-height:18px}
+#MainContent .ss-pdp .ss-pers .ss-pers-input {min-height:44px;padding:7px 10px;width:100%;max-width:100%;font-size:16px}
+#MainContent .ss-pdp .ss-pers .ss-pers-addline {padding:1px 0;min-height:32px;font-size:13px}
+#MainContent .ss-pdp .ss-pers .ss-pers-note {margin:6px 0 0;font-size:12px;line-height:1.35;color:#43566a}
+#MainContent .ss-pdp.product-information .ss-essentials.ss-purchase-note {
+  margin:8px 0 0;padding:0;background:none;border:0;font-size:13px;line-height:1.35;
+}
+#MainContent .ss-pdp .ss-essentials .ss-lead-time {gap:6px;align-items:center}
+#MainContent .ss-pdp .ss-essentials .ss-print-color-notice {margin:0;padding:0;border:0;background:none}
+#MainContent .ss-pdp .ss-essentials .ss-print-color-notice > summary {min-height:40px;padding:0;font-size:13px}
+#MainContent .ss-pdp .product-form-buttons.spacing-style {padding-block-start:2px!important}
+#MainContent .ss-pdp .ss-pers-mobile-dock {min-width:0}
+@media(max-width:749px){
+  #MainContent .ss-pdp .product-information__grid {gap:9px}
+  #MainContent .ss-pdp slideshow-slide.product-media-container--image {--constrained-height:clamp(202px,35svh,355px)}
+  #MainContent .ss-pdp .slideshow-controls__thumbnails {padding:6px 3px 3px;gap:7px}
+  #MainContent .ss-pdp .slideshow-controls__thumbnail {width:44px;min-width:44px}
+  #MainContent .ss-pdp.product-information .ss-pers:has(.ss-print-heading){padding:0 8px 8px}
+  #MainContent .ss-pdp .ss-print-heading .ss-pers-kicker {font-size:14px}
+  #MainContent .ss-pdp .ss-pers:not([data-ss-preview-expanded]) .ss-pers-mobile-dock {padding:0;border:none;background:transparent;gap:2px}
+  #MainContent .ss-pdp .ss-pers .ss-pers-mobile-dock .ss-pers-preview-caption {display:none!important}
+  #MainContent .ss-pdp .ss-pers .ss-pers-mobile-dock .ss-pers-preview-size {background:transparent;border:none}
+  #MainContent .ss-pdp .ss-essentials.ss-purchase-note {font-size:12px}
+  #MainContent .ss-pdp .ss-essentials .ss-lead-time svg {display:none}
+}
+@media(min-width:750px){
+  #MainContent .ss-pdp.product-information .ss-pers .ss-pers-mobile-dock{max-width:188px;justify-self:center;width:100%}
+}

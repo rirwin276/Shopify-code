@@ -60,10 +60,15 @@
     const visible=box && box.top < innerHeight && box.bottom > 0;
     bar.hidden=!box?.width || visible || document.activeElement?.matches('input,textarea,select,[contenteditable=true]') || !!b.closest('[hidden],[inert]') || getComputedStyle(b).visibility==='hidden';
     if(bar.hidden)return;
+    // Keep color and size in view before jumping to a print field or the bag.
+    const picker=root.querySelector('variant-picker');
+    const rect=picker?.getBoundingClientRect();
+    const choices=rect?.height && rect.top>innerHeight*.45 && rect.bottom>innerHeight-100;
+    action.dataset.options=choices?'yes':'no';
     const field=missing();
     const buy=!field && box.bottom<=0 && canBuy(b);
     const option=field?.querySelector('legend')?.textContent.trim()||'';
-    const label=field?.matches('input')?'Personalize':field?(/^size/i.test(option)?'Choose size':/^colou?r/i.test(option)?'Choose color':'Choose options'):buy?'Add to cart':canBuy(b)?'Review selection':'Check options';
+    const label=choices?'Choose options':field?.matches('input')?'Personalize':field?(/^size/i.test(option)?'Choose size':/^colou?r/i.test(option)?'Choose color':'Choose options'):buy?'Add to cart':canBuy(b)?'Review selection':'Check options';
     if(action.textContent!==label)action.textContent=label;
     action.dataset.buy=buy?'yes':'no';
     const price=bar.querySelector('span');
@@ -75,11 +80,22 @@
     sync();
     if(bar.hidden)return;
     const b=native();
+    const picker=root.querySelector('variant-picker');
+    if(picker&&action.dataset.options==='yes'){
+      picker.scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
     if(buy && action.dataset.buy==='yes' && canBuy(b)){
       b.scrollIntoView({block:'center',behavior:'instant'});
       b.click();
     }else{
-      const target=missing() || (canBuy(b)?b:root.querySelector('fieldset:not([hidden])')||b);
+      const field=missing();
+      if(!field&&picker&&picker.offsetHeight&&canBuy(b)&&b.getBoundingClientRect().bottom-picker.getBoundingClientRect().top<innerHeight-110){
+        picker.scrollIntoView({block:'start',behavior:'instant'});
+        b.focus({preventScroll:true});
+        return;
+      }
+      const target=field || (canBuy(b)?b:root.querySelector('fieldset:not([hidden])')||b);
       target.scrollIntoView({block:'center',behavior:'instant'});
       if(target===b || target.matches('input'))target.focus({preventScroll:true});
     }
