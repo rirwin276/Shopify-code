@@ -1,7 +1,5 @@
 <div class="ap-main-panel" id="apQuick" role="tabpanel" aria-labelledby="apTabQuick" data-sport="{{ qb_sport | escape }}">
 <style>
-#apEditorOverlay.qa-phone iframe{max-width:390px!important;max-height:844px!important}
-
 #apEditorOverlay.qb-preparing:not(.open){display:flex!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important;z-index:-1!important}
 
 #apQuick,#ssPick{color:#102238;font:500 15px/1.42 system-ui;letter-spacing:normal}
@@ -245,7 +243,7 @@ function discardCard(j){
 }
 function clearCards(){for(const j of staged.keys())discardCard(j)}
 function prepareCard(j,intent=false){
- if(ctx.shopHandle!=="summit-volley-qa-1690"||!window.crypto?.randomUUID||document.hidden||!findOverlay()||!root.getClientRects().length||window.apOpenEditorModal?.length!==3||
+ if(!window.crypto?.randomUUID||document.hidden||!findOverlay()||!root.getClientRects().length||window.apOpenEditorModal?.length!==3||
     navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||
     ctx.isOutreachDemo||ctx.isBoothDemo||staged.has(j)||isPersonal(j)&&!savedStyle?.style)return;
  const url=cardURL(j);if(!url)return;
@@ -274,20 +272,7 @@ function primeList(){
 window.addEventListener('pagehide',clearCards);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCards()});
 document.addEventListener('click',e=>{if(e.target.closest('[role="tab"]')&&!e.target.closest('#apTabQuick'))clearCards()},true);
-let qaStart=0;
-if(ctx.shopHandle==='summit-volley-qa-1690'){
- const mode=document.createElement('button'),out=document.createElement('output');
- mode.type='button';mode.textContent='QA width: Desktop';
- mode.onclick=()=>{const f=document.getElementById('apEditorIframe');const small=mode.textContent.endsWith('Desktop');mode.textContent=small?'QA width: 390':'QA width: Desktop';findOverlay().classList.toggle('qa-phone',small);clearCards();primeList()};
- const reset=document.createElement('button');reset.type='button';reset.textContent='QA prepare';reset.onclick=()=>{try{clearCards();primeList();out.textContent='QA prepared '+staged.size+' cards '+list.children.length+' version '+window.apOpenEditorModal?.length+' mode '+findOverlay()?.className}catch(e){out.textContent='QA error '+e.name+' '+e.message.slice(0,60)}};root.querySelector('.qbtop').append(mode,out,reset);
- window.addEventListener('message',e=>{
- const f=document.getElementById('apEditorIframe');
- if(!qaStart||e.origin!==base||e.source!==f.contentWindow||e.data?.type!=='pb:editor-state'||!e.data.quickReview||e.data.state!=='ready')return;
- out.textContent='QA time '+Math.round(performance.now()-qaStart)+' ms at '+f.clientWidth+'px';qaStart=0;
- })
-}
 function launch(j,only=false){
- qaStart=performance.now();
  const url=cardURL(j,only);if(!url)return;
  let prepared;
  const entry=staged.get(j);
@@ -298,13 +283,22 @@ function launch(j,only=false){
  if(only)clearCards();
  let panel=null;
  if(!only&&isPersonal(j))try{panel=samplePanel(j)}catch{}
- window.apOpenEditorModal(url.href,panel,prepared)
+ window.apOpenEditorModal(url.href,panel,prepared);
+ if(!only&&findOverlay()?.classList.contains("open")){
+   const closed=new MutationObserver(()=>{
+     if(overlay.classList.contains("open"))return;
+     closed.disconnect();
+     if(staged.size<3&&list.querySelector(`button[data-i="${j}"]:not([hidden])`))prepareCard(j);
+   });
+   closed.observe(overlay,{attributes:true,attributeFilter:["class"]});
+ }
 }
 const watch=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){
  watch.unobserve(e.target);
  picture(e.target,+e.target.dataset.i,e.target.classList.contains('mini')).catch(()=>{e.target.textContent='See review'})
 }},{rootMargin:'60px'});
 function choose(src){
+ if(list.children.length)queueMicrotask(primeList);
  clearCards();
  logo=src;mark=src===primedSrc&&primedMark?primedMark:crop(src);primedMark=null;$('.qbtop img').src=src;
  for(const b of root.querySelectorAll('.marks button'))b.setAttribute('aria-pressed',b.dataset.url===src);
@@ -319,6 +313,8 @@ filters.forEach((b,k)=>b.onclick=()=>{
  for(const item of list.children){
  const j=+item.dataset.i;item.hidden=![true,j>=26&&j<=31,hasSleeve(j),[1,5,8,13,14,15,16,17,18,19,20,21].includes(j),ideas[j][2]==='number',usa(j)||hasSleeve(j)][k]
  }
+ for(const j of staged.keys())if(!list.querySelector(`button[data-i="${j}"]:not([hidden])`))discardCard(j);
+ primeList();
 });
 const sampleKey='ss.quick.example.'+ctx.shopHandle;
 let sample={},savedStyle=null,seq=0;
@@ -404,8 +400,14 @@ function primeLogo(){
 }
 quickTab.addEventListener('pointerenter',primeLogo,{once:true});
 quickTab.addEventListener('focus',primeLogo,{once:true});
+let loadingStyle;
+function beginStyle(){
+ if(!loadingStyle)loadingStyle=refreshStyle().finally(()=>{loadingStyle=null});
+ return loadingStyle
+}
+quickTab.addEventListener('pointerdown',()=>{if(!navigator.connection?.saveData)beginStyle()});
 quickTab.addEventListener('click',()=>{
- refreshStyle().then(primeList);
+ beginStyle().then(primeList);
  if(list.children.length)return;
  // Warm the most common player tee only after an admin opens this tab.
  // No shop, customer image or design is sent. Never gate rendering on this.
@@ -430,7 +432,7 @@ quickTab.addEventListener('click',()=>{
  let hover;
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=setTimeout(()=>prepareCard(j,true),200)});
  b.addEventListener('pointerleave',()=>clearTimeout(hover));
- b.addEventListener('pointerdown',()=>{pressedCard=b});
+ b.addEventListener('pointerdown',()=>{pressedCard=b;clearTimeout(hover)});
  b.onclick=e=>{
    const same=!e.detail||!pressedCard||pressedCard===b;
    pressedCard=null;
