@@ -160,7 +160,7 @@
             {% if customer %}
             <div style="text-align:center;margin-top:8px">
               <input type="file" hidden id="sf-ready-file" accept=".svg,.png,image/png,image/svg+xml">
-              <button type="button" class="sf-action-btn sf-action-btn--ghost" id="sf-ready-btn">Use a PNG or SVG as is</button>
+              <button type="button" class="sf-action-btn sf-action-btn--ghost" id="sf-ready-btn">Use PNG or SVG without editing</button>
               <div role="status" id="sf-ready-status" style="overflow-wrap:anywhere"></div>
             </div>
             {% endif %}
@@ -171,7 +171,7 @@
                 <div class="sf-quality-sub" id="MainLogoQualitySub"></div>
                 <div class="sf-actions sf-hidden" id="MainLogoActions">
                   {% if customer %}
-                    <button type="button" class="sf-action-btn" onclick="return openUploaderModal();">Edit</button>
+                    <button type="button" class="sf-action-btn" onclick="return openUploaderModal();">Open logo editor</button>
                     <button type="button" class="sf-action-btn sf-action-btn--ghost" onclick="return clearEdited();">Remove</button>
                   {% else %}
                     <button type="button" class="sf-action-btn" onclick="return openUploaderModal();">Change</button>
@@ -389,6 +389,7 @@
       };
       try{
         sfQualityState.main.pending=true;updateSubmitEnabled();
+        notice.setAttribute('aria-live','polite');
         controls.forEach(b=>b.disabled=true);
         notice.textContent='Uploading '+file.name+'…';
         const fd=new FormData();fd.append('file',file);
@@ -403,6 +404,7 @@
         const ready=new File([blob],'storefront_logo.png',{type:'image/png'});
         injectMainLogoFile(ready,id);await applyEditedPreview(ready);
         notice.textContent='';
+        button.textContent='Replace with PNG or SVG';
       }catch(e){
         notice.textContent='Upload failed. Try again or use Choose image.'+(previous?' Your previous logo is still selected.':'');
       }finally{
@@ -465,6 +467,8 @@
   }
 
   function clearEdited() {
+    const direct=document.getElementById('sf-ready-btn');
+    if(direct){direct.textContent='Use PNG or SVG without editing';document.getElementById('sf-ready-status').textContent='';}
     const input = document.getElementById("MainLogo");
     const previewImg = document.getElementById("MainLogoPreview");
     if (input) input.value = "";
