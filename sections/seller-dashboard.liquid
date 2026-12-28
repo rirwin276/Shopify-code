@@ -909,6 +909,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
                       data-ss-position="{{ tile_position }}"
                       data-ss-backend="{{ section.settings.backend_url | escape }}"
                       data-ss-products="{{ product_count }}"
+                      {% unless is_fully_ready %}data-ss-count-pending="1"{% endunless %}
                       data-ss-ready="{% if is_fully_ready and tile_is_sleeping == false and tile_is_waking == false %}1{% else %}0{% endif %}"
                       data-ss-building="{% if tile_is_waking %}1{% elsif tile_is_sleeping == false and is_fully_ready == false %}1{% else %}0{% endif %}"
                       data-ss-onboarding-admin="{% if tile_is_admin or is_god %}1{% else %}0{% endif %}"
@@ -1469,6 +1470,8 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
  #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-col-identity{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
  #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card .ss-logo-frame{width:calc(100% + 28px)!important;margin:0 -14px!important;height:clamp(140px,39vw,190px)!important;border-radius:18px 18px 0 0!important}
  #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-identity-text{display:block!important}
+ /* A partial count at page load is stale after the card goes live. */
+ #MainContent .ss-portal[data-ss-portal] .ss-paged-card[data-ss-count-pending] .ss-identity-text .ss-card-product-count{display:none!important}
  #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-identity-text :is(.ss-card-product-count,.ss-card-subtitle){display:inline-block!important;font:500 13px/1.4 var(--studio-font)!important;color:#526479!important;margin:4px 9px 0 0!important}
  #MainContent .ss-portal[data-ss-portal] .ss-paged-card .ss-col-controls{border:0!important;padding:0!important}
  #MainContent .ss-portal[data-ss-portal] .ss-store-card.ss-paged-card[data-ss-ready="1"]{position:relative}
