@@ -185,6 +185,7 @@
     }
     function reveal(data) {
       choices.forEach(button => { button.hidden = !permitted(data, button.dataset.choice); });
+      if(workspace)document.dispatchEvent(new Event('ss:quick-options'));
       root.hidden = dismissed() || choices.every(button => button.hidden);
       if (!root.hidden) {
         position();

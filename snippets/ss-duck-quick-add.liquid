@@ -65,6 +65,9 @@
         <strong>Quick Build</strong>
         <small>{% if mode != 'admin' %}Admin preview · {% endif %}Only store admins see this.</small>
       </div>
+      {% if mode == 'admin' %}
+      <a data-qb-all href="/pages/admin-powers?shop={{ handle | url_encode }}#quick-build">View all 45 →</a>
+      {% endif %}
       <div class="ssq-controls">
         <button type="button" data-scroll="-1" aria-label="Previous designs" hidden>‹</button>
         <button type="button" data-scroll="1" aria-label="More designs" hidden>›</button>

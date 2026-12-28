@@ -48,3 +48,8 @@
   .ss-quick .ssq-choice b{font-size:13px}
   .ss-quick .ssq-choice svg{width:58px;height:58px}
 }
+
+.ss-quick .ssq-heading{flex-wrap:wrap;gap:6px}
+.ss-quick [data-qb-all]{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;background:var(--qb-ink);color:white;padding:0 14px;border-radius:12px;font:650 14px system-ui;text-decoration:none}
+.ss-quick [data-qb-all]:focus-visible{outline:3px solid #297ace;outline-offset:3px}
+@media(max-width:560px){.ss-quick .ssq-heading>div:first-child{flex-basis:100%}.ss-quick [data-qb-all]{margin-left:0}}
