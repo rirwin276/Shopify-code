@@ -112,7 +112,7 @@
         const seed=fields?{name:fields.name?.value.trim()||'',number:fields.number?.value.trim()||''}:null;
         openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,localArea:!!target,
           group:!fields&&profileAllowed&&pdp&&has('family-order')?{printable,pairedSleeves}:null,
-          choose:i=>choose(i,target),selected});
+          choose:i=>choose(i,target??(!fields&&pdp?all('input[name^="properties["]',pdp).filter(printable):null)),selected});
       }catch{toast('Profiles could not load. Please try again.')}
       finally{b.disabled=false}
     });
@@ -220,7 +220,7 @@
       }finally{busy=false}
     }
     function refresh(event){
-      // Only an explicit choice beside a print area can replace its manual edits.
+      // Explicit profile picks replace the selected area or the whole item.
       const explicit=event?.type==='ss:profiles-updated';
       if(explicit){
         preserved.clear();
