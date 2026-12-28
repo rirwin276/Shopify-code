@@ -199,12 +199,11 @@ export default class VariantPicker extends Component {
     // Never apply the flag to unrelated products or ordinary shoppers.
     if (this.dataset.templateProductMatch === 'true') {
       const current = new URLSearchParams(window.location.search);
-      if (current.get('booth_view') === '1') {
-        params.push('booth_view=1');
-        for (const key of ['sh', 'shop']) {
-          const handle = current.get(key);
-          if (handle) params.push(`${key}=${encodeURIComponent(handle)}`);
-        }
+      if (current.get('booth_view') === '1') params.push('booth_view=1');
+      // Resolve color and size in the same store as the shared product link.
+      for (const key of ['sh', 'shop']) {
+        const handle = current.get(key);
+        if (handle && /^[a-z0-9_-]+$/i.test(handle)) params.push(key + '=' + encodeURIComponent(handle));
       }
     }
 
@@ -238,16 +237,24 @@ export default class VariantPicker extends Component {
     this.#abortController?.abort();
     this.#abortController = new AbortController();
 
-    fetch(requestUrl, { signal: this.#abortController.signal })
-      .then((response) => response.text())
+    const controller = this.#abortController;
+    const { signal } = controller;
+    const timer = setTimeout(() => controller.abort(), 18000);
+    this.querySelector('[data-option-retry]')?.remove();
+    fetch(requestUrl, { signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Option request failed');
+        return response.text();
+      })
       .then((responseText) => {
+        if (signal.aborted) return;
         this.#pendingRequestUrl = undefined;
         const html = new DOMParser().parseFromString(responseText, 'text/html');
         // Defer is only useful for the initial rendering of the page. Remove it here.
         html.querySelector('overflow-list[defer]')?.removeAttribute('defer');
 
         const textContent = html.querySelector(`variant-picker script[type="application/json"]`)?.textContent;
-        if (!textContent) return;
+        if (!textContent) throw new Error('Missing option data');
 
         if (shouldMorphMain) {
           this.updateMain(html);
@@ -266,13 +273,22 @@ export default class VariantPicker extends Component {
           }
         }
       })
-      .catch((error) => {
-        if (error.name === 'AbortError') {
-          console.warn('Fetch aborted by user');
-        } else {
-          console.error(error);
-        }
-      });
+      .catch(() => {
+        if (this.#abortController !== controller) return;
+        this.#pendingRequestUrl = undefined;
+        const note = document.createElement('p');
+        note.dataset.optionRetry = '';
+        note.setAttribute('role', 'alert');
+        note.textContent = 'We couldn’t load that option. ';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'button';
+        retry.textContent = 'Try again';
+        retry.onclick = () => this.fetchUpdatedSection(requestUrl, shouldMorphMain);
+        note.append(retry);
+        this.append(note);
+      })
+      .finally(() => clearTimeout(timer));
   }
 
   /**

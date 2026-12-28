@@ -226,6 +226,12 @@
         preserved.clear();
         if(Array.isArray(event.detail)){
           const selectedNames=new Set(event.detail.map(f=>f.name));
+          // Profiles store a single print name. Never combine it with a prior player's second line.
+          for(const field of event.detail){
+            if(!field.matches('[data-ss-pers-name]'))continue;
+            const second=field.closest('[data-ss-pers]')?.querySelector('[data-ss-pers-name2]');
+            if(second?.value)update(second,'');
+          }
           for(const f of fields()){
             if(!selectedNames.has(f.name)){preserved.add(f.name);continue}
             manual.delete(f.name);tracked.set(f.name,f.value);

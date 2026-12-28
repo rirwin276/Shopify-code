@@ -550,6 +550,8 @@
     // handler (product-form.js checkValidity) already honours it.
     function syncValidity() {
       if (!nameInput) return;
+      if (numberInput) numberInput.setCustomValidity(numberInput.validity.patternMismatch
+        ? 'Use up to three digits or two single digits like 2/9 or 2-9.' : '');
       var anything = nameLines().length > 0 || !!currentNumber();
       var first = nameInput.value.trim();
       var second = line2Active() && name2Input ? name2Input.value.trim() : '';
@@ -680,7 +682,9 @@
       // them is the only thing keeping a personalization with nothing on it
       // from reaching checkout and stalling at fulfilment.
       var nothingToPrint = !nameLines().length && !currentNumber();
-      var held = nothingToPrint || (!confirmed && !!warningMessage());
+      var invalid = [nameInput,name2Input,numberInput].some(function(input){return input && !input.validity.valid;});
+      var held = invalid || nothingToPrint || (!confirmed && !!warningMessage());
+      el.toggleAttribute('inert', held);
       el.classList.toggle('ss-pers-accel-held', held);
       if (held) {
         el.setAttribute('aria-disabled', 'true');
@@ -690,7 +694,8 @@
         }
         accelNote.textContent = nothingToPrint
           ? (numberInput ? 'Add a name or a number above to check out.' : 'Enter a name above to check out.')
-          : 'Use Add to cart to confirm your personalization first.';
+          : invalid ? 'Check the highlighted print details above before checkout.'
+          : 'Use Add to bag to confirm your personalization first.';
         if (accelNote.nextSibling !== el) el.parentNode.insertBefore(accelNote, el);
       } else {
         el.removeAttribute('aria-disabled');

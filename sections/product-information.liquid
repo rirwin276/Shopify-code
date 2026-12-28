@@ -157,12 +157,15 @@
       {% render 'private-store-preview-resume', handle: private_store_handle %}
       {% if customer %}
         <h1>Access required</h1>
-        <p>You do not currently have access to this private store product.</p>
-        <a class="button" href="{{ private_store_return_url }}">Back to private store</a>
+        <p>Join the private store to view this product. If you’re already a member, check that you signed in with the right email.</p>
+        <a class="button" href="{{ private_store_return_url | escape }}">Go to private store</a>
       {% else %}
         <h1>Sign in to access your private store</h1>
         <p>You must be signed in with an approved account to view this product.</p>
-        <a class="button" href="/customer_authentication/login?return_to={{ '/pages/portal' | url_encode }}" onclick="try{localStorage.setItem('sf_pending_signin_v1',JSON.stringify({return_path:'/pages/portal',_saved_at:Date.now()}))}catch(e){}">Sign in</a>
+        {%- capture product_return -%}
+          {{ request.path }}?sh={{ private_store_handle | url_encode }}{% if product.selected_variant %}&variant={{ product.selected_variant.id }}{% endif %}
+        {%- endcapture -%}
+        <a class="button" href="/customer_authentication/login?return_to={{ product_return | strip | url_encode }}" onclick="try{localStorage.removeItem('sf_pending_signin_v1')}catch(e){}">Sign in to view product</a>
       {% endif %}
     </div>
   </div>

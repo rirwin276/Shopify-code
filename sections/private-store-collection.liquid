@@ -435,7 +435,9 @@
         <h1 class="ps-title">Access required</h1>
         <p class="ps-sub">You do not currently have access to this private store.</p>
         <div class="ps-actions">
-          <a class="ps-btn ps-btn-solid" href="{{ join_link }}">Request access</a>
+          {% if join_link != blank %}
+            <a class="ps-btn ps-btn-solid" href="{{ join_link | escape }}">{% if prospect_owner == 'unclaimed' %}Review store invitation{% else %}Join this store{% endif %}</a>
+          {% endif %}
           <a class="ps-btn ps-btn-ghost" href="/pages/portal">Back to Dashboard</a>
         </div>
       </div>
@@ -452,7 +454,7 @@
         <h1 class="ps-title">Sign in to access your private store</h1>
         <p class="ps-sub">This storefront is private. Sign in to view approved products and reorders.</p>
         <div class="ps-actions">
-          <a class="ps-btn ps-btn-solid" href="{{ routes.storefront_login_url }}?return_to={{ '/pages/portal' | url_encode }}" onclick="try{localStorage.setItem('sf_pending_signin_v1',JSON.stringify({return_path:'/pages/portal',_saved_at:Date.now()}))}catch(e){}">Sign in</a>
+          <a class="ps-btn ps-btn-solid" href="/customer_authentication/login?return_to={{ request.path | url_encode }}" onclick="try{localStorage.removeItem('sf_pending_signin_v1')}catch(e){}">Sign in to view store</a>
           <a class="ps-btn ps-btn-ghost" href="/pages/portal">Back to Dashboard</a>
         </div>
       </div>

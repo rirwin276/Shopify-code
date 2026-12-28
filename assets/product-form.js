@@ -6,12 +6,6 @@ import { morph } from '@theme/morph';
 
 export const ADD_TO_CART_TEXT_ANIMATION_DURATION = 2000;
 
-// Error message display duration - gives users time to read the message
-const ERROR_MESSAGE_DISPLAY_DURATION = 10000;
-
-// Button re-enable delay after error - prevents rapid repeat attempts
-const ERROR_BUTTON_REENABLE_DELAY = 1000;
-
 // Success message display duration for screen readers
 const SUCCESS_MESSAGE_DISPLAY_DURATION = 5000;
 
@@ -64,24 +58,16 @@ export class AddToCartComponent extends Component {
    * @param {MouseEvent & {target: HTMLElement}} event - The click event.
    */
   handleClick(event) {
-    const form = this.closest('form');
-    if (!form?.checkValidity()) return;
+    if (this.closest('product-form-component')) return;
+    if (this.closest('form')?.checkValidity()) this.showAdded();
+  }
 
-    // Check if adding would exceed max before animating
-    const quantitySelector = /** @type {any} */ (form.querySelector('quantity-selector-component'));
-    if (quantitySelector?.canAddToCart) {
-      const validation = quantitySelector.canAddToCart();
-      // Don't animate if it would exceed max
-      if (!validation.canAdd) {
-        return;
-      }
-    }
-
+  showAdded() {
     this.animateAddToCart();
 
     const animationEnabled = this.dataset.addToCartAnimation === 'true';
 
-    if (animationEnabled && !event.target.closest('.quick-add-modal')) {
+    if (animationEnabled && !this.closest('.quick-add-modal')) {
       this.#animateFlyToCart();
     }
   }
@@ -160,6 +146,8 @@ class ProductFormComponent extends Component {
 
   /** @type {number | undefined} */
   #timeout;
+  #adding = false;
+  #cartRevision = 0;
 
   connectedCallback() {
     super.connectedCallback();
@@ -185,17 +173,19 @@ class ProductFormComponent extends Component {
    */
   async #fetchAndUpdateCartQuantity() {
     const variantIdInput = /** @type {HTMLInputElement | null} */ (this.querySelector('input[name="id"]'));
+    const revision = ++this.#cartRevision;
     if (!variantIdInput?.value) return 0;
 
     try {
       const response = await fetch('/cart.js');
       const cart = await response.json();
 
-      const cartItem = cart.items.find(
-        /** @param {any} item */
-        (item) => item.variant_id.toString() === variantIdInput.value.toString()
+      if (revision !== this.#cartRevision) return 0;
+      // One size/color can appear on multiple lines with different print names.
+      const cartQty = cart.items.reduce(
+        (/** @type {number} */ sum, /** @type {any} */ item) =>
+          sum + (String(item.variant_id) === variantIdInput.value ? item.quantity : 0), 0
       );
-      const cartQty = cartItem ? cartItem.quantity : 0;
 
       // Use public API to update quantity selector
       const quantitySelector = /** @type {any} */ (this.querySelector('quantity-selector-component'));
@@ -233,6 +223,7 @@ class ProductFormComponent extends Component {
     const { addToCartTextError, addToCartButtonContainer } = this.refs;
     // Stop default behaviour from the browser
     event.preventDefault();
+    if (this.#adding) return;
 
     if (this.#timeout) clearTimeout(this.#timeout);
 
@@ -243,40 +234,31 @@ class ProductFormComponent extends Component {
     const form = this.querySelector('form');
 
     if (!form) throw new Error('Product form element missing');
+    if (!form.reportValidity()) return;
+
+    const showError = (/** @type {string} */ message) => {
+      const box = addToCartTextError || document.createElement('p');
+      if (!addToCartTextError) {
+        this.querySelector('[data-cart-error]')?.remove();
+        box.dataset.cartError = '';
+        form.append(box);
+      }
+      box.textContent = message;
+      box.classList.remove('hidden');
+      this.#setLiveRegionText(message);
+      box.scrollIntoView({block: 'nearest'});
+    };
+    this.querySelector('[data-cart-error]')?.remove();
+    addToCartTextError?.classList.add('hidden');
 
     const quantitySelector = /** @type {any} */ (this.querySelector('quantity-selector-component'));
     if (quantitySelector?.canAddToCart) {
       const validation = quantitySelector.canAddToCart();
 
       if (!validation.canAdd) {
-        addToCartButtonContainer?.disable();
-
         const errorTemplate = this.dataset.quantityErrorMax || '';
         const errorMessage = errorTemplate.replace('{{ maximum }}', validation.maxQuantity.toString());
-        if (addToCartTextError) {
-          addToCartTextError.classList.remove('hidden');
-
-          const textNode = addToCartTextError.childNodes[2];
-          if (textNode) {
-            textNode.textContent = errorMessage;
-          } else {
-            const newTextNode = document.createTextNode(errorMessage);
-            addToCartTextError.appendChild(newTextNode);
-          }
-
-          this.#setLiveRegionText(errorMessage);
-
-          if (this.#timeout) clearTimeout(this.#timeout);
-          this.#timeout = setTimeout(() => {
-            if (!addToCartTextError) return;
-            addToCartTextError.classList.add('hidden');
-            this.#clearLiveRegionText();
-          }, ERROR_MESSAGE_DISPLAY_DURATION);
-        }
-
-        setTimeout(() => {
-          addToCartButtonContainer?.enable();
-        }, ERROR_BUTTON_REENABLE_DELAY);
+        showError(errorMessage || 'Check the quantity in your bag before adding more.');
 
         return;
       }
@@ -285,52 +267,39 @@ class ProductFormComponent extends Component {
     const formData = new FormData(form);
 
     const cartItemsComponents = document.querySelectorAll('cart-items-component');
-    let cartItemComponentsSectionIds = [];
+    const cartItemComponentsSectionIds = [];
     cartItemsComponents.forEach((item) => {
       if (item instanceof HTMLElement && item.dataset.sectionId) {
         cartItemComponentsSectionIds.push(item.dataset.sectionId);
       }
-      formData.append('sections', cartItemComponentsSectionIds.join(','));
     });
-
+    if (cartItemComponentsSectionIds.length) formData.set('sections', [...new Set(cartItemComponentsSectionIds)].join(','));
+    const button = addToCartButtonContainer?.refs.addToCartButton;
+    if (!formData.get('id')) return showError('Choose an available option before adding to your bag.');
+    this.#adding = true;
+    button?.setAttribute('aria-busy', 'true');
+    button?.classList.remove('atc-added');
+    this.#setLiveRegionText('Adding to bag…');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
     const fetchCfg = fetchConfig('javascript', { body: formData });
 
     fetch(Theme.routes.cart_add_url, {
       ...fetchCfg,
+      signal: controller.signal,
       headers: {
         ...fetchCfg.headers,
         Accept: 'text/html',
       },
     })
-      .then((response) => response.json())
-      .then((response) => {
-        if (response.status) {
-          this.dispatchEvent(
-            new CartErrorEvent(form.getAttribute('id') || '', response.message, response.description, response.errors)
-          );
-
-          if (!addToCartTextError) return;
-          addToCartTextError.classList.remove('hidden');
-
-          // Reuse the text node if the user is spam-clicking
-          const textNode = addToCartTextError.childNodes[2];
-          if (textNode) {
-            textNode.textContent = response.message;
-          } else {
-            const newTextNode = document.createTextNode(response.message);
-            addToCartTextError.appendChild(newTextNode);
-          }
-
-          // Create or get existing error live region for screen readers
-          this.#setLiveRegionText(response.message);
-
-          this.#timeout = setTimeout(() => {
-            if (!addToCartTextError) return;
-            addToCartTextError.classList.add('hidden');
-
-            // Clear the announcement
-            this.#clearLiveRegionText();
-          }, ERROR_MESSAGE_DISPLAY_DURATION);
+      .then(async (res) => {
+        const response = await res.json();
+        if (!res.ok || response.status) {
+          if (res.status >= 500) throw new Error('Cart unavailable');
+          const message = typeof response.description === 'string' && response.description ||
+            response.message || 'Check your item and try again.';
+          showError(message);
+          this.dispatchEvent(new CartErrorEvent(form.id, message, response.description, response.errors));
 
           // When we add more than the maximum amount of items to the cart, we need to dispatch a cart update event
           // because our back-end still adds the max allowed amount to the cart.
@@ -352,7 +321,8 @@ class ProductFormComponent extends Component {
             addToCartTextError.removeAttribute('aria-live');
           }
 
-          if (!id) throw new Error('Form ID is required');
+          if (!id || (!response.id && !response.items?.length)) throw new Error('Unconfirmed cart');
+          if (this.refs.variantId.value === String(id)) addToCartButtonContainer?.showAdded();
 
           // Add aria-live region to inform screen readers that the item was added
           if (this.refs.addToCartButtonContainer?.refs.addToCartButton) {
@@ -362,7 +332,7 @@ class ProductFormComponent extends Component {
 
             this.#setLiveRegionText(addedText);
 
-            setTimeout(() => {
+            this.#timeout = setTimeout(() => {
               this.#clearLiveRegionText();
             }, SUCCESS_MESSAGE_DISPLAY_DURATION);
           }
@@ -382,8 +352,14 @@ class ProductFormComponent extends Component {
       })
       .catch((error) => {
         console.error(error);
+        const message = 'We couldn’t confirm the addition. Check your bag before trying again.';
+        showError(message);
+        this.dispatchEvent(new CartErrorEvent(form.id, message, message, {}));
       })
       .finally(() => {
+        clearTimeout(timer);
+        this.#adding = false;
+        button?.removeAttribute('aria-busy');
         cartPerformance.measureFromEvent('add:user-action', event);
       });
   }
