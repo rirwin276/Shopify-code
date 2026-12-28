@@ -7,14 +7,10 @@
 .gear-tools button{font-size:13px;font-weight:650}
 .gear-tools .gear-family:before{content:"";display:inline-block;width:9px;height:10px;border-inline:3px solid #c29541;transform:skewX(-18deg);margin:0 8px 0 2px;box-sizing:border-box}
 .gear-dashboard{justify-content:flex-end;margin:0 0 10px}
-.gear-store{grid-column:1/-1;width:var(--ss-shop-width,96%);justify-content:flex-start;margin:0 auto;gap:4px 18px;color:var(--v3-ink,var(--studio-ink,#102237))}
-.gear-store button{color:inherit;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gear-store button:not(.gear-family){flex-shrink:0}
 .gear-profile-line button{min-width:0;overflow-wrap:anywhere}
 .gear-field-actions{justify-content:space-between;gap:4px 8px}
 .gear-tools .gear-inline{font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b78633}
 .gear-panel{overscroll-behavior:contain}
-button.gear-store-favorite:before{content:"♡";font:20px/1 system-ui;margin-right:4px;vertical-align:-2px}
 .gear-tools .gear-last{color:#765520;font-size:12px}
 .gear-actions{padding:3px 9px 9px;gap:5px;margin-top:auto;justify-content:flex-end}
 .gear-actions .gear-add,.gear-panel .gear-small{flex:1;padding:7px 4px;border-radius:11px;background:var(--studio-ink,#102237);color:#fff;font-size:13px;font-weight:700}
@@ -57,12 +53,9 @@ button.gear-heart,.gear-panel button.gear-heart{width:44px;height:44px;display:g
 .gear-toast{position:fixed;z-index:99999;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom));border-radius:15px;padding:12px 18px;color:white;background:var(--studio-ink,#102237);box-shadow:0 8px 24px #10223733;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 @media(max-width:600px){
  .gear-panel{margin:auto 0 0;width:100%;border-radius:23px 23px 0 0}
- .gear-store{padding-inline:var(--ss-gutter,10px);gap:3px 12px;width:100%;justify-content:space-between}
- .gear-store button{font-size:12px}
  .gear-actions{padding-inline:5px}
  .gear-actions .gear-add{font-size:12px}
 }
-@media(max-width:365px){.gear-store .gear-family:before,.gear-store .gear-store-favorite:before{display:none}}
 @media(prefers-reduced-motion:no-preference){
  .gear-motion :is(.gear-tools,.gear-panel,.gear-actions) button,.gear-motion .ss-pdp .variant-option__button-label{transition:transform .16s ease,background-color .2s}
  .gear-motion :is(.gear-tools,.gear-panel,.gear-actions) button:active,.gear-motion .ss-pdp .variant-option__button-label:active{transform:scale(.985)}
@@ -84,8 +77,6 @@ button.gear-heart,.gear-panel button.gear-heart{width:44px;height:44px;display:g
 }
 /* Reserve the action row until its controls are hydrated. */
 @media(scripting:enabled){
- html:has(#ss-shopping:not([data-owner=demo])) .ss-private-catalog .ss-card-shell:not([data-gear-ready]):after{content:"";display:block;min-height:56px}
- html:has(#ss-shopping) .ss-private-catalog .ss-v3-catalog-heading:not(:has(+.gear-store)){margin-bottom:44px!important}
  html:has(#ss-shopping:not([data-owner=demo])) #MainContent:has(#ss-gear-data) .ss-pdp:has([data-ss-pers-name],[data-ss-area-name],.ss-aop-buyer input,ss-relax-review input):not(:has(.gear-profile-line)) variant-picker{margin-top:48px}
 }
 
@@ -98,4 +89,45 @@ button.gear-heart,.gear-panel button.gear-heart{width:44px;height:44px;display:g
  body:has(.ss-pdp) #header-component .header__row {background:var(--studio-paper,#faf9f6)!important}
  body:has(.ss-pdp) #header-group .header-section{background:var(--studio-paper,#faf9f6)}
  #MainContent .ss-pdp :is(variant-picker,fieldset,.ss-pers-fields,.product-form-buttons){scroll-margin-block:90px}
+}
+
+/* One row for sorting and choosing a saved print, above the category tabs. */
+#MainContent .ss-private-catalog .ss-v3-catalog-heading:has(.gear-family){
+  display:flex!important;flex-wrap:nowrap!important;align-items:center;
+  justify-content:space-between;gap:8px;min-width:0;
+}
+#MainContent .ss-private-catalog .ss-v3-catalog-heading:has(.gear-family) :is(h2,output){
+  position:absolute!important;width:1px!important;height:1px!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap;
+}
+#MainContent .ss-private-catalog .ss-v3-catalog-heading:has(.gear-family) [data-ss-sort]{
+  margin:0!important;min-height:44px;max-width:48%;min-width:0;
+}
+#MainContent .ss-private-catalog .ss-v3-catalog-heading .gear-family{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;
+  margin:0 0 0 auto;min-height:44px;gap:7px;padding:0 7px;border:none;
+  background:transparent;color:var(--v3-ink,#102237);cursor:pointer;
+  font:600 clamp(12px,3.55vw,14px)/1.2 var(--studio-font,system-ui);
+  letter-spacing:normal;text-transform:none;white-space:nowrap;
+}
+#MainContent:has([data-club-sport]) .ss-private-catalog .ss-v3-catalog-heading .gear-family{color:white}
+.ss-v3-catalog-heading .gear-family:after{
+  content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.ss-v3-catalog-heading .gear-family:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+
+#MainContent .ss-private-catalog .ss-v3-catalog-heading:has(.gear-family) [data-ss-sort]:has(option[value=featured]:checked){
+  max-width:112px;
+}
+@media(min-width:750px){
+  #MainContent .ss-private-catalog .ss-v3-catalog-heading:has(.gear-family){justify-content:flex-start;gap:24px}
+  #MainContent .ss-private-catalog .ss-v3-catalog-heading .gear-family{margin:0}
+}
+
+#MainContent:has(#ss-private-store-state[data-v3][data-theme-v3]):has(section.ps-v3[data-club-sport]) .ss-private-catalog .ss-v3-catalog-heading:has(.gear-family) select[data-ss-sort]{
+  appearance:none!important;-webkit-appearance:none!important;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center!important;
+  padding:0 25px 0 8px!important;border:0!important;box-shadow:none!important;
+  font-size:clamp(12px,3.55vw,14px)!important;
 }

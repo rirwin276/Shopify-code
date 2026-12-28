@@ -1482,10 +1482,13 @@
   if(match)return {side:match[1].toLowerCase(),color:colorKey(match[2])};
   match=alt.match(/^Additional product view:\s*(.+?)\s+[—–-]\s+(?:blank\s+)?(front|back)$/i);
   if(match)return {side:match[2].toLowerCase(),color:colorKey(match[1])};
+  // Current listings end in " – Color – side". The title can itself say Front & Back.
+  match=alt.match(/^.+\s+[–—]\s+(.+?)\s+[–—]\s+(front|back)$/i);
+  if(match)return {side:match[2].toLowerCase(),color:colorKey(match[1])};
   var name=imageKey(media.src,base).toLowerCase().replace(/\.[a-z0-9]+$/i,"").replace(/_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:_\d+)?$/i,"");
   // Older published products have only filenames. Never infer a side from
   // gallery order, a lifestyle shot, or an unnamed color.
-  match=name.match(/^mockup_.+_[a-f0-9]{8}_(front|back)_(?:\d+_)?(.+)$/);
+  match=name.match(/^mockup_.+_[a-f0-9]{8,10}_(front|back)_(?:\d+_)?(.+)$/);
   if(match&&!/^(?:namebase|sample)(?:_|-)/.test(match[2]))return {side:match[1],color:colorKey(match[2])};
   match=name.match(/__([^_]+)__(front|back)_mockup$/);
   if(match)return {side:match[2],color:colorKey(match[1])};
@@ -1620,8 +1623,16 @@
     shown=!!(value&&alternate&&loaded);card.classList.toggle("ss-show-other-side",shown);label();
    }
    function cancelHold(){if(holdTimer!==null){win.clearTimeout(holdTimer);holdTimer=null}}
-   function warmAlternate(){if(secondary&&alternate&&!loaded){secondary.loading="eager"}}
+   function warmAlternate(proof=true){
+    if(!secondary||!alternate)return;
+    if(!loaded)secondary.loading="eager";
+    if(proof&&alternate.side==="back"&&card.querySelector("template[data-ss-back]")){
+     var info=pairs.byImage.get(imageKey(alternate.src,doc.baseURI));
+     card.dispatchEvent(new CustomEvent("ss:back-intent",{bubbles:true,detail:{color:info.color,img:secondary}}));
+    }
+   }
    function setPair(color,src){
+    if(card.querySelector("template[data-ss-back]"))card.dispatchEvent(new CustomEvent("ss:back-reset",{bubbles:true}));
     revision++;var version=revision;cancelHold();gesture=null;wantsView=false;show(false);loaded=false;alternate=oppositeSide(pairs,src,color,doc.baseURI);
     toggle.hidden=!alternate;stage.toggleAttribute("data-ss-side-ready",!!alternate);label();
     if(!alternate)return;
@@ -1696,13 +1707,13 @@
    if(!hasPairs)return;
    if(!row){row=doc.createElement("div");row.className="ss-swatch-row";row.dataset.ssInteractiveSwatches="true";link.after(row)}
    row.appendChild(toggle);
-   toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;wantsView=loaded?!shown:!wantsView;if(loaded)show(wantsView);else warmAlternate()});
+   toggle.addEventListener("click",function(e){e.stopPropagation();if(!alternate)return;wantsView=loaded?!shown:!wantsView;if(wantsView)warmAlternate();if(loaded)show(wantsView)});
    hit.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){hovered=true;warmAlternate();if(alternate&&loaded)show(true)}});
    hit.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"){hovered=false;if(!wantsView)show(false)}});
    hit.addEventListener("pointerdown",function(e){
     if((e.pointerType!=="touch"&&e.pointerType!=="pen")||!alternate||e.isPrimary===false)return;
-    cancelHold();wantsView=false;show(false);warmAlternate();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,held:false};
-    holdTimer=win.setTimeout(function(){holdTimer=null;if(!gesture)return;gesture.held=true;if(loaded)show(true)},180);
+    cancelHold();wantsView=false;show(false);warmAlternate(false);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,held:false};
+    holdTimer=win.setTimeout(function(){holdTimer=null;if(!gesture)return;gesture.held=true;warmAlternate();if(loaded)show(true)},180);
    },{passive:true});
    hit.addEventListener("pointermove",function(e){
     if(gesture&&gesture.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>10){

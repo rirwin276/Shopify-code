@@ -284,6 +284,45 @@
   {% if ss_swim_card %}{%- render 'ss-product-card-swatches', product: p, ss_tote: ss_tote -%}{% endif %}
   {%- if request.page_type == 'collection' -%}
     {%- if template.suffix contains 'private-store' or template.suffix == 'outreach' -%}
+      {%- assign ss_pers = p.metafields.custom.personalization.value -%}
+      {%- if customer and ss_pers.enabled and ss_pers.model != blank and ss_pers.bbox_pct != blank and template.suffix != 'outreach' -%}
+        <template data-ss-back data-renderer="{{ 'ss-tote-personalize.js' | asset_url }}">
+          <div data-bag-preview data-back-model="{{ ss_pers.model | escape }}"
+            data-mockups-url="https://printfulautomation-production.up.railway.app/editor/pro-shirt/{{ ss_pers.model | url_encode }}/mockups-public"
+            data-font-family="{{ ss_pers.font_family | escape }}"
+            data-font-style="{{ ss_pers.style | default: 'normal' | escape }}"
+            data-ink-fit="{{ ss_pers.ink_fit | default: false }}"
+            data-ink-stroke-ratio="{{ ss_pers.ink_stroke_ratio | default: 0 }}"
+            data-name-stroke-min="{{ ss_pers.name_stroke_min | default: 0 }}"
+            data-name-stroke-cap="{{ ss_pers.name_stroke_cap | default: 0 }}"
+            data-font-weight="{{ ss_pers.font_weight | default: 700 }}"
+            data-color-hex="{{ ss_pers.color_hex | default: '#141414' | escape }}"
+            data-outline-color-hex="{{ ss_pers.outline_color_hex | escape }}"
+            data-outline-ratio="{{ ss_pers.outline_ratio | default: 0 }}"
+            data-color-pattern="{{ ss_pers.color_pattern | escape }}"
+            data-color-tile="{{ ss_pers.color_tile | escape }}"
+            data-camo-repeats="{{ ss_pers.camo_repeats | default: 4.5 | escape }}"
+            data-max-name="{{ ss_pers.max_name_len | default: 14 }}"
+            data-max-number="{{ ss_pers.max_number_len | default: 3 }}"
+            data-bbox-left="{{ ss_pers.bbox_pct.left | default: 31.6 }}"
+            data-bbox-top="{{ ss_pers.bbox_pct.top | default: 45.4 }}"
+            data-bbox-width="{{ ss_pers.bbox_pct.width | default: 37.0 }}"
+            data-bbox-height="{{ ss_pers.bbox_pct.height | default: 37.0 }}"
+            data-name-zone-pct="{{ ss_pers.name_zone_pct | default: 0.28 }}"
+            data-name2-zone-pct="{{ ss_pers.name2_zone_pct | default: 0.21 }}"
+            data-line-gap-pct="{{ ss_pers.line_gap_pct | default: 0.02 }}"
+            data-gap-pct="{{ ss_pers.gap_pct | default: 0.04 }}"
+            data-top-offset-pct="{{ ss_pers.top_offset_pct | default: 0.10 }}"
+            data-lift-pct="{{ ss_pers.lift_pct | default: 0 }}"
+            data-center-alone="{% if ss_pers.center_alone %}1{% else %}0{% endif %}"
+            data-number-min-share="{{ ss_pers.number_min_share | default: 0.20 }}"
+          >
+            <canvas width="640" height="640" data-ss-pers-canvas></canvas>
+            <input data-ss-pers-name maxlength="{{ ss_pers.max_name_len | default: 14 }}">
+            {% unless ss_pers.name_only %}<input data-ss-pers-number maxlength="{{ ss_pers.max_number_len | default: 3 }}">{% endunless %}
+          </div>
+        </template>
+      {%- endif -%}
       <div data-ss-card-media hidden aria-hidden="true">
         {%- for ss_view in p.media limit: 50 -%}
           {%- if ss_view.media_type == 'image' and ss_view.preview_image != blank -%}

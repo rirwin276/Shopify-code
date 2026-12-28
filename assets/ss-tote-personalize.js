@@ -39,6 +39,34 @@
     }
   }
 
+  const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  const cardMaps=new Map();
+  function blankPhoto(url,width){
+    const photo=new Image(),src=new URL(url,location.href);
+    if(src.hostname==='cdn.shopify.com')src.searchParams.set('width',width);
+    photo.crossOrigin='anonymous';photo.src=src.href;
+    return photo.decode().then(()=>photo);
+  }
+  window.ssRenderCardBack=async function(root,color,img){
+    const url=root.dataset.mockupsUrl;
+    if(!cardMaps.has(url))cardMaps.set(url,fetch(url).then(r=>{
+      if(!r.ok)throw Error();
+      return r.json();
+    }).catch(err=>{cardMaps.delete(url);throw err}));
+    const blank=cardMaps.get(url).then(map=>{
+      const key=Object.keys(map.back||{}).find(k=>slug(k)===color);
+      if(!key)throw Error();
+      return blankPhoto(map.back[key],640);
+    });
+    const output=document.createElement('canvas');
+    output.width=output.height=640;
+    const paint=initWidget(root);
+    const [photo]=await Promise.all([blank,img.decode()]);
+    root.redrawBack=()=>paint(output,img,photo);
+    root.redrawBack();
+    return output;
+  };
+
   function initWidget(root) {
     var canvas = root.querySelector('[data-ss-pers-canvas]');
     var nameInput = root.querySelector('[data-ss-pers-name]');
@@ -49,7 +77,9 @@
     var removeLineBtn = root.querySelector('[data-ss-pers-removeline]');
     if (!canvas) return;
 
-    var relax = !!root.closest('form')?.querySelector('ss-relax-review');
+    const cardModel=root.dataset.backModel||'';
+    const review=root.closest('form')?.querySelector('ss-relax-review');
+    var relax = !!review || /^(tri3413|as5161|arm[0-9]+|tee[0-9]+)$/.test(cardModel);
     if (relax) canvas.width = canvas.height = 1200;
     var fontFamily = root.getAttribute('data-font-family') || 'Big Shoulders';
     var fontWeight = root.getAttribute('data-font-weight') || '700';
@@ -379,12 +409,126 @@
       }finally{ctx=previous}
       return output;
     };
-    function draw(){drawProduct(canvas,bgImg,nameLines(),currentNumber())}
-    function drawProduct(canvas,bgImg,names,number) {
+    var refreshGallery;
+    function draw(){
+      if(cardModel){root.redrawBack?.();return}
+      drawProduct(canvas,bgImg,nameLines(),currentNumber());
+      refreshGallery?.();
+    }
+    // Keep the published silhouette and sleeve artwork. Replace just the
+    // sample print with the same blank fabric and lettering as the editor.
+    function paintBack(output,original,blank){
+      const previous=ctx;
+      try{
+        ctx=output.getContext('2d');
+        const size=output.width;
+        ctx.clearRect(0,0,size,size);
+        ctx.drawImage(original,0,0,size,size);
+        ctx.save();
+        ctx.globalCompositeOperation='source-atop';
+        ctx.beginPath();
+        ctx.rect(size*BBOX_PCT.left/100-3,size*BBOX_PCT.top/100-3,
+          size*BBOX_PCT.width/100+6,size*BBOX_PCT.height/100+6);
+        ctx.clip();ctx.drawImage(blank,0,0,size,size);
+        ctx.restore();
+        const layer=document.createElement('canvas');
+        layer.width=layer.height=relax?1000:640;
+        ctx=layer.getContext('2d');
+        drawProduct(layer,null,nameLines(),currentNumber(),true);
+        ctx=output.getContext('2d');
+        ctx.save();ctx.globalCompositeOperation='source-atop';
+        if(relax)ctx.filter='brightness(93%)';
+        ctx.drawImage(layer.relaxInk||layer,0,0,size,size);
+        ctx.restore();
+      }finally{ctx=previous}
+    }
+    function galleryBacks(section){
+      const entries=new Map(),photos=new Map();
+      let frame=0,revision=0;
+      function keyFor(img){
+        const alt=img.alt||'';
+        if(/lifestyle|\bmodel\b|worn by/i.test(alt))return;
+        const altColor=alt.match(/^Back(?: view| mockup)?\s*[:–-]\s*(.+)$/i)?.[1]||
+          alt.match(/\s[–—]\s(.+?)\s[–—]\sback$/i)?.[1]?.split(/\s[–—]\s/).pop();
+        const filename=(img.getAttribute('src')||'').split('?')[0].split('/').pop()
+          .replace(/_[a-f0-9-]{36}(?:_\d+)?(?=\.)/i,'');
+        const color=altColor||filename.match(/^mockup_.+_[a-f0-9]{8,10}_back_(?:\d+_)?(.+)\.[^.]+$/i)?.[1];
+        if(color)return Object.keys(backMap).find(k=>slug(k)===slug(color));
+      }
+      function remove(img,item){
+        if(item.output){item.output.remove();item.output=null;img.style.visibility=item.visibility}
+      }
+      function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
+      const near=new IntersectionObserver(records=>{
+        for(const rec of records){
+          const item=entries.get(rec.target);
+          if(item)item.near=rec.isIntersecting;
+        }
+        schedule();
+      },{rootMargin:'450px'});
+      function sync(){
+        frame=0;
+        const gallery=section.querySelector('media-gallery');
+        const filled=nameLines().length||currentNumber();
+        for(const [img,item] of entries){
+          if(!gallery?.contains(img)||item.src!==img.getAttribute('src')){
+            remove(img,item);near.unobserve(img);entries.delete(img);
+          }
+        }
+        if(!gallery)return;
+        for(const img of gallery.querySelectorAll('img')){
+          const host=img.parentElement;
+          let item=entries.get(img);
+          if(!item){
+            const key=keyFor(img);
+            if(!key)continue;
+            item={key,src:img.getAttribute('src'),visibility:img.style.visibility};
+            entries.set(img,item);near.observe(img);
+          }
+          // The selected variant's full multi-panel proof takes precedence.
+          if(!filled||host.querySelector('[data-relax-view="back"]')){
+            remove(img,item);continue;
+          }
+          if(!item.near){
+            if(item.output&&item.revision!==revision)remove(img,item);
+            continue;
+          }
+          if(!img.complete||!img.naturalWidth)continue;
+          if(item.output&&item.revision===revision)continue;
+          const url=backMap[item.key];
+          if(!photos.has(url)){
+            // A strip of tiny thumbnails must not fetch every full-size color.
+            if(img.closest('.slideshow-controls__thumbnail,.dialog-thumbnails-list__thumbnail'))continue;
+            photos.set(url,null);
+            blankPhoto(url,1000).then(photo=>{photos.set(url,photo);schedule()}).catch(()=>photos.delete(url));
+          }
+          const blank=photos.get(url);
+          if(!blank)continue;
+          const out=item.output||document.createElement('canvas');
+          if(!item.output){
+            out.width=out.height=img.closest('.product-media,slideshow-slide,.zoom-dialog__image-container')?1000:200;
+            out.setAttribute('aria-hidden','true');out.dataset.ssBackProof='';
+            out.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:'+getComputedStyle(img).objectFit;
+          }
+          paintBack(out,img,blank);item.revision=revision;
+          if(!item.output){
+            if(getComputedStyle(host).position==='static')host.style.position='relative';
+            img.style.visibility='hidden';host.append(out);item.output=out;
+          }
+        }
+      }
+      const observer=new MutationObserver(records=>{
+        if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('media-gallery,img,[data-relax-view]')||n.querySelector?.('media-gallery,img'))))schedule();
+      });
+      observer.observe(section,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+      section.addEventListener('load',schedule,true);
+      return ()=>{revision++;schedule()};
+    }
+    function drawProduct(canvas,bgImg,names,number,inkOnly=false) {
       var w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#f5f1e8';
-      ctx.fillRect(0, 0, w, h);
+      if(!inkOnly)ctx.fillRect(0, 0, w, h);
       if (bgImg) {
         var scale = Math.max(w / bgImg.width, h / bgImg.height);
         var dw = bgImg.width * scale, dh = bgImg.height * scale;
@@ -420,8 +564,8 @@
         ctx = plate.getContext('2d');
         w = h = 1000;
         ctx.save();
-        var tri = !!root.closest('form')?.querySelector('ss-relax-review[data-tri]');
-        var teeKey = root.closest('form')?.querySelector('ss-relax-review[data-tee]')?.dataset.tee;
+        var tri = cardModel==='tri3413'||!!review?.hasAttribute('data-tri');
+        var teeKey = review?.dataset.tee || (/^(arm|tee)/.test(cardModel)?cardModel:'');
         var dims = ({arm317:[1500,1500],arm1661:[2250,2700],tee307:[1500,1800],tee489:[1050,1200]})[teeKey] || [1800,2400];
         var geo = teeKey ? BBOX_PCT : tri ? {left:32.7,top:8.6,width:34.7,height:46.8} : {left:34.8,top:18.7,width:30.5,height:41};
         ctx.translate(w*geo.left/100,h*geo.top/100);
@@ -573,6 +717,10 @@
         : currentNumber() + ' will print without a name.';
     }
 
+    if(cardModel){
+      loadFont(fontFamily,fontWeight,draw,fontStyle);
+      return paintBack;
+    }
     if (root.hasAttribute('data-bag-preview')) {
       root.addEventListener('ss:color',function(e){currentColor=e.detail;loadBg(currentColor)});
       syncValidity();
@@ -829,6 +977,11 @@
       cache.get(mockupsUrl)
         .then(function (data) {
           backMap = (data && data.back) || {};
+          const section=form?.closest('.shopify-section');
+          if(section&&!root.hasAttribute('data-bag-preview')&&typeof IntersectionObserver!=='undefined'){
+            refreshGallery=galleryBacks(section);
+            refreshGallery();
+          }
           loadBg(currentColor);
         })
         .catch(function () { if(root.hasAttribute('data-bag-preview'))root.dataset.photo='unavailable'; draw(); });

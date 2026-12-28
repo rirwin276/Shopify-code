@@ -78,24 +78,6 @@
     if(!demo&&team)u.searchParams.set('sh',team);
     return u;
   }
-  function list(kind){
-    const saved=kind==='saved';
-    const {body}=modal(saved?'Favorites':'Recently viewed');
-    const cards=new Map(all('.ss-card-shell',grid).map(c=>[cardId(c),c]));
-    const found=ids(kind).map(id=>cards.get(id)).filter(Boolean);
-    if(!found.length)body.append(el('p','gear-copy',saved?'Tap a heart on any item to save it here.':'Open a product in this store to see it here.'));
-    for(const c of found){
-      const url=productURL(c);if(!url)continue;
-      const row=el('div','gear-row'),a=el('a','gear-item'),img=el('img','');
-      img.src=cardImage(c);img.alt='';a.href=url.href;
-      a.append(img,el('strong','',cardTitle(c)),el('span','',$('.ss-price',c)?.textContent));
-      row.append(a);if(has('favorites'))row.append(heart(cardId(c),cardTitle(c)));
-      body.append(row);
-    }
-    if(found.length&&!saved)body.append(btn('Clear history','gear-link',()=>{if(put(scope+kind,[]))body.replaceChildren(el('p','gear-copy','Recently viewed cleared.'))}));
-    body.append(el('small','gear-note',demo?'Sample store · This tab only':'Available items from this store on this device.'));
-    sync();
-  }
   function sizeGroup(title){
     const kind=/hoodie|hooded|sweatshirt|crewneck|pullover/i.test(title)?'hoodie':/shirt|tee\b|tank|polo/i.test(title)?'shirt':'';
     if(!kind||/toddler|infant|baby/i.test(title))return '';
@@ -239,7 +221,9 @@
         }
       }
       const p=active();
-      badge.textContent=p?'Personalization · '+(p.label||p.name||'#'+p.number):'Personalization';
+      const title=p?'Personalization · '+(p.label||p.name||'#'+p.number):'Personalization';
+      badge.textContent=bar.matches('.ss-v3-catalog-heading')?'Personalization':title;
+      badge.setAttribute('aria-label',title);
       badge.classList.toggle('gear-active',!!p);
       badge.setAttribute('aria-haspopup','dialog');
       fill(explicit);
@@ -305,7 +289,7 @@
       }
     }
     await Promise.all([worker(),worker()]);
-    status.textContent=errors?'Some stores could not be checked. Try again later.':found?'Available in your stores on this device.':kind==='saved'?'Tap a heart in any store to save an item.':'Open a product to see it here.';
+    status.textContent=errors?'Some stores could not be checked. Try again later.':found?'Available in your stores on this device.':kind==='saved'?'Open a product and tap its heart to save it.':'Open a product to see it here.';
     if(kind==='recent'&&teams.size)body.append(btn('Clear history','gear-link',()=>{for(const {k} of teams.values())put(k,[]);dialog.close()}));
   }
 
@@ -433,26 +417,59 @@
     });
     document.documentElement.classList.add('gear-motion');
   }
+  if(grid&&profileAllowed){
+    // A preview is site-local. The selected account's print text never enters a URL.
+    const previews=new Map();
+    let loader;
+    function reset(card){
+      const entry=previews.get(card);
+      if(!entry)return;
+      previews.delete(card);
+      entry.output?.remove();
+      entry.img.style.visibility=entry.visibility;
+    }
+    function clear(){for(const card of previews.keys())reset(card)}
+    grid.addEventListener('ss:back-reset',e=>reset(e.target));
+    grid.addEventListener('ss:back-intent',async e=>{
+      const card=e.target,t=card.querySelector('template[data-ss-back]'),p=active();
+      if(!p||!t)return reset(card);
+      const {color,img}=e.detail;
+      if(previews.has(card))return;
+      const root=t.content.firstElementChild.cloneNode(true);
+      const name=root.querySelector('[data-ss-pers-name]'),number=root.querySelector('[data-ss-pers-number]');
+      name.value=String(p.name||'').trim();
+      if(number)number.value=String(p.number||'').trim();
+      if(!name.value&&!number?.value)return;
+      if(name.value&&(name.value.length>name.maxLength||!/^[A-Za-z '.-]+$/.test(name.value)||!/[A-Za-z]/.test(name.value)))return;
+      if(number?.value&&(number.value.length>number.maxLength||!/^(?:[0-9]{1,3}|[0-9][/-][0-9])$/.test(number.value)))return;
+      if(previews.size>=5)reset(previews.keys().next().value);
+      const entry={img,visibility:img.style.visibility};
+      previews.set(card,entry);
+      try{
+        if(!window.ssRenderCardBack){
+          loader??=new Promise((resolve,reject)=>{
+            const js=document.createElement('script');
+            js.onload=resolve;js.onerror=()=>{loader=null;reject(Error())};
+            js.src=t.dataset.renderer;document.head.append(js);
+          });
+          await loader;
+        }
+        if(previews.get(card)!==entry)return;
+        const output=await window.ssRenderCardBack(root,color,img);
+        if(previews.get(card)!==entry||!card.isConnected)return;
+        output.className='ss-shirt-img ss-img-secondary';
+        output.setAttribute('aria-hidden','true');
+        entry.output=output;img.style.visibility='hidden';
+        img.after(output);
+      }catch{if(previews.get(card)===entry)reset(card)}
+    });
+    addEventListener('ss:profiles-updated',clear);
+    addEventListener('storage',e=>{if(!e.key||e.key===familyKey||e.key===activeKey)clear()});
+    addEventListener('pagehide',clear);
+  }
   if(grid){
     const heading=$('.ss-private-catalog .ss-v3-catalog-heading');
-    const bar=el('div','gear-tools gear-store');
-    if(has('favorites'))bar.append(btn('Favorites','gear-store-favorite',()=>list('saved')));
-    if(has('recent'))bar.append(btn('Recently viewed','',()=>list('recent')));
-    if(profileAllowed){personalization(bar)}
-    if(heading)heading.after(bar);else grid.before(bar);
-    function decorate(c){
-      const id=cardId(c);
-      if(!id||!cardLink(c)||c.dataset.gearReady||!productURL(c))return;
-      c.dataset.gearReady='1';
-      const strip=el('div','gear-actions');
-      if(has('favorites'))strip.append(heart(id,cardTitle(c)));
-      if(strip.childElementCount)c.append(strip);
-    }
-    const refresh=()=>{all('.ss-card-shell',grid).forEach(decorate);sync()};
-    refresh();
-    new MutationObserver(records=>{
-      if(records.some(r=>Array.from(r.addedNodes).some(n=>n.matches?.('.ss-card-shell,.product-grid__item')||n.querySelector?.('.ss-card-shell'))))refresh();
-    }).observe(grid,{childList:true,subtree:true});
+    if(heading&&profileAllowed)personalization(heading);
     if(has('speed')){
       // Only warm a small number of deliberate destinations. Never preload the entire grid.
       const seen=new Set();let intent;
