@@ -218,7 +218,20 @@ function samplePanel(j){
  }
  return panel
 }
+let qaStart=0;
+if(ctx.shopHandle==='summit-volley-qa-1690'){
+ const mode=document.createElement('button'),out=document.createElement('output');
+ mode.type='button';mode.textContent='QA width: Desktop';
+ mode.onclick=()=>{const f=document.getElementById('apEditorIframe');const small=mode.textContent.endsWith('Desktop');mode.textContent=small?'QA width: 390':'QA width: Desktop';f.style.setProperty('max-width',small?'390px':'100%','important');f.style.setProperty('max-height',small?'844px':'100%','important')};
+ root.querySelector('.qbtop').append(mode,out);
+ window.addEventListener('message',e=>{
+ const f=document.getElementById('apEditorIframe');
+ if(!qaStart||e.origin!==base||e.source!==f.contentWindow||e.data?.type!=='pb:editor-state'||!e.data.quickReview||e.data.state!=='ready')return;
+ out.textContent='QA time '+Math.round(performance.now()-qaStart)+' ms at '+f.clientWidth+'px';qaStart=0;
+ })
+}
 function launch(j,only=false){
+ qaStart=performance.now();
  if(!window.apOpenEditorModal||!logo||document.body.classList.contains('ap-editor-open'))return;
  if(new URLSearchParams(location.search).get('shop')!==ctx.shopHandle)return;
  const url=new URL(base+'/editor/pro-shirt/'+p[ideas[j][0]][0]),svg=/\.svg(\?|$)/i.test(logo)&&logo!==ctx.shopLogoSrc;
