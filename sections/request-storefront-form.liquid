@@ -375,11 +375,11 @@
     if(!picker||!button)return;
     button.onclick=()=>{if(!sfQualityState.main.pending)picker.click()};
     picker.onchange=async()=>{
-      const file=picker.files[0];picker.value='';
+      const file=picker.files[0];
       if(!file||sfQualityState.main.pending)return;
       const previous=sfQualityState.main.hasFile;
-      if(!file.size||file.size>12*1024*1024||!(/\.(png|svg)$/i.test(file))){
-        notice.textContent='Choose a PNG or SVG up to 12 MB.';return;
+      if(!file.size||file.size>12*1024*1024||!(/\.(png|svg)$/i.test(file.name))){
+        notice.textContent=!file.size?'This file is empty or unavailable. Save it on this device and try again.':file.size>12*1024*1024?'Choose a file under 12 MB.':'Choose a PNG or SVG file.';picker.value='';return;
       }
       const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
       const controls=[button,...document.querySelectorAll('#MainLogoActions button,#MainLogoDrop button')];
@@ -406,7 +406,7 @@
       }catch(e){
         notice.textContent='Upload failed. Try again or use Choose image.'+(previous?' Your previous logo is still selected.':'');
       }finally{
-        clearTimeout(timer);controls.forEach(b=>b.disabled=false);sfQualityState.main.pending=false;updateSubmitEnabled();
+        picker.value="";clearTimeout(timer);controls.forEach(b=>b.disabled=false);sfQualityState.main.pending=false;updateSubmitEnabled();
       }
     };
   })();
