@@ -69,9 +69,9 @@
 #apQuick .letterStatus{font-weight:700;color:#785210}
 @media(max-width:420px){#apQuick .qbtop img{width:45px;height:45px}#apQuick .qbtop button{font-size:12px;padding:8px 5px}}
 </style>
-<div class="qbtop"><img alt="Current logo"><div><small>{{ qb_sport | escape }} · Admin only</small><h2>Quick Build</h2><button type="button" class="change">Preview logo</button> <button type="button" class="letters">Name &amp; number</button></div></div>
+<div class="qbtop"><img alt="Current logo"><div><small>{{ qb_sport | escape }} · Admin only</small><h2>Quick Build</h2><button type="button" class="change">Preview logo</button> <button type="button" class="letters">Edit lettering style</button></div></div>
 <p class="letterStatus" role="status"></p><p>Pick a design, then choose up to 3 shirt colors.</p>
-<div class="qfilter"><button aria-pressed="true">All</button><button>Premium</button><button>With sleeves</button><button>Family</button><button>Name &amp; number</button><button>USA</button></div>
+<div class="qfilter"><button aria-pressed="true">All</button><button>Premium</button><button>Sleeve prints</button><button>Family</button><button>Personalized</button><button>USA</button></div>
 <div class="qtiles"></div>
 <dialog id="ssPick" aria-labelledby="qTitle"><button class="qclose" aria-label="Return to Quick Build">×</button><h2 id="qTitle">Choose a preview logo</h2><p>This changes the front of every Quick Build preview. Your store logo and existing products stay the same.</p>
 <div hidden class="sources">{% for mark in qb_logos %}<span data-label="{{ mark.filename | escape }}" data-src="{{ mark.url | escape }}"></span>{% endfor %}</div><div class="marks"></div></dialog>
