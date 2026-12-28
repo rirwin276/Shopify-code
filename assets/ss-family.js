@@ -14,7 +14,7 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,loca
   }
   function list(){
     body.replaceChildren(el('p','gear-copy',localArea?'Apply a saved name to this print area.':pdp?'Choose a saved name to fill this item.':'Choose a name to use on personalized products.'));
-    if(!profiles.length)body.firstChild.textContent='Save a name and number to reuse on other items.';
+    if(!profiles.length)body.firstChild.textContent='Save a name, a number, or both.';
     if(group){
       const order=groupEditor({el,btn,body,dialog,pdp,profiles,list,...group});
       if(order)body.prepend(btn('Order for multiple people','gear-primary gear-multiple',order));
@@ -40,13 +40,14 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,loca
       input.value=(p||seed)?.[k]||'';
       label.append(input);form.append(label);return input;
     }
-    const label=field('Title (optional)','label',40);
-    label.placeholder='Adilyn softball';
+    form.append(el('p','gear-copy','Enter a print name, a number, or both.'));
+    const label=field('Profile label (optional)','label',40);
+    label.placeholder='Example: River volleyball';
     label.after(el('small','gear-note','Only you see this label. It won’t be printed.'));
     const name=field('Print name','name',24);
     const number=field('Number','number',3);number.inputMode='numeric';
     number.pattern='[0-9]{1,3}|[0-9](?:/|-)[0-9]';
-    const submit=el('button','gear-primary','Save personalization');submit.type='submit';
+    const submit=el('button','gear-primary','Save and use');submit.type='submit';
     form.append(submit,btn('Cancel','gear-link',list));
     number.oninput=name.oninput=()=>name.setCustomValidity('');
     form.onsubmit=e=>{
@@ -59,7 +60,7 @@ export function openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,loca
       }
       const next={label:label.value.trim()||name.value.trim()||'#'+number.value,name:name.value.trim(),number:number.value};
       if(save(p?profiles.map(x=>x===p?next:x):[...profiles,next],p?profiles.indexOf(p):profiles.length)){
-        dialog.close();toast('Personalization saved');
+        dialog.close();toast('Saved and selected · '+next.label);
       }
     };
     if(p)form.append(btn('Delete personalization','gear-link gear-danger',()=>{
