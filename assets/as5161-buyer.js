@@ -88,17 +88,16 @@
   function modelInk(ctx,ink,left){
     if(!ink)return;
     const size=ctx.canvas.width;
-    const start=Math.round(size*.243),end=Math.round(size*.707);
-    const width=size*.099;
+    // Follow the sleeve's overall angle with a single rigid transform.
+    // The print stays straight, including at thumbnail sizes.
+    const dx=size*(left ? .017 : -.040),dy=size*.464;
+    const length=Math.hypot(dx,dy),width=length*87/406;
     ctx.save();
     ctx.globalAlpha=.94;
-    for(let y=start;y<end;y++){
-      const t=(y-start)/(end-start);
-      const center=left ? .462-.056*t+.073*t*t : .552+.007*t-.047*t*t;
-      const w=width*(1-.08*t);
-      ctx.drawImage(ink,456.5,287+406*t,87,406/(end-start),
-                    size*center-w/2,y,w,1);
-    }
+    ctx.translate(size*(left ? .45225 : .54375),size*.475);
+    ctx.rotate(-Math.atan2(dx,dy));
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(ink,456.5,287,87,406,-width/2,-length/2,width,length);
     ctx.restore();
   }
   function sidePhoto(gallery,area,color){

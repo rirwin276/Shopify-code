@@ -54,6 +54,27 @@
     }
     p.putImageData(im,0,0);ctx.drawImage(patch,left,top);
   }
+  // A direct sleeve view already has the buyer's lettering in calibrated
+  // photo coordinates. Use the garment map for light only, never for glyphs.
+  const sleeveLight=new WeakMap();
+  function straightSleeve(ctx,ink,zone,rows){
+    const [x,y,w,h]=zone;
+    let shade=sleeveLight.get(rows);
+    if(!shade){
+      shade=surface(9,rows.length);
+      const g=shade.getContext('2d'),pixels=g.createImageData(9,rows.length);
+      rows.forEach((r,i)=>{
+        for(let j=0;j<9;j++)pixels.data[4*(9*i+j)+3]=255-Math.max(155,Math.min(255,r[5+3*j]));
+      });
+      g.putImageData(pixels,0,0);
+      sleeveLight.set(rows,shade);
+    }
+    const patch=surface(w,h),g=patch.getContext('2d');
+    g.drawImage(ink,x,y,w,h,0,0,w,h);
+    g.globalCompositeOperation='source-atop';
+    g.drawImage(shade,0,0,w,h);
+    ctx.drawImage(patch,x,y);
+  }
   // Keep the listing's fixed prints. Personalization stays local to this form.
   const textureCache=new WeakMap();
   function getTexture(ink,i,zones){
@@ -72,16 +93,19 @@
       ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,1000,1000);
       ctx.drawImage(photo||blank,0,0,1000,1000);
       ctx.globalCompositeOperation='source-atop';
-      if(layers[i]&&!(tee&&tee!=='arm1661'&&i>=2&&strips?.length)){
+      if(layers[i]){
         const [x,y,w,h]=zones[i];
         ctx.drawImage(blank,x-5,y-5,w+10,h+10,x-5,y-5,w+10,h+10);
-        // Match the average fabric shading on the calibrated white proofs.
-        ctx.filter='brightness(93%)';
-        ctx.drawImage(layers[i],0,0,1000,1000);
-        ctx.filter='none';
+        const direct=i>=2&&strips?.find(([view,area])=>view===i&&area===i);
+        if(direct)straightSleeve(ctx,layers[i],zones[i],direct[2]);
+        else{
+          ctx.filter='brightness(93%)';
+          ctx.drawImage(layers[i],0,0,1000,1000);
+          ctx.filter='none';
+        }
       }
       for(const [view,area,rows] of strips||[]){
-        if(view===i&&textures[area])project(ctx,blank,rows,textures[area],tee);
+        if(view===i&&view!==area&&textures[area])project(ctx,blank,rows,textures[area],tee);
       }
       return c;
     });
