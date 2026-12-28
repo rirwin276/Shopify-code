@@ -1,7 +1,7 @@
 {% assign dashboard_url = '/pages/portal' %}
 {% assign storefront_form_url = '/pages/request-storefront-form' %}
-{% capture dashboard_login_url %}{{ routes.storefront_login_url }}?return_to={{ '/pages/portal' | url_encode }}{% endcapture %}
-{% capture storefront_form_login_url %}{{ routes.storefront_login_url }}?return_to={{ storefront_form_url | url_encode }}{% endcapture %}
+{% capture dashboard_login_url %}/customer_authentication/login?return_to={{ '/pages/portal' | url_encode }}{% endcapture %}
+{% capture storefront_form_login_url %}/customer_authentication/login?return_to={{ storefront_form_url | url_encode }}{% endcapture %}
 
 <script>
   window.SS = window.SS || {};
@@ -10,6 +10,22 @@
   window.SS.auth.storefrontFormUrl = {{ storefront_form_url | json }};
   window.SS.auth.loginToDashboard = {{ dashboard_login_url | strip | json }};
   window.SS.auth.loginToStorefrontForm = {{ storefront_form_login_url | strip | json }};
+  {% unless customer %}
+    // Match the private page's own sign-in destination in both account menus.
+    if (!window.SS.auth.storeReturnBound) {
+      window.SS.auth.storeReturnBound = true;
+      function syncStoreLogin() {
+        var link = document.querySelector('.sf-join-container a.sf-btn--shop, .ps-auth-card a.ps-btn-solid, .product-information__private-gate a.button');
+        if (!link || link.origin !== location.origin || link.pathname !== '/customer_authentication/login') return;
+        document.querySelectorAll('[data-ss-account-signin]').forEach(function (account) {
+          account.href = link.href;
+          account.setAttribute('data-return-to-store', '');
+        });
+      }
+      window.addEventListener('DOMContentLoaded', syncStoreLogin, {once:true});
+      window.addEventListener('pageshow', syncStoreLogin);
+    }
+  {% endunless %}
 </script>
 
 <div class="account-actions">
@@ -44,7 +60,8 @@
         <a
           href="{{ dashboard_login_url }}"
           class="account-actions__link button"
-          onclick="try{localStorage.setItem('sf_pending_signin_v1',JSON.stringify({return_path:'{{ dashboard_url | escape }}',_saved_at:Date.now()}))}catch(e){}"
+          data-ss-account-signin
+          onclick="try{if(this.hasAttribute('data-return-to-store')){localStorage.removeItem('sf_pending_signin_v1')}else localStorage.setItem('sf_pending_signin_v1',JSON.stringify({return_path:'{{ dashboard_url | escape }}',_saved_at:Date.now()}))}catch(e){}"
         >
           <span class="account-actions__sign-in-text">
             {{ 'actions.sign_in_options' | t }}
