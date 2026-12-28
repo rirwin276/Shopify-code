@@ -235,7 +235,9 @@ function cardURL(j,only=false){
 // Only keep short-lived, unused reviews. Never reuse a frame that a shopper
 // has edited. Every promoted frame runs the ordinary editor and publish checks.
 const staged=new Map();
-const overlay=document.getElementById('apEditorOverlay');
+let overlay;
+function findOverlay(){return overlay=document.getElementById('apEditorOverlay')}
+document.addEventListener('DOMContentLoaded',findOverlay,{once:true});
 function discardCard(j){
  const entry=staged.get(j);if(!entry)return;
  staged.delete(j);clearTimeout(entry.timer);entry.frame.remove();
@@ -243,7 +245,7 @@ function discardCard(j){
 }
 function clearCards(){for(const j of staged.keys())discardCard(j)}
 function prepareCard(j,intent=false){
- if(ctx.shopHandle!=="summit-volley-qa-1690"||!window.crypto?.randomUUID||document.hidden||!overlay||!root.getClientRects().length||window.apOpenEditorModal?.length!==3||
+ if(ctx.shopHandle!=="summit-volley-qa-1690"||!window.crypto?.randomUUID||document.hidden||!findOverlay()||!root.getClientRects().length||window.apOpenEditorModal?.length!==3||
     navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||
     ctx.isOutreachDemo||ctx.isBoothDemo||staged.has(j)||isPersonal(j)&&!savedStyle?.style)return;
  const url=cardURL(j);if(!url)return;
@@ -276,7 +278,7 @@ let qaStart=0;
 if(ctx.shopHandle==='summit-volley-qa-1690'){
  const mode=document.createElement('button'),out=document.createElement('output');
  mode.type='button';mode.textContent='QA width: Desktop';
- mode.onclick=()=>{const f=document.getElementById('apEditorIframe');const small=mode.textContent.endsWith('Desktop');mode.textContent=small?'QA width: 390':'QA width: Desktop';overlay.classList.toggle('qa-phone',small);clearCards();primeList()};
+ mode.onclick=()=>{const f=document.getElementById('apEditorIframe');const small=mode.textContent.endsWith('Desktop');mode.textContent=small?'QA width: 390':'QA width: Desktop';findOverlay().classList.toggle('qa-phone',small);clearCards();primeList()};
  const reset=document.createElement('button');reset.type='button';reset.textContent='QA reset';reset.onclick=()=>{clearCards();primeList()};root.querySelector('.qbtop').append(mode,out,reset);
  window.addEventListener('message',e=>{
  const f=document.getElementById('apEditorIframe');
