@@ -243,7 +243,7 @@ function discardCard(j){
 }
 function clearCards(){for(const j of staged.keys())discardCard(j)}
 function prepareCard(j,intent=false){
- if(!window.crypto?.randomUUID||document.hidden||!findOverlay()||!root.getClientRects().length||window.apOpenEditorModal?.length!==3||
+ if(ctx.shopHandle!=="summit-volley-qa-1690"||!window.crypto?.randomUUID||document.hidden||!findOverlay()||!root.getClientRects().length||window.apOpenEditorModal?.length!==3||
     navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||
     ctx.isOutreachDemo||ctx.isBoothDemo||staged.has(j)||isPersonal(j)&&!savedStyle?.style)return;
  const url=cardURL(j);if(!url)return;
@@ -260,7 +260,7 @@ function prepareCard(j,intent=false){
  overlay.classList.add('qb-preparing');original.after(frame)
 }
 function primeList(){
- if(!root.getClientRects().length)return;
+ if(ctx.shopHandle!=='summit-volley-qa-1690'||!root.getClientRects().length)return;
  const cards=[...list.children].filter(b=>!b.hidden).map(b=>+b.dataset.i);
  const models=new Set();
  for(const j of [...cards.filter(i=>isPersonal(i)&&ideas[i][3]!=='name'&&i>=32),...cards.filter(i=>hasSleeve(i)),...cards]){
