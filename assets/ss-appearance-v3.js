@@ -300,6 +300,12 @@
     }
     undo.disabled=!past.length;redo.disabled=!future.length;discard.disabled=equal(saved,draft);
     root.classList.toggle('ao-dirty',!equal(saved,draft));
+    const designTab=document.getElementById('apTabBtnAppearance');
+    if(designTab){
+      designTab.classList.toggle('ap-has-draft',dirty);
+      designTab.setAttribute('aria-label',dirty?'Store design, unsaved changes':'Store design');
+      designTab.title=dirty?'Unsaved changes':'';
+    }
    };
    const actions=$('.ss-a3-preview-actions');
    actions.querySelector('[data-a3-edit]').hidden=true;

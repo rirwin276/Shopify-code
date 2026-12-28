@@ -140,7 +140,7 @@
     const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
     function run(){
       const counts={all:0,live:0,hidden:0,pinned:0}, types=new Set();
-      const terms=clean(search.value).split(/\s+/);
+      const terms=clean(search.value).replace(/\bt shirts?\b|\btshirts?\b|\btees?\b/g,'shirt').split(/\s+/);
       const items=rows().map(row=>{
         const full=title(row);
         const name=storeName && full.startsWith(storeName+' ')?full.slice(storeName.length+1):full;
@@ -187,15 +187,17 @@
         const badges=row.querySelector('.ap-product-badges');
         const label=badges?.querySelector('.ap-product-badge--includes')?.textContent||'';
         const custom=row.dataset.productSource==='custom'||!!badges?.querySelector('.ap-product-badge:not(.ap-product-badge--includes)');
-        const text=clean(full+' '+family+' '+label+(custom?' custom':''));
-        const eligible=(!source.value||source.value===(custom?'custom':'premade'))&&(!fit.value||fit.value===audience)&&terms.every(t=>['men','mens'].includes(t)?/\bmens?\b/.test(text):text.includes(t)) && (!type.value||type.value===family) &&
-          (!design.value||design.value==='allover'&&/all ?over/.test(cut)||design.value==='names'&&/name/i.test(label)||design.value==='both'&&/front/i.test(label));
+        const allOver=/^aop/i.test(row.dataset.catalogModel||'')||/\ball ?over\b|\baop\b/.test(cut);
+        const text=clean(full+' '+family+' '+label+' '+(row.dataset.catalogModel||'')+(allOver?' all over print aop':'')+(custom?' custom':''));
+        const namePrint=/name|personaliz/i.test(label);
+        const eligible=(!source.value||source.value===(custom?'custom':'premade'))&&(!fit.value||fit.value===audience)&&terms.every(t=>['men','mens'].includes(t)?/\bmens?\b/.test(text):t==='shirt'?/\b(?:t ?shirts?|shirts?|tees?)\b/.test(text):text.includes(t)) && (!type.value||type.value===family) &&
+          (!design.value||design.value==='allover'&&allOver||design.value==='names'&&namePrint||design.value==='both'&&(/front/i.test(label)||namePrint));
         if(eligible){counts.all++;counts[hidden?'hidden':'live']++;if(pinned)counts.pinned++}
         const show=eligible&&(selected==='all'||(selected==='pinned'?pinned:selected===(hidden?'hidden':'live')));
         if(row.hidden===show)row.hidden=!show;
         return {row,name,family};
       });
-      if(type.value)types.add(type.value);
+      if(type.value&&!types.has(type.value)&&items.length){type.value='';return run()}
       const names=Array.from(types).sort(), key=names.join('|');
       if(key!==previousTypes){
         previousTypes=key;const value=type.value;
@@ -229,7 +231,7 @@
       let timer;
       new MutationObserver(()=>{
         clearTimeout(timer);
-        status.classList.toggle('ao-notice',!!status.textContent.trim());
+        status.classList.toggle('ao-notice',!!status.textContent.trim()&&!status.querySelector('button'));
         timer=setTimeout(()=>status.classList.remove('ao-notice'),4500);
       }).observe(status,{childList:true,subtree:true,characterData:true});
     }
@@ -332,6 +334,11 @@
   root.querySelectorAll('[data-ap-open-tab]').forEach(function (button) {
     button.addEventListener('click', function () { var tab = document.getElementById(button.dataset.apOpenTab); if (tab) { tab.click(); tab.focus({preventScroll:true}); } });
   });
+  root.addEventListener('click',function(e){
+    root.querySelectorAll('.ap-more-actions[aria-expanded="true"]').forEach(function(btn){
+      if(!btn.closest('.ap-product-row__actions')?.contains(e.target))btn.click();
+    });
+  },true);
   var tabs = Array.from(root.querySelectorAll('.ap-main-tab-btn'));
   var nav = root.querySelector('.ap-main-tabs-wrap');
   var isV3 = root.classList.contains('ap-workspace-v3');
@@ -371,7 +378,14 @@
       if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index + tabs.length - 1) % tabs.length;
       if (event.key === 'Home') next = 0;
       if (event.key === 'End') next = tabs.length - 1;
-      if (next !== null) { event.preventDefault(); tabs[next].click(); tabs[next].focus({preventScroll:true}); }
+      if (next !== null) {
+        event.preventDefault();
+        const direction=['ArrowLeft','ArrowUp','End'].includes(event.key)?-1:1;
+        for(let i=0;i<tabs.length;i++,next=(next+direction+tabs.length)%tabs.length){
+          if(tabs[next].disabled||!tabs[next].getClientRects().length)continue;
+          tabs[next].click();tabs[next].focus({preventScroll:true});break;
+        }
+      }
     });
   });
   // Observe only state that the product controller owns. The filter's hidden

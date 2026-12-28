@@ -367,8 +367,8 @@
       </div>
       <div id="apTabLink" class="ap-tab-content">
         <div class="ap-copy-row">
-          <input id="apInputJoinLink" class="ap-input ap-input-mono" value="{{ join_link | escape }}" readonly>
-          <button id="apBtnCopy" class="ap-btn ap-btn--primary">Copy</button>
+          <input id="apInputJoinLink" class="ap-input ap-input-mono" aria-label="Member invite link" value="{{ join_link | escape }}" readonly>
+          <button id="apBtnCopy" aria-live="polite" class="ap-btn ap-btn--primary">Copy</button>
         </div>
         <p class="ap-helper">Member access only: they can shop and reorder, but they cannot manage products, settings, or other members.</p>
       </div>
@@ -851,18 +851,18 @@
       </div>
 
       <div class="ap-form-group">
-        <label class="ap-label" for="apInputRole">Access level</label>
+        <label class="ap-label" for="apInputRole">Role when adding access</label>
         <select id="apInputRole" class="ap-select">
           <option value="member" selected>Member (Can Shop)</option>
           <option value="admin">Admin (Can Edit Settings)</option>
-          <option value="remove-admin">Remove Admin Role (Keep as Member)</option>
+
         </select>
       </div>
 
       <div class="ap-btn-row">
-        <button id="apBtnAdd" class="ap-btn ap-btn--primary">+ Add Members</button>
-        <button id="apBtnRemove" class="ap-btn ap-btn--danger">Remove</button>
-        <button id="apBtnRemoveAdmin" class="ap-btn">Remove Admin Role</button>
+        <button id="apBtnAdd" class="ap-btn ap-btn--primary">Add access</button>
+        <button id="apBtnRemove" class="ap-btn ap-btn--danger">Remove access</button>
+        <button id="apBtnRemoveAdmin" class="ap-btn">Remove admin role only</button>
       </div>
       <div id="apStatusMembers" class="ap-status"></div>
     </div><!-- /apPanelMembers -->

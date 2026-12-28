@@ -79,7 +79,7 @@
     async open(handle, product) {
       if(this.busy)return;
       this.draft();this.handle=handle;const seq=++this.epoch;this.messages=[];this.seen='';this.hasOlder=false;
-      const draft=this.drafts.get(handle)||{};this.text.value=draft.text||'';this.image=draft.image||'';this.product=product||draft.product||null;this.nonce=draft.nonce||null;this.context();this.status.textContent='';
+      const draft=this.drafts.get(handle)||{};this.text.value=draft.text||'';this.image=draft.image||'';this.product=product||draft.product||null;this.nonce=product&&product.handle!==draft.product?.handle?null:draft.nonce||null;this.context();this.status.textContent='';
       this.shell.classList.add('has-thread');this.form.hidden=true;this.history.replaceChildren(node('p','ss-msg-empty','Loading your conversation…'));this.list();
       try { const data=await api('/store/'+encodeURIComponent(handle)); if(seq!==this.epoch)return;this.messages=data.messages;this.hasOlder=data.has_older;this.staff=data.staff;
         this.root.querySelector('.ss-msg-header h3').textContent=data.staff?data.store.name:'Stella & Sage';
@@ -103,18 +103,25 @@
     async read() { if(!this.visible()||!this.messages.length)return;const incoming=this.messages.filter(m=>!m.mine);const last=incoming[incoming.length-1];if(!last||this.seen===last.id)return;const handle=this.handle;try{await api('/store/'+encodeURIComponent(handle)+'/read',{through:last.id});if(handle===this.handle)this.seen=last.id;await refresh();}catch(_){/* Keep unread state when acknowledgement fails. */} }
     async poll() { if(!this.visible()||!this.handle||this.form.hidden||this.busy)return;const seq=this.epoch,handle=this.handle;try{const data=await api('/store/'+encodeURIComponent(handle));if(seq!==this.epoch)return;const ids=new Set(this.messages.map(m=>m.id)), added=data.messages.filter(m=>!ids.has(m.id));if(added.length){const near=this.history.scrollHeight-this.history.scrollTop-this.history.clientHeight<120;this.messages.push(...added);this.messages.sort((a,b)=>a.order.localeCompare(b.order));this.render(near);}this.read();}catch(_){/* A transient poll failure must not erase a draft. */} }
     async attach() {
-      const file=this.file.files[0];if(!file)return;this.status.textContent='';this.nonce=null;const seq=this.epoch;
+      const file=this.file.files[0];if(!file||this.busy)return;
+      this.processingImage=true;this.status.textContent='Preparing screenshot…';this.nonce=null;const seq=this.epoch;
+      const controls=this.root.querySelectorAll('.ss-msg-send,[data-attach],[data-image-context] button');
+      controls.forEach(button=>button.disabled=true);
       try{if(file.size>12000000||!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Choose a PNG, JPG, or WebP screenshot under 12 MB.');
-        const bitmap=await createImageBitmap(file);const canvas=document.createElement('canvas');const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let data=canvas.toDataURL('image/jpeg',.8);if(data.length>850000)data=canvas.toDataURL('image/jpeg',.55);if(data.length>850000)throw new Error('Please crop this screenshot or choose a smaller image.');if(seq!==this.epoch)return;this.image=data;this.context();
-      }catch(err){this.status.textContent=err.message;this.file.value='';}
+        const bitmap=await createImageBitmap(file);const canvas=document.createElement('canvas');const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let data=canvas.toDataURL('image/jpeg',.8);if(data.length>850000)data=canvas.toDataURL('image/jpeg',.55);if(data.length>850000)throw new Error('Please crop this screenshot or choose a smaller image.');if(seq!==this.epoch)return;this.image=data;this.status.textContent='';this.context();
+      }catch(err){if(seq===this.epoch)this.status.textContent=err.message;}
+      finally{
+        this.processingImage=false;this.file.value='';
+        controls.forEach(button=>button.disabled=false);
+      }
     }
     async send() {
-      if(this.busy||!this.handle)return;if(!this.text.value.trim()&&!this.image){this.status.textContent='Write a message or attach a screenshot.';this.text.focus();return;}
+      if(this.busy||this.processingImage||!this.handle||this.form.hidden)return;if(!this.text.value.trim()&&!this.image){this.status.textContent='Write a message or attach a screenshot.';this.text.focus();return;}
       this.busy=true;const handle=this.handle;const button=this.root.querySelector('.ss-msg-send');button.disabled=true;button.textContent='Sending…';this.text.disabled=true;this.root.querySelector('[data-attach]').disabled=true;this.status.textContent='';
       this.nonce=this.nonce||crypto.randomUUID();const payload={text:this.text.value.trim(),image:this.image,product:this.product?this.product.handle:'',nonce:this.nonce};
       try{const data=await api('/store/'+encodeURIComponent(handle),payload);if(!this.messages.some(m=>m.id===data.message.id))this.messages.push(data.message);this.text.value='';this.image='';this.product=null;this.file.value='';this.nonce=null;this.drafts.delete(handle);this.context();this.render(true);this.status.textContent=this.staff?'Message sent to this store’s admins.':'Message sent. We’ll reply here as soon as we can.';await this.read();await refresh();}
       catch(err){this.status.textContent=err.message;this.draft();}
-      finally{this.busy=false;button.disabled=false;button.textContent='Send message';this.text.disabled=false;this.root.querySelector('[data-attach]').disabled=false;this.text.focus();}
+      finally{this.busy=false;button.disabled=false;button.textContent='Send message';this.text.disabled=false;this.root.querySelector('[data-attach]').disabled=false;if(this.visible())this.text.focus();}
     }
   }
   function openInbox(handle) {

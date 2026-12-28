@@ -71,6 +71,8 @@
     document.getElementById('apTabBtnAppearance')?.click();
     var field=document.querySelector('[data-a3-field="announcement"]');
     if(field){window.requestAnimationFrame(function(){
+     const section=field.closest('fieldset');
+     if(section?.hidden&&section.id)document.querySelector('.ao-design-nav [aria-controls="'+section.id+'"]')?.click();
      var enabled=document.querySelector('[data-a3-field="show_announcement"]');if(enabled&&!enabled.checked)enabled.click();
      field.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});field.focus({preventScroll:true});
     })}

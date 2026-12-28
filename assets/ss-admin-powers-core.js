@@ -592,19 +592,32 @@
   var apBtnShareStore = document.getElementById('apBtnShareStore');
   var apShareOverlay = document.getElementById('apShareOverlay');
   var apShareClose = document.getElementById('apShareClose');
+  var shareReturn, copyTimer;
   function apOpenShareModal(){
     if(!apShareOverlay) return;
+    shareReturn=document.activeElement;
     apShareOverlay.classList.add('open');
     apShareOverlay.setAttribute('aria-hidden', 'false');
+    if(apShareClose)apShareClose.focus({preventScroll:true});
   }
   function apCloseShareModal(){
     if(!apShareOverlay) return;
+    if(!apShareOverlay.classList.contains('open'))return;
     apShareOverlay.classList.remove('open');
+    if(shareReturn&&shareReturn.isConnected)shareReturn.focus({preventScroll:true});
     apShareOverlay.setAttribute('aria-hidden', 'true');
   }
   if(apBtnShareStore) apBtnShareStore.addEventListener('click', apOpenShareModal);
   if(apShareClose) apShareClose.addEventListener('click', apCloseShareModal);
   if(apShareOverlay){
+    apShareOverlay.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();apCloseShareModal();return}
+      if(e.key!=='Tab')return;
+      var stops=Array.from(apShareOverlay.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]')).filter(el=>el.getClientRects().length);
+      var first=stops[0],last=stops[stops.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    });
     apShareOverlay.addEventListener('click', function(e){ if(e.target === apShareOverlay) apCloseShareModal(); });
   }
 
@@ -634,7 +647,7 @@
   document.querySelectorAll('.ap-tab-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
       var targetId = btn.getAttribute('data-tab');
-      var scope = btn.closest('.ap-main-panel') || btn.closest('.ap-card') || document;
+      var scope = btn.closest('.ap-share-dialog') || btn.closest('.ap-main-panel') || btn.closest('.ap-card') || document;
       scope.querySelectorAll('.ap-tab-content').forEach(function(c){ c.style.display = 'none'; });
       scope.querySelectorAll('.ap-tab-btn').forEach(function(b){ b.classList.remove('active'); });
       document.getElementById(targetId).style.display = 'block';
@@ -725,23 +738,18 @@
 
   // COPY LINK
   var apBtnCopy = document.getElementById('apBtnCopy');
-  if(apBtnCopy) apBtnCopy.addEventListener('click', function(){
-    var btn = this;
-    var link = document.getElementById('apInputJoinLink').value;
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(link).then(function(){
-        btn.textContent = 'Copied!';
-        setTimeout(function(){ btn.textContent = 'Copy'; }, 1600);
-      }).catch(function(){
-        btn.textContent = 'Copy manually';
-        setTimeout(function(){ btn.textContent = 'Copy'; }, 2400);
-      });
-    } else {
-      // Fallback for non-HTTPS or unsupported browsers
-      document.getElementById('apInputJoinLink').select();
-      btn.textContent = 'Select & copy';
-      setTimeout(function(){ btn.textContent = 'Copy'; }, 2400);
+  if(apBtnCopy) apBtnCopy.addEventListener('click', async function(){
+    var field=document.getElementById('apInputJoinLink');
+    if(!field||!field.value)return;
+    clearTimeout(copyTimer);
+    try{
+      await navigator.clipboard.writeText(field.value);
+      apBtnCopy.textContent='Copied!';
+    }catch(e){
+      field.focus();field.select();field.setSelectionRange(0,field.value.length);
+      apBtnCopy.textContent='Copy manually';
     }
+    copyTimer=setTimeout(function(){apBtnCopy.textContent='Copy'},2400);
   });
 
   // ADD / REMOVE MEMBERS
@@ -768,7 +776,9 @@
   async function handleMemberAction(action){
     var rawText = document.getElementById('apInputEmails').value || '';
     var emails = rawText.split(/[\s,;]+/).map(function(e){ return e.trim().toLowerCase(); }).filter(function(e){ return e.length > 0; });
+    emails=Array.from(new Set(emails));
     var role = document.getElementById('apInputRole').value;
+    if(role==='remove-admin'&&action==='remove')action='remove-admin';
     var statusEl = document.getElementById('apStatusMembers');
     var btnAdd = document.getElementById('apBtnAdd');
     var btnRemove = document.getElementById('apBtnRemove');
@@ -790,6 +800,9 @@
     }
     if((action === 'remove' || action === 'remove-admin') && !confirm((actionConfig.route === 'remove-admin' ? 'Remove admin role for ' : 'Remove access for ') + emails.length + ' email(s)?')) return;
 
+    var emailBox=document.getElementById('apInputEmails'), roleBox=document.getElementById('apInputRole');
+    emailBox.readOnly=true;roleBox.disabled=true;
+    var retryEmails=[];
     setStatus(statusEl, 'Processing…', '');
     btnAdd.disabled = true; btnRemove.disabled = true;
     if(btnRemoveAdmin) btnRemoveAdmin.disabled = true;
@@ -814,7 +827,7 @@
 
         var errorPayload = await res.json().catch(function(){ return {}; });
         if (!res.ok || errorPayload.ok === false) {
-          hasFailure = true;
+          retryEmails.push(email);hasFailure = true;
           var errorMessage = errorPayload.error || errorPayload.message || ('HTTP ' + res.status);
           if (actionConfig.route === 'remove-admin' && /last admin/i.test(errorMessage || '')) {
             lines.push('❌ Cannot remove the last admin of this store');
@@ -826,13 +839,14 @@
         lines.push(actionConfig.successText + email);
       }
 
-      if (!hasFailure) {
-        document.getElementById('apInputEmails').value = '';
-      }
+      emailBox.value=retryEmails.join(', ');
       setStatusLines(statusEl, lines, hasFailure ? 'err' : 'ok');
     } catch(e) {
-      setStatus(statusEl, '❌ Could not process request. ' + (e.message || ''), 'err');
+      emailBox.value=retryEmails.concat(emails.slice(i)).join(', ');
+      lines.push('Connection interrupted. Check access before retrying the remaining addresses.');
+      setStatusLines(statusEl, lines, 'err');
     } finally {
+      emailBox.readOnly=false;roleBox.disabled=false;
       btnAdd.disabled = false; btnRemove.disabled = false;
       if(btnRemoveAdmin) btnRemoveAdmin.disabled = false;
       document.dispatchEvent(new CustomEvent('ss-members-changed'));
@@ -845,8 +859,7 @@
   if(apBtnAddMember) apBtnAddMember.addEventListener('click', function(){ handleMemberAction('add'); });
   if(apBtnRemoveMember) apBtnRemoveMember.addEventListener('click', function(){ handleMemberAction('remove'); });
   if(apBtnRemoveAdminRole) apBtnRemoveAdminRole.addEventListener('click', function(){
-    var roleSelect = document.getElementById('apInputRole');
-    if(roleSelect) roleSelect.value = 'remove-admin';
+
     handleMemberAction('remove-admin');
   });
 
@@ -1781,8 +1794,9 @@
       // because it is what is being paid for and it implies a back print
       // anyway.
       var includesLabel = '';
-      if(_pbTagsRaw.indexOf('personalized-names') !== -1){
-        includesLabel = _pbTagsRaw.indexOf('personalized-back') !== -1 ? 'Personalized Names + Number' : 'Personalized Names';
+      var includeTags=apProductTagsArray(product.tags);
+      if(includeTags.indexOf('personalized-names') !== -1){
+        includesLabel = includeTags.indexOf('personalized-back') !== -1 ? 'Personalized Names + Number' : 'Personalized Names';
       } else if(_pbTagsRaw.some(function(t){ return String(t).trim() === 'personalized-back'; })){
         includesLabel = 'Name & Number';
       } else if(_pbTagsRaw.some(function(t){ return String(t).indexOf('_front_back') !== -1; })){
@@ -1888,15 +1902,23 @@
     }
     try {
       var data = (options.pending && await options.pending) || await apFetchProducts();
-      var products = Array.isArray(data) ? data : (data.products || []);
+      var products = Array.isArray(data) ? data : data?.products;
+      if(!Array.isArray(products))throw Error('Invalid product list');
       if(requestId !== apLoadSeq) return;
       if (silent && !options.buildChange && apProductsAllContainer && (apProductsAllContainer.contains(document.activeElement) ||
           apProductsAllContainer.querySelector('.ap-more-actions[aria-expanded=true], .ap-rebuilding-inline'))) return;
-      if(!apLastRefresh) apProductsStatus('', '');
+      if(!apLastRefresh||apStatusProducts?.querySelector('button')) apProductsStatus('', '');
       apLastRefresh = Date.now();
       apRenderProducts(products);
     } catch(e){
-      if(!silent || !apLastRefresh) apProductsStatus('❌ Could not load products: ' + (e.message || 'unknown error'), 'err');
+      if(requestId!==apLoadSeq)return;
+      if((!silent || !apLastRefresh)&&apStatusProducts){
+        apProductsStatus('Products could not be loaded. ', 'err');
+        var retry=document.createElement('button');
+        retry.type='button';retry.className='ap-btn ap-btn--outline ap-btn--sm';retry.textContent='Retry';
+        retry.onclick=function(){retry.disabled=true;apCheckBuilds('initial')};
+        apStatusProducts.append(retry);
+      }
     } finally {
       if(apProductsSpinner && !silent) apProductsSpinner.style.display = 'none';
     }
@@ -1918,6 +1940,8 @@
       if(!res.ok) throw new Error('HTTP ' + res.status);
       var newHidden = !currentHidden;
       btn.textContent = newHidden ? 'Show' : 'Hide';
+      var cached=apLastProducts.find(item=>item.id===productId);
+      if(cached)cached.hidden=newHidden;
       btn.dataset.hidden = newHidden ? '1' : '0';
       var rowEl = btn.closest('.ap-product-row');
       if (rowEl) {
@@ -1957,6 +1981,13 @@
       );
       if(!res.ok) throw new Error('HTTP ' + res.status);
       var nowPinned = !currentPinned;
+      var cached=apLastProducts.find(item=>item.id===productId);
+      if(cached){
+        var tag=('pinned--'+SSAP.shopHandle).toLowerCase();
+        var tags=Array.isArray(cached.tags)?cached.tags:String(cached.tags||'').split(',');
+        cached.tags=tags.filter(t=>String(t).trim().toLowerCase()!==tag);
+        if(nowPinned)cached.tags.push(tag);
+      }
       btn.dataset.pinned = nowPinned ? '1' : '0';
       btn.textContent = nowPinned ? '★ Pinned' : '☆ Pin';
       btn.classList.toggle('is-pinned', nowPinned);
@@ -1989,7 +2020,7 @@
       apLastProducts = apLastProducts.filter(function(p){return p.id !== productId;});
       row.remove();
       apProductsStatus('✅ Product deleted.', 'ok');
-      var storeCountAfterDelete = apProductsAllContainer ? apProductsAllContainer.children.length : 0;
+      var storeCountAfterDelete = apProductsAllContainer ? apProductsAllContainer.querySelectorAll('.ap-product-row').length : 0;
       apRefreshProductEmptyStates(storeCountAfterDelete, 0);
     } catch(e){
       apProductsStatus('❌ Could not delete product: ' + (e.message || 'unknown error'), 'err');
@@ -2043,6 +2074,12 @@
   function sync() {
     var dirty = name.value.trim() !== original;
     name.disabled = saving || !!session;
+    var settingsTab=$('apTabBtnSettings'),hasDraft=!restricted&&!saving&&(dirty||!!session);
+    if(settingsTab){
+      settingsTab.classList.toggle('ap-has-draft',hasDraft);
+      settingsTab.setAttribute('aria-label',hasDraft?'Settings, unsaved changes':'Settings');
+      settingsTab.title=hasDraft?'Unsaved changes':'';
+    }
     save.disabled = name.disabled || !dirty || !name.value.trim();
     change.disabled = saving || dirty;
     $('apResetName').hidden = !dirty;
@@ -2055,6 +2092,9 @@
     apply.textContent = rebuild.checked ? 'Delete products and rebuild' : 'Update storefront logo';
     apply.classList.toggle('ap-settings-destructive', rebuild.checked);
   }
+  window.addEventListener('beforeunload',function(event){
+    if(!restricted&&!saving&&(session||name.value.trim()!==original)){event.preventDefault();event.returnValue=''}
+  });
   name.addEventListener('input', sync);
   name.addEventListener('keydown', function (event) {
     if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); save.click(); }
@@ -2129,6 +2169,7 @@
       return;
     }
     var url = new URL(window.location.href);
+    url.hash='';
     url.searchParams.set('tab', 'settings');
     try { sessionStorage.setItem(noticeKey, '1'); } catch (_) {}
     window.location.assign(url.href);

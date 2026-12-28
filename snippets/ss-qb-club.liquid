@@ -33,7 +33,11 @@
 #apQuick .qstage em b,#ssPick .qstage em b{font-size:18cqw}
 #apQuick .qtiles.qb-first button:nth-child(n+13),#apQuick .qtiles button[hidden]{display:none}
 #apTabQuick{display:flex!important;align-items:center;justify-content:center}
-.ap-workspace:has(#apQuick):has([data-ap-open-tab="apTabBtnMembers"]) #apTabBtnMembers{display:none!important}
+@media(max-width:850px){
+ .ap-workspace.ap-organized .ap-main-tabs:has(#apTabQuick){grid-template-columns:repeat(12,minmax(0,1fr))!important}
+ .ap-workspace.ap-organized .ap-main-tabs:has(#apTabQuick) .ap-main-tab-btn{grid-column:span 3;overflow-wrap:anywhere;padding-inline:2px!important}
+ .ap-workspace.ap-organized .ap-main-tabs:has(#apTabQuick) .ap-main-tab-btn:nth-child(-n+3){grid-column:span 4}
+}
 #apTabQuick .ap-tab-icon{font:18px system-ui;line-height:1}
 .ap-workspace:has(#apQuick) .ap-main-tabs{overflow-x:auto}
 #apQuick .qtiles button{position:relative;gap:3px;content-visibility:auto;contain-intrinsic-block-size:auto 345px}
@@ -375,7 +379,7 @@ function openAll(){
  quickTab.click();if(filters[0].getAttribute('aria-pressed')!=='true')filters[0].click();requestAnimationFrame(()=>{quickTab.focus({preventScroll:true});root.scrollIntoView({block:'start'})})
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-qb-all]')&&document.getElementById('apTabQuick')){e.preventDefault();openAll()}});
-window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#quick-build')requestAnimationFrame(openAll)},{once:true});
+window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#quick-build'){history.replaceState(history.state,'',location.pathname+location.search);requestAnimationFrame(openAll)}},{once:true});
 const sampleKey='ss.quick.example.'+ctx.shopHandle;
 let sample={},savedStyle=null,seq=0;
 try{sample=JSON.parse(localStorage.getItem(sampleKey))||{}}catch{}
