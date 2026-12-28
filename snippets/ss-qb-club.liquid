@@ -279,7 +279,7 @@ if(ctx.shopHandle==='summit-volley-qa-1690'){
  const mode=document.createElement('button'),out=document.createElement('output');
  mode.type='button';mode.textContent='QA width: Desktop';
  mode.onclick=()=>{const f=document.getElementById('apEditorIframe');const small=mode.textContent.endsWith('Desktop');mode.textContent=small?'QA width: 390':'QA width: Desktop';findOverlay().classList.toggle('qa-phone',small);clearCards();primeList()};
- const reset=document.createElement('button');reset.type='button';reset.textContent='QA reset';reset.onclick=()=>{clearCards();primeList()};root.querySelector('.qbtop').append(mode,out,reset);
+ const reset=document.createElement('button');reset.type='button';reset.textContent='QA prepare';reset.onclick=()=>{try{clearCards();primeList();out.textContent='QA prepared '+staged.size+' cards '+list.children.length+' version '+window.apOpenEditorModal?.length+' mode '+findOverlay()?.className}catch(e){out.textContent='QA error '+e.name+' '+e.message.slice(0,60)}};root.querySelector('.qbtop').append(mode,out,reset);
  window.addEventListener('message',e=>{
  const f=document.getElementById('apEditorIframe');
  if(!qaStart||e.origin!==base||e.source!==f.contentWindow||e.data?.type!=='pb:editor-state'||!e.data.quickReview||e.data.state!=='ready')return;
