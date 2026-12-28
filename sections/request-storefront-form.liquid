@@ -152,11 +152,18 @@
           <div class="sf-legend">Logo</div>
           <div class="sf-field">
             <label class="sf-label">Main Logo / Store Image *</label>
-            <div class="sf-file-drop" id="MainLogoDrop" onclick="return openUploaderModal();">
+            <div class="sf-file-drop" id="MainLogoDrop" onclick="return sfQualityState.main.pending ? false : openUploaderModal();">
               <span id="MainLogoText">Upload &amp; review logo</span>
               <input type="file" id="MainLogo" name="storefront_logo_file" class="sf-file-input" accept="image/png, image/jpeg, image/webp" aria-label="Choose logo image" required>
             </div>
 
+            {% if customer %}
+            <div style="text-align:center;margin-top:8px">
+              <input type="file" hidden id="sf-ready-file" accept=".svg,.png,image/png,image/svg+xml">
+              <button type="button" class="sf-action-btn sf-action-btn--ghost" id="sf-ready-btn">Use a PNG or SVG as is</button>
+              <div role="status" id="sf-ready-status" style="overflow-wrap:anywhere"></div>
+            </div>
+            {% endif %}
             <div class="sf-preview-row sf-hidden" id="MainLogoPreviewRow">
               <img id="MainLogoPreview" class="sf-preview-img" alt="Main logo preview" width="74" height="74" loading="lazy">
               <div class="sf-preview-meta">
@@ -300,6 +307,7 @@
   }
 
   function openUploaderModal() {
+    if(sfQualityState.main.pending)return false;
     const modal = document.getElementById("sf-uploader-modal");
     const iframe = document.getElementById("sf-uploader-iframe");
     const chip = document.getElementById("sf-modal-slot");
@@ -361,6 +369,48 @@
     }
   });
 
+  {% if customer %}
+  (()=>{
+    const picker=document.getElementById('sf-ready-file'),button=document.getElementById('sf-ready-btn'),notice=document.getElementById('sf-ready-status');
+    if(!picker||!button)return;
+    button.onclick=()=>{if(!sfQualityState.main.pending)picker.click()};
+    picker.onchange=async()=>{
+      const file=picker.files[0];picker.value='';
+      if(!file||sfQualityState.main.pending)return;
+      const previous=sfQualityState.main.hasFile;
+      if(!file.size||file.size>12*1024*1024||!(/\.(png|svg)$/i.test(file))){
+        notice.textContent='Choose a PNG or SVG up to 12 MB.';return;
+      }
+      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
+      const controls=[button,...document.querySelectorAll('#MainLogoActions button,#MainLogoDrop button')];
+      const post=async(path,body)=>{
+        const r=await fetch(SF_UPLOADER_BASE+path,{method:'POST',body,signal:ctrl.signal});
+        if(!r.ok)throw Error('Upload failed');return r;
+      };
+      try{
+        sfQualityState.main.pending=true;updateSubmitEnabled();
+        controls.forEach(b=>b.disabled=true);
+        notice.textContent='Uploading '+file.name+'…';
+        const fd=new FormData();fd.append('file',file);
+        const data=await (await post('/upload',fd)).json(),id=data.session_id;
+        if(!/^[a-f0-9-]{36}$/i.test(id))throw Error('Invalid upload');
+        notice.textContent='Checking your logo…';
+        await post('/set-active/'+id+'?version=original');
+        await post('/finalize/'+id);
+        const r=await fetch(SF_UPLOADER_BASE+'/final-file/'+id,{signal:ctrl.signal,cache:'no-store'});
+        const blob=await r.blob();
+        if(!r.ok||!blob.size||blob.type!=='image/png')throw Error('Preview unavailable');
+        const ready=new File([blob],'storefront_logo.png',{type:'image/png'});
+        injectMainLogoFile(ready,id);await applyEditedPreview(ready);
+        notice.textContent='';
+      }catch(e){
+        notice.textContent='Upload failed. Try again or use Choose image.'+(previous?' Your previous logo is still selected.':'');
+      }finally{
+        clearTimeout(timer);controls.forEach(b=>b.disabled=false);sfQualityState.main.pending=false;updateSubmitEnabled();
+      }
+    };
+  })();
+  {% endif %}
   function injectMainLogoFile(file, sessionId) {
     const input = document.getElementById("MainLogo");
     if (input) { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; }
