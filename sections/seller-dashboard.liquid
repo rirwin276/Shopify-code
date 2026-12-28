@@ -1056,8 +1056,8 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
                               </div>
                             </div>
                             <div class="ss-founderline" aria-live="polite">
-                              <span class="ss-fmsg ss-fmsg-a is-active">Thank you for supporting a veteran-owned store. You can leave this page — production will continue.</span>
-                              <span class="ss-fmsg ss-fmsg-b">Your products are being built right now. This page will update automatically when your store is ready.</span>
+                              <span class="ss-fmsg ss-fmsg-a is-active">You can leave this page. We’ll keep building your store.</span>
+                              <span class="ss-fmsg ss-fmsg-b">This card updates automatically when your store is ready.</span>
                             </div>
                           </div>
                         {% endif %}
@@ -4704,6 +4704,27 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
 
     var cards = Array.prototype.slice.call(grid.querySelectorAll('.ss-paged-card'));
     if (!cards.length) return;
+
+    // Keep a recent build in the first page even when its name sorts last.
+    // Reorder the existing cards before search, keyboard focus and pagination.
+    var recent = '';
+    try {
+      var receipt = JSON.parse(sessionStorage.getItem('ss:store-build:{{ ss_dashboard_customer.id }}'));
+      var age = receipt && Date.now() - receipt.at;
+      if (receipt && age >= 0 && age < 1800000) recent = receipt.handle;
+    } catch (_) {}
+    function priority(card) {
+      if (recent && card.getAttribute('data-ss-handle') === recent) return 0;
+      return card.querySelector('.ss-status-text-building') ? 1 : 2;
+    }
+    var ranked = cards.slice().sort(function(a,b){ return priority(a)-priority(b); });
+    var first = ranked.find(function(card){return priority(card)===2;});
+    ranked.forEach(function(card){
+      if (priority(card)<2 && first && first.parentNode===card.parentNode) {
+        first.parentNode.insertBefore(card,first);
+      }
+    });
+    cards = Array.prototype.slice.call(grid.querySelectorAll('.ss-paged-card'));
 
     var pager = document.querySelector('[data-ss-pager]');
     var button = document.querySelector('[data-ss-show-more]');
