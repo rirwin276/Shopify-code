@@ -110,7 +110,6 @@
     <p>You don't have permission to manage <strong>{{ shop_handle }}</strong>.</p>
     <a href="{{ dashboard_url }}" class="ap-btn ap-btn--outline">← Back to Dashboard</a>
   </div>
-  {% render 'ss-all-over-print-pilot', shop_handle: shop_handle, limited_entry: true, is_prospect_demo_candidate: is_prospect_demo_candidate, is_outreach_demo: is_outreach_demo %}
 </div>
 
 {%- else -%}
@@ -935,7 +934,7 @@
         {% if is_admin_for_shop or is_super_admin %}
           {% unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate %}
             <div class="ap-form-group ap-identity-row ap-settings-library">
-              <div class="ap-identity-copy"><h3 class="ap-row-title">Image library</h3><p class="ap-helper">Manage artwork shared by Pro Builder and All-over Print.</p></div>
+              <div class="ap-identity-copy"><h3 class="ap-row-title">Image library</h3><p class="ap-helper">Manage the artwork you use to build products.</p></div>
               <button id="apBtnOpenLibrary" type="button" class="ap-btn ap-btn--outline">Open library</button>
             </div>
           {% endunless %}

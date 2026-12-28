@@ -1,12 +1,7 @@
 {%- liquid
   assign full_studio = false
-  if shop_handle == 'stella-sage-3978'
+  if shop_handle == 'stella-sage-3978' and customer and is_admin_for_shop
     assign full_studio = true
-  elsif shop_handle == 'sting-rays-1690' and customer and is_admin_for_shop
-    assign rays_viewer = 'aop:' | append: customer.id | sha256
-    if rays_viewer == 'e4ccc19f4ff1f0f3937b18cdb8158869559c4b61b76e0753db2c4dccaf2eaef4'
-      assign full_studio = true
-    endif
   elsif shop_handle == 'j-combs-and-company-llc-2906' and customer and is_admin_for_shop
     assign full_studio = true
   elsif shop_handle == 'champ-snackz-demo-649e9f' and customer and is_admin_for_shop
@@ -18,22 +13,13 @@
     endif
   endif
 -%}
-{% if shop_handle == 'chubby-unicorns-3978' and customer and is_prospect_demo_candidate == false and is_outreach_demo == false %}
-  <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}"{% if limited_entry %} data-builder-only{% endif %}>
-    {% if limited_entry %}
-      <div class="ap-auth-card">
-        <h2>Add products</h2>
-        <div class="ap-product-list ap-product-list--builders"></div>
-      </div>
-    {% endif %}
-  </template>
-{% elsif invited_viewer and full_studio == false and is_prospect_demo_candidate == false and is_outreach_demo == false %}
+{% if invited_viewer and full_studio == false and is_prospect_demo_candidate == false and is_outreach_demo == false %}
   {% if invited_viewer == 'ad87ca852870fb5dc2896a981369df8642bbb9b81d789ce3c8747c12fffe694d' %}
     <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}" data-beanie-only
       data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"></template>
   {% endif %}
 {% elsif full_studio and customer and is_prospect_demo_candidate == false and is_outreach_demo == false %}
-    <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}"{% if limited_entry %} data-builder-only{% endif %}
+    <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}"
       data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"
       data-aop711="{{ 'ss-aop-711.webp' | asset_url | escape }}"
       data-aop262="{{ 'ss-aop-262.webp' | asset_url | escape }}"
@@ -45,23 +31,5 @@
       data-aop261="{{ 'ss-aop-261.webp' | asset_url | escape }}"
       data-aop571="{{ 'ss-aop-571.webp' | asset_url | escape }}"
     >
-      {% if limited_entry %}
-        <div class="ap-auth-card" style="width:min(1080px,100%);max-width:1080px">
-          <h2>Stella &amp; Sage · All-over print</h2>
-          <p>Try the designs here. Your drafts stay in this browser. Only store admins can publish.</p>
-          <div class="ap-product-list ap-product-list--builders" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,44%),1fr));gap:10px"></div>
-          <a href="/pages/portal" class="ap-btn ap-btn--outline">Back to dashboard</a>
-        </div>
-      {% endif %}
     </template>
-{% elsif is_admin_for_shop and customer and is_prospect_demo_candidate == false and is_outreach_demo == false and shop_handle != blank %}
-  {%- assign active_store = shop.metaobjects.custom_shop[shop_handle] -%}
-  {%- assign owner = active_store.owner_customer_id.value | default: active_store.owner_customer_id | strip | downcase -%}
-  {%- if active_store and shop_handle != 'champ-snackz-demo-649e9f' and shop_handle != 'j-combs-and-company-llc-2906' -%}
-    {%- if owner != 'unclaimed' or quick_creator == 'yes' -%}
-    <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}" data-quick-only
-      data-aop388="{{ 'ss-aop-388.webp' | asset_url | escape }}"
-      data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"></template>
-    {%- endif -%}
-  {%- endif -%}
 {% endif %}

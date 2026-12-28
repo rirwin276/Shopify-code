@@ -76,6 +76,9 @@
     </div>
     <div class="ssq-options" role="group" aria-label="Preview a design with your logo">
       {%- assign options = 'hoodie:duck:Duck Camo,polo:polo:Under Armour,hoodie:strawberry:Strawberry Drip,beanie:team:Team Colors,hoodie:team-drip:Team Drip,beanie:duck:Duck Camo' | split: ',' -%}
+      {%- if mode != 'admin' or handle != 'stella-sage-3978' and handle != 'champ-snackz-demo-649e9f' and handle != 'j-combs-and-company-llc-2906' -%}
+        {%- assign options = 'polo:polo:Under Armour' | split: ',' -%}
+      {%- endif -%}
       {%- for option in options -%}
         {%- assign parts = option | split: ':' -%}
         {%- assign item = parts[0] -%}

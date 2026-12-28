@@ -11,6 +11,7 @@
     if (!/^[a-z0-9][a-z0-9_-]{0,149}$/.test(handle) || (!preview && access !== 'admin')) return;
     if (workspace && (!window.SSAP || window.SSAP.shopHandle !== handle || window.SSAP.isOutreachDemo || window.SSAP.isBoothDemo)) return;
     root.dataset.bound = 'true';
+    const aopAdmin = access === 'admin' && ['stella-sage-3978','champ-snackz-demo-649e9f','j-combs-and-company-llc-2906'].includes(handle);
     const modal = root.querySelector('dialog');
     const choices = [...root.querySelectorAll('[data-choice]')];
     const status = root.querySelector('[data-notice]');
@@ -144,6 +145,7 @@
     let tinted=false;
     async function eligibility() {
       if (!preview) {
+        if (!aopAdmin) return null;
         const pilot = workspace && document.getElementById('apAllOverPrintPilot');
         if (pilot && pilot.dataset.store === handle && pilot.ssAvailability) return pilot.ssAvailability;
         const response = await fetch(base + 'available' + query, {credentials:'same-origin', cache:'no-store'});
@@ -177,7 +179,7 @@
     function permitted(data, product) {
       if (preview && !(data && data.access)) return false;
       if (product === 'polo') return true;
-      if (!data || data.available !== true || !['hoodie','beanie'].includes(product)) return false;
+      if (!aopAdmin || !data || data.available !== true || !['hoodie','beanie'].includes(product)) return false;
       const guard = document.getElementById('apAllOverPrintPilot');
       if (product !== 'beanie' && (data.beanie_only || (guard && guard.hasAttribute('data-beanie-only')))) return false;
       const price = data[product + '_price'];

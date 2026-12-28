@@ -78,7 +78,7 @@
 </style>
 <div class="qbtop"><img alt="Current logo"><div><small>{{ qb_sport | escape }} · Admin only</small><h2>Quick Build</h2><button type="button" class="change">Preview logo</button> <button type="button" class="letters">Edit lettering style</button></div></div>
 <p class="letterStatus" role="status"></p><p>Choose a design to preview colors and pricing.</p>
-<div class="qfilter"><button aria-pressed="true">All</button><button>Premium</button><button>Sleeve prints</button><button>Family</button><button>Personalized</button><button>USA</button><button>Bags &amp; extras</button><button>All-over print</button></div>
+<div class="qfilter"><button aria-pressed="true">All</button><button>Premium</button><button>Sleeve prints</button><button>Family</button><button>Personalized</button><button>USA</button><button>Bags &amp; extras</button><button hidden>All-over print</button></div>
 <div class="qtiles"></div>
 <dialog id="ssPick" aria-labelledby="qTitle"><button class="qclose" aria-label="Return to Quick Build">×</button><h2 id="qTitle">Choose a preview logo</h2><p>This changes the front of every Quick Build preview. Your store logo and existing products stay the same.</p>
 <div hidden class="sources">{% for mark in qb_logos %}<span data-label="{{ mark.filename | escape }}" data-src="{{ mark.url | escape }}"></span>{% endfor %}</div><div class="marks"></div></dialog>
@@ -348,7 +348,8 @@ const fallback=new Map();
 function syncExtras(){
  if(!list.children.length)return;
  const rail=document.querySelector('[data-ss-quick][data-workspace]');
- const extras=rail?[...rail.querySelectorAll('[data-choice]:not([hidden])')].filter(b=>b.dataset.choice!=='polo'):[];
+ const aopAdmin=['stella-sage-3978','champ-snackz-demo-649e9f','j-combs-and-company-llc-2906'].includes(ctx.shopHandle)&&rail?.dataset.access==='admin'&&rail.dataset.handle===ctx.shopHandle;
+ const extras=aopAdmin?[...rail.querySelectorAll('[data-choice]:not([hidden])')].filter(b=>b.dataset.choice!=='polo'):[];
  for(let j=40;j<45;j++){
    const old=list.querySelector('button[data-i="'+j+'"]'),src=extras[j-40];
    if(!fallback.has(j))fallback.set(j,old);
