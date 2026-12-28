@@ -1,5 +1,9 @@
 <div class="ap-main-panel" id="apQuick" role="tabpanel" aria-labelledby="apTabQuick" data-sport="{{ qb_sport | escape }}">
 <style>
+#apEditorOverlay.qa-phone iframe{max-width:390px!important;max-height:844px!important}
+
+#apEditorOverlay.qb-preparing:not(.open){display:flex!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important;z-index:-1!important}
+
 #apQuick,#ssPick{color:#102238;font:500 15px/1.42 system-ui;letter-spacing:normal}
 #apQuick .qbtop{display:flex;align-items:center;gap:16px;padding:16px 0}
 #apQuick .qbtop img{width:76px;height:76px;background:white;border-radius:14px;object-fit:contain;padding:6px}
@@ -218,7 +222,7 @@ function samplePanel(j){
  }
  return panel
 }
-function launch(j,only=false){
+function cardURL(j,only=false){
  if(!window.apOpenEditorModal||!logo||document.body.classList.contains('ap-editor-open'))return;
  if(new URLSearchParams(location.search).get('shop')!==ctx.shopHandle)return;
  const url=new URL(base+'/editor/pro-shirt/'+p[ideas[j][0]][0]),svg=/\.svg(\?|$)/i.test(logo)&&logo!==ctx.shopLogoSrc;
@@ -226,15 +230,80 @@ function launch(j,only=false){
  if(isPersonal(j))url.searchParams.set('ssexample','1');
  if(only)url.searchParams.set('ssstyle','1');
  if(svg)url.searchParams.set('sssvg',logo);
+ return url
+}
+// Only keep short-lived, unused reviews. Never reuse a frame that a shopper
+// has edited. Every promoted frame runs the ordinary editor and publish checks.
+const staged=new Map();
+const overlay=document.getElementById('apEditorOverlay');
+function discardCard(j){
+ const entry=staged.get(j);if(!entry)return;
+ staged.delete(j);clearTimeout(entry.timer);entry.frame.remove();
+ if(!staged.size)overlay.classList.remove('qb-preparing')
+}
+function clearCards(){for(const j of staged.keys())discardCard(j)}
+function prepareCard(j,intent=false){
+ if(ctx.shopHandle!=="summit-volley-qa-1690"||!window.crypto?.randomUUID||document.hidden||!overlay||!root.getClientRects().length||window.apOpenEditorModal?.length!==3||
+    navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||
+    ctx.isOutreachDemo||ctx.isBoothDemo||staged.has(j)||isPersonal(j)&&!savedStyle?.style)return;
+ const url=cardURL(j);if(!url)return;
+ const original=document.getElementById('apEditorIframe');
+ if(!original||original.hasAttribute('data-ready-card'))return;
+ if(staged.size>=3){if(!intent)return;discardCard(staged.keys().next().value)}
+ const frame=document.createElement('iframe');
+ const entry={frame,url:url.href,at:Date.now()};
+ url.searchParams.set('pb_open_id','warm-'+crypto.randomUUID());
+ frame.className='ap-editor-iframe';frame.setAttribute('inert','');frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+ frame.dataset.readyCard='';frame.allow='clipboard-write';frame.title='Preparing review';
+ frame.style.cssText='position:absolute!important;inset:0;visibility:hidden!important;pointer-events:none!important;width:100%!important;height:100%!important';
+ frame.src=url.href;staged.set(j,entry);entry.timer=setTimeout(()=>discardCard(j),60000);
+ overlay.classList.add('qb-preparing');original.after(frame)
+}
+function primeList(){
+ if(!root.getClientRects().length)return;
+ const cards=[...list.children].filter(b=>!b.hidden).map(b=>+b.dataset.i);
+ const models=new Set();
+ for(const j of [...cards.filter(i=>isPersonal(i)&&ideas[i][3]!=='name'&&i>=32),...cards.filter(i=>hasSleeve(i)),...cards]){
+   if(models.has(ideas[j][0]))continue;
+   models.add(ideas[j][0]);prepareCard(j);
+   if(staged.size>=3)break
+ }
+}
+window.addEventListener('pagehide',clearCards);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCards()});
+document.addEventListener('click',e=>{if(e.target.closest('[role="tab"]')&&!e.target.closest('#apTabQuick'))clearCards()},true);
+let qaStart=0;
+if(ctx.shopHandle==='summit-volley-qa-1690'){
+ const mode=document.createElement('button'),out=document.createElement('output');
+ mode.type='button';mode.textContent='QA width: Desktop';
+ mode.onclick=()=>{const f=document.getElementById('apEditorIframe');const small=mode.textContent.endsWith('Desktop');mode.textContent=small?'QA width: 390':'QA width: Desktop';overlay.classList.toggle('qa-phone',small);clearCards();primeList()};
+ const reset=document.createElement('button');reset.type='button';reset.textContent='QA reset';reset.onclick=()=>{clearCards();primeList()};root.querySelector('.qbtop').append(mode,out,reset);
+ window.addEventListener('message',e=>{
+ const f=document.getElementById('apEditorIframe');
+ if(!qaStart||e.origin!==base||e.source!==f.contentWindow||e.data?.type!=='pb:editor-state'||!e.data.quickReview||e.data.state!=='ready')return;
+ out.textContent='QA time '+Math.round(performance.now()-qaStart)+' ms at '+f.clientWidth+'px';qaStart=0;
+ })
+}
+function launch(j,only=false){
+ qaStart=performance.now();
+ const url=cardURL(j,only);if(!url)return;
+ let prepared;
+ const entry=staged.get(j);
+ if(entry&&entry.url===url.href&&Date.now()-entry.at<60000){
+   prepared=entry.frame;clearTimeout(entry.timer);staged.delete(j);
+   if(!staged.size)overlay.classList.remove('qb-preparing')
+ }else discardCard(j);
+ if(only)clearCards();
  let panel=null;
  if(!only&&isPersonal(j))try{panel=samplePanel(j)}catch{}
- window.apOpenEditorModal(url.href,panel)
+ window.apOpenEditorModal(url.href,panel,prepared)
 }
 const watch=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){
  watch.unobserve(e.target);
  picture(e.target,+e.target.dataset.i,e.target.classList.contains('mini')).catch(()=>{e.target.textContent='See review'})
 }},{rootMargin:'60px'});
 function choose(src){
+ clearCards();
  logo=src;mark=src===primedSrc&&primedMark?primedMark:crop(src);primedMark=null;$('.qbtop img').src=src;
  for(const b of root.querySelectorAll('.marks button'))b.setAttribute('aria-pressed',b.dataset.url===src);
  for(const old of list.querySelectorAll('.mini')){
@@ -260,6 +329,7 @@ function repaintNames(){
  }
 }
 function showStyle(value,justSaved=false){
+ if(justSaved||value?.rev!==savedStyle?.rev)clearCards();
  savedStyle=value;
  if(value?.style&&sample.rev!==value.rev)sample={};
  const status=$('.letterStatus');
@@ -294,7 +364,16 @@ async function refreshStyle(){
 }
 window.addEventListener('message',e=>{
  const frame=document.getElementById('apEditorIframe'),data=e.data;
- if(e.origin!==base||!frame||e.source!==frame.contentWindow||data?.store!==ctx.shopHandle)return;
+ if(e.origin!==base||!frame)return;
+ const pending=[...staged].find(([,v])=>v.frame.contentWindow===e.source);
+ if(pending){
+   if(data?.type==='pb:editor-state'&&data.state==='problem')discardCard(pending[0]);
+   else if(data?.type==='qb:example'&&data.store===ctx.shopHandle&&e.ports[0]){
+     e.ports[0].postMessage({preset:savedStyle,name:sample.name,number:sample.number});e.ports[0].close()
+   }
+   return
+ }
+ if(e.source!==frame.contentWindow||data?.store!==ctx.shopHandle)return;
  const url=new URL(frame.src,location.href);
  if(url.origin!==base||!url.pathname.startsWith('/editor/pro-shirt/')||!url.searchParams.has('sspick'))return;
  if(data.type==='qb:example'&&e.ports[0]){
@@ -324,7 +403,7 @@ function primeLogo(){
 quickTab.addEventListener('pointerenter',primeLogo,{once:true});
 quickTab.addEventListener('focus',primeLogo,{once:true});
 quickTab.addEventListener('click',()=>{
- refreshStyle();
+ refreshStyle().then(primeList);
  if(list.children.length)return;
  // Warm the most common player tee only after an admin opens this tab.
  // No shop, customer image or design is sent. Never gate rendering on this.
@@ -346,6 +425,9 @@ quickTab.addEventListener('click',()=>{
  b.innerHTML='<div class="pair"><div class="qstage"></div><div class="qstage mini"></div></div><b></b><span></span><span></span><strong></strong>';
  b.children[1].textContent=title;b.children[2].textContent=p[i][1];b.children[3].textContent=ideas[j][2]==='number'?(ideas[j][3]==='name'?'Logo + last name':'Logo + name & number'):j===3?'Front + sleeve':hasSleeve(j)?'Front + back + sleeve':'Front + back';
  showPrice(b,j);
+ let hover;
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=setTimeout(()=>prepareCard(j,true),200)});
+ b.addEventListener('pointerleave',()=>clearTimeout(hover));
  b.addEventListener('pointerdown',()=>{pressedCard=b});
  b.onclick=e=>{
    const same=!e.detail||!pressedCard||pressedCard===b;
