@@ -207,23 +207,31 @@
       {% endif %}
     {% endfor %}
   {% endif %}
+  {% assign sd_bay = false %}
   {% if handle == 'naval-medical-center-san-diego-3978' and collection.id == 522340368634 %}
+    {% assign sd_bay = true %}
     <style>
-      /* The store can leave this treatment by choosing another theme. */
-      #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]){
-        --v3-page:linear-gradient(175deg,#eaf1f6,#f8fafb 38%,#edf2f6);
+      .nmcsd-bay{display:none}
+      #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]) {
+        --v3-page:linear-gradient(175deg,#dce9f1,#f8fafb 38%,#edf2f6);
         --v3-ink:#102b48;--v3-line:#cddae5;--v3-hero-ink:#102b48;
-        --v3-hero:linear-gradient(115deg,#fff 20%,#edf4f9 100%);
       }
-      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .ps-hero-card{
+      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .ps-hero-card {
+        --bay-height:clamp(58px,7vw,94px);
+        padding-bottom:var(--bay-height)!important;
         border-top:4px solid var(--ss-team-primary,#102b48)!important;
-        border-bottom:2px solid var(--ss-team-secondary,#b49a63)!important;
+        border-bottom:2px solid var(--ss-team-secondary,#b59a60)!important;
       }
-      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .ps-hero-card:before{
-        background:repeating-radial-gradient(ellipse 85% 120% at 85% 185%,transparent 0 15px,rgba(34,80,117,.075) 16px 17px,transparent 18px 30px)!important;
-        mask-image:linear-gradient(155deg,transparent 40%,black);opacity:1!important
+      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .ps-hero-card:is([data-backdrop="plain"],:not([data-backdrop])){
+        background:radial-gradient(ellipse at 76% 35%,#fff 10%,transparent 48%),linear-gradient(165deg,#f9fcff,#e0edf6 73%,#bfd6e3)!important;
+      }
+      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .nmcsd-bay{
+        display:block;position:absolute;inset:auto 0 0;width:100%;height:var(--bay-height);pointer-events:none;z-index:0
       }
       #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }} .ps-title{text-wrap:balance;letter-spacing:-.028em!important}
+      @media(max-width:720px){
+        #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .ps-hero-card{--bay-height:clamp(42px,10vw,56px)}
+      }
     </style>
   {% endif %}
   <section{% if ps_appearance.sport_theme != blank and ps_appearance.show_benefits %} data-explicit-benefits{% endif %}{% if md_wordmark and club_sport != blank and hero_src == blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-club-scene="{{ club_scene }}" data-pool-accent="{{ ps_appearance.logo_secondary_color | default: ps_appearance.secondary_color | default: '#e0faff' | color_to_hex | escape }}" data-tint="{% if club_scene == 'swimming' %}{{ ps_appearance.logo_primary_color | default: md_accent | color_to_hex | escape }}{% else %}{{ md_accent | escape }}{% endif %}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
@@ -261,6 +269,25 @@
         </div></div>
       {% endif %}
       <div class="ps-hero-card">
+        {% if sd_bay %}
+          <svg class="nmcsd-bay" aria-hidden="true" focusable="false" viewBox="0 0 1200 100" preserveAspectRatio="none">
+            <path fill="#b4cbd9" d="M0 60Q90 31 142 48T278 47Q372 23 475 55T679 45Q758 12 839 49T1026 48L1126 24L1200 39V79H0Z"/>
+            <circle cx="868" cy="41" r="21" fill="#e3c58b"/>
+            <path fill="#7799ae" d="M0 52H32V43H52V54H85V30H104V54H124V37H146V50H173V18H192V35H213V49H234V34H264V56H295V29H321V55H353V45H384V60H420V51H447V63H488V72H0Z"/>
+            <path fill="#365b76" d="M0 62H40V53H69V42H88V55H109V23L119 12L129 23V57H141V36H162V61H180V48H202V21H209V12H215V5H222V12H228V21H234V51H254V43H271V58H294V51H314V18L342 11V58H356V37H370V28H377V37H392V63H415V54H442V65H469L488 70H0Z"/>
+            <path fill="none" stroke="#aac6d7" stroke-width="2" d="M116 29V50M122 29V50M209 26V45M217 26V45M225 26V45M321 26H336M321 33H336M321 40H336M321 47H336"/>
+            <g fill="#163952">
+              <path d="M0 66H87L98 60H184L193 65H256L267 56H292L302 66H362L370 60H412L429 67H497V73H0Z"/>
+              <path d="M504 53H553L558 49H638L653 52H741L724 59H711L701 70H537L527 61H514Z M589 50V41H596V33H602V26H609V34H625V39H632V46H637V50Z"/>
+              <path fill="none" stroke="#163952" stroke-width="2" d="M606 29V11M597 19H615M599 24H614M620 37V22M616 28H625M533 54V46M715 54V49"/>
+              <path d="M775 62Q857 51 922 33T1083 17L1200 23V30L1083 24Q991 19 925 40T775 66Z"/>
+              <path d="M798 62H803V71H798Z M839 55H845V71H839Z M886 45H893V72H886Z M938 31H949L947 41V72H940V41Z M1001 20H1014L1011 30V73H1004V30Z M1070 19H1083L1080 30V72H1073V30Z M1139 22H1152L1149 32V72H1142V32Z"/>
+              <path d="M0 69H1200V100H0Z"/>
+            </g>
+            <path stroke="#658ba3" stroke-width="2" d="M0 76H153M174 76H258M271 76H415M430 76H575M600 76H754M768 76H986M1001 76H1200M55 85H200M332 82H448M536 88H652M737 82H868M929 89H1066M1150 84H1200"/>
+            <path stroke="#e1be78" stroke-width="2" d="M829 75H892M848 80H906M854 85H882M863 90H888"/>
+          </svg>
+        {% endif %}
         {% if ss_matchday %}<button type="button" hidden data-replay-goal aria-label="Replay intro" title="Replay intro"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg></button>{% endif %}
 
         <div class="ps-hero-main">
