@@ -2045,7 +2045,11 @@
           method: 'DELETE'
         }
       );
-      if(!res.ok) throw new Error('HTTP ' + res.status);
+      var deletion = await res.json().catch(function(){return {};});
+      if(!res.ok || !deletion.ok || deletion.deleted_id !== productId){
+        throw new Error(res.status === 403 ? 'This product does not belong exclusively to this store.' :
+          'Deletion was not confirmed. Refresh Products before trying again.');
+      }
       apLastProducts = apLastProducts.filter(function(p){return p.id !== productId;});
       row.remove();
       apProductsStatus('✅ Product deleted.', 'ok');

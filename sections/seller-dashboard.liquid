@@ -172,6 +172,8 @@
   {% assign store_count = 5 %}{% assign admin_count = 1 %}
   {% assign has_storefront = true %}{% assign is_god = false %}
 {% endif %}
+{% assign store_count = 0 %}
+{% assign admin_count = 0 %}
 {% assign raw_handles = member_handles_blob | split: '||' %}
 
 {% for h in raw_handles %}
@@ -326,6 +328,16 @@
     prettified handle — and never another store's name.
   {%- endcomment -%}
   {% assign c = collections[r_collection] %}
+  {%- comment -%}
+    Access tags can outlive the store. A real build or sleeping store may have
+    no products, so check the records themselves, never the product count.
+  {%- endcomment -%}
+  {% if r_status == 'deleted' or r_status == 'deprovisioned' %}{% continue %}{% endif %}
+  {% unless entry or c.handle == r_collection and c.template_suffix == 'private-store' %}
+    {% continue %}
+  {% endunless %}
+  {% assign store_count = store_count | plus: 1 %}
+  {% if admin_handles_blob contains needle %}{% assign admin_count = admin_count | plus: 1 %}{% endif %}
   {% assign r_products = c.products_count | default: 0 %}
   {% assign total_products_all = total_products_all | plus: r_products %}
   {% if r_name == blank and c.title != blank %}{% assign r_name = c.title | replace: ss_rs, ' ' | replace: ss_fs, ' ' | strip %}{% endif %}
@@ -349,6 +361,8 @@
   {% endif %}
 {% endfor %}
 
+{% assign has_storefront = false %}
+{% if store_count > 0 %}{% assign has_storefront = true %}{% endif %}
 {% assign sorted_blob = bucket_admin | append: bucket_live | append: bucket_building %}
 {% assign handles_array = sorted_blob | split: '||' %}
 {% assign store_records = rec_admin | append: rec_live | append: rec_building | split: ss_rs %}
