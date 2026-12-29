@@ -60,8 +60,8 @@
           <div class="ss-final-gear" data-final-gear hidden aria-hidden="true"></div>
           <div class="ss-demo-ready-actions" data-demo-ready-actions hidden>
             <a class="ss-demo-button ss-demo-button--dark" data-open-preview href="#">Open my store →</a>
-            <a class="ss-demo-button ss-demo-button--light" data-claim-store href="#">Activate my free store</a>
-            <a class="ss-demo-claim-link" data-open-admin href="#">Design a name &amp; number tee</a>
+            <a class="ss-demo-button ss-demo-button--light" data-open-admin href="#">Design a name &amp; number tee</a>
+            <a class="ss-demo-claim-link" data-claim-store href="#">Activate my free store</a>
           </div>
           <div data-demo-recovery hidden><button class="ss-demo-button ss-demo-button--light" data-demo-retry type="button">Check again</button><a href="/pages/support">Get help</a></div>
           <p class="ss-wait-expiry" data-demo-expiry hidden></p>
@@ -70,13 +70,13 @@
         {% endif %}
         <section class="ss-lessons" aria-label="Store tutorials">
           <h2>While we build</h2>
-          {% render 'ss-wait-film', kind: 'welcome' %}
-          {% unless account_build %}{% render 'ss-wait-film', kind: 'claim' %}{% endunless %}
+          {% render 'ss-wait-film', kind: 'welcome', account_build: account_build %}
           {% render 'ss-wait-film', kind: 'admin' %}
           {% render 'ss-wait-film', kind: 'tutorial', account_build: account_build %}
-          {% render 'ss-wait-film', kind: 'quick', account_build: account_build %}
           {% render 'ss-wait-film', kind: 'appearance' %}
-          {% render 'ss-wait-film', kind: 'share' %}
+          {% unless account_build %}{% render 'ss-wait-film', kind: 'claim' %}{% endunless %}
+          {% render 'ss-wait-film', kind: 'quick', account_build: account_build %}
+          {% render 'ss-wait-film', kind: 'share', account_build: account_build %}
         </section>
         {% unless account_build %}
         {% unless sample_build %}<div class="ss-demo-return">
@@ -93,12 +93,12 @@
         <div class="ss-wait-content" data-demo-wait-content>
           <article class="ss-wait-hero" id="ss-wait-gear">
             <img src="{{ 'ss-home-cashmere-showcase.webp' | asset_url }}" alt="Cashmere Youth Football hoodie and coaches polo product mockups" width="1200" height="800" loading="lazy">
-            <div><span class="ss-demo-wait__kicker">LESS ORGANIZING. MORE CHEERING.</span><h3>Gear they’ll wear beyond game day.</h3><p>Explore tees, hoodies and more. Open each product for its fabric details, available colors and size chart.</p><p class="ss-wait-caption">Cashmere Youth Football · product mockups</p></div>
+            <div><span class="ss-demo-wait__kicker">LESS ORGANIZING. MORE CHEERING.</span><h3>Gear they’ll wear beyond game day.</h3><p>Explore tees, hoodies and more. Open each product for its fabric details, available colors and size chart.</p><p class="ss-wait-caption">Example store · Cashmere Youth Football</p></div>
           </article>
 
           <div class="ss-wait-next" id="ss-wait-quick-tour">
             <div><span>UP NEXT · 01</span><h3>Step into your store</h3><p>See your team’s logo on your gear. Browse the products and check colors, fabric details and sizing.</p></div>
-            <div><span>TRY IT · 02</span><h3>Design a player tee</h3><p>In Admin Powers, choose Add products. Open the Tri-Blend tee and choose Name &amp; Number on the back. Check each color before creating it.</p></div>
+            <div><span>TRY IT · 02</span><h3>Design a player tee</h3><p>In Admin Powers, open Add products and choose Design a player tee. Select Name &amp; Number for the back. Families add their own details when ordering.</p></div>
             <div><span>WHEN YOU’RE READY · 03</span><h3>Keep it. Share it. Done.</h3><p>Activate this same store free when you like what you see. Then parents can order for themselves, with delivery straight to their door.</p></div>
           </div>
 
@@ -110,7 +110,7 @@
 
           <section class="ss-wait-faq" aria-labelledby="ss-wait-faq-title">
             <span class="ss-demo-wait__kicker">GET TO KNOW YOUR NEW STORE</span><h3 id="ss-wait-faq-title">A little know-how while you wait.</h3>
-            <details open><summary>What happens when the build finishes?</summary><p>The progress card above will change to “Ready to explore.” Open your store or jump into the design tools. You can try it all before signing in, and your saved changes stay with this store.</p></details>
+            <details open><summary>What happens when the build finishes?</summary><p>When your store is ready, choose Open my store to browse or Design a name &amp; number tee to start customizing. You can do both before signing in.</p></details>
             <details><summary>What can I try before signing in?</summary><p>Try up to 10 new products in addition to your starter gear. Experiment with artwork, colors and personalization. Ordering, sharing and inviting members unlock when you sign in and activate your store.</p></details>
             <details><summary>Will I lose my designs when I sign in?</summary><p>No. You activate this same store, with your products and saved changes. You won’t need to start over.</p></details>
             <details><summary>Do I collect sizes, names or payments?</summary><p>No. After activation, each parent selects their own size and color and enters their name and number on supported products. They check their preview and pay for their own order.</p></details>
