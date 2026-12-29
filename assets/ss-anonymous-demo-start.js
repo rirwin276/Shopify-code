@@ -62,7 +62,11 @@
   function status(state) {
     visible($('[data-build-exit]'), true);
     var phase = String(state.phase || 'building');
-    text('[data-demo-save-label]', 'Your build is saved');
+    const finished = phase === 'ready' || phase === 'claimed';
+    text('[data-demo-save-label]', finished ? 'Build complete' : 'Your build is saved');
+    text('.ss-lessons h2', finished ? 'Store tutorials' : 'While we build');
+    text('.ss-wait-nav strong', finished ? 'Explore' : 'While we build');
+    visible($('.ss-build-summary__clock'), !finished);
     visible(root.querySelector('.ss-demo-return'), true);
     visible(root.querySelector('.ss-wait-other'), true);
     visible($('[data-demo-ready-actions]'), false);
