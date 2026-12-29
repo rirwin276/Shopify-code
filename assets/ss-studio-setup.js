@@ -29,7 +29,7 @@
   color.querySelector('.sf-help').textContent='This is the color shoppers see first. You can offer more colors later.';
   color.querySelector('.sf-label').textContent='Preferred shirt color';
   shell.querySelector('.sf-h1').textContent='Build your free store';
-  shell.querySelector('.sf-sub').textContent=signed?'Setup takes about two minutes. Follow the build from your dashboard.':'No sign-in needed to preview. Sign in later to keep and share your store.';
+  shell.querySelector('.sf-sub').textContent=signed?'Setup takes about two minutes. Follow the build from your dashboard.':'Add up to 10 products without signing in. Once your store is ready, you have 48 hours to claim it.';
   const callout=shell.querySelector('.sf-entry-choice');
   if(callout?.querySelector("strong")&&callout.querySelector("span")&&callout.querySelector("a")){callout.querySelector('strong').textContent='Already have an account?';callout.querySelector('span').textContent='';callout.querySelector('a').textContent='Sign in'}
   if(signed&&!submit.dataset.busy&&get('sf-limit-msg')?.classList.contains('sf-hidden'))submit.textContent='Build my free store';

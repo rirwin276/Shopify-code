@@ -48,8 +48,8 @@
         {% if customer %}
           <input type="hidden" name="customer_id" id="SF_CUST_ID" value="{{ customer.id }}">
           <input type="hidden" name="customer_email" id="SF_CUST_EMAIL" value="{{ customer.email }}">
-          <input type="hidden" name="main_session_id" id="SF_MAIN_SESSION" value="">
         {% endif %}
+        <input type="hidden" name="main_session_id" id="SF_MAIN_SESSION" value="">
         <input type="hidden" name="type_of_store" id="SF_TYPE_OF_STORE" value="">
 
         <div class="sf-block ss-reveal" data-stagger="true">
@@ -190,7 +190,7 @@
             <button type="submit" id="sf-submit-btn" class="sf-btn sf-btn--solid">{% if customer %}Build my free store{% else %}Build my free preview{% endif %}</button>
           </div>
 
-          <p class="sf-fineprint">{% if customer %}By submitting, you authorize Stella &amp; Sage to create and configure a private storefront for your group.{% else %}No account or payment required. Ordering and sharing unlock when you sign in and claim this store.{% endif %}</p>
+          <p class="sf-fineprint">{% if customer %}By submitting, you authorize Stella &amp; Sage to create and configure a private storefront for your group.{% else %}No payment required. Claim within 48 hours after your preview is ready to keep your store, share it and take orders.{% endif %}</p>
         </div>
       </form>
 
