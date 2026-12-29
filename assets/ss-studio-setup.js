@@ -124,6 +124,40 @@
    input.dispatchEvent(new Event('change',{bubbles:true}));
    renderColor();
   };
+  // Start the garment photos during color selection. Keep each logo
+  // hidden until its garment has loaded, including on slow connections.
+  const loadLooks=Array.from(review.querySelectorAll('.studio-looks div'),(tile,index)=>{
+   const [shirt,art]=tile.querySelectorAll('img');
+   const src=index?form.dataset.hoodie:form.dataset.tee;
+   const status=make('span','','Loading preview…');
+   status.style.cssText='position:absolute;inset:0;display:grid;place-items:center;font-size:13px;text-align:center';
+   const retry=make('button','','Retry preview');
+   retry.type='button';
+   retry.style.cssText='position:absolute;inset:0;margin:auto;height:44px;width:100%;font:inherit';
+   tile.append(status,retry);
+   function display(mode){
+    const ready=mode==='ready';
+    shirt.style.visibility=art.style.visibility=ready?'visible':'hidden';
+    status.style.display=mode==='loading'?'grid':'none';
+    retry.style.display=mode==='error'?'block':'none';
+   }
+   function load(){
+    display('loading');
+    if(src)shirt.src=src;
+    else display('error');
+   }
+   shirt.onload=()=>display('ready');
+   shirt.onerror=()=>display('error');
+   retry.onclick=()=>{
+    if(!src)return;
+    const fresh=new URL(src,document.baseURI);
+    fresh.searchParams.set('preview_retry',Date.now());
+    display('loading');
+    shirt.src=fresh.href;
+   };
+   display('loading');
+   return ()=>{if(!shirt.getAttribute('src'))load()};
+  });
   function show(index,focus=true){
    step=index;form.dataset.setupStep=String(index+1);tip.hidden=index!==0;
    error.textContent='';
@@ -134,14 +168,13 @@
    const h=bar.querySelector('h2');h.textContent=names[step];
    back.hidden=!step;nav.hidden=step===3;
    nav.textContent=['Add logo →','Choose color →','Review store →',''][step];
+   if(step>=2)loadLooks.forEach(load=>load());
    if(step===3){
     review.querySelector('strong').textContent=name.value.trim();
     review.querySelector('p span').textContent=type.value==='Sports Team' && sport?sport.selectedOptions[0].textContent:type.value;
     renderColor();
-    const pics=review.querySelectorAll('img');
-    [form.dataset.tee,photo.src,form.dataset.hoodie,photo.src].forEach((src,i)=>{
-     if(!src)pics[i].removeAttribute("src");
-     else if(pics[i].getAttribute('src')!==src)pics[i].src=src;
+    review.querySelectorAll('.studio-looks img+img').forEach(img=>{
+     if(img.getAttribute('src')!==photo.src)img.src=photo.src;
     });
     window.generateHandle?.();
    }
