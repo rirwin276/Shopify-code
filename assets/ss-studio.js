@@ -164,7 +164,7 @@ document.addEventListener('toggle',e=>{
  if(film.dataset.filmScript&&!film.src&&!lesson.querySelector('script')){
   const media=document.createElement('script');
   const src=new URL(film.dataset.filmScript,location.href);
-  if(src.protocol!=='https:'||![location.hostname,'cdn.shopify.com'].includes(src.hostname)||!/^\/.*\/assets\/ss-guide-(welcome|quick|admin)\.js$/.test(src.pathname))return;
+  if(src.protocol!=='https:'||![location.hostname,'cdn.shopify.com'].includes(src.hostname)||!/^\/.*\/assets\/ss-(?:guide-(?:welcome|quick|admin)|guest-(?:first|admin|player))\.js$/.test(src.pathname))return;
   media.src=src.href;
   media.onerror=()=>{media.remove();film.hidden=true};
   film.hidden=false;film.parentNode.append(media);
