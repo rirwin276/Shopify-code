@@ -15,7 +15,7 @@
   const bar=make('div','studio-track','<div><span></span><small></small></div><progress max="4" value="1" aria-label="Store setup"></progress><h2 tabindex="-1"></h2>');
   const buttons=make('div','studio-next','<button type="button" data-back>Back</button><button type="button" data-next>Continue →</button>');
   const error=make('p','studio-warning','');error.setAttribute('role','alert');
-  const review=make('section','studio-review','<strong></strong><p></p><div class="studio-looks"><div><img alt="Navy tee"><img alt="Your logo"></div><div><img alt="Latte hoodie"><img alt="Your logo"></div></div><small>Sample styles only. Your store may use different colors and placements.</small><button type="button" data-restart>Edit details</button>');
+  const review=make('section','studio-review','<strong></strong><p style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span></span><select aria-label="Change shirt color" style="margin-left:auto;min-height:44px;max-width:100%;font:inherit;font-size:16px;padding:6px 10px;border:1px solid #95a4b1;border-radius:10px;background:white;color:#102541;appearance:auto"></select></p><div class="studio-looks"><div><img alt="Navy tee"><img alt="Your logo"></div><div><img alt="Latte hoodie"><img alt="Your logo"></div></div><small>Preview only. Shades and availability vary by style.</small><button type="button" data-restart>Edit details</button>');
   const pages=[basics,logo,color,review];
   const names=['Tell us about your group','Add your logo','Choose a shirt color','Review your store'];
   const nav=buttons.querySelector('[data-next]'),back=buttons.querySelector('[data-back]');
@@ -26,7 +26,7 @@
   grid.prepend(name.closest('.sf-field'));
   name.labels[0].textContent='Store name';
   get('HandlePreview').parentElement.hidden=true;
-  color.querySelector('.sf-help').textContent='This is the color shoppers see first. You can offer more colors later.';
+  color.querySelector('.sf-help').textContent='We’ll use the closest available shade for each style.';
   color.querySelector('.sf-label').textContent='Preferred shirt color';
   shell.querySelector('.sf-h1').textContent='Build your free store';
   shell.querySelector('.sf-sub').textContent=signed?'Setup takes about two minutes. Follow the build from your dashboard.':'Add up to 10 products without signing in. Once your store is ready, you have 48 hours to claim it.';
@@ -83,6 +83,47 @@
    if(index===2&&!picked())return fail('Choose a color or select No preference.');
    return true;
   }
+  const picker=review.querySelector('select');
+  const swatches=Array.from(color.querySelectorAll('[name=primary_color]'));
+  swatches.forEach(input=>picker.add(new Option(input.value,input.value)));
+  const filters=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  filters.setAttribute('aria-hidden','true');
+  filters.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
+  review.append(filters);
+  // Map fabric luminance to the chosen shade, keeping folds and the white background.
+  function renderColor(){
+   const input=picked();
+   if(!input)return;
+   picker.value=input.value;
+   const hex=input.closest('label')?.querySelector('.sf-sw-dot')?.style.getPropertyValue('--sw').trim();
+   const shade=input.value==='Earthy / Neutral tones'?'#b5a180':hex;
+   const rgb=/^#[0-9a-f]{6}$/i.test(shade)?shade.slice(1).match(/../g).map(x=>parseInt(x,16)) : null;
+   let defs='';
+   review.querySelectorAll('.studio-looks div img:first-child').forEach((img,i)=>{
+    const id='sf-fabric-'+i;
+    img.alt=(rgb?input.value:i?'Latte':'Navy')+(i?' hoodie':' tee');
+    img.style.filter=rgb?'url(#'+id+')':'';
+    if(!rgb)return;
+    const base=i?145:66;
+    const curves=rgb.map((channel,j)=>{
+     const values=Array.from({length:65},(_,k)=>{
+      const v=k*255/64, diff=v-base;
+      const tone=diff<=0?channel*Math.pow(v/base,1.25):channel+diff*(i?0.78:1.3)*(1-channel/270);
+      return ((tone+(255-tone)*Math.max(0,Math.min(1,(v-215)/34)))/255).toFixed(4);
+     });
+     return '<feFunc'+'RGB'[j]+' type="table" tableValues="'+values.join(' ')+'"/>';
+    }).join('');
+    defs+='<filter id="'+id+'" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>'+curves+'</feComponentTransfer></filter>';
+   });
+   filters.innerHTML=defs;
+  }
+  picker.onchange=()=>{
+   const input=swatches.find(x=>x.value===picker.value);
+   if(!input||submit.dataset.busy){renderColor();return}
+   input.checked=true;
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   renderColor();
+  };
   function show(index,focus=true){
    step=index;form.dataset.setupStep=String(index+1);tip.hidden=index!==0;
    error.textContent='';
@@ -95,7 +136,8 @@
    nav.textContent=['Add logo →','Choose color →','Review store →',''][step];
    if(step===3){
     review.querySelector('strong').textContent=name.value.trim();
-    review.querySelector('p').textContent=(type.value==='Sports Team' && sport?sport.selectedOptions[0].textContent:type.value)+' · '+picked().value;
+    review.querySelector('p span').textContent=type.value==='Sports Team' && sport?sport.selectedOptions[0].textContent:type.value;
+    renderColor();
     const pics=review.querySelectorAll('img');
     [form.dataset.tee,photo.src,form.dataset.hoodie,photo.src].forEach((src,i)=>{
      if(!src)pics[i].removeAttribute("src");
