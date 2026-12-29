@@ -863,7 +863,7 @@
           Number(state.products_remaining) <= 0) throw Error('Preview unavailable');
       var response = await fetch(route + '/builder-session', {
         method:'POST', cache:'no-store', credentials:'same-origin', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({demo_token:state.demo_token,model:polo.id})
+        body:JSON.stringify({demo_token:state.demo_token,model:sessionModel(polo)})
       });
       var result = response.ok ? await response.json() : null;
       if (!result || result.read_only || !result.editor_url) throw Error('Preview unavailable');
@@ -878,6 +878,12 @@
   }
 
   var startingPreview = false;
+  // Keep the familiar card ID for navigation. Request a session for the
+  // same product route the signed-in editor opens, including its print areas.
+  function sessionModel(card) {
+    const match = /^\/editor\/pro-shirt\/([a-z0-9_-]+)$/.exec(card.route || '');
+    return match ? match[1] : card.id;
+  }
   function launch(b) {
     if (startingPreview) return;
     var s = ssap();
@@ -907,7 +913,7 @@
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       signal: controller.signal,
-      body: JSON.stringify({demo_token: demo.token, model: b.id})
+      body: JSON.stringify({demo_token: demo.token, model: sessionModel(b)})
     })
       .then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (body) {
@@ -1932,7 +1938,7 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
   /* ─── Render ────────────────────────────────────────────────────────────── */
   function renderCards(force) {
     var page=ssap();
-    var studioStore=!!page.shopHandle && !page.isProspectDemo && !page.isBoothDemo && !page.isOutreachDemo;
+    var studioStore=!!page.shopHandle && !page.isBoothDemo && !page.isOutreachDemo;
     var tees={underarmour:"arm766","bc3501": "arm356", "bc7502": "arm317", "g3719": "arm294", "ind4000": "arm1543", "ls14003": "arm943", "m2480": "arm411", "m2580": "arm380", "sasu005stsu179": "arm1661",bc3001:'tee71',cc1717:'tee586',bc3001y:'tee307',g3321:'tee489',g5000b:'tee732'};
     BUILDERS.forEach(function(card,index){
       var pilotKey=tees[card.id];

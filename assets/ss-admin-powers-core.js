@@ -447,8 +447,20 @@
       }
     },12000);
     _apEditorSlowTimer = setTimeout(function() {
-      if (!apEditorOverlay.classList.contains('ap-editor-loading')) return;
-      apEditorLoading.querySelector('span').textContent = quick ? 'Still preparing your preview. You can wait or retry.' : 'This is taking longer than usual. You can retry or close the editor.';
+      if (currentOpen !== _apEditorOpenId || !apEditorOverlay.classList.contains('ap-editor-loading')) return;
+      apEditorLoading.querySelector('span').textContent = quick ? 'Still preparing your preview. You can wait or retry.' : 'Still loading your design. It will open automatically.';
+      if (!quick) {
+        apCheckEditor();
+        // Late readiness is normal on a slow connection. Only offer a
+        // manual restart if this same editor remains pending.
+        _apEditorSlowTimer = setTimeout(function(){
+          if (currentOpen !== _apEditorOpenId || !apEditorOverlay.classList.contains('ap-editor-loading')) return;
+          apCheckEditor();
+          apEditorLoading.querySelector('span').textContent = 'Still loading. You can keep waiting or restart.';
+          apEditorLoading.querySelector('button').hidden = false;
+        }, 20000);
+        return;
+      }
       apEditorLoading.querySelector('button').hidden = false;
     }, quick ? 18000 : 15000);
     if (apEditorClose) apEditorClose.focus({preventScroll:true});
