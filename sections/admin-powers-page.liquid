@@ -891,6 +891,11 @@
             <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary" type="button" disabled>Save name</button>
           </div>
         </div>
+        {% if is_admin_for_shop or is_super_admin %}
+          {% unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate %}
+            {% render 'ss-hero-picker', shop_handle: shop_handle, logo_src: ap_shop_logo_src, store_url: ap_live_store_url %}
+          {% endunless %}
+        {% endif %}
         <div class="ap-form-group ap-identity-row">
           <div class="ap-identity-copy">
             <h3 class="ap-row-title">Store logo</h3>

@@ -197,7 +197,36 @@
       assign md_wordmark = true
     endif
   %}
-  <section{% if ps_appearance.sport_theme != blank and ps_appearance.show_benefits %} data-explicit-benefits{% endif %}{% if md_wordmark and club_sport != blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-club-scene="{{ club_scene }}" data-pool-accent="{{ ps_appearance.logo_secondary_color | default: ps_appearance.secondary_color | default: '#e0faff' | color_to_hex | escape }}" data-tint="{% if club_scene == 'swimming' %}{{ ps_appearance.logo_primary_color | default: md_accent | color_to_hex | escape }}{% else %}{{ md_accent | escape }}{% endif %}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
+  {% assign hero_choice = entry.hero_image_url.value %}
+  {% assign hero_src = blank %}
+  {% if hero_choice != blank and hero_choice != 'default' %}
+    {% for art in entry.logo_library.value %}
+      {% if art.url == hero_choice %}
+        {% assign hero_src = art.url %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if handle == 'naval-medical-center-san-diego-3978' and collection.id == 522340368634 %}
+    <style>
+      /* The store can leave this treatment by choosing another theme. */
+      #MainContent:has(#ss-private-store-state[data-v3="true"][data-theme-v3="minimal"]){
+        --v3-page:linear-gradient(175deg,#eaf1f6,#f8fafb 38%,#edf2f6);
+        --v3-ink:#102b48;--v3-line:#cddae5;--v3-hero-ink:#102b48;
+        --v3-hero:linear-gradient(115deg,#fff 20%,#edf4f9 100%);
+      }
+      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .ps-hero-card{
+        border-top:4px solid var(--ss-team-primary,#102b48)!important;
+        border-bottom:2px solid var(--ss-team-secondary,#b49a63)!important;
+      }
+      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }}:not([data-club-sport]) .ps-hero-card:before{
+        background:repeating-radial-gradient(ellipse 85% 120% at 85% 185%,transparent 0 15px,rgba(34,80,117,.075) 16px 17px,transparent 18px 30px)!important;
+        mask-image:linear-gradient(155deg,transparent 40%,black);opacity:1!important
+      }
+      #MainContent:has(#ss-private-store-state[data-theme-v3="minimal"]) #ps-storefront-{{ section.id }} .ps-title{text-wrap:balance;letter-spacing:-.028em!important}
+    </style>
+  {% endif %}
+  <section{% if ps_appearance.sport_theme != blank and ps_appearance.show_benefits %} data-explicit-benefits{% endif %}{% if md_wordmark and club_sport != blank and hero_src == blank %} data-md-wordmark{% endif %}{% if club_sport != blank %} data-club-sport="{{ club_sport | escape }}"{% endif %}{% if ss_matchday %} data-matchday="{{ handle }}" data-club-scene="{{ club_scene }}" data-pool-accent="{{ ps_appearance.logo_secondary_color | default: ps_appearance.secondary_color | default: '#e0faff' | color_to_hex | escape }}" data-tint="{% if club_scene == 'swimming' %}{{ ps_appearance.logo_primary_color | default: md_accent | color_to_hex | escape }}{% else %}{{ md_accent | escape }}{% endif %}" style="--match-accent:{{ md_accent | escape }}"{% endif %} class="ps-hero{% if ps_hckc %} ps-hckc{% endif %}{% if ps_v3 %} ps-v3{% if store_logo != blank %} ps-v3-has-logo{% endif %}{% endif %}" id="ps-storefront-{{ section.id }}">
     {% if ps_v3 and store_logo != blank %}
       {% assign ps_motion = ps_appearance.logo_animation | default: 'clean' %}
       {% if collection.id == 467871596794 and handle == 'j-combs-and-company-llc-2906' and ps_motion == 'clean' %}
@@ -245,7 +274,9 @@
             {% if ps_v3 %}<span class="ps-v3-logo-light" aria-hidden="true"></span><span class="ps-v3-logo-ring" aria-hidden="true"></span><span class="ps-v3-logo-ring ps-v3-ring-two" aria-hidden="true"></span><span class="ps-v3-logo-sweep" aria-hidden="true"></span><span class="ps-v3-logo-pulse" aria-hidden="true"></span><span class="ps-v3-logo-sparks" aria-hidden="true">{% for ss_spark in (1..8) %}<i></i>{% endfor %}</span>{% endif %}
             {% if store_logo != blank %}
               {% if ps_v3 %}
-                <div class="ps-v3-art"><div class="ps-v3-art-motion">{{ store_logo | image_url: width: 1400 | image_tag: class: 'ps-logo-img', widths: '400, 600, 900, 1200, 1400', sizes: '(max-width: 768px) 420px, 480px', fetchpriority: 'high', loading: 'eager', alt: store_name }}</div></div>
+                <div class="ps-v3-art"><div class="ps-v3-art-motion">{% if hero_src != blank %}
+                  <img class="ps-logo-img" src="{{ hero_src | escape }}" alt="{{ store_name | escape }}" width="1400" height="1400" loading="eager" fetchpriority="high" style="object-fit:contain" onerror="this.onerror=null;this.src='{{ store_logo | image_url: width: 1400 | escape }}'">
+                {% else %}{{ store_logo | image_url: width: 1400 | image_tag: class: 'ps-logo-img', widths: '400, 600, 900, 1200, 1400', sizes: '(max-width: 768px) 420px, 480px', fetchpriority: 'high', loading: 'eager', alt: store_name }}{% endif %}</div></div>
               {% else %}
                 {{ store_logo | image_url: width: 520 | image_tag: class: 'ps-logo-img', loading: 'eager', alt: store_name }}
               {% endif %}
