@@ -267,7 +267,7 @@
       }
       var completeTitle = 'Preview product ready · '+productsCreated+' of '+productLimit;
       var completeCopy = productsRemaining > 0
-        ? 'You can make '+productsRemaining+' more '+(productsRemaining === 1 ? 'product.' : 'products.')
+        ? 'You can add '+productsRemaining+' more '+(productsRemaining === 1 ? 'product.' : 'products.')
         : 'Claim your store to keep your designs and build more.';
       banner.innerHTML = '<span class="ap-demo-complete__check">&#10003;</span>' +
         '<div><h2>' + completeTitle + '</h2><p>' + completeCopy + '</p></div>' +
