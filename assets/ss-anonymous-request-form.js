@@ -24,6 +24,7 @@
   var quality = document.getElementById('MainLogoQualitySub');
   var error = document.getElementById('sf-error-inline');
   var objectUrl = '';
+  var readyLogo = null;
   var requestPending = false;
   var container = document.querySelector('[data-storefront-request-form]');
   function record(name) { try { window.ssJourneyEvent?.(name); } catch (_) {} }
@@ -55,7 +56,7 @@
     return kind === 'Sports Team' && sport ? sport.value : kind;
   }
   function valid() {
-    return !!(typeOfStore() && selectedColor() && document.getElementById('StoreName').value.trim() && input && input.files && input.files[0]);
+    return !!(typeOfStore() && selectedColor() && document.getElementById('StoreName').value.trim() && input && input.files && readyLogo && readyLogo === input.files[0]);
   }
   function update() { if (submit && !submit.dataset.busy) submit.disabled = !valid(); }
   function imageThumb(file) {
@@ -78,20 +79,33 @@
   }
   function previewFile() {
     var file = input && input.files && input.files[0];
-    if (!file) { update(); return; }
+    if (!file) { clearAnonymousLogo(); return; }
     if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 12 * 1024 * 1024) {
       showError('Choose a PNG, JPG or WebP image smaller than 12 MB.'); clearAnonymousLogo(); return;
     }
     clearError();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
+    readyLogo = null;
     objectUrl = URL.createObjectURL(file); preview.src = objectUrl;
     previewRow.classList.remove('sf-hidden'); actions.classList.remove('sf-hidden');
-    badge.textContent = 'Ready'; badge.className = 'sf-badge sf-badge--good';
+    badge.textContent = 'Checking logo…'; badge.className = 'sf-badge';
+    var selected = objectUrl;
+    preview.decode().then(function(){
+      if(selected !== objectUrl) return;
+      readyLogo = file;
+      badge.textContent = 'Ready'; badge.className = 'sf-badge sf-badge--good';
+      update();
+    }).catch(function(){
+      if(selected !== objectUrl) return;
+      clearAnonymousLogo();
+      showError('This image could not be opened. Choose another PNG, JPG or WebP file.');
+    });
     quality.textContent = file.name; document.getElementById('MainLogoText').textContent = 'Logo selected';
     drop.classList.remove('sf-field-error'); update();
   }
   window.openAnonymousLogoPicker = function () { if (input) input.click(); return false; };
   window.clearAnonymousLogo = function () {
+    readyLogo = null;
     if (input) input.value = ''; if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = '';
     if (preview) preview.removeAttribute('src'); if (previewRow) previewRow.classList.add('sf-hidden');
     if (actions) actions.classList.add('sf-hidden');
@@ -125,8 +139,10 @@
     submit.dataset.busy = '1'; submit.disabled = true; submit.textContent = 'Opening your waiting room…';
     form.setAttribute('aria-busy', 'true');
     requestPending = true;
-    showHandoff({storeName:document.getElementById('StoreName').value.trim(), createdAt:startedAt});
+    var controller = new AbortController();
+    var timer = setTimeout(function(){ controller.abort(); },90000);
     try {
+      showHandoff({storeName:document.getElementById('StoreName').value.trim(), createdAt:startedAt});
       var logoThumb = '', body = new FormData();
       // Thumbnail work must never delay the request or the waiting room.
       imageThumb(file).then(function (thumb) {
@@ -140,19 +156,23 @@
       body.set('storefront_logo_file', file);
       body.set('reviewed_session',document.getElementById('SF_MAIN_SESSION')?.value||''); body.set('website', '');
       record('create_submitted');
-      var response = await fetch(api + '/api/demo/storefront-request', {method:'POST', body:body});
+      var response = await fetch(api + '/api/demo/storefront-request', {method:'POST', body:body, signal:controller.signal});
       var data = await response.json().catch(function () { return {}; });
       if (!response.ok || !data.resume_token) throw new Error(data.error || 'We could not start your preview. Please try again.');
       requestPending = false;
       record('create_accepted');
+      form.dispatchEvent(new Event('ss:setup-accepted'));
       window.SSPreviewWaitingRoom.accepted({token:data.resume_token, handle:data.storefront_handle, storeName:document.getElementById('StoreName').value.trim(), createdAt:startedAt, readyReported:false, logoThumb:logoThumb, apiBase:api, startUrl:waitingRoom});
     } catch (problem) {
       requestPending = false;
       record('create_failed');
       restoreForm();
       form.removeAttribute('aria-busy');
-      delete submit.dataset.busy; submit.textContent = 'Build my free preview'; update(); showError(problem.message);
-    }
+      delete submit.dataset.busy; submit.textContent = 'Build my free preview'; update();
+      showError(controller.signal.aborted || problem instanceof TypeError
+        ? 'We lost the connection and could not confirm your preview. Check your connection before trying again.'
+        : problem.message);
+    } finally { clearTimeout(timer); }
   };
   if (input) input.addEventListener('change', previewFile);
   form.addEventListener('input', update); form.addEventListener('change', window.toggleConditionals);

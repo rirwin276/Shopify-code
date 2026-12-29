@@ -3,6 +3,8 @@
  */
 (() => {
   'use strict';
+  if (window.ssPurchaseReassuranceInstalled) return;
+  window.ssPurchaseReassuranceInstalled = true;
 
   const PRODUCT_PATH = /^\/(?:collections\/[^/]+\/)?products\//;
   const CART_PATH = /^\/cart\/?$/;

@@ -1,5 +1,5 @@
 import { Component } from '@theme/component';
-import { fetchConfig, debounce, onAnimationEnd, prefersReducedMotion, resetShimmer } from '@theme/utilities';
+import { fetchConfig, resetShimmer } from '@theme/utilities';
 import { morphSection, sectionRenderer } from '@theme/section-renderer';
 import {
   ThemeEvents,
@@ -22,98 +22,68 @@ import { cartPerformance } from '@theme/performance';
  *
  * @extends {Component<Refs>}
  */
+let cartChanges = Promise.resolve();
+
 class CartItemsComponent extends Component {
-  #debouncedOnChange = debounce(this.#onQuantityChange, 300).bind(this);
+  #pending = new Map();
 
   connectedCallback() {
     super.connectedCallback();
 
     document.addEventListener(ThemeEvents.cartUpdate, this.#handleCartUpdate);
     document.addEventListener(ThemeEvents.discountUpdate, this.handleDiscountUpdate);
-    document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    this.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#onQuantityChange);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
 
     document.removeEventListener(ThemeEvents.cartUpdate, this.#handleCartUpdate);
-    document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    document.removeEventListener(ThemeEvents.discountUpdate, this.handleDiscountUpdate);
+    this.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#onQuantityChange);
+    for (const timer of this.#pending.values()) clearTimeout(timer);
+    this.#pending.clear();
   }
 
   /**
    * Handles QuantitySelectorUpdateEvent change event.
    * @param {QuantitySelectorUpdateEvent} event - The event.
    */
-  #onQuantityChange(event) {
-    const { quantity, cartLine: line } = event.detail;
+  #onQuantityChange = (event) => {
+    const { quantity, cartLine } = event.detail;
+    this.updateQuantity({ line: cartLine, quantity });
+  };
 
-    if (!line) return;
-
-    if (quantity === 0) {
-      return this.onLineItemRemove(line);
-    }
-
-    this.updateQuantity({
-      line,
-      quantity,
-      action: 'change',
-    });
-    const lineItemRow = this.refs.cartItemRows[line - 1];
-
-    if (!lineItemRow) return;
-
-    const textComponent = /** @type {TextComponent | undefined} */ (lineItemRow.querySelector('text-component'));
-    textComponent?.shimmer();
-  }
-
-  /**
-   * Handles the line item removal.
-   * @param {number} line - The line item index.
-   */
   onLineItemRemove(line) {
-    this.updateQuantity({
-      line,
-      quantity: 0,
-      action: 'clear',
-    });
-
-    const cartItemRowToRemove = this.refs.cartItemRows[line - 1];
-
-    if (!cartItemRowToRemove) return;
-
-    const rowsToRemove = [
-      cartItemRowToRemove,
-      // Get all nested lines of the row to remove
-      ...this.refs.cartItemRows.filter((row) => row.dataset.parentKey === cartItemRowToRemove.dataset.key),
-    ];
-
-    // Add class to the row to trigger the animation
-    rowsToRemove.forEach((row) => {
-      const remove = () => row.remove();
-
-      if (prefersReducedMotion()) return remove();
-
-      row.style.setProperty('--row-height', `${row.clientHeight}px`);
-      row.classList.add('removing');
-
-      // Remove the row after the animation ends
-      onAnimationEnd(row, remove);
-    });
+    this.updateQuantity({ line, quantity: 0 });
   }
 
-  /**
-   * Updates the quantity.
-   * @param {Object} config - The config.
-   * @param {number} config.line - The line.
-   * @param {number} config.quantity - The quantity.
-   * @param {string} config.action - The action.
-   */
-  updateQuantity(config) {
-    const cartPerformaceUpdateMarker = cartPerformance.createStartingMarker(`${config.action}:user-action`);
+  // Different names can share a variant. Capture the line key before a
+  // removal renumbers rows, and serialize section updates in request order.
+  updateQuantity({ line, quantity }) {
+    const key = this.refs.cartItemRows?.[line - 1]?.dataset.key;
+    if (!key || !Number.isInteger(quantity) || quantity < 0) return;
+    clearTimeout(this.#pending.get(key));
+    const enqueue = () => {
+      this.#pending.delete(key);
+      cartChanges = cartChanges.then(() => this.#change(key, quantity)).catch(console.error);
+    };
+    if (quantity === 0) enqueue();
+    else this.#pending.set(key, setTimeout(enqueue, 300));
+  }
+
+  #change(key, quantity) {
+    if (!this.isConnected) return;
+    const rows = this.refs.cartItemRows || [];
+    const line = rows.findIndex(row => row.dataset.key === key) + 1;
+    if (!line) return;
+    rows[line - 1].querySelector('text-component')?.shimmer();
+    const action = quantity === 0 ? 'clear' : 'change';
+    const cartPerformaceUpdateMarker = cartPerformance.createStartingMarker(`${action}:user-action`);
 
     this.#disableCartItems();
 
-    const { line, quantity } = config;
+
     const { cartTotal } = this.refs;
 
     const cartItemsComponents = document.querySelectorAll('cart-items-component');
@@ -125,7 +95,7 @@ class CartItemsComponent extends Component {
     });
 
     const body = JSON.stringify({
-      line: line,
+      id: key,
       quantity: quantity,
       sections: Array.from(sectionsToUpdate).join(','),
       sections_url: window.location.pathname,
@@ -133,17 +103,13 @@ class CartItemsComponent extends Component {
 
     cartTotal?.shimmer();
 
-    fetch(`${Theme.routes.cart_change_url}`, fetchConfig('json', { body }))
-      .then((response) => {
-        return response.text();
-      })
-      .then((responseText) => {
-        const parsedResponseText = JSON.parse(responseText);
-
-        resetShimmer(this);
-
-        if (parsedResponseText.errors) {
-          this.#handleCartError(line, parsedResponseText);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    return fetch(Theme.routes.cart_change_url, { ...fetchConfig('json', { body }), signal: controller.signal })
+      .then(async (response) => {
+        const parsedResponseText = await response.json();
+        if (!response.ok || parsedResponseText.errors || !parsedResponseText.sections?.[this.sectionId]) {
+          this.#handleCartError(key, response.status === 422 ? parsedResponseText.description || parsedResponseText.errors : null);
           return;
         }
 
@@ -172,9 +138,11 @@ class CartItemsComponent extends Component {
         this.#updateCartQuantitySelectorButtonStates();
       })
       .catch((error) => {
-        console.error(error);
+        this.#handleCartError(key);
       })
       .finally(() => {
+        clearTimeout(timer);
+        resetShimmer(this);
         this.#enableCartItems();
         cartPerformance.measureFromMarker(cartPerformaceUpdateMarker);
       });
@@ -188,29 +156,21 @@ class CartItemsComponent extends Component {
     this.#handleCartUpdate(event);
   };
 
-  /**
-   * Handles the cart error.
-   * @param {number} line - The line.
-   * @param {Object} parsedResponseText - The parsed response text.
-   * @param {string} parsedResponseText.errors - The errors.
-   */
-  #handleCartError = (line, parsedResponseText) => {
-    const quantitySelector = this.refs.quantitySelectors[line - 1];
-    const quantityInput = quantitySelector?.querySelector('input');
-
-    if (!quantityInput) throw new Error('Quantity input not found');
-
-    quantityInput.value = quantityInput.defaultValue;
-
-    const cartItemError = this.refs[`cartItemError-${line}`];
-    const cartItemErrorContainer = this.refs[`cartItemErrorContainer-${line}`];
-
-    if (!(cartItemError instanceof HTMLElement)) throw new Error('Cart item error not found');
-    if (!(cartItemErrorContainer instanceof HTMLElement)) throw new Error('Cart item error container not found');
-
-    cartItemError.textContent = parsedResponseText.errors;
-    cartItemErrorContainer.classList.remove('hidden');
-  };
+  #handleCartError(key, message) {
+    const row = this.refs.cartItemRows?.find(item => item.dataset.key === key);
+    const input = row?.querySelector('input[data-cart-line], cart-quantity-selector-component input');
+    if (input) input.value = input.defaultValue;
+    this.#updateCartQuantitySelectorButtonStates();
+    let alert = row?.querySelector('.cart-item__error-text');
+    if (!alert) {
+      alert = this.querySelector('[data-cart-failure]') || document.createElement('p');
+      alert.dataset.cartFailure = '';
+      alert.setAttribute('role', 'alert');
+      this.prepend(alert);
+    }
+    alert.textContent = typeof message === 'string' && message.trim() ? message : 'Could not confirm this change. Refresh your bag before trying again.';
+    alert.closest('.cart-items__error')?.classList.remove('hidden');
+  }
 
   /**
    * Handles the cart update.
@@ -257,23 +217,19 @@ class CartItemsComponent extends Component {
   #updateQuantitySelectors(updatedCart) {
     if (!updatedCart.items) return;
 
+    const totals = new Map();
+    const lines = new Map();
     for (const item of updatedCart.items) {
-      const variantId = item.variant_id.toString();
-      const selectors = document.querySelectorAll(
-        `quantity-selector-component[data-variant-id="${variantId}"], cart-quantity-selector-component[data-variant-id="${variantId}"]`
-      );
-
-      for (const selector of selectors) {
-        const input = selector.querySelector('input[data-cart-quantity]');
-        if (!input) continue;
-
-        input.setAttribute('data-cart-quantity', item.quantity.toString());
-
-        // Update the quantity selector's internal state
-        if ('updateCartQuantity' in selector && typeof selector.updateCartQuantity === 'function') {
-          selector.updateCartQuantity();
-        }
-      }
+      const variant = String(item.variant_id);
+      totals.set(variant, (totals.get(variant) || 0) + item.quantity);
+      lines.set(item.key, item.quantity);
+    }
+    for (const selector of document.querySelectorAll('quantity-selector-component[data-variant-id], cart-quantity-selector-component[data-variant-id]')) {
+      const input = selector.querySelector('input[data-cart-quantity]');
+      if (!input) continue;
+      const key = selector.closest('tr[data-key]')?.dataset.key;
+      input.dataset.cartQuantity = String((key ? lines.get(key) : totals.get(selector.dataset.variantId)) ?? 0);
+      selector.updateCartQuantity?.();
     }
   }
 

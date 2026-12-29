@@ -1,9 +1,9 @@
 // Enhance the existing upload and submit controls. The unenhanced form remains functional.
 (() => {
- const form=document.getElementById('sf-request-form');
- if(!form)return;
  const get=id=>document.getElementById(id);
  function setup(){
+  const form=get('sf-request-form');
+  if(!form)return;
   if(form.classList.contains('studio-steps')||!form.dataset.ssRequestV2Ready)return;
   const shell=form.closest('.sf-container'), type=get('OrgType'), name=get('StoreName'), color=form.querySelector('.sf-field--color');
   const photo=get('MainLogoPreview'), submit=get('sf-submit-btn'), logo=get('MainLogoDrop')?.closest('.sf-block'), basics=name?.closest('.sf-block');
@@ -21,6 +21,8 @@
   const nav=buttons.querySelector('[data-next]'),back=buttons.querySelector('[data-back]');
   const grid=basics.querySelector('.sf-grid');
   if(!grid || !name.labels?.length || !color.querySelector('.sf-help') || !shell.querySelector('.sf-h1') || !submit.closest('.sf-submit-row') || !form.querySelector('.sf-fineprint'))return;
+  if(!get('HandlePreview')||!get('MainLogoPreviewRow')||!color.querySelector('.sf-label')||!shell.querySelector('.sf-sub'))return;
+  photo.loading='eager';
   grid.prepend(name.closest('.sf-field'));
   name.labels[0].textContent='Store name';
   get('HandlePreview').parentElement.hidden=true;
@@ -29,7 +31,7 @@
   shell.querySelector('.sf-h1').textContent='Build your free store';
   shell.querySelector('.sf-sub').textContent=signed?'Setup takes about two minutes. Follow the build from your dashboard.':'No sign-in needed to preview. Sign in later to keep and share your store.';
   const callout=shell.querySelector('.sf-entry-choice');
-  if(callout){callout.querySelector('strong').textContent='Already have an account?';callout.querySelector('span').textContent='';callout.querySelector('a').textContent='Sign in'}
+  if(callout?.querySelector("strong")&&callout.querySelector("span")&&callout.querySelector("a")){callout.querySelector('strong').textContent='Already have an account?';callout.querySelector('span').textContent='';callout.querySelector('a').textContent='Sign in'}
   if(signed&&!submit.dataset.busy&&get('sf-limit-msg')?.classList.contains('sf-hidden'))submit.textContent='Build my free store';
   const limit=get('sf-limit-msg');
   form.prepend(bar);
@@ -58,20 +60,27 @@
     tip.textContent='Details restored. Check your logo before continuing.';
    }
   }catch(_){}
-  const fail=(msg,field)=>{error.textContent=msg;field?.focus();return false};
-  function valid(){
-   if(step===0){
+  function valid(index=step){
+   const fail=(msg,field)=>{
+    if(index!==step)show(index);
+    error.textContent=msg;
+    field?.focus();
+    return false;
+   };
+   if(index===0){
     window.generateHandle?.();
     if(!name.value.trim()||!get('HiddenHandle').value)return fail('Enter a store name with a letter or number.',name);
     if(!type.value)return fail('Choose a store type.',type);
-    const required=Array.from(basics.querySelectorAll('[required]')).find(e=>e.offsetWidth&&!e.validity.valid);
+    const required=Array.from(basics.querySelectorAll('[required]')).find(e=>e.willValidate&&!e.validity.valid);
     if(required)return fail(required===sport?'Choose your sport or select Other sport.':'Complete the highlighted field.',required);
    }
-   if(step===1){
+   if(index===1){
     if(!photo.getAttribute('src')||get('MainLogoPreviewRow').classList.contains('sf-hidden'))return fail('Choose a logo to continue.');
+    if(!photo.complete)return fail('Your logo is still loading. Try again in a moment.');
+    if(!photo.naturalWidth)return fail('This logo could not be opened. Choose another image.');
     if(typeof sfQualityState!=='undefined'&&(signed||sfQualityState.main.hasFile)&&(!sfQualityState.main.okToSubmit||sfQualityState.main.pending))return fail(sfQualityState.main.tier==='bad'?'Replace your logo to continue.':'Wait for the logo check to finish.');
    }
-   if(step===2&&!picked())return fail('Choose a color or select No preference.');
+   if(index===2&&!picked())return fail('Choose a color or select No preference.');
    return true;
   }
   function show(index,focus=true){
@@ -89,7 +98,8 @@
     review.querySelector('p').textContent=(type.value==='Sports Team' && sport?sport.selectedOptions[0].textContent:type.value)+' · '+picked().value;
     const pics=review.querySelectorAll('img');
     [form.dataset.tee,photo.src,form.dataset.hoodie,photo.src].forEach((src,i)=>{
-     if(src&&pics[i].getAttribute('src')!==src)pics[i].src=src;
+     if(!src)pics[i].removeAttribute("src");
+     else if(pics[i].getAttribute('src')!==src)pics[i].src=src;
     });
     window.generateHandle?.();
    }
@@ -102,6 +112,7 @@
   form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===name&&!e.isComposing){e.preventDefault();next()}});
   form.addEventListener('submit',e=>{
    if(step!==3){e.preventDefault();e.stopImmediatePropagation();next();return}
+   if(submit.dataset.busy||!valid(0)||!valid(1)||!valid(2)){e.preventDefault();e.stopImmediatePropagation()}
   },true);
   // Hiding the form starts an upload. Clear the draft only on acceptance.
   form.addEventListener('ss:setup-accepted',()=>{accepted=true;try{sessionStorage.removeItem(key)}catch(_){}},{once:true});

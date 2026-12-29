@@ -491,7 +491,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
             <h2>Your stores live here.</h2>
             <p>Sign in to manage private storefronts, shop stores you’ve joined, edit product placement, build new merch, and keep every group store in one clean place.</p>
             <div class="ss-action-row">
-              <a class="ss-btn-primary" href="{{ routes.storefront_login_url }}?return_to={{ portal_url | url_encode }}">Sign in</a>
+              <a class="ss-btn-primary" href="/customer_authentication/login?return_to={{ portal_url | url_encode }}">Sign in</a>
               <a class="ss-btn-secondary" href="{{ storefront_request_url }}">Build a store</a>
             </div>
           </div>
@@ -1391,15 +1391,15 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
       </div>
     </div>
   </div>
-<div class="ss-leaveOverlay" id="ssLeaveModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; align-items:center; justify-content:center; padding:18px;">
-    <div style="width:min(480px,100%); background:#fff; border-radius:16px; border:1px solid rgba(0,0,0,.14); box-shadow:0 22px 70px rgba(0,0,0,.22); padding:20px;">
+<div class="ss-leaveOverlay" id="ssLeaveModal" role="dialog" aria-modal="true" aria-labelledby="ssLeaveTitle" aria-describedby="ssLeaveText" tabindex="-1" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; align-items:center; justify-content:center; padding:18px;">
+    <div style="width:min(480px,100%); box-sizing:border-box; max-height:100%; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; background:#fff; border-radius:16px; border:1px solid rgba(0,0,0,.14); box-shadow:0 22px 70px rgba(0,0,0,.22); padding:20px;">
       <p style="font-weight:900; font-size:16px; margin:0 0 8px;" id="ssLeaveTitle">Leave storefront?</p>
       <p style="margin:0 0 14px; opacity:.8; font-size:14px; line-height:1.45;" id="ssLeaveText"></p>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button id="ssLeaveConfirm" class="ss-open-btn" style="background:#b00020; box-shadow:none;">Yes, leave</button>
         <button id="ssLeaveCancel" class="ss-btn-secondary">Cancel</button>
       </div>
-      <div id="ssLeaveStatus" style="margin-top:10px; font-size:12px; opacity:.75;"></div>
+      <div id="ssLeaveStatus" role="status" style="margin-top:10px; font-size:12px; opacity:.75;"></div>
     </div>
   </div>
 <style>
@@ -1610,7 +1610,9 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
       if(!storeHandle && card) storeHandle = (card.getAttribute('data-ss-handle') || '').trim();
 
       var storageKey = storeHandle ? ('ss-new-store-onboarding-seen-' + storeHandle) : 'ss-new-store-onboarding-seen-generic';
-      if(!forceOnboarding && localStorage.getItem(storageKey) === '1'){
+      var onboardingSeen = false;
+      try { onboardingSeen = localStorage.getItem(storageKey) === '1'; } catch (_) {}
+      if(!forceOnboarding && onboardingSeen){
         try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e) {}
         return;
       }
@@ -1714,7 +1716,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
       }
 
       function close(){
-        localStorage.setItem(storageKey, '1');
+        try { localStorage.setItem(storageKey, '1'); } catch (_) {}
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
@@ -1989,44 +1991,65 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
     var leaveConfirm = document.getElementById('ssLeaveConfirm');
     var leaveCancel  = document.getElementById('ssLeaveCancel');
     var leaveHandle  = '';
+    var leaveOpener;
+    function dismissLeave(){
+      if(!leaveHandle || leaveConfirm.disabled) return;
+      leaveHandle = '';
+      leaveModal.style.display = 'none';
+      if(leaveOpener && leaveOpener.isConnected) leaveOpener.focus({preventScroll:true});
+    }
+    leaveModal && leaveModal.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ e.preventDefault(); dismissLeave(); }
+      if(e.key === 'Tab'){
+        e.preventDefault();
+        if(!leaveConfirm.disabled) (document.activeElement === leaveCancel ? leaveConfirm : leaveCancel).focus();
+      }
+    });
 
     document.addEventListener('click', function(e){
       var btn = e.target.closest('[data-leave-store]');
-      if(!btn) return;
+      if(!btn || !leaveModal || leaveHandle || !btn.dataset.handle) return;
+      leaveOpener = btn;
       leaveHandle = btn.getAttribute('data-handle') || '';
       var name = btn.getAttribute('data-name') || leaveHandle;
       leaveText.textContent = 'You will be removed from "' + name + '". You can only re-join if an admin invites you back.';
       leaveStatus.textContent = '';
       leaveConfirm.disabled = false;
       leaveModal.style.display = 'flex';
+      leaveCancel.focus({preventScroll:true});
     });
 
-    leaveCancel && leaveCancel.addEventListener('click', function(){ leaveModal.style.display = 'none'; });
-    leaveModal  && leaveModal.addEventListener('click', function(e){ if(e.target===leaveModal) leaveModal.style.display='none'; });
+    leaveCancel && leaveCancel.addEventListener('click', dismissLeave);
+    leaveModal  && leaveModal.addEventListener('click', function(e){ if(e.target===leaveModal) dismissLeave(); });
 
     leaveConfirm && leaveConfirm.addEventListener('click', async function(){
-      if(!leaveHandle) return;
+      if(!leaveHandle || leaveConfirm.disabled) return;
       if(!BACKEND_URL){
-        leaveStatus.textContent = 'Backend URL not configured in section settings.';
+        leaveStatus.textContent = 'Unable to leave this store right now. Please try again later.';
         return;
       }
-      leaveConfirm.disabled = true;
+      leaveModal.focus({preventScroll:true});
+      leaveConfirm.disabled = leaveCancel.disabled = true;
+      var request = new AbortController();
+      var timer = setTimeout(function(){ request.abort(); },15000);
       leaveStatus.textContent = 'Removing\u2026';
       try {
         // Routed through the App Proxy relay; the relay injects the verified
         // logged-in ss_dashboard_customer id, so we don't send (and the backend won't trust)
         // a browser-supplied customer_id.
         var res = await fetch('/apps/ss/relay/storefront/' + encodeURIComponent(leaveHandle) + '/leave', {
+          signal: request.signal,
           method: 'POST',
           headers: {'Content-Type':'application/json'}
         });
-        if(!res.ok){ leaveStatus.textContent = 'Error: ' + res.status; leaveConfirm.disabled=false; return; }
+        if(!res.ok || res.redirected || (res.headers.get('content-type') || '').includes('text/html')) throw Error();
         leaveStatus.textContent = 'Done! Refreshing\u2026';
         setTimeout(function(){ window.location.reload(); }, 800);
       } catch(err) {
-        leaveStatus.textContent = 'Network error: ' + (err.message||'unknown');
-        leaveConfirm.disabled = false;
-      }
+        leaveStatus.textContent = 'Could not confirm that you left. Refresh your dashboard to check before trying again.';
+        leaveConfirm.disabled = leaveCancel.disabled = false;
+        leaveCancel.focus();
+      } finally { clearTimeout(timer); }
     });
 
     // --- Wake Store (seller dashboard) ---
@@ -2036,32 +2059,37 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
     var SD_RELAY_URL = '/apps/ss/relay';
     document.addEventListener('click', function(e){
       var btn = e.target.closest('[data-wake-store-sd]');
-      if(!btn) return;
+      if(!btn || btn.disabled) return;
       var handle = btn.getAttribute('data-handle') || '';
       if(!handle) return;
       if(!confirm('Wake up store "' + handle + '"? This will re-run Printful to rebuild all products.')) return;
       btn.disabled = true;
       btn.textContent = 'Waking up\u2026';
+      var request = new AbortController();
+      var timer = setTimeout(function(){ request.abort(); },15000);
       fetch(SD_RELAY_URL + '/store/' + encodeURIComponent(handle) + '/wakeup', {
+        signal: request.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       })
-      .then(function(r){ return r.json(); })
+      .then(function(r){ if(!r.ok) throw Error(); return r.json(); })
       .then(function(data){
-        if(data.job_id || data.status === 'ok'){
-          btn.textContent = '\u2705 Waking! Reloading\u2026';
-          setTimeout(function(){ window.location.reload(); }, 2000);
-        } else {
-          btn.textContent = '\u274C Failed';
-          btn.disabled = false;
-        }
+        if(!data.job_id && data.status !== 'ok') throw Error();
+        btn.textContent = 'Waking up… Reloading';
+        setTimeout(function(){ window.location.reload(); }, 2000);
       })
-      .catch(function(){ btn.textContent = '\u274C Error'; btn.disabled = false; });
+      .catch(function(){
+        btn.textContent = 'Wake store';
+        btn.disabled = false;
+        window.alert('Could not confirm the rebuild. Refresh your dashboard to check before trying again.');
+      })
+      .finally(function(){ clearTimeout(timer); });
     });
 
     // --- God Mode: new store notifications ---
     if (document.querySelector('.ss-god-card')) {
-      var seen = (localStorage.getItem('ss-god-seen-stores') || '').split(',').filter(Boolean);
+      var seen = [];
+      try { seen = (localStorage.getItem('ss-god-seen-stores') || '').split(',').filter(Boolean); } catch (_) {}
       var allStores = window.SS_ALL_PLATFORM_STORES || [];
       var newStores = allStores.filter(function(s){ return seen.indexOf(s.handle) === -1; });
 
@@ -2076,7 +2104,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
 
       function ssGodMarkAllSeen() {
         var allHandles = (window.SS_ALL_PLATFORM_STORES || []).map(function(s){ return s.handle; });
-        localStorage.setItem('ss-god-seen-stores', allHandles.join(','));
+        try { localStorage.setItem('ss-god-seen-stores', allHandles.join(',')); } catch (_) {}
         var panel = document.querySelector('.ss-new-stores-panel');
         if (panel) panel.remove();
         var badge = document.querySelector('.ss-god-new-badge');

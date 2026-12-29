@@ -877,7 +877,9 @@
     openEditor(url.href);
   }
 
+  var startingPreview = false;
   function launch(b) {
+    if (startingPreview) return;
     var s = ssap();
     if (b.builderUrl) { if(window.apNavigateToBuilder)window.apNavigateToBuilder(b.builderUrl);else window.location.assign(b.builderUrl);return; }
     if (s.isOutreachDemo) return window.SSOutreach.openBuilder(b.id);
@@ -894,14 +896,18 @@
       showDemoMessage('You created both preview products. Claim this store to keep building without limits.');
       return;
     }
+    startingPreview = true;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 15000);
     fetch('/apps/ss/relay/' + (s.isBoothDemo ? 'booth/' : 'prospect/') + encodeURIComponent(s.shopHandle || '') + '/builder-session', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
+      signal: controller.signal,
       body: JSON.stringify({demo_token: demo.token, model: b.id})
     })
       .then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (body) {
-          if (!response.ok) throw new Error(body.error || ('HTTP ' + response.status));
+          if (!response.ok) throw new Error(String(response.status));
           return body;
         });
       })
@@ -912,9 +918,9 @@
         openEditor(url);
       })
       .catch(function (error) {
-        showDemoMessage(error.message || 'Claim your store to build more products.');
+        showDemoMessage(['401','403'].includes(error.message) ? 'Your preview session expired. Refresh the page to continue.' : 'Could not open the product preview. Check your connection and try again.');
         if (demo.refresh) demo.refresh();
-      });
+      }).finally(function () { clearTimeout(timer); startingPreview = false; });
   }
 
   /* ─── Styles ────────────────────────────────────────────────────────────── */
@@ -1431,11 +1437,13 @@
       if (!overlay.classList.contains('open')) return;
       if (e.key === 'Tab') {
         var focusable = Array.from(modal.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex="0"]')).filter(function (node) { return node.getClientRects().length; });
+        if (!focusable.length) return;
         var first = focusable[0], last = focusable[focusable.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
       if (e.key === 'Escape') closeModal();
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[contenteditable=true],[role=slider]')) return;
       if (e.key === 'ArrowLeft' && overlay.classList.contains('open')) setGalleryIdx(currentIdx - 1);
       if (e.key === 'ArrowRight' && overlay.classList.contains('open')) setGalleryIdx(currentIdx + 1);
     });
