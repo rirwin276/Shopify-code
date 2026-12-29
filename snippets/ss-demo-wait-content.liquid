@@ -71,7 +71,7 @@
         <section class="ss-lessons" aria-label="Store tutorials">
           <h2>While we build</h2>
           {% render 'ss-wait-film', kind: 'welcome', account_build: account_build %}
-          {% render 'ss-wait-film', kind: 'admin' %}
+          {% render 'ss-wait-film', kind: 'admin', account_build: account_build %}
           {% render 'ss-wait-film', kind: 'tutorial', account_build: account_build %}
           {% render 'ss-wait-film', kind: 'appearance' %}
           {% unless account_build %}{% render 'ss-wait-film', kind: 'claim' %}{% endunless %}

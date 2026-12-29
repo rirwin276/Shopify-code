@@ -271,8 +271,9 @@
         : 'Claim your store to keep your designs and build more.';
       banner.innerHTML = '<span class="ap-demo-complete__check">&#10003;</span>' +
         '<div><h2>' + completeTitle + '</h2><p>' + completeCopy + '</p></div>' +
-        '<div class="ap-demo-complete__actions"><a class="ap-demo-live" href="' + escapeHtml(productUrl) + '">View product</a>' +
-        (productsRemaining === 0 ? claimLink('Claim to keep building', 'ap-demo-claim') : '') + '</div>';
+        '<div class="ap-demo-complete__actions"><a class="ap-demo-live" href="' + escapeHtml(productUrl) + '">' + (state.product_handle ? 'View product' : 'View store') + '</a>' +
+        (guest && productsRemaining > 0 ? '<button type="button" class="ap-demo-live" data-demo-player-tee>Design a player tee</button>' : '') +
+        (productsRemaining === 0 && !guest ? claimLink('Claim to keep building', 'ap-demo-claim') : '') + '</div>';
     } else {
       banner.innerHTML = '<span class="ap-demo-complete__check ap-demo-complete__check--working">&#8230;</span>' +
         '<div><h2>Your product is building</h2><p>We build one product at a time. You can start another when this one is ready.</p></div>' +

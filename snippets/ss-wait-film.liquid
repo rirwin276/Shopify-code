@@ -52,12 +52,32 @@
     assign film_url = 'https://cdn.shopify.com/videos/c/vp/1be09deedc3049a6a1133927b40d859f/1be09deedc3049a6a1133927b40d859f.HD-1080p-2.5Mbps-104742778.mp4'
     assign film_poster = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/preview_images/1be09deedc3049a6a1133927b40d859f.thumbnail.0000000000.jpg?v=1796954186'
   endif
+  assign guest_clip = false
+  unless account_build
+    case kind
+      when 'welcome'
+        assign guide_script = 'ss-guest-first.js'
+        assign film_length = '0:25'
+        assign hint = 'Open your store, try a personalized shirt and see how to keep your work.'
+        assign guest_clip = true
+      when 'admin'
+        assign guide_script = 'ss-guest-admin.js'
+        assign film_length = '0:25'
+        assign hint = 'Try Add Products and Appearance before you sign in. Claim your store to share it.'
+        assign guest_clip = true
+      when 'tutorial'
+        assign guide_script = 'ss-guest-player.js'
+        assign film_length = '0:40'
+        assign hint = 'In Add Products, open the Tri-Blend tee. Add a shirt color, choose back lettering and check both sides before adding it to your preview.'
+        assign guest_clip = true
+    endcase
+  endunless
 -%}
 <details class="ss-lesson">
   <summary><span>{{ film_title }}</span><small>{{ film_length }}</small></summary>
   <div>
     <p>{{ hint }}{% unless guide_script %} <small>Earlier layout shown.</small>{% endunless %}</p>
-    <video controls playsinline preload="none" width="960" height="540" aria-label="{{ film_title | escape }}"{% if guide_script %} muted data-film-script="{{ guide_script | asset_url | escape }}"{% else %} data-poster="{{ film_poster | escape }}"{% endif %}>
+    <video controls playsinline preload="none" {% if guest_clip %}width="760" height="820" style="aspect-ratio:760/820;max-height:72svh;object-fit:contain;background:#0b1d32"{% else %}width="960" height="540"{% endif %} aria-label="{{ film_title | escape }}"{% if guide_script %} muted data-film-script="{{ guide_script | asset_url | escape }}"{% else %} data-poster="{{ film_poster | escape }}"{% endif %}>
       {% unless guide_script %}<source src="{{ film_url | escape }}" type="video/mp4"><a href="{{ film_url | escape }}">Watch {{ film_title | escape }}</a>{% endunless %}
     </video>
   </div>
