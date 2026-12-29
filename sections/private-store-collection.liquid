@@ -268,12 +268,15 @@
 
             <h1 class="ps-title">{% if ps_hckc and store_name == 'Hoosier Canoe and Kayak' %}Hoosier Canoe <span class="hckc-line">and Kayak</span>{% else %}{{ store_name | escape }}{% endif %}</h1>
 
-            <p class="ps-sub"{% if ps_appearance.welcome_message == blank %} data-md-default{% endif %}{% if ps_hckc and ps_appearance.welcome_message == blank %} data-hckc-default{% endif %}{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
+            {% assign preview_default = false %}
+            {% if is_preview and prospect_owner == 'unclaimed' and is_booth_preview == false %}
+              {% if ps_appearance.welcome_message == blank or ps_appearance.welcome_message contains 'order any time, shipped straight to you.' %}{% assign preview_default = true %}{% endif %}
+            {% endif %}
+            <p class="ps-sub"{% if ps_appearance.welcome_message == blank and preview_default == false %} data-md-default{% endif %}{% if ps_hckc and ps_appearance.welcome_message == blank %} data-hckc-default{% endif %}{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if preview_default %}Try a design in Admin Powers. Claim your store to share it and take orders.{% elsif ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
 
             <div class="ps-meta-row">
               <span{% if ps_access == 'outreach' %} data-outreach-base-count="{{ collection.products_count }}"{% endif %}>{{ collection.products_count }} {% if collection.products_count == 1 %}item{% else %}items{% endif %}</span>
-              <span>{% if is_booth_preview %}Checkout disabled{% else %}Direct checkout{% endif %}</span>
-              <span>Reorder anytime</span>
+              {% if is_preview %}<span>Checkout disabled</span>{% else %}<span>Direct checkout</span><span>Reorder anytime</span>{% endif %}
             </div>
             
           </div>
