@@ -564,6 +564,8 @@
     aop571: {"guidance": "Measure around your natural waist and the fullest part of your hips. For measurements between sizes, Printful suggests the larger size.", "columns": ["Waist", "Hips"], "rows": [["S", "31.50", "38.58"], ["M", "33.07", "40.16"], ["L", "36.22", "43.31"], ["XL", "39.37", "46.46"]]},
     aop332: {"guidance": "Measure around your natural waist and the fullest part of your hips. For measurements between sizes, Printful suggests the larger size.", "columns": ["Waist", "Hips"], "rows": [["S", "31.50", "38.58"], ["M", "33.07", "40.16"], ["L", "36.22", "43.31"], ["XL", "39.37", "46.46"]]},
     aop388: {"guidance": "Lay a hoodie that fits you well on a flat surface. Measure across the chest from underarm to underarm, with the fabric relaxed.", "columns": ["Chest width", "Length", "Sleeve length"], "rows": [["S", "20.47", "26.77", "22.64"], ["M", "21.26", "27.36", "23.03"], ["L", "22.83", "27.95", "23.62"], ["XL", "24.41", "28.54", "24.21"]]},
+    aop395: {"guidance": "Compare the width and length with a blanket you already own.", "columns": ["Width", "Length"], "rows": [["30 × 40 in", "30", "40"], ["50 × 60 in", "50", "60"], ["60 × 80 in", "60", "80"]]},
+    aop1426: {"guidance": "Compare the width and length with a blanket you already own.", "columns": ["Width", "Length"], "rows": [["30 × 40 in", "30", "40"], ["50 × 60 in", "50", "60"], ["60 × 80 in", "60", "80"]]},
     aop711: {"guidance": "Compare the width and length with a blanket you already own.", "columns": ["Width", "Length"], "rows": [["37 × 57 in", "37", "57"], ["50 × 60 in", "50", "60"], ["60 × 80 in", "60", "80"]]},
     aop322: {"guidance": "Measure standing height, then measure around the waist and the fullest part of the hips. Printful suggests the smaller size between sizes.", "columns": ["Height", "Waist", "Hips"], "rows": [["2T", "36.22", "20.08", "20.86"], ["3T", "38.58", "20.67", "22.24"], ["4T", "40.94", "21.26", "23.62"], ["5T", "43.31", "21.65", "24.4"], ["6", "45.67", "22.05", "25.19"], ["6X", "48.03", "22.44", "25.98"], ["7", "50.39", "22.83", "27.17"]]},
     aop189: {"guidance": "Measure around your natural waist and the fullest part of your hips. Printful suggests the smaller size between sizes.", "columns": ["Waist", "Hips"], "rows": [["XS", "25.20", "35.43"], ["S", "26.77", "37.01"], ["M", "28.35", "38.58"], ["L", "31.50", "41.73"], ["XL", "34.65", "44.88"]]},
@@ -581,6 +583,8 @@
     aop571: ['Quick-drying swim trunks with a drawcord waist, mesh liner and draining side pockets.', 'Check each leg and the small pocket separately. Leave space between your logo and the seams.'],
     aop332: ['Lightweight, unlined shorts with a 6.3-inch inseam, four-way stretch and mesh side pockets.', 'Design the front and back of each leg. Keep names and numbers clear of the hems.'],
     aop388: ['A relaxed unisex pullover with brushed fleece inside, a double-lined hood and a pouch pocket.', 'Design the body, sleeves, hood and pocket. A lowered hood can cover artwork high on the back.'],
+    aop395: ['Extra-soft silk-touch polyester with a white reverse.', 'Center your artwork and review the fit on all three sizes.'],
+    aop1426: ['Lightweight polyester fleece with a white reverse.', 'Center your artwork and review the fit on all three sizes.'],
     aop711: ['A polyester throw with a smooth printed face and a plush tan sherpa back.', 'Keep names and key details inside the border on every size. The proportions change with the dimensions.'],
     aop322: ['Soft kids’ leggings with a pull-on elastic waist and stretchy microfiber fabric.', 'Design each leg separately. Check how smaller sizes affect lettering and keep it away from the seams.'],
     aop189: ['Full-length leggings with a pull-on waistband and four-way stretch through the hips and knees.', 'Design each leg separately. Fabric stretches as you move, so leave space around detailed artwork.'],
@@ -599,7 +603,7 @@
 
   function aopChart(b) {
     var g = b.sizeChart;
-    var title = b.id === 'aop262' || b.id === 'aop711' ? 'Dimensions (inches)' : 'Size guide (inches)';
+    var title = b.id === 'aop262' || ['aop395','aop1426','aop711'].includes(b.id) ? 'Dimensions (inches)' : 'Size guide (inches)';
     var headings = ['Size'].concat(g.columns).map(function (label) {
       return '<th scope="col">' + esc(label) + '</th>';
     }).join('');
@@ -615,7 +619,9 @@
 
   function aopDetails(b) {
     var summary = b.id === 'aop262' ? b.sizes + ' · ' + b.sizeChart.rows[0].slice(1, 3).join(' × ') + ' in' : b.sizes;
-    var process = b.id === 'aop711'
+    var process = ['aop395','aop1426'].includes(b.id)
+      ? 'One design covers the front in all three sizes. The back stays white.'
+      : b.id === 'aop711'
       ? 'Your colors, pattern and artwork cover the entire smooth face. The sherpa back stays unprinted.'
       : 'Your colors, pattern and artwork cover the fabric before it’s sewn. Patterns may shift slightly at seams.';
     var customize = b.categories.includes('personalized') && /^(aop257|aop261|aop384|aop385|aop388)$/.test(b.id)
@@ -678,6 +684,20 @@
           hint:'One wrap · Sizes M and L',
           gallery:['https://files.cdn.printful.com/o/upload/product-catalog-img/e2/e27e7c277d9e21d1c66bca5be286bada_l'],
           pricing:[{price:'$' + data.headband_price}], builderUrl:route + storeQuery + '&product=headband'
+        });
+        if (data.throw_price) pilotCards.push({
+          id:'aop395', name:'Throw Blanket', badge:'All-over print',
+          categories:['accessories'], personalize:false, fixedPrice:false,
+          hint:'Extra-soft silk-touch polyester · Three sizes',
+          gallery:['https://files.cdn.printful.com/products/395/22609_1742286060.jpg'],
+          pricing:[{price:'$' + data.throw_price}], builderUrl:route + storeQuery + '&product=throw'
+        });
+        if (data.summer_price) pilotCards.push({
+          id:'aop1426', name:'Lightweight Summer Blanket', badge:'All-over print',
+          categories:['accessories'], personalize:false, fixedPrice:false,
+          hint:'Lightweight polyester fleece · Three sizes',
+          gallery:['https://files.cdn.printful.com/products/1426/44155_1762869968.jpg'],
+          pricing:[{price:'$' + data.summer_price}], builderUrl:route + storeQuery + '&product=summer'
         });
         if (data.blanket_price) pilotCards.push({
           id:'aop711', name:'Sherpa blanket', badge:'All-over print',
@@ -1341,7 +1361,7 @@
       var colors=['Original','Coral','Gold','Leaf','Lagoon','Indigo','Berry','Monochrome'];
       var paints=['#ddd','#db5646','#d59a25','#65833c','#16878b','#4056aa','#b1458d','#474d56'];
       // Rotate the photographed print only. Never filter a model photo.
-      var hue={aop458:32,aop262:211,aop388:97,aop189:218,aop322:282,aop332:218,aop257:215,aop261:221,aop571:178,aop711:195}[b.id];
+      var hue={aop458:32,aop262:211,aop388:97,aop189:218,aop322:282,aop332:218,aop257:215,aop261:221,aop571:178,aop395:211,aop1426:186,aop711:195}[b.id];
       if(hue!==undefined)looks=colors.map(function(name,i){
         return {url:b.gallery[0],name:i===0?'Original print':i===7?'Monochrome':name+' tones',row:[name,paints[i]],filter:!i?'':i===7?'grayscale(1)':'hue-rotate('+([0,8,42,92,177,235,322][i]-hue)+'deg) saturate(1.25)'};
       });

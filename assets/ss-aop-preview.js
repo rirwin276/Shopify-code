@@ -346,16 +346,18 @@
   // Use a single scale for glyphs even on tall legs and wide short sleeves.
   // The gallery is the master blanket. The panel endpoint returns the
   // first variant. Mirror blanket_print.project_letter on that crop only.
-  function blanketDetail(t,ratio){
-    const [w,h]=Math.abs(ratio-1.5)<.005?[6000,9000]:
-      Math.abs(ratio-9450/7950)<.005?[7950,9450]:[9376,12451];
-    const s=Math.min((w-600)/(9376-600),(h-600)/(12451-600));
-    const sx=s*9376/w,sy=s*12451/h;
+  function blanketDetail(t,ratio,model){
+    const sheets=model==='AOP1426'?[[5025,6525],[8025,9525],[9561,12699]]:
+      [model==='AOP395'?[4950,6450]:[6000,9000],[7950,9450],[9376,12451]];
+    const [mw,mh]=sheets[2];
+    const [w,h]=sheets.find(([x,y])=>Math.abs(ratio-y/x)<.002)||sheets[2];
+    const s=Math.min((w-600)/(mw-600),(h-600)/(mh-600));
+    const sx=s*mw/w,sy=s*mh/h;
     return {...t,x:50+(t.x-50)*sx,y:50+(t.y-50)*sy,size:t.size*sx};
   }
   function panelDetail(c,art,t,tile,name,digits,large,model){
     const ratio=art.naturalHeight/art.naturalWidth;
-    if(model==='AOP711'&&t.linkedBlanket)t=blanketDetail(t,ratio);
+    if(['AOP395','AOP1426','AOP711'].includes(model)&&t.linkedBlanket)t=blanketDetail(t,ratio,model);
     const layer={...t,y:t.y*ratio};
     // Leave breathing room for the tallest two-line name at full rise.
     const tall=t.mode!=='name'||t.secondLine;
@@ -430,6 +432,8 @@
     },
     AOP262:{front:['Drawstring bag, front view',200,204,2.8,3.4,50,50,0],
             back:['Drawstring bag, back view',200,204,2.8,3.4,50,50,0]},
+    AOP395:{front:['Throw blanket, printed face',200,200,2.73,3.62,50,50,0]},
+    AOP1426:{front:['Summer blanket, printed face',200,200,2.73,3.62,50,50,0]},
     AOP711:{front:['Sherpa blanket, printed face',200,200,2.73,3.62,50,50,0]},
     AOP458:{front:['All-over beanie, front view',200,232,9.65,9.65,50,36,0],
             back:['Beanie, back view',200,232,9.65,9.65,5,36,0]}
@@ -1031,7 +1035,7 @@
           button.disabled=true; button.textContent='Loading preview…';
           try {
             t=JSON.parse(this.dataset.letter);
-            if(box.dataset.panelModel==='AOP711'&&this.hasAttribute('data-linked-blanket'))t.linkedBlanket=true;
+            if(['AOP395','AOP1426','AOP711'].includes(box.dataset.panelModel)&&this.hasAttribute('data-linked-blanket'))t.linkedBlanket=true;
             if(!['AOP257','AOP261','AOP384','AOP385'].includes(box.dataset.panelModel)||!['front','back'].includes(side)){
               delete t.curve;delete t.linePct;delete t.secondLine;delete t.teamDigits;delete t.teamTall;
             }

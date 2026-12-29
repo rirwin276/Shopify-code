@@ -16,7 +16,7 @@
     ['pro_editor_shared.css','pro_editor_shared.js','center_gap_preview.js'].forEach(f=>hint(origin+f));
   }
   if(window.requestIdleCallback)requestIdleCallback(common,{timeout:1800});else setTimeout(common,700);
-  const models={458:'beanie',545:'headband',189:'leggings',322:'kidsleggings',711:'blanket',332:'longshorts',571:'trunks',262:'bag'};
+  const models={458:'beanie',545:'headband',189:'leggings',322:'kidsleggings',395:'blanket',1426:'blanket',711:'blanket',332:'longshorts',571:'trunks',262:'bag'};
   let timer;
   function warm(e){
     const card=e.target.closest('[data-catalog-model],[data-ss-builder-id]');
@@ -28,7 +28,7 @@
     function begin(){
       if(document.hidden)return;
       const small=models[id];
-      const urls=['bag.js?v=forms-1','hoodie-quick.js?v=forms-3','three388.js?v=40',
+      const urls=[small==='blanket'?'bag.js?v=blankets-2':'bag.js?v=forms-1',small==='blanket'?'hoodie-quick.js?v=blankets-2':'hoodie-quick.js?v=forms-3','three388.js?v=40',
         small?'panel-form.js?v=3':'hoodie388.js?v=forms-1',
         small?'form-'+small+'.bin?v='+([189,322,332,571].includes(+id)?2:1):id==='388'?'hoodie388.bin?v=40':'tee257.bin?v=3'];
       urls.forEach(f=>hint(path+f));

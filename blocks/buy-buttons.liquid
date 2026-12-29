@@ -159,7 +159,7 @@
                 assign ss_fields = 'front:Front,leftSide:Left side,back:Back,rightSide:Right side'
               when 'AOP545'
                 assign ss_fields = 'front:Headband'
-              when 'AOP711'
+              when 'AOP711', 'AOP395', 'AOP1426'
                 assign ss_fields = 'front:Blanket'
             endcase
             assign ss_fields = ss_fields | split: ','
@@ -238,7 +238,7 @@
                   <div class="ss-panel-group">
                     <strong>{{ ss_area | escape }}{% if ss_line.required %} · Required{% elsif ss_needs_text %} · Optional{% endif %}</strong>
                     {% if ss_preview_key != blank %}
-                      <ss-aop-preview{% if ss_panel_model == 'AOP711' and aop_design.front.badge.linked %} data-linked-blanket{% endif %} data-panel="{{ ss_panel | escape }}" data-title="{{ ss_area | escape }}" data-letter="{{ ss_line | json | escape }}"></ss-aop-preview>
+                      <ss-aop-preview{% if ss_area == 'Blanket' and aop_design.front.badge.linked %} data-linked-blanket{% endif %} data-panel="{{ ss_panel | escape }}" data-title="{{ ss_area | escape }}" data-letter="{{ ss_line | json | escape }}"></ss-aop-preview>
                     {% endif %}
                     {% assign ss_two_lines = false %}
                     {% if ss_tee and ss_line.mode == 'name' and ss_line.secondLine == true and ss_line.linePct %}
@@ -632,7 +632,7 @@
           {%- else -%}
           <p class="ss-print-color-notice" style="font-size:13px;line-height:1.5;margin:12px 0;">
             {% assign ss_model = product.metafields.custom.model.value | downcase %}
-            {% assign ss_all_over_models = 'aop189,aop257,aop261,aop384,aop385,aop262,aop322,aop332,aop388,aop458,aop571,aop711' | split: ',' %}
+            {% assign ss_all_over_models = 'aop189,aop257,aop261,aop384,aop385,aop262,aop322,aop332,aop388,aop458,aop571,aop395,aop1426,aop711' | split: ',' %}
             {% if product.metafields.custom.aop_design.value or ss_all_over_models contains ss_model %}
               <strong>All-over print.</strong> Dye sublimation colors the fabric. Printed colors can vary slightly from the screen. Printing and manufacturing defects are covered by our support policy.
             {% else %}
