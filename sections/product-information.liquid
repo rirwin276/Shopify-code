@@ -185,15 +185,19 @@
     the store could reach this page at all.
   {%- endcomment -%}
   {%- assign ps_join_link = '/pages/join-store?shop=' | append: private_store_handle -%}
+  {% assign preview_entry = shop.metaobjects.custom_shop[private_store_handle] %}
+  {% assign preview_owner = preview_entry.owner_customer_id.value | default: preview_entry.owner_customer_id | default: '' | strip | downcase %}
   <div class="ps-preview-bar">
     <span class="ps-preview-bar__label">Preview</span>
+    {% unless preview_owner == 'unclaimed' and private_store_booth_preview == false %}
     <span class="ps-preview-bar__text">
       {% if private_store_booth_preview %}Explore real gear, colors, sizes and personalization. Checkout is disabled for the event demo.{% else %}Try the colors, sizes and personalization. Ordering opens once this store is yours.{% endif %}
     </span>
+    {% endunless %}
     {% if private_store_booth_preview %}
       <a class="ps-preview-bar__cta" href="/pages/request-storefront-form?view=booth&kiosk=1">← Booth dashboard</a>
     {% else %}
-      <a class="ps-preview-bar__cta" href="{{ ps_join_link }}">Get this store</a>
+      <a class="ps-preview-bar__cta" href="{{ ps_join_link }}" style="margin-left:auto">{% if preview_owner == 'unclaimed' %}Claim this store{% else %}Join this store{% endif %}</a>
     {% endif %}
   </div>
   <style>
@@ -291,6 +295,8 @@
     </a>
     {% if template.suffix == 'outreach' and ss_demo_teams contains private_store_handle %}
       <a class="ss-backbtn ss-backbtn--solid" href="/">Home</a>
+    {% elsif private_store_preview and private_store_booth_preview == false and preview_owner == 'unclaimed' %}
+      <a class="ss-backbtn ss-backbtn--solid" style="flex:none" href="/pages/admin-powers?shop={{ private_store_handle | url_encode }}&amp;prospect_demo=1">Admin Powers</a>
     {% else %}
       <a class="ss-backbtn ss-backbtn--solid" href="/pages/portal">Dashboard</a>
     {% endif %}
