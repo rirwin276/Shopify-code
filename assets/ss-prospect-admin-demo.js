@@ -11,6 +11,7 @@
   var apiBase = '/apps/ss/relay/prospect/' + encodeURIComponent(handle);
   var previewQuery = '?preview=' + encodeURIComponent(cfg.previewToken || '1');
   var buildWatchActive = false;
+  var initialProductCount = 0;
   var demo = window.SSProspectDemo = {
     ready: false,
     enabled: false,
@@ -223,7 +224,18 @@
     demo.state = state;
     var existing = panel.querySelector('[data-demo-product-state]');
     panel.classList.toggle('ap-demo-products--capped', productsRemaining === 0);
-    if (status === 'available' && productsCreated === 0) {
+    var guest = state.demo_source === 'anonymous_demo';
+    var busy = status === 'reserved' || status === 'building';
+    panel.querySelectorAll('#apCustomBuildersContainer,[data-ss-quick]').forEach(function(node){
+      node.inert = busy || productsRemaining === 0;
+    });
+    if (guest) {
+      var note = document.querySelector('[data-prospect-demo-notice]');
+      var expires = new Date(state.expires_at || '');
+      if (note) note.textContent = 'Private preview · '+productsCreated+' of '+productLimit+' new products made. '+
+        (isNaN(expires.getTime())?'Claim within 48 hours of readiness to keep your store.':'Claim by '+expires.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+' to keep your store.');
+    }
+    if (!guest && status === 'available' && productsCreated === 0) {
       if (existing) existing.remove();
       return;
     }
@@ -237,7 +249,13 @@
     // The banner reports what happened. The offer to claim lives on the bar,
     // which is already on screen, so repeating it here was the same pitch
     // twice in one viewport.
-    if (status === 'completed') {
+    banner.setAttribute('role','status');
+    if (guest && !busy && status !== 'completed' && productsRemaining > 0) {
+      banner.innerHTML = '<div style="grid-column:1/-1"><h2>Make a name &amp; number tee</h2><p>Open the Tri-Blend tee. Keep your front logo, choose Name &amp; Number for the back, then check the lettering on each color. Families enter their own details when ordering.</p><button type="button" class="ap-demo-live" data-demo-player-tee>Design a player tee</button></div>';
+      if (!existing) panel.prepend(banner);
+      return;
+    }
+    if (status === 'completed' || productsRemaining === 0) {
       if (state.demo_source === 'anonymous_demo' && !window.__ssAnonymousDemoProductReported) {
         window.__ssAnonymousDemoProductReported = true;
         window.dataLayer = window.dataLayer || [];
@@ -247,17 +265,17 @@
           product_handle: state.product_handle || ''
         });
       }
-      var completeTitle = productsRemaining > 0 ? 'Your first preview product is live' : 'Both preview products are live';
+      var completeTitle = 'Preview product ready · '+productsCreated+' of '+productLimit;
       var completeCopy = productsRemaining > 0
-        ? 'You have one preview product left. Pick another builder whenever you’re ready.'
-        : 'You’ve tried the full two-product preview. Claim this store to keep both products and build without limits.';
+        ? 'You can make '+productsRemaining+' more '+(productsRemaining === 1 ? 'product.' : 'products.')
+        : 'Claim your store to keep your designs and build more.';
       banner.innerHTML = '<span class="ap-demo-complete__check">&#10003;</span>' +
         '<div><h2>' + completeTitle + '</h2><p>' + completeCopy + '</p></div>' +
         '<div class="ap-demo-complete__actions"><a class="ap-demo-live" href="' + escapeHtml(productUrl) + '">View product</a>' +
         (productsRemaining === 0 ? claimLink('Claim to keep building', 'ap-demo-claim') : '') + '</div>';
     } else {
       banner.innerHTML = '<span class="ap-demo-complete__check ap-demo-complete__check--working">&#8230;</span>' +
-        '<div><h2>Your product is building</h2><p>This takes a few minutes. You can keep exploring the other builders while it finishes.</p></div>' +
+        '<div><h2>Your product is building</h2><p>We build one product at a time. You can start another when this one is ready.</p></div>' +
         '<div class="ap-demo-complete__actions"><button type="button" class="ap-demo-live" data-demo-refresh>Refresh status</button></div>';
     }
     if (!existing) panel.insertBefore(banner, panel.firstChild);
@@ -287,7 +305,7 @@
   }
 
   function bootstrap() {
-    return fetch(apiBase + '/state', {cache: 'no-store'})
+    return fetch(apiBase + '/state', {cache: 'no-store',signal:AbortSignal.timeout(15000)})
       .then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (body) {
           if (!response.ok) throw new Error(body.error || ('HTTP ' + response.status));
@@ -297,6 +315,7 @@
       .then(function (state) {
         demo.ready = true;
         demo.enabled = state.enabled === true;
+        initialProductCount=Number(state.products_created || 0);
         demo.state = state;
         demo.token = String(state.demo_token || '');
         demo.sessionId = String(state.session_id || '');
@@ -306,6 +325,7 @@
         }
         if (root) root.classList.remove('ap-prospect-demo--loading');
         showProductState(state);
+        if(['reserved','building'].includes(state.product_status))watchDemoBuild();
         bindClaimEvents();
         record('admin_demo_opened');
         record('add_product_opened');
@@ -313,7 +333,15 @@
       })
       .catch(function (error) {
         demo.ready = true;
-        showUnavailable(error.message || 'The preview could not be loaded.');
+        root?.classList.remove('ap-prospect-demo--loading');
+        var panel = document.getElementById('apPanelAddProducts');
+        if (!panel) return;
+        panel.classList.remove('ap-demo-products--waiting');
+        var retry = panel.querySelector('[data-demo-reconnect]') || document.createElement('button');
+        retry.type='button';retry.dataset.demoReconnect='';retry.className='ap-demo-live';
+        retry.textContent='Preview unavailable · Try again';
+        retry.onclick=function(){retry.remove();bootstrap()};
+        panel.prepend(retry);
       });
   }
 
@@ -323,16 +351,26 @@
     activateTab('apTabBtnAddProducts', 'apPanelAddProducts');
     showProductState(Object.assign({}, demo.state || {}, {product_status: 'reserved', last_product_status: 'reserved'}));
     var startedAt = Date.now();
+    var previousCount = initialProductCount;
+    var polling = false;
     var timer = window.setInterval(function () {
       if (Date.now() - startedAt > 10 * 60 * 1000) {
         window.clearInterval(timer);
         buildWatchActive = false;
         return;
       }
-      fetch(apiBase + '/state', {cache: 'no-store'})
+      if (polling || document.hidden) return;
+      polling = true;
+      fetch(apiBase + '/state', {cache: 'no-store',signal:AbortSignal.timeout(15000)})
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (state) {
-          if (!state) return;
+          if (!state || !buildWatchActive) return;
+          if (!state.enabled) {
+            window.clearInterval(timer);buildWatchActive=false;
+            showUnavailable('This preview has expired or already been claimed.');return;
+          }
+          if ((state.last_product_status || state.product_status) === 'completed' &&
+              Number(state.products_created || 0) <= previousCount) return;
           if (state.demo_token) demo.token = String(state.demo_token);
           demo.state = state;
           showProductState(state);
@@ -351,7 +389,7 @@
             }
           }
         })
-        .catch(function () {});
+        .catch(function () {}).finally(function(){polling=false});
     }, 5000);
   }
 
@@ -387,7 +425,7 @@
       'body.ap-demo-has-bar{padding-bottom:96px}' +
       '.ap-demo-claim,.ap-demo-live{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:999px;background:#11100e;color:#fff!important;text-decoration:none;font-weight:750;border:0;cursor:pointer}' +
       '.ap-demo-live{background:#d7c17a;color:#17150f!important}.ap-demo-settings-intro{margin-bottom:18px}.ap-demo-settings-intro>span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a7335}.ap-demo-settings-intro h2{margin:5px 0}.ap-demo-settings-intro p{margin:0;color:#68645c}' +
-      '.ap-demo-products--waiting #apCustomBuildersContainer,.ap-demo-products--waiting .ss-cat{pointer-events:none;opacity:.48}.ap-demo-products--waiting:after{content:"Securing your two-product preview…";display:block;text-align:center;padding:14px;color:#68645c;font-weight:700}' +
+      '.ap-demo-products--waiting #apCustomBuildersContainer,.ap-demo-products--waiting .ss-cat{pointer-events:none;opacity:.48}.ap-demo-products--waiting:after{content:"Opening your preview…";display:block;text-align:center;padding:14px;color:#68645c;font-weight:700}' +
       '.ap-demo-products--capped #apCustomBuildersContainer{pointer-events:none;opacity:.42;filter:grayscale(.35)}' +
       '.ap-demo-product-intro{display:flex;gap:8px 18px;align-items:baseline;flex-wrap:wrap;margin:0 0 16px;padding:13px 16px;border:1px solid rgba(183,163,106,.34);border-radius:14px;background:#fffaf0}.ap-demo-product-intro strong{font-size:14px}.ap-demo-product-intro span{color:#68645c;font-size:13px;line-height:1.45}.ap-demo-product-row .ap-product-title{flex:1;min-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ap-demo-product-actions button{cursor:pointer}' +
       '.ap-demo-complete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;text-align:left;margin:0 0 18px;padding:18px;border:1px solid rgba(183,163,106,.34);border-radius:18px;background:#fffaf0}.ap-demo-complete__check{display:inline-flex;width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center;background:#daf5e5;color:#14753b;font-size:25px;font-weight:900}.ap-demo-complete__check--working{background:#f4e7b8;color:#594917}.ap-demo-complete h2{margin:0 0 5px;font-size:18px}.ap-demo-complete p{max-width:680px;margin:0;color:#68645c;line-height:1.5}.ap-demo-complete__actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}' +

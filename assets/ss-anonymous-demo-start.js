@@ -66,6 +66,7 @@
     visible(root.querySelector('.ss-demo-return'), true);
     visible(root.querySelector('.ss-wait-other'), true);
     visible($('[data-demo-ready-actions]'), false);
+    visible($('[data-demo-expiry]'),false);
     if(phase!=='ready')visible($('[data-final-gear]'),false);
     visible($('[data-demo-recovery]'), false);
     var spinner = $('[data-demo-spinner]');
@@ -95,8 +96,8 @@
       clearInterval(clockTimer); clockTimer = null;
       stage(4);
       text('[data-demo-status-title]', name + (phase === 'ready' ? ' is ready.' : ' is yours.'));
-      text('[data-demo-status-copy]', phase === 'ready' ? 'Check your gear, then sign in to keep this store for free.' : 'Your products and saved changes are connected to your account.');
-      text('[data-demo-timing]', phase === 'ready' ? 'Activate to share your store and take orders.' : 'Your store is ready to share.');
+      text('[data-demo-status-copy]', phase === 'ready' ? 'Try a name & number tee next. You can add up to 10 products without signing in.' : 'Your products and saved changes are connected to your account.');
+      text('[data-demo-timing]', phase === 'ready' ? 'Claim your free store within 48 hours to keep it, share it and take orders.' : 'Your store is ready to share.');
       var waitingRoom = '/pages/request-storefront-form?view=start-team-store';
       // Completed demos use the same Shopify collection as the claimed store.
       var storeHandle = String(state.storefront_handle || '');
@@ -122,9 +123,10 @@
         visible($('[data-open-admin]'), false); visible($('[data-claim-store]'), false); visible($('[data-demo-expiry]'), false);
         clear(); history.replaceState(null, '', location.pathname + location.search); return;
       }
-      var expires = new Date(state.delete_due_at || state.expires_at || '');
+      visible($('[data-open-admin]'),validHandle);visible($('[data-claim-store]'),validHandle);
+      var expires = new Date(state.expires_at || '');
       if (!isNaN(expires.getTime())) {
-        text('[data-demo-expiry]', 'Activate to keep this store. Unclaimed previews are scheduled for removal ' + expires.toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles',timeZoneName:'short'}) + '.');
+        text('[data-demo-expiry]', 'Claim by ' + expires.toLocaleString(undefined, {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}) + '. Unclaimed stores are removed during overnight cleanup.');
         visible($('[data-demo-expiry]'), true);
       }
       record('create_ready');
@@ -138,7 +140,13 @@
       text('[data-demo-status-copy]', phase === 'expired' ? 'This unclaimed preview has expired. You can create a new store below.' : 'Your request is saved. Check again or contact us for help with your store.');
       text('[data-demo-timing]', 'No payment was taken.');
       visible($('[data-demo-recovery]'), phase === 'failed');
-      if (phase === 'expired') clear();
+      if (phase === 'expired') {
+        clear();
+        visible(root.querySelector('.ss-demo-return'),false);
+        text('[data-build-exit]','Start a new store');
+        var exit=$('[data-build-exit]');if(exit)exit.href='/pages/request-storefront-form';
+        text('[data-demo-save-label]','Preview expired');
+      }
       return;
     }
     var entry = labels[state.build_stage] || labels.store;

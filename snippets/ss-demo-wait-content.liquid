@@ -61,7 +61,7 @@
           <div class="ss-demo-ready-actions" data-demo-ready-actions hidden>
             <a class="ss-demo-button ss-demo-button--dark" data-open-preview href="#">Open my store →</a>
             <a class="ss-demo-button ss-demo-button--light" data-claim-store href="#">Activate my free store</a>
-            <a class="ss-demo-claim-link" data-open-admin href="#">Open Admin Powers</a>
+            <a class="ss-demo-claim-link" data-open-admin href="#">Design a name &amp; number tee</a>
           </div>
           <div data-demo-recovery hidden><button class="ss-demo-button ss-demo-button--light" data-demo-retry type="button">Check again</button><a href="/pages/support">Get help</a></div>
           <p class="ss-wait-expiry" data-demo-expiry hidden></p>
@@ -73,8 +73,8 @@
           {% render 'ss-wait-film', kind: 'welcome' %}
           {% unless account_build %}{% render 'ss-wait-film', kind: 'claim' %}{% endunless %}
           {% render 'ss-wait-film', kind: 'admin' %}
-          {% render 'ss-wait-film', kind: 'quick' %}
-          {% render 'ss-wait-film', kind: 'tutorial' %}
+          {% render 'ss-wait-film', kind: 'tutorial', account_build: account_build %}
+          {% render 'ss-wait-film', kind: 'quick', account_build: account_build %}
           {% render 'ss-wait-film', kind: 'appearance' %}
           {% render 'ss-wait-film', kind: 'share' %}
         </section>
@@ -98,7 +98,7 @@
 
           <div class="ss-wait-next" id="ss-wait-quick-tour">
             <div><span>UP NEXT · 01</span><h3>Step into your store</h3><p>See your team’s logo on your gear. Browse the products and check colors, fabric details and sizing.</p></div>
-            <div><span>TRY IT · 02</span><h3>You’re in the design seat</h3><p>Open the design tools. Try another logo, adjust your colors and explore name-and-number previews.</p></div>
+            <div><span>TRY IT · 02</span><h3>Design a player tee</h3><p>In Admin Powers, choose Add products. Open the Tri-Blend tee and choose Name &amp; Number on the back. Check each color before creating it.</p></div>
             <div><span>WHEN YOU’RE READY · 03</span><h3>Keep it. Share it. Done.</h3><p>Activate this same store free when you like what you see. Then parents can order for themselves, with delivery straight to their door.</p></div>
           </div>
 
@@ -111,12 +111,12 @@
           <section class="ss-wait-faq" aria-labelledby="ss-wait-faq-title">
             <span class="ss-demo-wait__kicker">GET TO KNOW YOUR NEW STORE</span><h3 id="ss-wait-faq-title">A little know-how while you wait.</h3>
             <details open><summary>What happens when the build finishes?</summary><p>The progress card above will change to “Ready to explore.” Open your store or jump into the design tools. You can try it all before signing in, and your saved changes stay with this store.</p></details>
-            <details><summary>What can I try before signing in?</summary><p>Explore your store and try the product design tools, including artwork, colors and personalization previews. Ordering, sharing and inviting members unlock when you sign in and activate your store.</p></details>
+            <details><summary>What can I try before signing in?</summary><p>Try up to 10 new products in addition to your starter gear. Experiment with artwork, colors and personalization. Ordering, sharing and inviting members unlock when you sign in and activate your store.</p></details>
             <details><summary>Will I lose my designs when I sign in?</summary><p>No. You activate this same store, with your products and saved changes. You won’t need to start over.</p></details>
             <details><summary>Do I collect sizes, names or payments?</summary><p>No. After activation, each parent selects their own size and color and enters their name and number on supported products. They check their preview and pay for their own order.</p></details>
             <details><summary>How do I choose the right gear?</summary><p>Check each product’s fabric details and size chart. Print appearance varies by fabric and color. DTG prints have a soft feel, and some color softening after washing is normal. Follow the garment’s care instructions.</p></details>
             <details><summary>When will orders arrive?</summary><p>Items are made to order. Allow 3–5 business days for fulfillment, followed by up to one week for shipping. These are estimates, so leave extra time before an event.</p></details>
-            <details><summary>Can I come back later?</summary><p>Yes, on this browser. Your preview stays available for at least 48 hours after it’s ready. Unclaimed previews are then removed during overnight cleanup. Activate yours to keep it.</p></details>
+            <details><summary>Can I come back later?</summary><p>Yes, on this browser. You have 48 hours from when your preview is ready to claim it. Unclaimed previews are then removed during overnight cleanup. Activate yours to keep it.</p></details>
           </section>
         </div>
         {% unless sample_build %}<details class="ss-wait-other"><summary>Need a different store?</summary><button class="ss-demo-start-over" type="button" data-demo-start-over>Start a different store</button></details>{% endunless %}

@@ -58,7 +58,15 @@
   function valid() {
     return !!(typeOfStore() && selectedColor() && document.getElementById('StoreName').value.trim() && input && input.files && readyLogo && readyLogo === input.files[0]);
   }
-  function update() { if (submit && !submit.dataset.busy) submit.disabled = !valid(); }
+  function update() {
+    if (!submit || submit.dataset.busy) return;
+    submit.disabled = !valid() || !!window.ssProductBuildingPaused;
+    submit.style.opacity = submit.disabled ? '0.6' : '1';
+  }
+  // The shared editor installs its final file through DataTransfer, which
+  // does not generate a native change event. Verify that exact file too.
+  input?.addEventListener('ss:reviewed-logo', previewFile);
+  window.updateSubmitEnabled = update;
   function imageThumb(file) {
     return new Promise(function (resolve) {
       var url = URL.createObjectURL(file), image = new Image();
@@ -93,7 +101,12 @@
     preview.decode().then(function(){
       if(selected !== objectUrl) return;
       readyLogo = file;
-      badge.textContent = 'Ready'; badge.className = 'sf-badge sf-badge--good';
+      if(typeof sfQualityState!=='undefined')Object.assign(sfQualityState.main,{hasFile:true,okToSubmit:true,tier:'good'});
+      var w=preview.naturalWidth,h=preview.naturalHeight;
+      var longest=Math.max(w,h);
+      badge.textContent = longest>=3000?'Large print':longest>=1800?'Medium print':longest>=900?'Small print':'Low resolution';
+      badge.className = 'sf-badge sf-badge--'+(longest>=1800?'good':'risky');
+      quality.textContent = 'About '+(w/300).toFixed(1)+' × '+(h/300).toFixed(1)+' in at 300 ppi. Actual fit varies by product.';
       update();
     }).catch(function(){
       if(selected !== objectUrl) return;
@@ -106,7 +119,9 @@
   window.openAnonymousLogoPicker = function () { if (input) input.click(); return false; };
   window.clearAnonymousLogo = function () {
     readyLogo = null;
+    var slot=document.getElementById('SF_MAIN_SESSION'); if(slot)slot.value='';
     if (input) input.value = ''; if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = '';
+    if(typeof sfQualityState!=='undefined')Object.assign(sfQualityState.main,{hasFile:false,okToSubmit:false,tier:null});
     if (preview) preview.removeAttribute('src'); if (previewRow) previewRow.classList.add('sf-hidden');
     if (actions) actions.classList.add('sf-hidden');
     var label = document.getElementById('MainLogoText'); if (label) label.textContent = 'Upload & review logo';
@@ -128,7 +143,7 @@
   window.sfToastHide = function () {};
   window.submitAnonymousPreview = async function (event) {
     event.preventDefault();
-    if (requestPending || submit.dataset.busy) return;
+    if (requestPending || submit.dataset.busy || window.ssProductBuildingPaused) return;
     clearError(); generateHandle();
     if (!valid()) { record('create_validation_failed'); showError('Choose a store type and shirt color, enter the storefront name, and add your logo.'); return; }
     var file = input.files[0];

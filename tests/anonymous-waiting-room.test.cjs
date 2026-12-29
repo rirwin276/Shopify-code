@@ -16,7 +16,7 @@ function fixture(){
 }
 const pause=()=>new Promise(r=>setTimeout(r,15));
 async function setup(response){
- const dom=new JSDOM(fixture(),{url:'https://stellasageco.com/pages/request-storefront-form?view=start-team-store',runScripts:'outside-only'});
+ const dom=new JSDOM(fixture(),{url:'https://stellasageco.com/pages/request-storefront-form?view=start-team-store',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window; w.HTMLElement.prototype.scrollIntoView=function(){};
  w.matchMedia=()=>({matches:true});w.confirm=()=>true;
  w.localStorage.setItem('ss_anonymous_demo_v1',JSON.stringify({token:'test',storeName:'Test Team',createdAt:Date.now()-65000}));
@@ -30,9 +30,11 @@ test('building has real stages and keeps all ready actions hidden',async()=>{
  assert.equal(w.document.querySelector('[data-step="products"]').getAttribute('aria-current'),'step');dom.window.close();
 });
 test('ready offers store and tools without forced navigation or losing saved work',async()=>{
- const {dom,w}=await setup({phase:'ready',storefront_name:'Team <script>',preview_url:'/collections/test?preview=1',admin_url:'/pages/admin-powers?shop=test',claim_url:'/pages/join-store?shop=test',delete_due_at:'2026-09-19T10:00:00Z'});
+ const {dom,w}=await setup({phase:'ready',storefront_handle:'test',expires_at:'2026-09-19T08:00:00Z',storefront_name:'Team <script>',preview_url:'/collections/test?preview=1',admin_url:'/pages/admin-powers?shop=test',claim_url:'/pages/join-store?shop=test',delete_due_at:'2026-09-19T10:00:00Z'});
  assert.equal(w.document.querySelector('[data-demo-ready-actions]').hidden,false);
- assert.match(w.document.querySelector('[data-demo-expiry]').textContent,/3:00 AM PDT/);
+ assert.match(w.document.querySelector('[data-demo-expiry]').textContent,/Claim by/);
+ assert.match(w.document.querySelector('[data-open-admin]').href,/shop=test&prospect_demo=1/);
+ assert.match(w.document.querySelector('[data-demo-status-copy]').textContent,/10 products/);
  assert.equal(w.location.pathname,'/pages/request-storefront-form');
  assert.equal(w.location.search,'?view=start-team-store');
  assert.match(w.document.querySelector('[data-demo-status-title]').textContent,/Team <script>/);

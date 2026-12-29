@@ -104,7 +104,7 @@
     if (subtitle) subtitle.textContent = 'Upload your logo, pick a preferred shirt color, and we will build your private merch store.';
 
     var logoText = qs('#MainLogoText');
-    if (logoText) logoText.textContent = 'Upload & review logo';
+    if (logoText) logoText.textContent = 'Choose a logo · AI cleanup optional';
 
     var drop = qs('#MainLogoDrop');
     if (drop && drop.dataset.ssRequestV2Wired !== '1') {
@@ -329,7 +329,7 @@
         title.textContent=background?'Keep the background?':'Your logo is ready';
         copy.textContent=background?'The background may print as a box. Preview it removed or keep the original.':'We brought over your logo. You can still change it below.';
         keep.hidden=!background;
-        clean.textContent=background?'Remove background':'Preview background removal';
+        clean.textContent='Try AI cleanup';
       }
       message(false);
       first.decode().then(()=>{
@@ -386,7 +386,7 @@
         title.textContent=removed?'Background removed':'Original logo selected';
         copy.textContent=removed?'Check the edges and lettering before you build.':'Your original will be used as shown.';
         clean.hidden=removed;keep.hidden=!removed;
-        clean.textContent=cleaned?'Use cleaned logo':'Remove background';
+        clean.textContent=cleaned?'Use cleaned logo':'Try AI cleanup';
         keep.textContent='Restore original';
         first.hidden=removed;if(images.lastChild!==first)images.lastChild.hidden=!removed;
       }

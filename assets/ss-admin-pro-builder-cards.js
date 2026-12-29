@@ -892,8 +892,12 @@
       showDemoMessage('Your secure product preview is still loading. Please try again in a moment.');
       return;
     }
+    if (!s.isBoothDemo && ['reserved','building'].includes(demo.state?.product_status)) {
+      showDemoMessage('Please wait for the current product to finish building.');
+      return;
+    }
     if (!s.isBoothDemo && demo.state && Number(demo.state.products_remaining) <= 0) {
-      showDemoMessage('You created both preview products. Claim this store to keep building without limits.');
+      showDemoMessage('You’ve used all your preview products. Claim this store to keep building.');
       return;
     }
     startingPreview = true;
@@ -1573,6 +1577,14 @@
         '<div class="ss-modal__meta-val">' + esc(b.colors) + '</div>'
     );
   }
+
+  document.addEventListener('click', function (event) {
+    const button = event.target.closest?.('[data-demo-player-tee]');
+    if (!button || !ssap().isProspectDemo || window.SSProspectDemo?.state?.demo_source !== 'anonymous_demo') return;
+    const tee = BUILDERS.find(item=>item.id==='bc3413' && item.personalize);
+    if (tee) launch(tee);
+    else showDemoMessage('Choose a shirt marked Name & Number below.');
+  });
 
   function openModal(b) {
     if (!overlay) buildModal();

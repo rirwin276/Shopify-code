@@ -8,12 +8,15 @@
     assign film_title = 'Admin Powers'
     assign film_length = '0:24'
     assign guide_script = 'ss-guide-admin.js'
-    assign hint = 'Use Products to hide items, Add products to design gear and Store design to change the look.'
+    assign hint = 'Start with Add products to design a shirt. Try Store design to change the look. Claim your store to manage visibility.'
   elsif kind == 'quick'
     assign film_title = 'Quick Build a Player tee'
+    unless account_build
+      assign film_title = 'After claiming · Quick Build a Player tee'
+    endunless
     assign film_length = '0:24'
     assign guide_script = 'ss-guide-quick.js'
-    assign hint = 'In Admin Powers, look for Quick Build. Filter by Name & number, choose Player tee and review up to three colors. Buyers enter their own details.'
+    assign hint = 'After claiming your store, open Quick Build in Admin Powers. Filter by Name & number, choose Player tee and review up to three colors. Buyers enter their own details.'
   elsif kind == 'claim'
     assign film_title = 'Activate your free store'
     assign hint = 'Choose Activate my free store and sign in to keep your preview. The first person to claim it becomes the admin. Keep your return link private.'
@@ -34,7 +37,7 @@
     assign film_poster = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/preview_images/e535d0c3ce134e05873c14abeaf7da33.thumbnail.0000000000.jpg?v=1796968492'
   else
     assign film_title = 'Customize in Pro Builder'
-    assign hint = 'For custom placement, open Add products and pick a style. On supported items you can also use a name alone. Check each side and color before building.'
+    assign hint = 'Open Add products and choose the Tri-Blend tee. Select Name & Number on the back and check it on every color. On supported items you can also use a name alone. Check each side and color before building.'
     assign film_length = '1:48'
     assign film_url = 'https://cdn.shopify.com/videos/c/vp/1be09deedc3049a6a1133927b40d859f/1be09deedc3049a6a1133927b40d859f.HD-1080p-2.5Mbps-104742778.mp4'
     assign film_poster = 'https://cdn.shopify.com/s/files/1/0798/2055/4490/files/preview_images/1be09deedc3049a6a1133927b40d859f.thumbnail.0000000000.jpg?v=1796954186'
