@@ -1,0 +1,22 @@
+{%- comment -%}
+  Return only a verified display override. A removed library item falls back
+  to the caller's usual logo. Never use this for a product or print preview.
+{%- endcomment -%}
+{%- assign chosen = profile.hero_image_url.value -%}
+{%- if chosen != blank and chosen != 'default' -%}
+  {%- assign prefix = chosen | slice: 0, 32 -%}
+  {%- if prefix == 'https://cdn.shopify.com/s/files/' -%}
+    {%- for art in profile.logo_library.value -%}
+      {%- if art.url == chosen -%}
+        {%- unless chosen contains '~;~' or chosen contains '~;;~' -%}
+          {%- if thumb and chosen contains '.png' or thumb and chosen contains '.jpg' or thumb and chosen contains '.webp' -%}
+            {{- chosen -}}{% if chosen contains '?' %}&{% else %}?{% endif %}width={{ thumb }}
+          {%- else -%}
+            {{- chosen -}}
+          {%- endif -%}
+        {%- endunless -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}

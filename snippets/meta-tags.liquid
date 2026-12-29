@@ -108,7 +108,9 @@
     assign ss_social_image_url = ss_social_image_url | replace: 'http:', 'https:'
   endif
 -%}
-{%- if ss_social_image != blank -%}
+{%- capture display_src -%}{% render 'ss-display-image', profile: store_preview_entry %}{%- endcapture -%}
+{% if display_src != blank %}{% assign ss_social_image_url = display_src %}{% endif %}
+{%- if ss_social_image_url != blank -%}
   <meta property="og:image" content="{{ ss_social_image_url | escape }}">
   <meta property="og:image:secure_url" content="{{ ss_social_image_url | escape }}">
   <meta name="twitter:image" content="{{ ss_social_image_url | escape }}">

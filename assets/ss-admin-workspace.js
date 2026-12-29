@@ -35,33 +35,17 @@
     const tabs = get('.ap-main-tabs');
     if (tabs) {
       const appearance = get('#apTabBtnAppearance .ap-tab-label');
-      if (appearance) appearance.textContent='Store design';
+      if (appearance) appearance.textContent='Appearance';
       const add = get('#apTabBtnAddProducts .ap-tab-label');
       if (add) add.textContent='Add products';
     }
     // Keep the existing buttons and anchors so launch links, permissions and uploads still work.
-    const settings = get('#apPanelSettings'), identity = get('.ap-identity');
-    if (settings && identity){
-      const heading = (node, text) => {
-        const h = document.createElement('h3'); h.className='ao-group'; h.textContent=text; node.before(h);
-      };
-      heading(identity,'Name & logo');
-      const library = get('.ap-settings-library');
-      if (library) heading(library,'Artwork libraries');
-      const quick = get('[data-qb-settings]');
-      if (quick) quick.insertAdjacentHTML('afterbegin','<h3 class="ao-group">Quick Build</h3>');
-      const advanced=get('.ap-v3-advanced');
-      if (advanced) {
-        advanced.querySelector('summary').textContent='Sleep, wake or delete store';
-        advanced.insertAdjacentHTML('beforebegin','<div class="ao-links"><h3 class="ao-group">More store settings</h3><button type="button" data-ap-open-tab="apTabBtnAppearance">Storefront design <span>Colors & layout →</span></button><button type="button" data-ap-open-tab="apTabBtnMembers">Member access <span>Invites & roles →</span></button><button type="button" data-ap-open-tab="apTabBtnMessages">Messages <span>Welcome & updates →</span></button></div>');
-      }
-    }
     // Put access changes ahead of the optional marketing kit.
     const kit = get('[data-ss-launch-kit]'), memberStatus=get('#apStatusMembers');
     if (kit && memberStatus) memberStatus.after(kit);
     const addHeading=get('#apPanelAddProducts > h2');
     if(addHeading){addHeading.className='ao-heading';addHeading.textContent='Add products'}
-    get('#apPanelAppearance')?.insertAdjacentHTML('afterbegin','<h2 class="ao-heading">Storefront design</h2>');
+    get('#apPanelAppearance')?.insertAdjacentHTML('afterbegin','<h2 class="ao-heading">Appearance</h2>');
     const catalog=get('.ap-catalog-tools'), controls=get('#apCatalogFilters');
     if(catalog && controls){
       catalog.prepend(controls);

@@ -656,3 +656,28 @@
 
 .ap-workspace .ap-main-tab-btn.ap-has-draft{position:relative}
 .ap-workspace .ap-main-tab-btn.ap-has-draft::after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#da8629;box-shadow:0 0 0 1px #fff}
+
+/* Keep everyday settings visible and separate artwork from store access. */
+#apPanelSettings .ap-image-shortcut,#apPanelSettings .ap-art-settings>summary{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:16px 0;gap:12px;border:0;border-top:1px solid #dce4eb;
+  background:transparent;color:#162d43;cursor:pointer;text-align:left;font:650 16px/1.35 system-ui
+}
+#apPanelSettings .ap-image-shortcut span+span{color:#25577a;font-size:14px}
+#apPanelSettings .ap-art-settings>summary::-webkit-details-marker{display:none}
+#apPanelSettings .ap-art-settings>summary::after{content:'+';font-size:20px}
+#apPanelSettings .ap-art-settings[open]>summary::after{content:'−'}
+#apPanelSettings .ap-art-settings[open]{padding-bottom:10px}
+#apPanelSettings .ap-v3-advanced{margin-top:18px;background:white;border-color:#e4d6d3;border-radius:12px}
+#apPanelSettings .ap-v3-advanced summary{font:600 15px/1.45 system-ui}
+#apPanelSettings .ssq-settings{margin:0;padding:14px 0;border:0;border-top:1px solid #dce4eb;border-radius:0;background:none}
+#apPanelSettings .ssq-settings label{display:flex;align-items:center;gap:9px;font:600 15px/1.45 system-ui}
+#apPanelSettings .ssq-settings input{width:18px;height:18px;flex:none}
+#apPanelSettings .ssq-settings .ap-helper{margin:4px 0 0 27px}
+#apPanelSettings #apBtnSaveSettings:disabled:not(:focus){display:none}
+#apPanelSettings .ap-name-controls input{min-width:0;flex:1}
+@media(max-width:540px){
+ #apPanelSettings .ap-name-controls{flex-wrap:wrap}
+ #apPanelSettings .ap-name-controls input{flex-basis:100%}
+ #apPanelSettings .ap-name-controls .ap-btn{width:100%}
+}

@@ -265,6 +265,10 @@
       is not either store's logo, and trusting a shared one blindly is what put
       one club's blue logo on every trailing card.
     {%- endcomment -%}
+    {%- capture r_logo -%}{% render 'ss-display-image', profile: entry, thumb: 512 %}{%- endcapture -%}
+    {% if r_logo != blank %}
+      {% assign r_logo_big = r_logo %}
+    {% else %}
     {% assign lcu = entry.logo_url.value | default: entry.logo_url %}
     {% if lcu == blank %}{% assign lcu = entry.logo_clean_url.value | default: entry.logo_clean_url %}{% endif %}
     {% if lcu == blank %}{% assign lcu = entry.logo_clean.value | default: entry.logo_clean %}{% endif %}
@@ -317,6 +321,7 @@
         {% assign r_logo = lf | image_url: width: 512 %}
         {% assign r_logo_big = r_logo %}
       {% endif %}
+    {% endif %}
     {% endif %}
   {% endif %}
 
@@ -1562,6 +1567,45 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
   else{img.addEventListener('load',paint,{once:true});img.addEventListener('error',failed,{once:true})}
  }
  panel.querySelectorAll('.ss-paged-card .ss-logo-frame').forEach(dress);
+ // A dashboard restored by Back or left open in another tab may predate a save.
+ // Re-read authorized markup and replace only the corresponding image.
+ const openedAt=Date.now();
+ const cards=()=>Array.from(panel.querySelectorAll('.ss-paged-card[data-ss-handle]'));
+ async function refreshStoreImage(handle){
+  const list=cards(),card=list.find(c=>c.dataset.ssHandle===handle);
+  if(!card)return;
+  try{
+   const response=await fetch(location.href,{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok)return;
+   const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+   const fresh=Array.from(doc.querySelectorAll('.ss-paged-card[data-ss-handle]')).find(c=>c.dataset.ssHandle===handle);
+   const newFrame=fresh?.querySelector('.ss-logo-frame'),old=card.querySelector('.ss-logo-frame');
+   if(!old||!newFrame)return;
+   old.replaceWith(newFrame);
+   card.dataset.ssOnboardingImage=fresh.dataset.ssOnboardingImage||'';
+   dress(newFrame,list.indexOf(card));
+  }catch(_){/* Keep the existing tile until the next navigation. */}
+ }
+ let changes;
+ function listen(){
+  try{
+   changes=new BroadcastChannel('ss:store-images');
+   changes.onmessage=e=>refreshStoreImage(e.data);
+  }catch(_){}
+ }
+ listen();
+ window.addEventListener('pagehide',()=>changes?.close());
+ window.addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  listen();
+  try{
+   for(const card of cards()){
+    const handle=card.dataset.ssHandle;
+    if(Number(sessionStorage.getItem('ss:display:'+handle))>openedAt)refreshStoreImage(handle);
+   }
+  }catch(_){}
+ });
+
 })();
 </script>
 

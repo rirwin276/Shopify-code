@@ -121,11 +121,26 @@
    out.body.appendChild(out.importNode(main,true));
    return "<!doctype html>"+out.documentElement.outerHTML;
   }
+  let displayImage='';
+  function updateDisplay(){
+    if(!frameReady||!displayImage)return;
+    const doc=frame.contentDocument,logo=doc?.querySelector('.ps-v3 .ps-logo-img');
+    if(!logo||logo.getAttribute('src')===displayImage)return;
+    logo.removeAttribute('srcset');logo.removeAttribute('sizes');
+    logo.src=displayImage;
+    render(false);
+    if(UI.logoContrast)UI.logoContrast(doc);
+  }
+  panel?.addEventListener('ss:store-image',e=>{
+    displayImage=e.detail.src;
+    if(root.dataset.logo!==displayImage){root.dataset.logo=displayImage;palette=null}
+    updateDisplay();
+  });
   function bindFrame(){
    var doc;try{doc=frame.contentDocument}catch(e){return}
    if(!doc||!doc.getElementById("ss-private-store-state")||doc.body.dataset.a3Ready)return;
    doc.body.dataset.a3Ready="true";frameReady=true;loaded=true;loading=false;$("[data-a3-refresh]").disabled=false;
-   render(false);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);intro(doc,draft.logo_animation,false);
+   updateDisplay();render(false);UI.swatches(doc);if(UI.logoContrast)UI.logoContrast(doc);intro(doc,draft.logo_animation,false);
    if(UI.catalogControls)UI.catalogControls(doc);
    doc.addEventListener("click",function(e){
     var b=e.target.closest("a,button");if(!b)return;
@@ -303,7 +318,7 @@
     const designTab=document.getElementById('apTabBtnAppearance');
     if(designTab){
       designTab.classList.toggle('ap-has-draft',dirty);
-      designTab.setAttribute('aria-label',dirty?'Store design, unsaved changes':'Store design');
+      designTab.setAttribute('aria-label',dirty?'Appearance, unsaved changes':'Appearance');
       designTab.title=dirty?'Unsaved changes':'';
     }
    };

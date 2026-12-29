@@ -171,6 +171,7 @@
 {%- assign mf_editor_secret = shop.metafields.custom.editor_secret.value | default: shop.metafields.custom.editor_secret -%}
 {%- assign editor_secret = mf_editor_secret | default: fallback_editor_secret -%}
 
+{%- capture ap_display_src -%}{% render 'ss-display-image', profile: shop_meta %}{%- endcapture -%}
 {%- assign ap_shop_logo_src = '' -%}
 {%- if shop_meta -%}
   {%- assign _logo_field = shop_meta.logo -%}
@@ -238,6 +239,7 @@
     SSAP.editorProShirtM2580BaseUrl = {{ editor_pro_shirt_m2580_base_url | json }};
     SSAP.editorProShirtZipHoodieBaseUrl = {{ editor_pro_shirt_zip_hoodie_base_url | json }};
     SSAP.editorSecret = {% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %}""{% else %}{{ editor_secret | json }}{% endif %};
+    SSAP.displayImage = {{ ap_display_src | default: ap_shop_logo_src | json }};
     SSAP.shopLogoSrc = {{ ap_shop_logo_src | json }};
     SSAP.joinLink = {{ join_link | json }};
     SSAP.printGuideRead = {% if ap_customer.tags contains 'ss-print-guide-v1-read' %}true{% else %}false{% endif %};
@@ -290,8 +292,8 @@
   <div class="ap-hero">
     {% render 'logo-frame-contrast' %}
     <div class="ap-hero-logo">
-      {%- if ap_shop_logo_src != '' -%}
-        <img src="{{ ap_shop_logo_src }}" alt="{{ store_name | escape }} logo" loading="lazy">
+      {%- if ap_display_src != blank or ap_shop_logo_src != '' -%}
+        <img src="{{ ap_display_src | default: ap_shop_logo_src | escape }}" alt="{{ store_name | escape }} logo" loading="lazy">
       {%- else -%}
         <span>{{ store_name | slice: 0, 1 | upcase }}</span>
       {%- endif -%}
@@ -818,7 +820,13 @@
     {% unless is_booth_guest %}
     <div id="apPanelAppearance" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnAppearance">
       <h2 class="ap-visually-hidden">Store Appearance</h2>
-      {% render 'ss-appearance-v3', shop_handle: shop_handle, shop_meta: shop_meta, store_name: store_name, logo_src: ap_shop_logo_src, store_url: ap_live_store_url, is_outreach: is_outreach_demo, is_prospect: is_prospect_demo_candidate %}
+        {% if is_admin_for_shop or is_super_admin %}
+          {% unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate %}
+            {% render 'ss-hero-picker', shop_handle: shop_handle, logo_src: ap_shop_logo_src, display_src: ap_display_src, store_url: ap_live_store_url %}
+          {% endunless %}
+        {% endif %}
+      {% assign ap_identity_image = ap_display_src | default: ap_shop_logo_src %}
+      {% render 'ss-appearance-v3', shop_handle: shop_handle, shop_meta: shop_meta, store_name: store_name, logo_src: ap_identity_image, store_url: ap_live_store_url, is_outreach: is_outreach_demo, is_prospect: is_prospect_demo_candidate %}
     </div>
     {% endunless %}
 
@@ -891,15 +899,17 @@
             <button id="apBtnSaveSettings" class="ap-btn ap-btn--primary" type="button" disabled>Save name</button>
           </div>
         </div>
-        {% if is_admin_for_shop or is_super_admin %}
-          {% unless is_booth_guest or is_outreach_demo or is_prospect_demo_candidate %}
-            {% render 'ss-hero-picker', shop_handle: shop_handle, logo_src: ap_shop_logo_src, store_url: ap_live_store_url %}
-          {% endunless %}
-        {% endif %}
+        {% unless is_booth_guest %}
+        <button class="ap-image-shortcut" type="button" data-ap-open-tab="apTabBtnAppearance">
+          <span>Store image &amp; theme</span><span>Appearance →</span>
+        </button>
+        {% endunless %}
+        <details class="ap-art-settings">
+          <summary>Product artwork</summary>
         <div class="ap-form-group ap-identity-row">
           <div class="ap-identity-copy">
-            <h3 class="ap-row-title">Store logo</h3>
-            <p class="ap-helper">Keep your products or replace them with a fresh starter collection.</p>
+            <h3 class="ap-row-title">Default product logo</h3>
+            <p class="ap-helper">New designs start with this logo. It also appears on your store until you choose a separate image in Appearance.</p>
           </div>
           <div class="ap-logo-controls">
             <div id="apSettingsLogoPreview">
@@ -909,7 +919,7 @@
                 <span>No logo</span>
               {% endif %}
             </div>
-            <button id="apBtnChangeLogo" class="ap-btn ap-btn--outline" type="button">Change logo</button>
+            <button id="apBtnChangeLogo" class="ap-btn ap-btn--outline" type="button">Change artwork</button>
           </div>
           <div id="apLogoDraft" hidden>
             <div class="ap-logo-draft-head">
@@ -921,7 +931,7 @@
               <legend class="ap-visually-hidden">Where should the new logo appear?</legend>
               <label class="ap-settings-choice">
                 <input type="radio" name="apLogoMode" value="storefront_only" checked>
-                <span><strong>Storefront only</strong><small>Keep every existing product and design. New designs will start with this logo.</small></span>
+                <span><strong>Keep existing products</strong><small>Use this artwork for new designs.</small></span>
               </label>
               <label class="ap-settings-choice ap-settings-choice--danger">
                 <input type="radio" name="apLogoMode" value="rebuild">
@@ -933,7 +943,7 @@
                 <input id="apConfirmRebuild" class="ap-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
               </div>
             </fieldset>
-            <button id="apApplyLogo" class="ap-btn ap-btn--primary" type="button" disabled>Update storefront logo</button>
+            <button id="apApplyLogo" class="ap-btn ap-btn--primary" type="button" disabled>Save product logo</button>
           </div>
         </div>
         {% if is_admin_for_shop or is_super_admin %}
@@ -944,6 +954,7 @@
             </div>
           {% endunless %}
         {% endif %}
+        </details>
       </div>
       <div id="apStatusSettings" class="ap-status" role="status" aria-live="polite"></div>
       <button id="apCheckUpdate" class="ap-text-link" type="button" hidden>Check update</button>
@@ -953,8 +964,8 @@
           <div class="ap-form-group ssq-settings" data-qb-settings hidden>
             <label for="apHideQuickBuild"><input id="apHideQuickBuild" type="checkbox"
               {% if collections[shop_handle].metafields.stella_sage.hide_quick_build.value == true %}checked{% endif %}>
-              Stop showing Quick Build on this storefront</label>
-            <p class="ap-helper">Saves automatically for all admins. You can still use Quick Build in Admin Powers.</p>
+              Hide Quick Build on the storefront</label>
+            <p class="ap-helper">You can still use it in Admin Powers. Saves automatically.</p>
             <div role="status" data-qb-result></div>
           </div>
           {%- endif -%}
@@ -964,7 +975,7 @@
     {% if is_booth_guest %}
     </div><!-- /apPanelSettings -->
     {% else %}
-      <details class="ap-v3-advanced"><summary>Advanced store controls</summary>
+      <details class="ap-v3-advanced"><summary>Sleep, wake or delete store</summary>
     {% endif %}
 
     <!-- DANGER PANEL -->

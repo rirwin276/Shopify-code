@@ -596,6 +596,7 @@
     } else if (data.type === 'close-art-library' && _apEditorOpenId && e.origin === location.origin &&
                e.source === apEditorIframe.contentWindow && new URL(apEditorIframe.src).pathname.endsWith('/relay/library/art-picker')) {
       apCloseEditorModal();
+      window.dispatchEvent(new CustomEvent('ss:library-closed'));
     } else if (data.type === 'studio-uploader:done' && data.slot === 'settings-logo' && data.session_id) {
       if (_apEditorOpenId && e.source === apEditorIframe.contentWindow && e.origin === _apEditorSrcOrigin &&
           new URL(apEditorIframe.src).searchParams.get('slot') === 'settings-logo' && typeof window.apSettingsHandleLogoDone === 'function') {
@@ -2122,7 +2123,7 @@
     choices.disabled = discard.disabled = saving;
     if (library) library.disabled = saving;
     apply.disabled = saving || !session || !ready || (rebuild.checked && !confirmed());
-    apply.textContent = rebuild.checked ? 'Delete products and rebuild' : 'Update storefront logo';
+    apply.textContent = rebuild.checked ? 'Delete products and rebuild' : 'Save product logo';
     apply.classList.toggle('ap-settings-destructive', rebuild.checked);
   }
   window.addEventListener('beforeunload',function(event){
@@ -2290,6 +2291,7 @@
   }
   save.addEventListener('click', function () { submit(false); });
   apply.addEventListener('click', function () { submit(true); });
+  if (new URL(window.location.href).searchParams.get('tab') === 'appearance') $('apTabBtnAppearance')?.click();
   if (new URL(window.location.href).searchParams.get('tab') === 'settings') $('apTabBtnSettings')?.click();
   try {
     if (sessionStorage.getItem(noticeKey)) {

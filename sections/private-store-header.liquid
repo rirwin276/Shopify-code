@@ -21,7 +21,7 @@
   {% assign store_meta = shop.metaobjects[mo_type].values %}
 {% endif %}
 
-{% assign tile_logo = blank %}
+{% assign tile_logo = blank %}{% assign display_src = '' %}
 {% assign tile_name = page.title | default: handle | replace: '-', ' ' | capitalize %}
 {% assign tile_sub = section.settings.default_subtitle | default: 'Approved products & easy reorders' %}
 
@@ -38,7 +38,7 @@
     {% endif %}
 
     {% if mo_handle == handle %}
-      {% assign mo_logo = mo.logo.value | default: mo.logo %}
+      {%- capture display_src -%}{% render 'ss-display-image', profile: mo, thumb: 300 %}{%- endcapture -%}{% assign mo_logo = mo.logo.value | default: mo.logo %}
       {% if mo_logo != blank %}{% assign tile_logo = mo_logo %}{% endif %}
 
       {% assign mo_name = mo.display_name.value | default: mo.display_name %}
@@ -67,7 +67,10 @@
   <div class="ss-storehead__wrap">
     <div class="ss-storehead__left">
       <div class="ss-storehead__logo" aria-hidden="true">
-        {% if tile_logo != blank %}
+        
+            {% if display_src != blank %}
+              <img class="" src="{{ display_src | escape }}" width="300" height="300" alt="" style="max-width:100%;max-height:100%;object-fit:contain">
+            {% elsif tile_logo != blank %}
           {%- comment -%}
             Eager: this is the store's logo in the page header, always above
             the fold, so there is no scroll for a lazy load to wait for — the

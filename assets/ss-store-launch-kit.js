@@ -35,7 +35,7 @@
   function logoImage(){
    return new Promise(function(resolve){
     var img=new Image(),done=false,timer;function finish(value){if(done)return;done=true;clearTimeout(timer);resolve(value)}
-    try{if(!s.shopLogoSrc){finish(null);return}var u=new URL(s.shopLogoSrc,location.origin);if(u.protocol!=='https:'||(u.origin!==location.origin&&u.hostname!=='cdn.shopify.com')){finish(null);return}
+    try{const image=s.displayImage||s.shopLogoSrc;if(!image){finish(null);return}var u=new URL(image,location.origin);if(u.protocol!=='https:'||(u.origin!==location.origin&&u.hostname!=='cdn.shopify.com')){finish(null);return}
      if(u.hostname==='cdn.shopify.com')u.searchParams.set('width','1200');
      img.crossOrigin='anonymous';img.onload=function(){finish(img)};img.onerror=function(){finish(null)};timer=setTimeout(function(){finish(null)},5000);img.src=u.href;
     }catch(e){finish(null)}

@@ -15,8 +15,11 @@
 <meta property="og:title" content="Join {{ team_name | escape }}">
 <meta property="og:description" content="Join the {{ team_name | escape }} team store on Stella &amp; Sage.">
 <meta property="og:url" content="{{ request.origin }}{{ collection.url }}?view=invite">
-{% if logo != blank %}
+{%- capture src -%}{% render 'ss-display-image', profile: team %}{%- endcapture -%}
+{% if src == blank and logo != blank %}
   {% assign src = logo | image_url: width: 1200 | split: '//' | last | prepend: 'https://' %}
+{% endif %}
+{% if src != blank %}
   <meta property="og:image" content="{{ src | escape }}">
   <meta property="og:image:alt" content="{{ team_name | escape }} logo">
   <meta name="twitter:card" content="summary_large_image">

@@ -197,16 +197,7 @@
       assign md_wordmark = true
     endif
   %}
-  {% assign hero_choice = entry.hero_image_url.value %}
-  {% assign hero_src = blank %}
-  {% if hero_choice != blank and hero_choice != 'default' %}
-    {% for art in entry.logo_library.value %}
-      {% if art.url == hero_choice %}
-        {% assign hero_src = art.url %}
-        {% break %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
+  {%- capture hero_src -%}{% render 'ss-display-image', profile: entry %}{%- endcapture -%}
   {% assign sd_bay = false %}
   {% if handle == 'naval-medical-center-san-diego-3978' and collection.id == 522340368634 %}
     {% assign sd_bay = true %}

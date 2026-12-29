@@ -98,7 +98,10 @@
       <div class="sf-hero sf-card">
         <div class="sf-hero-left">
           <div class="sf-logo" aria-hidden="true">
-            {% if logo_obj != blank %}
+            {%- capture display_src -%}{% render 'ss-display-image', profile: entry, thumb: 360 %}{%- endcapture -%}
+            {% if display_src != blank %}
+              <img class="" src="{{ display_src | escape }}" width="360" height="360" alt="" style="max-width:100%;max-height:100%;object-fit:contain">
+            {% elsif logo_obj != blank %}
               {{ logo_obj | image_url: width: 360 | image_tag: loading: 'lazy', alt: store_name }}
             {% else %}
               <span class="sf-fallback">S&amp;S</span>
