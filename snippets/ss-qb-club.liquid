@@ -256,7 +256,13 @@ function cardURL(j,only=false){
  if(new URLSearchParams(location.search).get('shop')!==ctx.shopHandle)return;
  const url=new URL(base+'/editor/pro-shirt/'+p[ideas[j][0]][0]),svg=/\.svg(\?|$)/i.test(logo)&&logo!==ctx.shopLogoSrc;
  url.search=new URLSearchParams({shop_handle:ctx.shopHandle,secret:ctx.editorSecret,mode:'embedded',logo_url:svg?ctx.shopLogoSrc:logo,return_url:location.origin+location.pathname+location.search,ssteam:team,ss45:program,sspick:j,ssmodel:p[ideas[j][0]][0],sscard:ideas[j][1],sscolor:initial(j)[0],ssreview:'1'});
- if(isPersonal(j))url.searchParams.set('ssexample','1');
+ if(isPersonal(j)){
+   url.searchParams.set('ssexample','1');
+   // A detached editor has no parent MessageChannel. Pass display values
+   // only in the fragment. Never pass names, proofs or write revisions.
+   const pro=savedStyle?.style&&savedStyle.pro;
+   if(pro?.font&&pro.color)url.hash=new URLSearchParams({qbStore:ctx.shopHandle,qbFont:pro.font,qbInk:pro.color}).toString();
+ }
  if(only)url.searchParams.set('ssstyle','1');
  if(svg)url.searchParams.set('sssvg',logo);
  return url
@@ -303,7 +309,15 @@ function primeList(){
 window.addEventListener('pagehide',clearCards);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCards()});
 document.addEventListener('click',e=>{if(e.target.closest('[role="tab"]')&&!e.target.closest('#apTabQuick'))clearCards()},true);
-function launch(j,only=false){
+let launching=false;
+async function launch(j,only=false){
+ if(launching)return;
+ if(isPersonal(j)&&!savedStyle&&loadingStyle){
+   launching=true;
+   try{await Promise.race([loadingStyle,new Promise(resolve=>setTimeout(resolve,1200))])}
+   finally{launching=false}
+   if(!root.getClientRects().length)return;
+ }
  const url=cardURL(j,only);if(!url)return;
  let prepared;
  const entry=staged.get(j);
