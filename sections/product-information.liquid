@@ -4,6 +4,26 @@
   assign is_private_store_product = false
   assign has_private_store_access = false
 
+  # Shopify can publish a Pro Builder item before product.collections catches up.
+  # Use only a matching pair of builder tags and a real private collection.
+  assign ss_build_team = nil
+  if product.tags contains 'custom-build'
+    for ss_tag in product.tags
+      assign ss_prefix = ss_tag | slice: 0, 14
+      if ss_prefix == 'custom-build--'
+        assign ss_key = ss_tag | remove_first: 'custom-build--'
+        if ss_key != blank and product.tags contains ss_key
+          assign ss_candidate = collections[ss_key]
+          if ss_candidate.handle == ss_key and ss_candidate.template_suffix == 'private-store'
+            assign ss_build_team = ss_candidate
+            assign private_store_handle = ss_key
+            break
+          endif
+        endif
+      endif
+    endfor
+  endif
+
   # The pilot belongs to one store, even while Shopify indexes its collection.
   # A link from a different team must never select that team's permissions.
   if product.handle contains 'stella-sage-3978-6606-embroidery-' and product.tags contains 'stella-sage-3978'
@@ -258,6 +278,12 @@
           break
         endif
       endfor
+      if ss_team == nil and ss_build_team and ss_build_team.handle == private_store_handle
+        assign ss_team = ss_build_team
+        assign ss_profile = shop.metaobjects.custom_shop[private_store_handle]
+        assign ss_return_label = ss_profile.name.value | default: ss_team.title
+        assign ss_return_url = ss_team.url
+      endif
     elsif collection and collection.template_suffix != 'private-store'
       assign ss_return_url = collection.url
       assign ss_return_label = collection.title
