@@ -101,28 +101,8 @@
     {%- endcomment -%}
     <div class="ps-preview-banner">
       <div class="ps-preview-banner__inner">
-        <span class="ps-preview-banner__label">Live preview</span>
-        <span class="ps-preview-banner__text">
-          This is a working store built for {{ store_name }}. Open any product to pick
-          colors, sizes and add a name &amp; number. Nothing here is public.
-        </span>
-        {%- comment -%}
-          Joining has to be reachable from wherever the visitor is convinced,
-          which is in here looking at the gear — not back on the card they
-          clicked through a minute ago.
-        {%- endcomment -%}
-        {%- comment -%}
-          Try the admin lives in the Store actions card under Shop products, not
-          here. Two gold pills in a thin strip read as an ad; one clear next step
-          reads as a store.
-
-          The label matches the one in Store actions exactly. It is the same
-          link, and calling it "Join" up here while calling it "Claim" down
-          there made one action look like two different offers.
-        {%- endcomment -%}
-        <a class="ps-preview-banner__cta" href="{{ join_link }}">
-          {% if prospect_owner == 'unclaimed' %}Claim this store{% else %}Join this store{% endif %}
-        </a>
+        <span class="ps-preview-banner__label">Preview</span>
+        <span class="ps-preview-banner__text">Look for Name &amp; Number to try personalization.</span>
       </div>
     </div>
     <style>
@@ -138,7 +118,7 @@
         background: rgba(183,163,106,.9); color: #1a160c; padding: 4px 9px; border-radius: 999px;
         white-space: nowrap;
       }
-      .ps-preview-banner__text { flex: 1 1 260px; }
+      .ps-preview-banner__text { flex: 1 1 140px; }
       .ps-preview-banner__cta {
         background: #fff; color: #17150f; text-decoration: none; font-weight: 700;
         padding: 9px 16px; border-radius: 999px; white-space: nowrap;
