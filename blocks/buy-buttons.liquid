@@ -159,7 +159,7 @@
                 assign ss_fields = 'front:Front,leftSide:Left side,back:Back,rightSide:Right side'
               when 'AOP545'
                 assign ss_fields = 'front:Headband'
-              when 'AOP711'
+              when 'AOP711', 'AOP395'
                 assign ss_fields = 'front:Blanket'
             endcase
             assign ss_fields = ss_fields | split: ','
@@ -225,7 +225,18 @@
                 {% endif %}
               {% endfor %}
             {% endif %}
-            {% if ss_panel_form %}
+            {% if ss_panel_form and ss_panel_model == 'AOP395' and aop_design.front.letter.template == 'nmcsd-30-v1' %}
+              <legend>Personalized · Baby’s name</legend>
+              <ss-hoodie-review></ss-hoodie-review>
+              <ss-naval-name data-preview="{{ aop_design.preview | escape }}" data-ink="{{ aop_design.front.letter.ink | escape }}" data-scale="{{ aop_design.front.letter.scale | escape }}">
+                <canvas aria-label="Personalized blanket preview" hidden width="792" height="1032" style="margin:0 auto 12px;max-height:38svh;width:auto;max-width:100%;border-radius:6px"></canvas>
+                <label>Name to print · Required
+                  <input type="text" name="properties[Blanket name]" required maxlength="18" autocomplete="off" placeholder="Enter baby’s name" pattern="[a-zA-ZÀ-ÖØ-öø-ÿ][a-zA-ZÀ-ÖØ-öø-ÿ .’'\-]{0,17}" title="Use letters, spaces, hyphens, periods or apostrophes">
+                </label>
+                <p>Noah is an example. Check the spelling and capitalization before adding to cart.</p>
+              </ss-naval-name>
+              <script src="{{ 'ss-naval-name.js' | asset_url }}" defer></script>
+            {% elsif ss_panel_form %}
               <legend>Make it yours{% unless ss_needs_text %} · Optional{% endunless %}</legend>
               <p class="ss-aop-included">Personalization is included in the price.{% if ss_leg_form %} Left and right are as worn.{% elsif ss_tee %}{% if aop_left == 'name' or aop_right == 'name' %} Left and right are as worn.{% if ss_tee_numbers %} Numbers go below names.{% endif %}{% endif %}{% endif %}</p>
               <ss-hoodie-review></ss-hoodie-review>
@@ -632,7 +643,7 @@
           {%- else -%}
           <p class="ss-print-color-notice" style="font-size:13px;line-height:1.5;margin:12px 0;">
             {% assign ss_model = product.metafields.custom.model.value | downcase %}
-            {% assign ss_all_over_models = 'aop189,aop257,aop261,aop384,aop385,aop262,aop322,aop332,aop388,aop458,aop571,aop711' | split: ',' %}
+            {% assign ss_all_over_models = 'aop189,aop257,aop261,aop384,aop385,aop262,aop322,aop332,aop388,aop458,aop571,aop395,aop711' | split: ',' %}
             {% if product.metafields.custom.aop_design.value or ss_all_over_models contains ss_model %}
               <strong>All-over print.</strong> Dye sublimation colors the fabric. Printed colors can vary slightly from the screen. Printing and manufacturing defects are covered by our support policy.
             {% else %}
