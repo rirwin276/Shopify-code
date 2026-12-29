@@ -61,6 +61,7 @@
   }
   function status(state) {
     visible($('[data-build-exit]'), true);
+    if($('[data-build-exit]'))$('[data-build-exit]').onclick=null;
     var phase = String(state.phase || 'building');
     const finished = phase === 'ready' || phase === 'claimed';
     text('[data-demo-save-label]', finished ? 'Build complete' : 'Your build is saved');
@@ -254,7 +255,11 @@
     window.SSPreviewWaitingRoom = {
       begin: function (details) {
         stop(); current = details; visible(root, true); panel(waitPanel); stage(0); startClock();
-        visible($('[data-build-exit]'),false);
+        const exit=$('[data-build-exit]');
+        visible(exit,true);
+        if(exit)exit.onclick=function(e){
+          if(!current?.token&&!window.confirm('Your request is still saving. If you leave now, you may lose the link to your preview. Leave anyway?'))e.preventDefault()
+        };
         visible($('[data-demo-recovery]'),false);
         text('[data-demo-team-name]', details.storeName || 'Your team');
         text('[data-demo-save-label]', 'Saving your request');

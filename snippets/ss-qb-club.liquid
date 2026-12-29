@@ -259,9 +259,17 @@ function cardURL(j,only=false){
  if(isPersonal(j)){
    url.searchParams.set('ssexample','1');
    // A detached editor has no parent MessageChannel. Pass display values
-   // only in the fragment. Never pass names, proofs or write revisions.
+   // in a one-use fragment, never in the HTTP query or referrer.
    const pro=savedStyle?.style&&savedStyle.pro;
-   if(pro?.font&&pro.color)url.hash=new URLSearchParams({qbStore:ctx.shopHandle,qbFont:pro.font,qbInk:pro.color}).toString();
+   if(pro?.font&&pro.color){
+     const hint=new URLSearchParams({qbStore:ctx.shopHandle,qbFont:pro.font,qbInk:pro.color});
+     // Only the store's current lettering example, never a shopper's profile.
+     if(!only&&sample.rev===savedStyle.rev){
+       if(sample.name)hint.set('qbName',String(sample.name).slice(0,14));
+       if(sample.number)hint.set('qbNumber',String(sample.number).slice(0,3));
+     }
+     url.hash=hint.toString();
+   }
  }
  if(only)url.searchParams.set('ssstyle','1');
  if(svg)url.searchParams.set('sssvg',logo);
@@ -310,7 +318,7 @@ window.addEventListener('pagehide',clearCards);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCards()});
 document.addEventListener('click',e=>{if(e.target.closest('[role="tab"]')&&!e.target.closest('#apTabQuick'))clearCards()},true);
 let launching=false;
-async function launch(j,only=false){
+async function launch(j,only=false,recovery=""){
  if(launching)return;
  if(isPersonal(j)&&!savedStyle&&loadingStyle){
    launching=true;
@@ -319,6 +327,7 @@ async function launch(j,only=false){
    if(!root.getClientRects().length)return;
  }
  const url=cardURL(j,only);if(!url)return;
+ if(recovery)url.searchParams.set('ssrecover',recovery);
  let prepared;
  const entry=staged.get(j);
  if(entry&&entry.url===url.href&&Date.now()-entry.at<60000){
@@ -394,6 +403,27 @@ function openAll(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-qb-all]')&&document.getElementById('apTabQuick')){e.preventDefault();openAll()}});
 window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#quick-build'){history.replaceState(history.state,'',location.pathname+location.search);requestAnimationFrame(openAll)}},{once:true});
+// Match only a failed job created from this store, account and browser.
+const retryPrefix='ss.retry.v1.'+ctx.shopHandle+'.'+ctx.customerId+'.';
+async function rememberReview(job,url){
+ if(!job||!ctx.customerId||!crypto.subtle)return;
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(job)));
+ const key=Array.from(new Uint8Array(bytes).slice(0,10),v=>v.toString(16).padStart(2,'0')).join('');
+ const j=Number(url.searchParams.get('sspick'));
+ if(!ideas[j]||ideas[j][1]!==url.searchParams.get('sscard'))return;
+ const entry={j,title:ideas[j][1],program,at:Date.now()};
+ localStorage.setItem(retryPrefix+key,JSON.stringify(entry));
+}
+window.apQuickRecovery=function(key,clear){
+ if(!ctx.customerId||!/^[0-9a-f]{20}$/.test(key))return;
+ try{
+   const item=JSON.parse(localStorage.getItem(retryPrefix+key));
+   if(!item)return;
+   if(clear||Date.now()-item.at>86400000){localStorage.removeItem(retryPrefix+key);return}
+   if(item.program!==program||ideas[item.j]?.[1]!==item.title)return;
+   return ()=>{openAll();launch(item.j,false,key)};
+ }catch{}
+};
 const sampleKey='ss.quick.example.'+ctx.shopHandle;
 let sample={},savedStyle=null,seq=0;
 try{sample=JSON.parse(localStorage.getItem(sampleKey))||{}}catch{}
@@ -452,6 +482,9 @@ window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||data?.store!==ctx.shopHandle)return;
  const url=new URL(frame.src,location.href);
  if(url.origin!==base||!url.pathname.startsWith('/editor/pro-shirt/')||!url.searchParams.has('sspick'))return;
+ if(data.type==='qb:accepted'){
+  rememberReview(data.job,url).catch(()=>{});return
+ }
  if(data.type==='qb:example'&&e.ports[0]){
   e.ports[0].postMessage({preset:savedStyle,name:sample.name,number:sample.number});e.ports[0].close()
  }

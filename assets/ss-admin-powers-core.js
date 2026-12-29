@@ -183,7 +183,8 @@
   var _apEditorOpenId = '';
   // The nested library and design dialog each own a close control.
   function apLibraryVisible(active) {
-    if (apEditorClose) apEditorClose.style.visibility = (active || reviewPhase === 'review') ? 'hidden' : '';
+    // Keep the outer exit available when a nested library cannot respond.
+    if (apEditorClose) apEditorClose.style.visibility = reviewPhase === 'review' ? 'hidden' : '';
   }
   window.addEventListener('message', function(event) {
     var msg = event.data;
@@ -244,9 +245,9 @@
     screen.innerHTML='<div class="ap-editor-loading-copy"><strong>Opening builder…</strong><button type="button" hidden>Go back</button></div>';
     addMark(screen.firstChild);document.body.append(screen);
     const back=screen.querySelector('button');
-    const timeout=setTimeout(()=>{back.hidden=false},12000);
+    back.hidden=false;
     function reset(){
-      clearTimeout(timeout);screen.remove();
+      screen.remove();
       window.removeEventListener('pageshow',reset);
     }
     window.addEventListener('pageshow',reset);
@@ -563,7 +564,10 @@
     var _pbMsg = /^([a-z0-9_-]+)_(placement_saved|close)$/.exec(String(data.type || ''));
     if (_pbMsg) {
       if (!_apEditorOpenId || !apEditorIframe || e.source !== apEditorIframe.contentWindow || e.origin !== _apEditorSrcOrigin) return;
-      if (_pbMsg[2] === 'close') { apRequestEditorClose(); return; }
+      if (_pbMsg[2] === 'close') {
+        if(e.ports[0]){e.ports[0].postMessage('ack');e.ports[0].close()}
+        apRequestEditorClose();return;
+      }
       apCloseEditorModal();
       if (_pbMsg[2] === 'placement_saved') {
         if(!SSAP.isProspectDemo && apProductsAllContainer){
@@ -1102,7 +1106,7 @@
     if(id && p.id) return String(p.id).split('/').pop() === String(id).split('/').pop();
     return !!handle && p.handle === handle;
   }
-  function apBuildCard(label, state){
+  function apBuildCard(label, state, job){
     var box = document.createElement('div');
     box.className = 'ap-build-card';
     box.setAttribute('role', 'status');
@@ -1112,10 +1116,22 @@
     name.textContent = label;
     var heading = document.createElement('strong');
     heading.style.cssText = 'font-size:16px;line-height:1.35';
-    heading.textContent = state === 'failed' ? 'Build failed. Please try again.' :
-      state === 'delayed' ? 'Build delayed. Check with support.' :
+    heading.textContent = state === 'failed' ? 'Build failed. Check Products before retrying.' :
+      state === 'delayed' ? 'Still waiting for confirmation. Don’t submit this product again yet.' :
       state === 'succeeded' ? 'Finishing your product…' : state === 'queued' ? 'Build queued' : 'Building your product…';
     box.append(heading, name);
+    if(job&&(state==='failed'||state==='delayed')){
+      const action=(title,run)=>{
+        const b=document.createElement('button');b.type='button';
+        b.className='ap-btn ap-btn--outline';b.style.cssText='margin:10px 8px 0 0;min-height:44px';
+        b.textContent=title;b.onclick=run;box.append(b)
+      };
+      const resume=state==='failed'&&!job.newId&&!job.newHandle&&window.apQuickRecovery?.(job.key);
+      if(resume)action('Review saved build',resume);
+      action('Refresh status',()=>apCheckBuilds(true));
+      const link=document.createElement('a');link.href='/pages/support';link.textContent='Get help';
+      link.style.cssText='display:inline-flex;align-items:center;min-height:44px';box.append(link);
+    }
     if(state !== 'failed' && state !== 'delayed'){
       var meter = document.createElement('progress');
       meter.setAttribute('aria-label', 'Building product');
@@ -1131,11 +1147,12 @@
       var old = products.find(function(p){return apMatches(p,b.oldId,b.oldHandle);});
       var next = products.find(function(p){return apMatches(p,b.newId,b.newHandle);});
       if(b.status === 'failed' || b.status === 'delayed'){
-        cards.push(apBuildCard(b.title,b.status));
+        cards.push(apBuildCard(b.title,b.status,b));
         return;
       }
       if(old && old !== next) suppressed.add(old);
       if(b.status === 'succeeded'){
+        window.apQuickRecovery?.(b.key,true);
         if(apSeenBuilds.has(b.key) || (!b.newId && !b.newHandle) ||
            (next && (next.featured_image || next.image || (next.images && next.images[0])))){
           apSeenBuilds.add(b.key);
