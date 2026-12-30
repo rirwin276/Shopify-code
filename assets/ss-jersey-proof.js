@@ -37,8 +37,9 @@
     if(art.template?.startsWith('stitch-')){
       const label=Array.from(name.toUpperCase()),step=Math.min(180,744/label.length);
       const fill=lettering;
-      if(!Object.hasOwn(glyphs.inks,fill))throw Error('Choose a lettering fill');
-      const ink=glyphs.inks[fill];
+      const custom=/^Hex[0-9a-f]{6}$/.test(fill);
+      if(!custom&&!Object.hasOwn(glyphs.inks,fill))throw Error('Choose a lettering fill');
+      const ink=custom?'#'+fill.slice(3):glyphs.inks[fill];
       function glyph(paths,cx,cy,sx,sy,weight){
         if(!paths.length)return;
         const mid=i=>{const axis=paths.flat().map(p=>p[i]);return (Math.min(...axis)+Math.max(...axis))/2};

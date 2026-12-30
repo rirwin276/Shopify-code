@@ -130,12 +130,7 @@
             </section>
             {% if ss_batter_art.front.template contains 'stitch-' or ss_batter_art.back.template contains 'stitch-' %}
               {% assign ink_default = ss_batter_art.front.lettering | default: ss_batter_art.back.lettering %}
-              {% assign stitch_inks = "White|Yellow|Camo|Gold|Red|Royal|Navy|Pink|Purple|Green|Orange|Black" | split: "|" %}
-              <label style="margin-top:10px">Lettering
-                <select name="properties[Lettering]" data-stitch required style="padding:10px;border-radius:9px;border:1px solid #96a5ae;background:white;color:#102636;font-size:16px">
-                  {% for ink in stitch_inks %}<option value="{{ ink }}" {% if ink == ink_default %}selected{% endif %}>{{ ink }}</option>{% endfor %}
-                </select>
-              </label>
+              <span hidden data-stitch="{{ ink_default | escape }}"></span>
             {% endif %}
             <canvas aria-label="Player print preview" width="920" height="670"></canvas>
             <button type="button">View full design</button>
@@ -192,9 +187,10 @@
     ctx.lineJoin='round';
     if(art.template?.startsWith('stitch-')){
       const label=Array.from(name.toUpperCase()),step=Math.min(180,744/label.length);
-      const fill=lettering.value;
-      if(!Object.hasOwn(glyphs.inks,fill))throw Error('Choose a lettering fill');
-      const ink=glyphs.inks[fill];
+      const fill=lettering.dataset.stitch;
+      const custom=/^Hex[0-9a-f]{6}$/.test(fill);
+      if(!custom&&!Object.hasOwn(glyphs.inks,fill))throw Error('Choose a lettering fill');
+      const ink=custom?'#'+fill.slice(3):glyphs.inks[fill];
       function glyph(paths,cx,cy,sx,sy,weight){
         if(!paths.length)return;
         const mid=i=>{const axis=paths.flat().map(p=>p[i]);return (Math.min(...axis)+Math.max(...axis))/2};
