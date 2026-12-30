@@ -103,6 +103,111 @@
           ref="variantId"
           value="{{ product.selected_or_first_available_variant.id }}"
         >
+        {%- assign ss_batter_art = product.metafields.custom.pro_artwork_sources.value.sources -%}
+        {%- assign ss_batter = false -%}
+        {%- if ss_batter_art.front.template == 'flag-batter-v2' or ss_batter_art.back.template == 'flag-batter-v2' -%}
+          {%- assign ss_batter = true -%}
+          <style>
+            ss-flag-player{display:block;width:100%;margin:12px 0;padding:16px;border-radius:16px;border:1px solid #deded6;background:#faf9f5;color:#132d40}
+            ss-flag-player strong{display:inline-block;font:700 12px/1.3 system-ui;border-radius:30px;color:#12513f;background:#dcefe8;padding:5px 10px}
+            ss-flag-player p{font:500 14px/1.4 system-ui;margin:8px 0}
+            ss-flag-player section{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:10px}
+            ss-flag-player label{display:grid;gap:5px;font:600 14px system-ui}
+            ss-flag-player input{width:100%;min-width:0;background:white;border:1px solid #96a5ae;border-radius:9px;color:#102636;padding:10px;font:600 16px system-ui;text-transform:uppercase}
+            ss-flag-player canvas{display:block;width:100%;max-width:350px;margin:12px auto 0;border-radius:10px;background:#e3edf2}
+            ss-flag-player button{display:block;margin:8px auto 0;text-decoration:underline;border:0;background:none;color:inherit;font:600 14px system-ui;cursor:pointer}
+          </style>
+          <ss-flag-player>
+            <strong>Personalizable</strong>
+            <p>Add your name and number inside the batter’s jersey. Both are included in the price.</p>
+            <section>
+              <label>Player name<input required autocomplete="off" name="properties[Batter name]" maxlength="12" pattern="(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ ’'.\-]{1,12}" placeholder="Up to 12 letters" title="Use letters, spaces, apostrophes, hyphens or periods."></label>
+              <label>Number<input required type="text" name="properties[Batter number]" autocomplete="off" inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" placeholder="00" title="Enter 1 to 3 digits."></label>
+            </section>
+            <canvas aria-label="Batter jersey preview" width="920" height="670"></canvas>
+            <button type="button">View full design</button>
+            <p role="status">Loading preview…</p>
+          </ss-flag-player>
+          <script>
+          if(!customElements.get('ss-flag-player')){
+            const base='/apps/ss/pro-builder-assets/designs/';
+            let shared;
+            customElements.define('ss-flag-player',class extends HTMLElement{
+              connectedCallback(){
+                if(this.ready)return;
+                this.ready=true;
+                const [name,num]=this.querySelectorAll('input'), canvas=this.querySelector('canvas'),
+                      toggle=this.querySelector('button'), status=this.querySelector('[role=status]');
+                const surface=document.createElement('canvas');
+                surface.width=1536;surface.height=3072;
+                let art,full=false;
+                function paint(){
+                  if(!art)return;
+                  const n=name.value.trim().replaceAll('’',"'"),v=num.value;
+                  const valid=n&&name.validity.valid&&num.validity.valid;
+                  drawPlayer(surface,n&&name.validity.valid?n:'YOUR NAME',num.validity.valid?v:'00');
+                  canvas.width=full?580:920;canvas.height=full?1160:850;
+                  canvas.style.maxWidth=full?'210px':'350px';
+                  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
+                  if(full)ctx.drawImage(surface,0,0,580,1160);
+                  else ctx.drawImage(surface,362,1110,900,832,0,0,920,850);
+                  status.textContent=valid?n.toUpperCase()+' · '+v+' — Check spelling and digits before adding to cart.':
+                    (name.value&&!name.validity.valid?'Use up to 12 letters, spaces, apostrophes, periods or hyphens.':
+                     v&&!num.validity.valid?'Enter one to three digits.':'Enter both fields to preview your jersey.');
+                }
+                this.oninput=paint;
+                toggle.onclick=()=>{full=!full;toggle.textContent=full?'Zoom in on jersey':'View full design';paint()};
+                if(!shared){
+                  const image=new Image();image.src=base+'file/flag-batter-v2.png';
+                  const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
+                  shared=Promise.all([image.decode(),face.load()]).then(()=>{document.fonts.add(face);return image});
+                }
+                shared.then(image=>{art=image;paint()}).catch(()=>{shared=null;status.textContent='Preview unavailable. Refresh to check your jersey.';toggle.hidden=true});
+                  function drawPlayer(canvas,name,number){
+    const ctx=canvas.getContext('2d');
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(art,0,0,canvas.width,canvas.height);
+    ctx.scale(canvas.width/887,canvas.height/1774);
+    ctx.fillStyle=ctx.strokeStyle='#000';
+    ctx.font='240px SSPlayerBlock';ctx.textBaseline='alphabetic';ctx.textAlign='left';
+    const letters=Array.from(name.toUpperCase(),ch=>({ch,m:ctx.measureText(ch)}));
+    const top=Math.max(...letters.map(({m})=>m.actualBoundingBoxAscent));
+    const bottom=Math.max(...letters.map(({m})=>m.actualBoundingBoxDescent));
+    const width=letters.reduce((w,{ch,m})=>w+(ch===' '?57:m.actualBoundingBoxLeft+m.actualBoundingBoxRight+19),-11);
+    const sx=Math.min(.37,330/width),sy=Math.min(59/(top+bottom+8),1.6*sx);
+    ctx.save();ctx.translate(469,763);ctx.scale(sx,sy);ctx.lineWidth=8;ctx.lineJoin='round';
+    let x=-width/2;
+    for(const {ch,m} of letters){
+      if(ch===' '){x+=57;continue}
+      const left=x+4+m.actualBoundingBoxLeft, y=(top-bottom)/2;
+      ctx.strokeText(ch,left,y);ctx.fillText(ch,left,y);
+      x+=m.actualBoundingBoxLeft+m.actualBoundingBoxRight+19;
+    }
+    ctx.restore();
+    // Cut-corner jersey numerals, drawn without any outline.
+    const glyphs=[
+      'M20 0H80L100 20V148L80 168H20L0 148V20Z M34 33H66V135H34Z',
+      'M10 24L40 0H70V136H93V168H10V136H34V39L10 52Z',
+      'M0 20L20 0H80L100 20V80L34 125V136H100V168H0V108L66 63V32H34V54H0Z',
+      'M0 20L20 0H80L100 20V69L85 83L100 98V148L80 168H20L0 148V115H34V136H66V100H32V68H66V32H34V53H0Z',
+      'M0 94L48 0H90V96H100V126H90V168H56V126H0Z M30 96H56V43Z',
+      'M0 0H100V32H34V63H80L100 83V148L80 168H20L0 148V116H34V136H66V95H0Z',
+      'M0 20L20 0H80L100 20V49H66V32H34V65H80L100 85V148L80 168H20L0 148Z M34 96H66V136H34Z',
+      'M0 0H100V32L51 168H14L63 32H32V53H0Z',
+      'M20 0H80L100 20V69L85 84L100 99V148L80 168H20L0 148V99L15 84L0 69V20Z M34 31H66V68H34Z M34 100H66V137H34Z',
+      'M0 20L20 0H80L100 20V148L80 168H20L0 148V119H34V136H66V103H20L0 83Z M34 32H66V72H34Z'
+    ];
+    const k=Math.min(1.39,292/(110*number.length-10));
+    ctx.translate(469-(110*number.length-10)*k/2,814);ctx.scale(k,1.39);
+    for(const digit of number){ctx.fill(new Path2D(glyphs[Number(digit)]),'evenodd');ctx.translate(110,0)}
+  }
+
+              }
+            });
+          }
+          </script>
+        {%- endif -%}
         {%- comment -%}
           Name & Number personalization (inlined — rendering a separate new
           snippet file failed to sync to Shopify once, killing the widget
@@ -736,12 +841,14 @@
             add_to_cart_text: add_to_cart_text
           %}
 
+          {% unless ss_batter %}
           {% content_for 'block',
             type: 'accelerated-checkout',
             id: 'accelerated-checkout',
             can_add_to_cart: can_add_to_cart,
             form_obj: form
           %}
+          {% endunless %}
           {% endif %}
         </div>
       {%- endform -%}
