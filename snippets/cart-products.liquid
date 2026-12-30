@@ -225,8 +225,9 @@
                     </dl>
 
                     {% if item.properties['Batter name'] != blank and item.properties['Batter number'] != blank %}
-                      <details data-jersey-name="{{ item.properties['Batter name'] | escape }}" data-jersey-number="{{ item.properties['Batter number'] | escape }}">
-                        <summary style="cursor:pointer;text-decoration:underline;padding:8px 0">Check jersey print</summary>
+                      {% assign player_art = item.product.metafields.custom.pro_artwork_sources.value.sources %}
+                      <details {% if player_art.front.template == 'camo-diamond-v1' or player_art.back.template == 'camo-diamond-v1' %}data-diamond{% endif %} data-jersey-name="{{ item.properties['Batter name'] | escape }}" data-jersey-number="{{ item.properties['Batter number'] | escape }}">
+                        <summary style="cursor:pointer;text-decoration:underline;padding:8px 0">{% if player_art.front.template == 'camo-diamond-v1' or player_art.back.template == 'camo-diamond-v1' %}Check baseball print{% else %}Check jersey print{% endif %}</summary>
                         <div role="status">Loading preview…</div>
                       </details>
                     {% endif %}

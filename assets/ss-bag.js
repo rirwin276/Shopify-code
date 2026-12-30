@@ -102,7 +102,7 @@
   async function draw(model,values,variant,current){
     const player=model.form.querySelector('ss-flag-player');
     if(player && window.ssJerseyProof){
-      const picture=await window.ssJerseyProof(values['Batter name'],values['Batter number']);
+      const picture=await window.ssJerseyProof(values['Batter name'],values['Batter number'],player.hasAttribute('data-diamond'));
       if(!current())throw Error();
       if(model.fields.length===2)return [picture];
       const form=model.form.cloneNode(true);
