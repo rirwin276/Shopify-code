@@ -226,12 +226,12 @@
               {% endfor %}
             {% endif %}
             {% if ss_panel_form and ss_panel_model == 'AOP395' and aop_design.front.letter.template == 'nmcsd-30-v1' %}
-              <legend>Personalized · Baby’s name</legend>
+              <legend>Personalize your throw</legend>
               <ss-hoodie-review></ss-hoodie-review>
-              <ss-naval-name data-preview="{{ aop_design.preview | escape }}" data-ink="{{ aop_design.front.letter.ink | escape }}" data-scale="{{ aop_design.front.letter.scale | escape }}">
+              <ss-naval-name data-font="{{ aop_design.front.letter.font | escape }}" data-views="{{ aop_design.sizePreviews | json | escape }}" data-sizes="{% for v in product.variants %}{{ v.id }}={{ v.title | escape }}|{% endfor %}" data-preview="{{ aop_design.preview | escape }}" data-ink="{{ aop_design.front.letter.ink | escape }}" data-scale="{{ aop_design.front.letter.scale | escape }}">
                 <canvas aria-label="Personalized blanket preview" hidden width="792" height="1032" style="margin:0 auto 12px;max-height:38svh;width:auto;max-width:100%;border-radius:6px"></canvas>
                 <label>Name to print · Required
-                  <input type="text" name="properties[Blanket name]" required maxlength="18" autocomplete="off" placeholder="Enter baby’s name" pattern="[a-zA-ZÀ-ÖØ-öø-ÿ][a-zA-ZÀ-ÖØ-öø-ÿ .’'\-]{0,17}" title="Use letters, spaces, hyphens, periods or apostrophes">
+                  <input type="text" name="properties[Blanket name]" required maxlength="18" autocomplete="off" placeholder="Enter a name" pattern="[a-zA-ZÀ-ÖØ-öø-ÿ][a-zA-ZÀ-ÖØ-öø-ÿ .’'\-]{0,17}" title="Use letters, spaces, hyphens, periods or apostrophes">
                 </label>
                 <p>Noah is an example. Check the spelling and capitalization before adding to cart.</p>
               </ss-naval-name>
