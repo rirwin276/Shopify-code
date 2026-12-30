@@ -87,5 +87,9 @@
   # cart, the order confirmation, search results — because no badge can follow
   # it there.
 
+  assign batter = product.metafields.custom.pro_artwork_sources.value.sources
+  if batter.front.template == 'flag-batter-v2' or batter.back.template == 'flag-batter-v2'
+    assign pro_extra = 'Personalizable'
+  endif
   echo pro_extra
 -%}
