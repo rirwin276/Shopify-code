@@ -72,7 +72,7 @@
       const form=doc.querySelector('.ss-pdp product-form-component form[action$="/cart/add"]');
       if(!form||form.querySelector('input[type=file],[name=selling_plan],[data-outreach-restricted]'))throw Error();
       const fields=all(form,'[name^="properties["]');
-      if(fields.some(f=>!f.matches('input[type=text],input:not([type])')||!f.closest('[data-ss-pers],[data-ss-area-pers],.ss-aop-buyer,.relax-row'))||
+      if(fields.some(f=>!f.matches('input[type=text],input:not([type])')||!f.closest('[data-ss-pers],[data-ss-area-pers],.ss-aop-buyer,.relax-row,ss-flag-player'))||
         new Set(fields.map(keyOf)).size!==fields.length)throw Error();
       const variants=all(meta.content,'b').map(b=>({...b.dataset,values:JSON.parse(b.textContent)}));
 
@@ -100,6 +100,16 @@
     return element;
   }
   async function draw(model,values,variant,current){
+    const player=model.form.querySelector('ss-flag-player');
+    if(player && window.ssJerseyProof){
+      const picture=await window.ssJerseyProof(values['Batter name'],values['Batter number']);
+      if(!current())throw Error();
+      if(model.fields.length===2)return [picture];
+      const form=model.form.cloneNode(true);
+      form.querySelector('ss-flag-player').remove();
+      const rest=await draw({...model,form,fields:all(form,selector)},values,variant,current);
+      return [picture,...rest];
+    }
     let timer;
     const deadline=new Promise((_,reject)=>{timer=setTimeout(reject,16000)});
     const frame=make('iframe');frame.hidden=true;frame.title='Print rendering';frame.setAttribute('aria-hidden','true');

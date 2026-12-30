@@ -224,6 +224,12 @@
                       {%- endfor -%}
                     </dl>
 
+                    {% if item.properties['Batter name'] != blank and item.properties['Batter number'] != blank %}
+                      <details data-jersey-name="{{ item.properties['Batter name'] | escape }}" data-jersey-number="{{ item.properties['Batter number'] | escape }}">
+                        <summary style="cursor:pointer;text-decoration:underline;padding:8px 0">Check jersey print</summary>
+                        <div role="status">Loading preview…</div>
+                      </details>
+                    {% endif %}
                     {% if item.selling_plan_allocation %}
                       <p>{{ item.selling_plan_allocation.selling_plan.name }}</p>
                     {% endif %}
