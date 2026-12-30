@@ -95,18 +95,22 @@
     return true;
   }
   function letteringPeriod(fill){
+    if(/~[23]$/.test(fill))return Number(fill.slice(-1))*letteringPeriod(fill.slice(0,-2));
+    if(fill?.endsWith('@wide'))return 1;
+    if(fill?.endsWith('@roomy'))return 1/1.5;
     if(fill?.startsWith('camo_tile_'))return .62;
     if(fill?.endsWith('@large'))return 2.5/4.5;
     return fill?.startsWith('camo_')?(fill.includes('@')?.5:1/4.5):.4;
   }
   function letteringTile(fill){
+    fill=fill?.replace(/~[23]$/,'');
     if(/^camo_tile_[a-z]+$/.test(fill))return '/apps/ss/admin/product-lab/all-over-bag/fill-'+fill.slice(10)+'.webp';
     fill=fill?.replace(/@large$/,'');
     if(fill==='camo_brushwood'||fill==='camo_nightwood')
       return '/apps/ss/admin/product-lab/all-over-bag/'+fill.slice(5)+'.png';
     const root='/apps/ss/pro-builder-assets/';
     if(fill==='duck'||fill==='woodland')return root+'designs/file/camo_duck_'+(fill==='duck'?1:6)+'.png';
-    const match=/^camo_(regular|blue|pink|snow|duck_[1-8]|frozen_tree)(?:@(bold|drip|double))?$/.exec(fill);
+    const match=/^camo_(regular|blue|pink|snow|duck_[1-8]|frozen_tree)(?:@(bold|drip|double|roomy|wide))?$/.exec(fill);
     if(!match)return null;
     const [,name,style]=match;
     if(style==='drip'||style==='double')return root+'common/camo/'+style+'/'+name+'.png';
