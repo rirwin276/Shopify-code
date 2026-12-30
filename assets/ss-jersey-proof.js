@@ -1,26 +1,69 @@
 (()=>{
   if(window.ssJerseyProof)return;
-  let loading;
-  window.ssJerseyProof=async function(name,number){
+  const cache={};
+  window.ssJerseyProof=async function(name,number,diamond=false){
+    const key=diamond?"diamond":"flag";
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
-    if(!loading){
+    if(!cache[key]){
       const base='/apps/ss/pro-builder-assets/designs/';
-      const image=new Image();image.src=base+'file/flag-batter-v2.png';
+      const image=new Image();image.src=base+(diamond?'file/camo-diamond-v1.png':'file/flag-batter-v2.png');
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      loading=Promise.all([image.decode(),face.load()]).then(()=>{document.fonts.add(face);return image})
-        .catch(e=>{loading=null;throw e});
+      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v1.json').then(r=>r.json());image.diamond=glyphs;}document.fonts.add(face);return image})
+        .catch(e=>{cache[key]=null;throw e});
     }
-    const art=await loading;
+    const art=await cache[key];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=1536;source.height=3072;
+    source.width=diamond?1188:1536;source.height=diamond?1324:3072;
     drawPlayer(source,name,String(number));
-    canvas.width=720;canvas.height=666;
+    canvas.width=720;canvas.height=diamond?450:666;
+    if(diamond)canvas.getContext('2d').drawImage(source,245,305,680,425,0,0,720,450);
+    else
     canvas.getContext('2d').drawImage(source,362,1110,900,832,0,0,720,666);
-    canvas.setAttribute('aria-label',name.toUpperCase()+' '+number+' jersey preview');
+    canvas.setAttribute('aria-label',name.toUpperCase()+' '+number+' print preview');
     source.width=source.height=1;
     return canvas;
+  function drawDiamond(canvas,art,name,number){
+    const ctx=canvas.getContext('2d'), glyphs=art.diamond;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(art,0,0,canvas.width,canvas.height);
+    ctx.scale(canvas.width/700,canvas.width/700);
+    ctx.lineJoin='round';
+    const ink='#100e09',cream='#ffe7b4',gold='#d99537';
+    function paint(paths,levels){
+      ctx.beginPath();
+      for(const path of paths){
+        path.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+        ctx.closePath();
+      }
+      for(const [color,w] of levels){
+        if(w){ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke()}
+        else{ctx.fillStyle=color;ctx.fill('evenodd')}
+      }
+    }
+    const letters=Array.from(name.toUpperCase(),c=>glyphs.letters[c]||[230,[]]);
+    const gap=letters.length<=4?175:143,total=letters.reduce((w,[size])=>w+size+gap,-gap);
+    const sx=Math.min(.073,341/total),bold=Math.min(4.2,68*sx);
+    let x=345-total*sx/2;
+    const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1]))),sy=49/(750-top);
+    const point=(u,v)=>[u,219+(v-top)*sy+.00138*(u-345)**2];
+    if(x>235)for(const side of [-1,1])for(const [dy,length] of [[19,1],[29,.72]]){
+      const start=345-x+15,end=start+Math.min(61,(149-start)*length);
+      paint([[[start,dy],[end,dy+2],[end,dy+4],[start,dy+6]].map(([u,v])=>point(345+side*u,top+v/sy))],[[gold,0]]);
+    }
+    for(const [width,paths] of letters){
+      paint(paths.map(path=>path.map(([u,v])=>point(x+u*sx,v))),[[ink,bold+3],[cream,0],[cream,bold]]);
+      x+=(width+gap)*sx;
+    }
+    const span=number.length*121-21,k=Math.min(.70,196/span);
+    Array.from(number).forEach((digit,i)=>{
+      const shapes=glyphs.numbers[+digit].map(path=>path.map(([u,v])=>[345+(121*i+u-span/2)*k,number.length===3?296+v*.57:286+v*.627]));
+      paint(shapes,[[cream,0],[ink,9],[gold,5],[ink,1.5]]);
+    });
+  }
   function drawPlayer(canvas,name,number){
+    if(art.diamond)return drawDiamond(canvas,art,name,number);
     const ctx=canvas.getContext('2d');
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -67,7 +110,7 @@
     box.dataset.busy='yes';
     const holder=box.querySelector('div');
     try{
-      const canvas=await window.ssJerseyProof(box.dataset.jerseyName,box.dataset.jerseyNumber);
+      const canvas=await window.ssJerseyProof(box.dataset.jerseyName,box.dataset.jerseyNumber,box.hasAttribute('data-diamond'));
       canvas.style.cssText='width:100%;max-width:260px;height:auto;border-radius:10px;margin:8px 0';
       holder.replaceChildren(canvas);
     }catch{delete box.dataset.busy;holder.textContent='Preview unavailable. Check the spelling and number above.'}

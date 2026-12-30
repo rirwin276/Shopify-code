@@ -105,7 +105,7 @@
         >
         {%- assign ss_batter_art = product.metafields.custom.pro_artwork_sources.value.sources -%}
         {%- assign ss_batter = false -%}
-        {%- if ss_batter_art.front.template == 'flag-batter-v2' or ss_batter_art.back.template == 'flag-batter-v2' -%}
+        {%- if ss_batter_art.front.template == 'flag-batter-v2' or ss_batter_art.back.template == 'flag-batter-v2' or ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' -%}
           {%- assign ss_batter = true -%}
           <style>
             ss-flag-player{display:block;width:100%;margin:12px 0;padding:16px;border-radius:16px;border:1px solid #deded6;background:#faf9f5;color:#132d40}
@@ -117,53 +117,95 @@
             ss-flag-player canvas{display:block;width:100%;max-width:350px;margin:12px auto 0;border-radius:10px;background:#e3edf2}
             ss-flag-player button{display:block;margin:8px auto 0;text-decoration:underline;border:0;background:none;color:inherit;font:600 14px system-ui;cursor:pointer}
           </style>
-          <ss-flag-player>
+          <ss-flag-player {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' %}data-diamond{% endif %}>
             <strong>Personalizable</strong>
-            <p>Add your name and number inside the batter’s jersey. Both are included in the price.</p>
+            <p>Add your name and number {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' %}inside the baseball{% else %}inside the batter’s jersey{% endif %}. Both are included in the price.</p>
             <section>
               <label>Player name<input required autocomplete="off" name="properties[Batter name]" maxlength="12" pattern="(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ ’'.\-]{1,12}" placeholder="Up to 12 letters" title="Use letters, spaces, apostrophes, hyphens or periods."></label>
               <label>Number<input required type="text" name="properties[Batter number]" autocomplete="off" inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" placeholder="00" title="Enter 1 to 3 digits."></label>
             </section>
-            <canvas aria-label="Batter jersey preview" width="920" height="670"></canvas>
+            <canvas aria-label="Player print preview" width="920" height="670"></canvas>
             <button type="button">View full design</button>
             <p role="status">Loading preview…</p>
           </ss-flag-player>
           <script>
           if(!customElements.get('ss-flag-player')){
             const base='/apps/ss/pro-builder-assets/designs/';
-            let shared;
+            const cache={};
             customElements.define('ss-flag-player',class extends HTMLElement{
               connectedCallback(){
                 if(this.ready)return;
+                const diamond=this.hasAttribute('data-diamond'),key=diamond?'diamond':'flag';
                 this.ready=true;
                 const [name,num]=this.querySelectorAll('input'), canvas=this.querySelector('canvas'),
                       toggle=this.querySelector('button'), status=this.querySelector('[role=status]');
                 const surface=document.createElement('canvas');
-                surface.width=1536;surface.height=3072;
+                surface.width=diamond?1188:1536;surface.height=diamond?1324:3072;
                 let art,full=false;
                 function paint(){
                   if(!art)return;
                   const n=name.value.trim().replaceAll('’',"'"),v=num.value;
                   const valid=n&&name.validity.valid&&num.validity.valid;
                   drawPlayer(surface,n&&name.validity.valid?n:'YOUR NAME',num.validity.valid?v:'00');
-                  canvas.width=full?580:920;canvas.height=full?1160:850;
+                  canvas.width=full?580:920;canvas.height=full?(diamond?646:1160):(diamond?575:850);
                   canvas.style.maxWidth=full?'210px':'350px';
                   const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
-                  if(full)ctx.drawImage(surface,0,0,580,1160);
+                  if(full)ctx.drawImage(surface,0,0,580,canvas.height);
+                  else if(diamond)ctx.drawImage(surface,245,305,680,425,0,0,920,575);
                   else ctx.drawImage(surface,362,1110,900,832,0,0,920,850);
                   status.textContent=valid?n.toUpperCase()+' · '+v+' — Check spelling and digits before adding to cart.':
                     (name.value&&!name.validity.valid?'Use up to 12 letters, spaces, apostrophes, periods or hyphens.':
-                     v&&!num.validity.valid?'Enter one to three digits.':'Enter both fields to preview your jersey.');
+                     v&&!num.validity.valid?'Enter one to three digits.':'Enter both fields to preview your print.');
                 }
                 this.oninput=paint;
-                toggle.onclick=()=>{full=!full;toggle.textContent=full?'Zoom in on jersey':'View full design';paint()};
-                if(!shared){
-                  const image=new Image();image.src=base+'file/flag-batter-v2.png';
+                toggle.onclick=()=>{full=!full;toggle.textContent=full?'Zoom in on print':'View full design';paint()};
+                if(!cache[key]){
+                  const image=new Image();image.src=base+(diamond?'file/camo-diamond-v1.png':'file/flag-batter-v2.png');
                   const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-                  shared=Promise.all([image.decode(),face.load()]).then(()=>{document.fonts.add(face);return image});
+                  cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v1.json').then(r=>r.json());image.diamond=glyphs;}document.fonts.add(face);return image});
                 }
-                shared.then(image=>{art=image;paint()}).catch(()=>{shared=null;status.textContent='Preview unavailable. Refresh to check your jersey.';toggle.hidden=true});
-                  function drawPlayer(canvas,name,number){
+                cache[key].then(image=>{art=image;paint()}).catch(()=>{cache[key]=null;status.textContent='Preview unavailable. Refresh to check your print.';toggle.hidden=true});
+                  function drawDiamond(canvas,art,name,number){
+    const ctx=canvas.getContext('2d'), glyphs=art.diamond;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(art,0,0,canvas.width,canvas.height);
+    ctx.scale(canvas.width/700,canvas.width/700);
+    ctx.lineJoin='round';
+    const ink='#100e09',cream='#ffe7b4',gold='#d99537';
+    function paint(paths,levels){
+      ctx.beginPath();
+      for(const path of paths){
+        path.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+        ctx.closePath();
+      }
+      for(const [color,w] of levels){
+        if(w){ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke()}
+        else{ctx.fillStyle=color;ctx.fill('evenodd')}
+      }
+    }
+    const letters=Array.from(name.toUpperCase(),c=>glyphs.letters[c]||[230,[]]);
+    const gap=letters.length<=4?175:143,total=letters.reduce((w,[size])=>w+size+gap,-gap);
+    const sx=Math.min(.073,341/total),bold=Math.min(4.2,68*sx);
+    let x=345-total*sx/2;
+    const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1]))),sy=49/(750-top);
+    const point=(u,v)=>[u,219+(v-top)*sy+.00138*(u-345)**2];
+    if(x>235)for(const side of [-1,1])for(const [dy,length] of [[19,1],[29,.72]]){
+      const start=345-x+15,end=start+Math.min(61,(149-start)*length);
+      paint([[[start,dy],[end,dy+2],[end,dy+4],[start,dy+6]].map(([u,v])=>point(345+side*u,top+v/sy))],[[gold,0]]);
+    }
+    for(const [width,paths] of letters){
+      paint(paths.map(path=>path.map(([u,v])=>point(x+u*sx,v))),[[ink,bold+3],[cream,0],[cream,bold]]);
+      x+=(width+gap)*sx;
+    }
+    const span=number.length*121-21,k=Math.min(.70,196/span);
+    Array.from(number).forEach((digit,i)=>{
+      const shapes=glyphs.numbers[+digit].map(path=>path.map(([u,v])=>[345+(121*i+u-span/2)*k,number.length===3?296+v*.57:286+v*.627]));
+      paint(shapes,[[cream,0],[ink,9],[gold,5],[ink,1.5]]);
+    });
+  }
+  function drawPlayer(canvas,name,number){
+    if(art.diamond)return drawDiamond(canvas,art,name,number);
     const ctx=canvas.getContext('2d');
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
