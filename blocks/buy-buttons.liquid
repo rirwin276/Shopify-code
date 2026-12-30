@@ -109,7 +109,7 @@
         {%- if ss_batter_art.front.template contains 'ice-' or ss_batter_art.back.template contains 'ice-' -%}
           {%- assign ss_sport = 'Hockey' -%}
         {%- endif -%}
-        {%- if ss_batter_art.front.template == 'flag-batter-v2' or ss_batter_art.back.template == 'flag-batter-v2' or ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' or ss_batter_art.front.template == 'ice-rush-v1' or ss_batter_art.back.template == 'ice-rush-v1' or ss_batter_art.front.template == 'ice-shadow-v1' or ss_batter_art.back.template == 'ice-shadow-v1' or ss_batter_art.front.template == 'ice-salute-v1' or ss_batter_art.back.template == 'ice-salute-v1' or ss_batter_art.front.template == 'ice-camo-v1' or ss_batter_art.back.template == 'ice-camo-v1' or ss_batter_art.front.template == 'ice-glory-v1' or ss_batter_art.back.template == 'ice-glory-v1' -%}
+        {%- if ss_batter_art.front.template == 'flag-batter-v2' or ss_batter_art.back.template == 'flag-batter-v2' or ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' or ss_batter_art.front.template == 'ice-rush-v1' or ss_batter_art.back.template == 'ice-rush-v1' or ss_batter_art.front.template == 'ice-shadow-v1' or ss_batter_art.back.template == 'ice-shadow-v1' or ss_batter_art.front.template == 'ice-salute-v1' or ss_batter_art.back.template == 'ice-salute-v1' or ss_batter_art.front.template == 'ice-camo-v1' or ss_batter_art.back.template == 'ice-camo-v1' or ss_batter_art.front.template == 'ice-glory-v1' or ss_batter_art.back.template == 'ice-glory-v1' or ss_batter_art.front.template == 'soft-diamond-v1' or ss_batter_art.back.template == 'soft-diamond-v1' or ss_batter_art.front.template == 'soft-dip-v1' or ss_batter_art.back.template == 'soft-dip-v1' or ss_batter_art.front.template == 'soft-plate-v1' or ss_batter_art.back.template == 'soft-plate-v1' -%}
           {%- assign ss_batter = true -%}
           <style>
             ss-flag-player{display:block;width:100%;margin:12px 0;padding:16px;border-radius:16px;border:1px solid #deded6;background:#faf9f5;color:#132d40}
@@ -121,9 +121,9 @@
             ss-flag-player canvas{display:block;width:100%;max-width:350px;margin:12px auto 0;border-radius:10px;background:#e3edf2}
             ss-flag-player button{display:block;margin:8px auto 0;text-decoration:underline;border:0;background:none;color:inherit;font:600 14px system-ui;cursor:pointer}
           </style>
-          <ss-flag-player {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' or ss_batter_art.front.template == 'ice-rush-v1' or ss_batter_art.back.template == 'ice-rush-v1' or ss_batter_art.front.template == 'ice-shadow-v1' or ss_batter_art.back.template == 'ice-shadow-v1' or ss_batter_art.front.template == 'ice-salute-v1' or ss_batter_art.back.template == 'ice-salute-v1' or ss_batter_art.front.template == 'ice-camo-v1' or ss_batter_art.back.template == 'ice-camo-v1' or ss_batter_art.front.template == 'ice-glory-v1' or ss_batter_art.back.template == 'ice-glory-v1' %}data-diamond="{{ ss_batter_art.front.template | default: ss_batter_art.back.template | escape }}"{% endif %}>
+          <ss-flag-player {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' or ss_batter_art.front.template == 'ice-rush-v1' or ss_batter_art.back.template == 'ice-rush-v1' or ss_batter_art.front.template == 'ice-shadow-v1' or ss_batter_art.back.template == 'ice-shadow-v1' or ss_batter_art.front.template == 'ice-salute-v1' or ss_batter_art.back.template == 'ice-salute-v1' or ss_batter_art.front.template == 'ice-camo-v1' or ss_batter_art.back.template == 'ice-camo-v1' or ss_batter_art.front.template == 'ice-glory-v1' or ss_batter_art.back.template == 'ice-glory-v1' or ss_batter_art.front.template == 'soft-diamond-v1' or ss_batter_art.back.template == 'soft-diamond-v1' or ss_batter_art.front.template == 'soft-dip-v1' or ss_batter_art.back.template == 'soft-dip-v1' or ss_batter_art.front.template == 'soft-plate-v1' or ss_batter_art.back.template == 'soft-plate-v1' %}data-diamond="{{ ss_batter_art.front.template | default: ss_batter_art.back.template | escape }}"{% endif %}>
             <strong>Personalizable</strong>
-            <p>Add your name and number {% if ss_sport == 'Hockey' %}to the hockey design{% elsif ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' or ss_batter_art.front.template == 'ice-rush-v1' or ss_batter_art.back.template == 'ice-rush-v1' or ss_batter_art.front.template == 'ice-shadow-v1' or ss_batter_art.back.template == 'ice-shadow-v1' or ss_batter_art.front.template == 'ice-salute-v1' or ss_batter_art.back.template == 'ice-salute-v1' or ss_batter_art.front.template == 'ice-camo-v1' or ss_batter_art.back.template == 'ice-camo-v1' or ss_batter_art.front.template == 'ice-glory-v1' or ss_batter_art.back.template == 'ice-glory-v1' %}to the baseball design{% else %}inside the batter’s jersey{% endif %}. Both are included in the price.</p>
+            <p>Add your name and number {% if ss_sport == 'Hockey' %}to the hockey design{% elsif ss_batter_art.front.template contains 'soft-' or ss_batter_art.back.template contains 'soft-' %}to the softball design{% elsif ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' or ss_batter_art.front.template == 'ice-rush-v1' or ss_batter_art.back.template == 'ice-rush-v1' or ss_batter_art.front.template == 'ice-shadow-v1' or ss_batter_art.back.template == 'ice-shadow-v1' or ss_batter_art.front.template == 'ice-salute-v1' or ss_batter_art.back.template == 'ice-salute-v1' or ss_batter_art.front.template == 'ice-camo-v1' or ss_batter_art.back.template == 'ice-camo-v1' or ss_batter_art.front.template == 'ice-glory-v1' or ss_batter_art.back.template == 'ice-glory-v1' or ss_batter_art.front.template == 'soft-diamond-v1' or ss_batter_art.back.template == 'soft-diamond-v1' or ss_batter_art.front.template == 'soft-dip-v1' or ss_batter_art.back.template == 'soft-dip-v1' or ss_batter_art.front.template == 'soft-plate-v1' or ss_batter_art.back.template == 'soft-plate-v1' %}to the baseball design{% else %}inside the batter’s jersey{% endif %}. Both are included in the price.</p>
             <section>
               <label>Player name<input required autocomplete="off" name="properties[{{ ss_sport }} name]" maxlength="12" pattern="(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ ’'.\-]{1,12}" placeholder="Up to 12 letters" title="Use letters, spaces, apostrophes, hyphens or periods."></label>
               <label>Number<input required type="text" name="properties[{{ ss_sport }} number]" autocomplete="off" inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" placeholder="00" title="Enter 1 to 3 digits."></label>
@@ -139,12 +139,12 @@
             customElements.define('ss-flag-player',class extends HTMLElement{
               connectedCallback(){
                 if(this.ready)return;
-                const diamond=this.dataset.diamond,key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),usa=ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
+                const diamond=this.dataset.diamond,key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),usa=key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
                 this.ready=true;
                 const [name,num]=this.querySelectorAll('input'), canvas=this.querySelector('canvas'),
                       toggle=this.querySelector('button'), status=this.querySelector('[role=status]');
                 const surface=document.createElement('canvas');
-                surface.width=diamond?1188:1536;surface.height=['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+                surface.width=diamond?1188:1536;surface.height=key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
                 let art,full=false;
                 function paint(){
                   if(!art)return;
@@ -170,7 +170,7 @@
                 if(!cache[key]){
                   const image=new Image();image.src=base+'file/'+key+'.png';
                   const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-                  cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v4.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image});
+                  cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v5.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image});
                 }
                 cache[key].then(image=>{art=image;paint()}).catch(()=>{cache[key]=null;status.textContent='Preview unavailable. Refresh to check your print.';toggle.hidden=true});
                   function drawDiamond(canvas,art,name,number){
@@ -213,8 +213,15 @@
     if(art.layout){
       const [cx,cy,w,h,bend,nx,ny,nw,nh]=art.layout;
       const camo=art.template==='ice-camo-v1',puck=camo||art.template==='ice-glory-v1';
-      const [navy,white,red]=camo?['#201608','#ffedc1','#bf8732']:['#061738','#fff9ec','#d51a27'];
-      const sx=Math.min(puck ? .15 : .104,w/total),bold=Math.min(puck?9:4,(puck?92:58)*sx);
+      const olive=art.template==='soft-diamond-v1',soft=art.template?.startsWith('soft-');
+      const [navy,white,red]=olive?['#ffec36','#222208','#ffec36']:camo?['#201608','#ffedc1','#bf8732']:['#061738','#fff9ec','#d51a27'];
+      const sx=Math.min(olive ? .083 : puck ? .15 : .104,w/total),bold=Math.min(puck?9:4,(puck?92:58)*sx);
+      if(olive && cx-total*sx/2>251){
+        for(const side of [-1,1])for(const dy of [22,32]){
+          const start=total*sx/2+13;
+          paint([[[start,0],[140,2],[140,5],[start,6]].map(([u,v])=>[cx+side*u,cy+dy+v+bend*u*u])],[[white,0]]);
+        }
+      }
       if(puck && cx-total*sx/2>218){
         for(const side of [-1,1])for(const [dy,length] of [[49,1],[66,.78]]){
           const start=total*sx/2+19,end=start+(178-start)*length;
@@ -225,13 +232,13 @@
       const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1])));
       for(const [width,paths] of letters){
         const shapes=paths.map(path=>path.map(([u,v])=>[x+u*sx,cy+(v-top)*h/(750-top)+bend*(x+u*sx-cx)**2]));
-        paint(shapes,[[navy,bold+Math.min(12,sx*220)],[red,bold+Math.min(7,sx*120)],[navy,bold+Math.min(3,sx*70)],[white,0],[white,bold]]);
+        paint(shapes,olive?[[white,0],[white,bold]]:[[navy,bold+Math.min(12,sx*220)],[red,bold+Math.min(7,sx*120)],[navy,bold+Math.min(3,sx*70)],[white,0],[white,bold]]);
         x+=(width+gap)*sx;
       }
-      const span=number.length*121-21,k=Math.min(nh/155,nw/span),[fill,edge]=art.template==='liberty-dip-v1'?[navy,white]:[white,navy];
+      const span=number.length*121-21,k=Math.min(nh/155,nw/span),[fill,edge]=['soft-dip-v1','liberty-dip-v1'].includes(art.template)?[navy,white]:[white,navy];
       Array.from(number).forEach((digit,i)=>{
         const shapes=glyphs.numbers[+digit].map(path=>path.map(([u,v])=>[nx+(121*i+u-span/2)*k,ny+v*nh/168]));
-        paint(shapes,puck?[[fill,0],[edge,14],[red,10],[fill,3]]:[[fill,0],[edge,10],[red,6],[edge,2]]);
+        paint(shapes,olive?[[fill,0],[fill,1.5]]:soft?[[fill,0],[edge,10],[red,6],[fill,1.5]]:puck?[[fill,0],[edge,14],[red,10],[fill,3]]:[[fill,0],[edge,10],[red,6],[edge,2]]);
       });
       return;
     }

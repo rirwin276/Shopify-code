@@ -2,19 +2,19 @@
   if(window.ssJerseyProof)return;
   const cache={};
   window.ssJerseyProof=async function(name,number,diamond=false){
-    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),usa=ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
+    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),usa=key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
     if(!cache[key]){
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+key+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v4.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image})
+      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v5.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image})
         .catch(e=>{cache[key]=null;throw e});
     }
     const art=await cache[key];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
@@ -67,8 +67,15 @@
     if(art.layout){
       const [cx,cy,w,h,bend,nx,ny,nw,nh]=art.layout;
       const camo=art.template==='ice-camo-v1',puck=camo||art.template==='ice-glory-v1';
-      const [navy,white,red]=camo?['#201608','#ffedc1','#bf8732']:['#061738','#fff9ec','#d51a27'];
-      const sx=Math.min(puck ? .15 : .104,w/total),bold=Math.min(puck?9:4,(puck?92:58)*sx);
+      const olive=art.template==='soft-diamond-v1',soft=art.template?.startsWith('soft-');
+      const [navy,white,red]=olive?['#ffec36','#222208','#ffec36']:camo?['#201608','#ffedc1','#bf8732']:['#061738','#fff9ec','#d51a27'];
+      const sx=Math.min(olive ? .083 : puck ? .15 : .104,w/total),bold=Math.min(puck?9:4,(puck?92:58)*sx);
+      if(olive && cx-total*sx/2>251){
+        for(const side of [-1,1])for(const dy of [22,32]){
+          const start=total*sx/2+13;
+          paint([[[start,0],[140,2],[140,5],[start,6]].map(([u,v])=>[cx+side*u,cy+dy+v+bend*u*u])],[[white,0]]);
+        }
+      }
       if(puck && cx-total*sx/2>218){
         for(const side of [-1,1])for(const [dy,length] of [[49,1],[66,.78]]){
           const start=total*sx/2+19,end=start+(178-start)*length;
@@ -79,13 +86,13 @@
       const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1])));
       for(const [width,paths] of letters){
         const shapes=paths.map(path=>path.map(([u,v])=>[x+u*sx,cy+(v-top)*h/(750-top)+bend*(x+u*sx-cx)**2]));
-        paint(shapes,[[navy,bold+Math.min(12,sx*220)],[red,bold+Math.min(7,sx*120)],[navy,bold+Math.min(3,sx*70)],[white,0],[white,bold]]);
+        paint(shapes,olive?[[white,0],[white,bold]]:[[navy,bold+Math.min(12,sx*220)],[red,bold+Math.min(7,sx*120)],[navy,bold+Math.min(3,sx*70)],[white,0],[white,bold]]);
         x+=(width+gap)*sx;
       }
-      const span=number.length*121-21,k=Math.min(nh/155,nw/span),[fill,edge]=art.template==='liberty-dip-v1'?[navy,white]:[white,navy];
+      const span=number.length*121-21,k=Math.min(nh/155,nw/span),[fill,edge]=['soft-dip-v1','liberty-dip-v1'].includes(art.template)?[navy,white]:[white,navy];
       Array.from(number).forEach((digit,i)=>{
         const shapes=glyphs.numbers[+digit].map(path=>path.map(([u,v])=>[nx+(121*i+u-span/2)*k,ny+v*nh/168]));
-        paint(shapes,puck?[[fill,0],[edge,14],[red,10],[fill,3]]:[[fill,0],[edge,10],[red,6],[edge,2]]);
+        paint(shapes,olive?[[fill,0],[fill,1.5]]:soft?[[fill,0],[edge,10],[red,6],[fill,1.5]]:puck?[[fill,0],[edge,14],[red,10],[fill,3]]:[[fill,0],[edge,10],[red,6],[edge,2]]);
       });
       return;
     }
