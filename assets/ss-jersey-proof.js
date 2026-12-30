@@ -9,12 +9,12 @@
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+key+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v5.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image})
+      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v6.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image})
         .catch(e=>{cache[key]=null;throw e});
     }
     const art=await cache[key];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
@@ -48,20 +48,21 @@
     }
     const letters=Array.from(name.toUpperCase(),c=>glyphs.letters[c]||[230,[]]);
     const gap=letters.length<=4?175:143,total=letters.reduce((w,[size])=>w+size+gap,-gap);
-    if(art.template?.startsWith('ice-') && art.layout.length===10){
+    if(art.layout?.length===10){
       const [original,cx,cy,w,h,slope,nw,nh]=art.layout;
       ctx.setTransform(canvas.width/original,0,0,canvas.width/original,0,0);
-      const color=art.template==='ice-rush-v1'?'#001945':'#000000';
+      const flag=art.template.startsWith('soft-');
+      const color=art.template==='soft-freedom-v1'?'#03163b':art.template==='ice-rush-v1'?'#001945':'#000000';
       const point=(x,y)=>[cx+x+slope*y,cy+y-slope*x];
       const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1])));
       const sx=Math.min(.064,w/total);
       let x=-total*sx/2;
       for(const [width,paths] of letters){
-        paint(paths.map(path=>path.map(([u,v])=>point(x+u*sx,(v-top)*h/(750-top)+.00065*(x+u*sx)**2))),[[color,0],[color,Math.min(3,65*sx)]]);
+        paint(paths.map(path=>path.map(([u,v])=>point(x+u*sx,(v-top)*h/(750-top)+(flag?.00165:.00065)*(x+u*sx)**2))),[[color,0],[color,Math.min(3,65*sx)]]);
         x+=(width+gap)*sx;
       }
       const span=number.length*121-21,k=Math.min(nh/146,nw/span);
-      Array.from(number).forEach((digit,i)=>paint(glyphs.numbers[+digit].map(path=>path.map(([u,v])=>point((121*i+u-span/2)*k,h+21+v*nh/168))),[[color,0]]));
+      Array.from(number).forEach((digit,i)=>paint(glyphs.numbers[+digit].map(path=>path.map(([u,v])=>point((flag?20:0)+(121*i+u-span/2)*k,h+(flag?34:21)+v*nh/168))),[[color,0]]));
       return;
     }
     if(art.layout){
