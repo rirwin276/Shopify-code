@@ -105,7 +105,7 @@
         >
         {%- assign ss_batter_art = product.metafields.custom.pro_artwork_sources.value.sources -%}
         {%- assign ss_batter = false -%}
-        {%- if ss_batter_art.front.template == 'flag-batter-v2' or ss_batter_art.back.template == 'flag-batter-v2' or ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' -%}
+        {%- if ss_batter_art.front.template == 'flag-batter-v2' or ss_batter_art.back.template == 'flag-batter-v2' or ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' -%}
           {%- assign ss_batter = true -%}
           <style>
             ss-flag-player{display:block;width:100%;margin:12px 0;padding:16px;border-radius:16px;border:1px solid #deded6;background:#faf9f5;color:#132d40}
@@ -117,9 +117,9 @@
             ss-flag-player canvas{display:block;width:100%;max-width:350px;margin:12px auto 0;border-radius:10px;background:#e3edf2}
             ss-flag-player button{display:block;margin:8px auto 0;text-decoration:underline;border:0;background:none;color:inherit;font:600 14px system-ui;cursor:pointer}
           </style>
-          <ss-flag-player {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' %}data-diamond{% endif %}>
+          <ss-flag-player {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' %}data-diamond="{{ ss_batter_art.front.template | default: ss_batter_art.back.template | escape }}"{% endif %}>
             <strong>Personalizable</strong>
-            <p>Add your name and number {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' %}inside the baseball{% else %}inside the batter’s jersey{% endif %}. Both are included in the price.</p>
+            <p>Add your name and number {% if ss_batter_art.front.template == 'camo-diamond-v1' or ss_batter_art.back.template == 'camo-diamond-v1' or ss_batter_art.front.template == 'liberty-dip-v1' or ss_batter_art.back.template == 'liberty-dip-v1' or ss_batter_art.front.template == 'stars-plate-v1' or ss_batter_art.back.template == 'stars-plate-v1' %}to the baseball design{% else %}inside the batter’s jersey{% endif %}. Both are included in the price.</p>
             <section>
               <label>Player name<input required autocomplete="off" name="properties[Batter name]" maxlength="12" pattern="(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ ’'.\-]{1,12}" placeholder="Up to 12 letters" title="Use letters, spaces, apostrophes, hyphens or periods."></label>
               <label>Number<input required type="text" name="properties[Batter number]" autocomplete="off" inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" placeholder="00" title="Enter 1 to 3 digits."></label>
@@ -135,12 +135,12 @@
             customElements.define('ss-flag-player',class extends HTMLElement{
               connectedCallback(){
                 if(this.ready)return;
-                const diamond=this.hasAttribute('data-diamond'),key=diamond?'diamond':'flag';
+                const diamond=this.dataset.diamond,key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',usa=key==='liberty-dip-v1'||key==='stars-plate-v1';
                 this.ready=true;
                 const [name,num]=this.querySelectorAll('input'), canvas=this.querySelector('canvas'),
                       toggle=this.querySelector('button'), status=this.querySelector('[role=status]');
                 const surface=document.createElement('canvas');
-                surface.width=diamond?1188:1536;surface.height=diamond?1324:3072;
+                surface.width=diamond?1188:1536;surface.height=key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
                 let art,full=false;
                 function paint(){
                   if(!art)return;
@@ -150,7 +150,11 @@
                   canvas.width=full?580:920;canvas.height=full?(diamond?646:1160):(diamond?575:850);
                   canvas.style.maxWidth=full?'210px':'350px';
                   const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
-                  if(full)ctx.drawImage(surface,0,0,580,canvas.height);
+                  if(usa){
+                    toggle.style.display='none';canvas.style.background='#151518';
+                    canvas.height=Math.round(canvas.width*surface.height/surface.width);
+                    ctx.drawImage(surface,0,0,canvas.width,canvas.height);
+                  }else if(full)ctx.drawImage(surface,0,0,580,canvas.height);
                   else if(diamond)ctx.drawImage(surface,245,305,680,425,0,0,920,575);
                   else ctx.drawImage(surface,362,1110,900,832,0,0,920,850);
                   status.textContent=valid?n.toUpperCase()+' · '+v+' — Check spelling and digits before adding to cart.':
@@ -160,9 +164,9 @@
                 this.oninput=paint;
                 toggle.onclick=()=>{full=!full;toggle.textContent=full?'Zoom in on print':'View full design';paint()};
                 if(!cache[key]){
-                  const image=new Image();image.src=base+(diamond?'file/camo-diamond-v1.png':'file/flag-batter-v2.png');
+                  const image=new Image();image.src=base+'file/'+key+'.png';
                   const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-                  cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v1.json').then(r=>r.json());image.diamond=glyphs;}document.fonts.add(face);return image});
+                  cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v2.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image});
                 }
                 cache[key].then(image=>{art=image;paint()}).catch(()=>{cache[key]=null;status.textContent='Preview unavailable. Refresh to check your print.';toggle.hidden=true});
                   function drawDiamond(canvas,art,name,number){
@@ -186,6 +190,23 @@
     }
     const letters=Array.from(name.toUpperCase(),c=>glyphs.letters[c]||[230,[]]);
     const gap=letters.length<=4?175:143,total=letters.reduce((w,[size])=>w+size+gap,-gap);
+    if(art.layout){
+      const [cx,cy,w,h,bend,nx,ny,nw,nh]=art.layout;
+      const navy='#061738',white='#fff9ec',red='#d51a27',sx=Math.min(.104,w/total),bold=Math.min(4,58*sx);
+      let x=cx-total*sx/2;
+      const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1])));
+      for(const [width,paths] of letters){
+        const shapes=paths.map(path=>path.map(([u,v])=>[x+u*sx,cy+(v-top)*h/(750-top)+bend*(x+u*sx-cx)**2]));
+        paint(shapes,[[navy,bold+Math.min(12,sx*220)],[red,bold+Math.min(7,sx*120)],[navy,bold+Math.min(3,sx*70)],[white,0],[white,bold]]);
+        x+=(width+gap)*sx;
+      }
+      const span=number.length*121-21,k=Math.min(nh/155,nw/span),[fill,edge]=art.template==='liberty-dip-v1'?[navy,white]:[white,navy];
+      Array.from(number).forEach((digit,i)=>{
+        const shapes=glyphs.numbers[+digit].map(path=>path.map(([u,v])=>[nx+(121*i+u-span/2)*k,ny+v*nh/168]));
+        paint(shapes,[[fill,0],[edge,10],[red,6],[edge,2]]);
+      });
+      return;
+    }
     const sx=Math.min(.073,341/total),bold=Math.min(4.2,68*sx);
     let x=345-total*sx/2;
     const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1]))),sy=49/(750-top);
