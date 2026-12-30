@@ -485,6 +485,9 @@
         endif
       endif
     %}
+    {% if request.page_type == 'cart' %}
+      <script defer src="{{ 'ss-jersey-proof.js' | asset_url }}"></script>
+    {% endif %}
     {% if ss_bag_tools %}
       {{ 'ss-shop-tools.css' | asset_url | stylesheet_tag }}
       <script defer src="{{ 'ss-shop-tools.js' | asset_url }}" id="ss-shopping" data-css="{{ 'ss-shop-tools.css' | asset_url }}"
