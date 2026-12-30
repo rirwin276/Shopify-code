@@ -131,6 +131,11 @@
             assign ss_panel_store = true
           endif
           # New quick-build beanies can require names outside preview-enabled stores.
+          if product.tags contains 'naval-medical-center-san-diego-3978'
+            if ss_panel_model == 'AOP395' or ss_panel_model == 'AOP1426'
+              assign ss_panel_store = true
+            endif
+          endif
           assign ss_panel_checkout = ss_panel_store
           assign ss_tee = false
           assign ss_tee_numbers = false

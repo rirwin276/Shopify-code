@@ -649,7 +649,10 @@
         if (!data || data.available !== true) return;
         var beanieOnly = marker.hasAttribute('data-beanie-only') || data.beanie_only === true;
         var quickOnly = marker.hasAttribute('data-quick-only') || data.quick_only === true;
-        if (beanieOnly ? !data.beanie_price : (quickOnly ? !(data.hoodie_price || data.beanie_price) : !data.price)) return;
+        var blanketsOnly = marker.hasAttribute('data-blankets-only') || data.blankets_only === true;
+        if (blanketsOnly) {
+          if (!marker.hasAttribute('data-blankets-only') || data.blankets_only !== true) return;
+        } else if (beanieOnly ? !data.beanie_price : (quickOnly ? !(data.hoodie_price || data.beanie_price) : !data.price)) return;
         var bag = {
           id: 'aop262', name: 'Drawstring bag', badge: 'All-over print',
           categories: ['accessories'], personalize: false, fixedPrice: true,
@@ -685,17 +688,17 @@
           gallery:['https://files.cdn.printful.com/o/upload/product-catalog-img/e2/e27e7c277d9e21d1c66bca5be286bada_l'],
           pricing:[{price:'$' + data.headband_price}], builderUrl:route + storeQuery + '&product=headband'
         });
-        if (marker.dataset.store === 'stella-sage-3978' && data.throw_price) pilotCards.push({
-          id:'aop395', name:'Throw Blanket', badge:'Admin test',
+        if ((blanketsOnly || marker.dataset.store === 'stella-sage-3978') && data.throw_price) pilotCards.push({
+          id:'aop395', name:'Throw Blanket', badge:blanketsOnly ? 'Personalizable' : 'Admin test',
           categories:['accessories'], personalize:false, fixedPrice:false,
-          hint:'Soft throw · Preview only',
+          hint:blanketsOnly ? 'Soft throw · Buyer adds a name' : 'Soft throw · Preview only',
           gallery:['https://files.cdn.printful.com/products/395/22609_1742286060.jpg'],
           pricing:[{price:'$' + data.throw_price}], builderUrl:route + storeQuery + '&product=throw'
         });
-        if (marker.dataset.store === 'stella-sage-3978' && data.summer_price) pilotCards.push({
-          id:'aop1426', name:'Lightweight Summer Blanket', badge:'Admin test',
+        if ((blanketsOnly || marker.dataset.store === 'stella-sage-3978') && data.summer_price) pilotCards.push({
+          id:'aop1426', name:'Lightweight Summer Blanket', badge:blanketsOnly ? 'Personalizable' : 'Admin test',
           categories:['accessories'], personalize:false, fixedPrice:false,
-          hint:'Light fleece · Preview only',
+          hint:blanketsOnly ? 'Light fleece · Buyer adds a name' : 'Light fleece · Preview only',
           gallery:['https://files.cdn.printful.com/products/1426/44155_1762869968.jpg'],
           pricing:[{price:'$' + data.summer_price}], builderUrl:route + storeQuery + '&product=summer'
         });
@@ -748,10 +751,17 @@
           gallery: [RAILWAY + '/admin/product-lab/all-over-bag/trunks-card.webp?v=coastal1'],
           pricing: [{price: '$' + data.trunks_price}], builderUrl: route + storeQuery + '&product=trunks'
         });
+        if (blanketsOnly) pilotCards = pilotCards.filter(function (item) {
+          return item.id === 'aop395' || item.id === 'aop1426';
+        });
         if (quickOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop388' || item.id === 'aop458';});
         if (beanieOnly) pilotCards = pilotCards.filter(function (item) {return item.id === 'aop458';});
         pilotCards.forEach(function (item) {
           configureAopPreview(item);
+          if (blanketsOnly) {
+            item.categories.push('personalized');
+            item.designTip = 'Open Editable images and choose Naval Medical Center. The buyer adds a name before checkout.';
+          }
           if (!item.categories.includes('aop')) item.categories.push('aop');
           var example = marker.getAttribute('data-' + item.id);
           if (!example) return;

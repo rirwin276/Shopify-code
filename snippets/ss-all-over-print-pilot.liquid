@@ -13,7 +13,9 @@
     endif
   endif
 -%}
-{% if invited_viewer and full_studio == false and is_prospect_demo_candidate == false and is_outreach_demo == false %}
+{% if shop_handle == 'naval-medical-center-san-diego-3978' and customer and is_admin_for_shop and is_prospect_demo_candidate == false and is_outreach_demo == false %}
+  <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}" data-blankets-only></template>
+{% elsif invited_viewer and full_studio == false and is_prospect_demo_candidate == false and is_outreach_demo == false %}
   {% if invited_viewer == 'ad87ca852870fb5dc2896a981369df8642bbb9b81d789ce3c8747c12fffe694d' %}
     <template id="apAllOverPrintPilot" data-store="{{ shop_handle | escape }}" data-beanie-only
       data-aop458="{{ 'ss-aop-458.webp' | asset_url | escape }}"></template>
