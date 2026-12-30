@@ -122,6 +122,7 @@
         {%- liquid
           assign ss_panel_model = aop_design.panelStudio
           assign ss_panel_tag = 'model--' | append: ss_panel_model
+          assign ss_personal_blanket = false
           assign ss_panel_form = false
           assign ss_panel_required = false
           assign ss_leg_form = false
@@ -159,7 +160,8 @@
                 assign ss_fields = 'front:Front,leftSide:Left side,back:Back,rightSide:Right side'
               when 'AOP545'
                 assign ss_fields = 'front:Headband'
-              when 'AOP711', 'AOP395'
+              when 'AOP711', 'AOP395', 'AOP1426'
+                assign ss_personal_blanket = true
                 assign ss_fields = 'front:Blanket'
             endcase
             assign ss_fields = ss_fields | split: ','
@@ -225,8 +227,8 @@
                 {% endif %}
               {% endfor %}
             {% endif %}
-            {% if ss_panel_form and ss_panel_model == 'AOP395' and aop_design.front.letter.template == 'nmcsd-30-v1' %}
-              <legend>Personalize your throw</legend>
+            {% if ss_panel_form and ss_personal_blanket and aop_design.front.letter.template == 'nmcsd-30-v1' %}
+              <legend>Personalize your blanket</legend>
               <ss-hoodie-review></ss-hoodie-review>
               <ss-naval-name data-font="{{ aop_design.front.letter.font | escape }}" data-views="{{ aop_design.sizePreviews | json | escape }}" data-sizes="{% for v in product.variants %}{{ v.id }}={{ v.title | escape }}|{% endfor %}" data-preview="{{ aop_design.preview | escape }}" data-ink="{{ aop_design.front.letter.ink | escape }}" data-scale="{{ aop_design.front.letter.scale | escape }}">
                 <canvas aria-label="Personalized blanket preview" hidden width="792" height="1032" style="margin:0 auto 12px;max-height:38svh;width:auto;max-width:100%;border-radius:6px"></canvas>
