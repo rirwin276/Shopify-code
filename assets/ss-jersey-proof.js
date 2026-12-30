@@ -1,20 +1,20 @@
 (()=>{
   if(window.ssJerseyProof)return;
   const cache={};
-  window.ssJerseyProof=async function(name,number,diamond=false){
-    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),usa=key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
+  window.ssJerseyProof=async function(name,number,diamond=false,lettering){
+    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),stitched=key.startsWith('stitch-'),usa=stitched||key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
     if(!cache[key]){
       const base='/apps/ss/pro-builder-assets/designs/';
-      const image=new Image();image.src=base+'file/'+key+'.png';
+      const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key)+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v6.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image})
+      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
         .catch(e=>{cache[key]=null;throw e});
     }
     const art=await cache[key];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=stitched?1697:/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
@@ -34,6 +34,37 @@
     ctx.drawImage(art,0,0,canvas.width,canvas.height);
     ctx.scale(canvas.width/700,canvas.width/700);
     ctx.lineJoin='round';
+    if(art.template?.startsWith('stitch-')){
+      const label=Array.from(name.toUpperCase()),step=Math.min(180,744/label.length);
+      const fill=lettering;
+      if(!Object.hasOwn(glyphs.inks,fill))throw Error('Choose a lettering fill');
+      const ink=glyphs.inks[fill];
+      function glyph(paths,cx,cy,sx,sy,weight){
+        if(!paths.length)return;
+        const mid=i=>{const axis=paths.flat().map(p=>p[i]);return (Math.min(...axis)+Math.max(...axis))/2};
+        const mx=mid(0),my=mid(1);
+        ctx.beginPath();
+        for(const path of paths){
+          path.forEach(([x,y],i)=>{const a=cx+(x-mx)*sx,b=cy+(y-my)*sy;i?ctx.lineTo(a,b):ctx.moveTo(a,b)});
+          ctx.closePath();
+        }
+        for(const [color,w] of [['#101018',weight+12],[fill==='White'?ink:'#fffaf1',weight+8],['#101018',weight+4]]){
+          ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+        }
+        ctx.save();
+        if(fill==='Camo')ctx.scale(.25,.25);
+        ctx.fillStyle=ctx.strokeStyle=fill==='Camo'?ctx.createPattern(art.wood,'repeat'):ink;
+        ctx.lineWidth=weight*(fill==='Camo'?4:1);ctx.fill('evenodd');ctx.stroke();
+        ctx.restore();
+      }
+      label.forEach((c,i)=>{
+        if(c===' ')return;
+        const [width,paths]=glyphs.letters[c],top=Math.min(0,...paths.flat().map(p=>p[1]));
+        glyph(paths,350,400+(i-(label.length-1)/2)*step,Math.min(187/Math.max(540,width),step*.00191),(step*.82-11)/(750-top),Math.min(6,step*.036));
+      });
+      Array.from(number).forEach((d,i)=>glyph(glyphs.numbers[+d],350+(i-(number.length-1)/2)*164,888,1.4,.93,2));
+      return;
+    }
     const ink='#100e09',cream='#ffe7b4',gold='#d99537';
     function paint(paths,levels){
       ctx.beginPath();
@@ -163,7 +194,7 @@
     box.dataset.busy='yes';
     const holder=box.querySelector('div');
     try{
-      const canvas=await window.ssJerseyProof(box.dataset.jerseyName,box.dataset.jerseyNumber,box.dataset.diamond);
+      const canvas=await window.ssJerseyProof(box.dataset.jerseyName,box.dataset.jerseyNumber,box.dataset.diamond,box.dataset.fill);
       canvas.style.cssText='width:100%;max-width:260px;height:auto;border-radius:10px;margin:8px 0';
       holder.replaceChildren(canvas);
     }catch{delete box.dataset.busy;holder.textContent='Preview unavailable. Check the spelling and number above.'}

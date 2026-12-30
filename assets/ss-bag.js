@@ -72,7 +72,7 @@
       const form=doc.querySelector('.ss-pdp product-form-component form[action$="/cart/add"]');
       if(!form||form.querySelector('input[type=file],[name=selling_plan],[data-outreach-restricted]'))throw Error();
       const fields=all(form,'[name^="properties["]');
-      if(fields.some(f=>!f.matches('input[type=text],input:not([type])')||!f.closest('[data-ss-pers],[data-ss-area-pers],.ss-aop-buyer,.relax-row,ss-flag-player'))||
+      if(fields.some(f=>!f.matches('input[type=text],input:not([type]),ss-flag-player select[data-stitch]')||!f.closest('[data-ss-pers],[data-ss-area-pers],.ss-aop-buyer,.relax-row,ss-flag-player'))||
         new Set(fields.map(keyOf)).size!==fields.length)throw Error();
       const variants=all(meta.content,'b').map(b=>({...b.dataset,values:JSON.parse(b.textContent)}));
 
@@ -102,9 +102,9 @@
   async function draw(model,values,variant,current){
     const player=model.form.querySelector('ss-flag-player');
     if(player && window.ssJerseyProof){
-      const picture=await window.ssJerseyProof(values['Hockey name']||values['Batter name'],values['Hockey number']||values['Batter number'],player.dataset.diamond);
+      const picture=await window.ssJerseyProof(values['Hockey name']||values['Batter name'],values['Hockey number']||values['Batter number'],player.dataset.diamond,values.Lettering);
       if(!current())throw Error();
-      if(model.fields.length===2)return [picture];
+      if(model.fields.length===player.querySelectorAll('[name]').length)return [picture];
       const form=model.form.cloneNode(true);
       form.querySelector('ss-flag-player').remove();
       const rest=await draw({...model,form,fields:all(form,selector)},values,variant,current);
@@ -252,7 +252,8 @@
       const print=make('div','ss-bag-print'),proofs=make('div','ss-bag-proofs');
       const inputs=fields.map(f=>{
         const label=make('label','ss-control',keyOf(f)+(f.required?' *':''));
-        const input=make('input');
+        const input=make(f.matches('select[data-stitch]')?'select':'input');
+        if(input.localName==='select')for(const opt of f.options)input.add(new Option(opt.text,opt.value));
         for(const attr of ['maxlength','minlength','pattern','inputmode','required','placeholder','title']){
           if(f.hasAttribute(attr))input.setAttribute(attr,f.getAttribute(attr));
         }
