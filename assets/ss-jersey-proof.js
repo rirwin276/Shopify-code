@@ -9,12 +9,12 @@
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+key+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v3.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image})
+      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v4.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];}document.fonts.add(face);return image})
         .catch(e=>{cache[key]=null;throw e});
     }
     const art=await cache[key];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
@@ -48,7 +48,7 @@
     }
     const letters=Array.from(name.toUpperCase(),c=>glyphs.letters[c]||[230,[]]);
     const gap=letters.length<=4?175:143,total=letters.reduce((w,[size])=>w+size+gap,-gap);
-    if(art.template?.startsWith('ice-')){
+    if(art.template?.startsWith('ice-') && art.layout.length===10){
       const [original,cx,cy,w,h,slope,nw,nh]=art.layout;
       ctx.setTransform(canvas.width/original,0,0,canvas.width/original,0,0);
       const color=art.template==='ice-rush-v1'?'#001945':'#000000';
@@ -66,7 +66,15 @@
     }
     if(art.layout){
       const [cx,cy,w,h,bend,nx,ny,nw,nh]=art.layout;
-      const navy='#061738',white='#fff9ec',red='#d51a27',sx=Math.min(.104,w/total),bold=Math.min(4,58*sx);
+      const camo=art.template==='ice-camo-v1',puck=camo||art.template==='ice-glory-v1';
+      const [navy,white,red]=camo?['#201608','#ffedc1','#bf8732']:['#061738','#fff9ec','#d51a27'];
+      const sx=Math.min(puck ? .15 : .104,w/total),bold=Math.min(puck?9:4,(puck?92:58)*sx);
+      if(puck && cx-total*sx/2>218){
+        for(const side of [-1,1])for(const [dy,length] of [[49,1],[66,.78]]){
+          const start=total*sx/2+19,end=start+(178-start)*length;
+          paint([[[start,0],[end,4],[end,7],[start,11]].map(([u,v])=>[cx+side*u,cy+dy+v+bend*u*u])],[[red,0]]);
+        }
+      }
       let x=cx-total*sx/2;
       const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1])));
       for(const [width,paths] of letters){
@@ -77,7 +85,7 @@
       const span=number.length*121-21,k=Math.min(nh/155,nw/span),[fill,edge]=art.template==='liberty-dip-v1'?[navy,white]:[white,navy];
       Array.from(number).forEach((digit,i)=>{
         const shapes=glyphs.numbers[+digit].map(path=>path.map(([u,v])=>[nx+(121*i+u-span/2)*k,ny+v*nh/168]));
-        paint(shapes,[[fill,0],[edge,10],[red,6],[edge,2]]);
+        paint(shapes,puck?[[fill,0],[edge,14],[red,10],[fill,3]]:[[fill,0],[edge,10],[red,6],[edge,2]]);
       });
       return;
     }
