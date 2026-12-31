@@ -176,7 +176,7 @@
                 this.oninput=paint;
                 toggle.onclick=()=>{full=!full;toggle.textContent=full?'Zoom in on print':'View full design';paint()};
                 if(!cache[key]&&key.startsWith('team-')){
-      cache[key]=import(base+'team-v1.js').then(m=>m.load()).then(team=>({team}));
+      cache[key]=import(base+'team-v1.js').then(m=>m.load(key)).then(team=>({team}));
     }else if(!cache[key]){
                   const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key)+'.png';
                   const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');

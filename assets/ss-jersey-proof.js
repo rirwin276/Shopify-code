@@ -6,7 +6,7 @@
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
     if(!cache[key]&&key.startsWith('team-')){
-      cache[key]=import('/apps/ss/pro-builder-assets/designs/'+'team-v1.js').then(m=>m.load()).then(team=>({team}));
+      cache[key]=import('/apps/ss/pro-builder-assets/designs/'+'team-v1.js').then(m=>m.load(key)).then(team=>({team}));
     }else if(!cache[key]){
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key)+'.png';
