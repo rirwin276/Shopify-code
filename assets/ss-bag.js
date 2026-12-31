@@ -102,7 +102,7 @@
   async function draw(model,values,variant,current){
     const player=model.form.querySelector('ss-flag-player');
     if(player && window.ssJerseyProof){
-      const picture=await window.ssJerseyProof(values['Hockey name']||values['Batter name'],values['Hockey number']||values['Batter number'],player.dataset.diamond,player.querySelector('[data-stitch]')?.dataset.stitch);
+      const picture=await window.ssJerseyProof(values['Player name']||values['Hockey name']||values['Batter name'],values['Player number']||values['Hockey number']||values['Batter number'],player.dataset.diamond,player.querySelector('[data-stitch]')?.dataset.stitch);
       if(!current())throw Error();
       if(model.fields.length===player.querySelectorAll('[name]').length)return [picture];
       const form=model.form.cloneNode(true);
