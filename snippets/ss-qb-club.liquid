@@ -272,6 +272,14 @@ function initial(j){
  return usa(j)?rows.find(r=>r[0]==='White')||rows[2]||rows[0]:options[j%options.length]||rows[2]||rows[0]
 }
 let lightLogo=false;
+const logoPixels=new Map();
+function showLogoLimit(src){
+ const w=logoPixels.get(src),bar=$('.qbtop');
+ let hint=root.querySelector('[data-logo-size-note]');
+ if(!hint){hint=document.createElement('p');hint.dataset.logoSizeNote='';bar.after(hint)}
+ hint.hidden=!w||w>=1710;
+ if(!hint.hidden)hint.textContent='This logo can print about '+(w/150).toFixed(1)+'″ wide at 150 DPI. For a full 11.4″ tee front, use a logo at least 1,710 px wide after cropping.';
+}
 async function crop(src){
  const img=new Image();img.crossOrigin='anonymous';img.src=src;
  try{
@@ -282,6 +290,10 @@ async function crop(src){
  let x=w,y=h,r=0,b=0;
  for(let i=0;i<w*h;i++)if(a[4*i+3]>12){const u=i%w,v=Math.floor(i/w);x=Math.min(x,u);r=Math.max(r,u);y=Math.min(y,v);b=Math.max(b,v)}
  if(r<=x||b<=y)return src;
+ if(!/\.svg(?:[?#]|$)|^data:image\/svg/i.test(src)){
+   logoPixels.set(src,Math.round((r-x+1)*img.naturalWidth/w));
+   if(src===logo)showLogoLimit(src);
+ }
  if(src===logo){
    let light=0,total=0;
    for(let i=0;i<a.length;i+=4)if(a[i+3]>150){
@@ -326,6 +338,15 @@ async function picture(el,j,front){
  await art.decode();if(!await ready)throw Error();
  const fullSample=path==='number'&&!front&&art.src.startsWith('data:image/png');
  const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,(fullSample?0:.10)-p[i][7]),width:box.width,height:box.width*(fullSample?art.naturalHeight/art.naturalWidth:1.1)}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag'||mode==='flag-back'||(j===32&&ideas[j][1]==='Classic name tee'),art);
+ if(front&&logoPixels.has(logo)&&p[i][0]!=='ec8000'){
+   const limit=box.width*.995*logoPixels.get(logo)/p[i][6][0][0];
+   if(limit<pos.width){
+     const factor=limit/pos.width;
+     pos.x+=(pos.width-limit)/2;
+     if(['arm380','arm1543','arm317','as5161','arm1661'].includes(p[i][0]))pos.y+=pos.height*(1-factor)*.44;
+     pos.width=limit;pos.height*=factor;
+   }
+ }
  if(!front&&path==='number'){
    const scale=Math.min(1,(box.height-pos.y)/pos.height);
    pos.width*=scale;pos.height*=scale;pos.x=(box.width-pos.width)/2
@@ -462,7 +483,7 @@ function choose(src){
  if(list.children.length)queueMicrotask(primeList);
  clearCards();
  if(src!==logo)lightLogo=false;
- logo=src;mark=src===primedSrc&&primedMark?primedMark:crop(src);primedMark=null;$('.qbtop img').src=src;
+ logo=src;mark=src===primedSrc&&primedMark?primedMark:crop(src);primedMark=null;$('.qbtop img').src=src;showLogoLimit(src);
  for(const b of root.querySelectorAll('.marks button'))b.setAttribute('aria-pressed',b.dataset.url===src);
  redrawLogos()
 }
