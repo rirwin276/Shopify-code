@@ -117,6 +117,38 @@
   else
     assign sorted_media = selected_product.media
   endif
+  assign ss_pair_front = nil
+  assign ss_pair_back = nil
+  assign ss_pair_model = nil
+  if selected_product.tags contains 'ss-sport-starter' and selected_product.media.size <= 3
+    for shot in selected_product.media
+      assign shot_alt = shot.alt | downcase
+      if shot_alt contains 'front view:'
+        assign ss_pair_front = shot
+      elsif shot_alt contains 'back view:'
+        assign ss_pair_back = shot
+      elsif shot.preview_image.src contains '_lifestyle_'
+        if selected_product.tags contains 'ss-sport-slot-1' or selected_product.tags contains 'ss-sport-slot-5' or selected_product.tags contains 'ss-sport-slot-6'
+          assign ss_pair_model = shot
+        endif
+      endif
+    endfor
+    assign front_tone = ss_pair_front.alt | split: ':' | last | strip | downcase
+    assign back_tone = ss_pair_back.alt | split: ':' | last | strip | downcase
+    if front_tone == blank or front_tone != back_tone
+      assign ss_pair_front = nil
+      assign ss_pair_back = nil
+    endif
+  endif
+  if ss_pair_front and ss_pair_back
+    assign sorted_media = selected_product.media | where: 'id', ss_pair_front.id
+    assign ss_other = selected_product.media | where: 'id', ss_pair_back.id
+    assign sorted_media = sorted_media | concat: ss_other
+    if ss_pair_model
+      assign ss_other = selected_product.media | where: 'id', ss_pair_model.id
+      assign sorted_media = sorted_media | concat: ss_other
+    endif
+  endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
   # Determine if we're in single column mode (carousel or grid with one column)
@@ -326,6 +358,9 @@
           </div>
         {% else %}
           {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
+        {% endif %}
+        {% if ss_pair_front and ss_pair_back %}
+          <button type="button" style="position:absolute;bottom:12px;right:12px;z-index:5;border:1px solid #10253a28;border-radius:24px;background:#fff;color:#10253a;font:inherit;font-size:14px;font-weight:700;padding:11px 17px;cursor:pointer" on:click="/select/{% if forloop.first %}1{% else %}0{% endif %}">{% if forloop.first %}View back{% else %}View front{% endif %} ↻</button>
         {% endif %}
         {% if block_settings.zoom and media.media_type == 'image' and template.name == 'product' %}
           {% liquid

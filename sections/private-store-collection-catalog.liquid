@@ -53,6 +53,109 @@
       #MainContent #ProductGridContainer.ss-private-catalog .product-grid [data-player-slot] .ss-image-stage .ss-includes-badge {letter-spacing:.02em!important;text-transform:none!important}
     </style>
   {% endif %}
+  {% liquid
+    assign ss_building_now = false
+    assign ss_owner_guide = false
+    if private_access == 'admin' or private_access == 'preview'
+      if ss_store.status.value == 'building'
+        assign ss_building_now = true
+      elsif ss_store.status.value == 'active' or private_access == 'preview'
+        assign ss_owner_guide = true
+      endif
+    endif
+  %}
+  {% if ss_building_now or ss_owner_guide %}
+    <style>
+      .ss-first-gear{box-sizing:border-box;width:min(94%,850px);margin:14px auto;border-radius:18px;background:#10253a;color:#fff;padding:16px 18px;line-height:1.45;font-size:14px;text-align:left;position:relative;z-index:1}
+      .ss-first-gear strong{display:block;font-size:18px;letter-spacing:-.02em;line-height:1.25}
+      .ss-first-gear p{margin:6px 0 11px;color:#e3ebf2;font-size:14px}
+      .ss-first-gear nav{display:flex;gap:7px;flex-wrap:wrap}
+      .ss-first-gear a,.ss-first-gear button{font:inherit;font-weight:650;font-size:13px;cursor:pointer;color:#fff;background:#ffffff14;border:1px solid #ffffff40;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 11px;text-decoration:none}
+      .ss-first-gear a:first-child{background:#f3d092;color:#10253a;border-color:transparent}
+      .ss-first-gear button{float:right;margin:-7px -7px 0 4px;background:none;border:0;text-decoration:underline}
+      .ss-first-gear[hidden]{display:none!important}
+    </style>
+    {% if ss_building_now %}
+      {% liquid
+        assign ss_good = '|'
+        assign ss_count = 0
+        for item in collection.products limit: 50
+          unless item.available and item.featured_image and item.tags contains private_handle
+            continue
+          endunless
+          if item.tags contains 'ss-preview-hidden'
+            continue
+          endif
+          if item.tags contains 'ss-sport-starter'
+            assign ss_alts = item.media | map: 'alt' | join: '|' | downcase
+            unless ss_alts contains 'front view:' and ss_alts contains 'back view:'
+              continue
+            endunless
+          endif
+          assign ss_good = ss_good | append: item.id | append: '|'
+          assign ss_count = ss_count | plus: 1
+        endfor
+        assign ss_start = collection.published_at | date: '%s' | plus: 0
+        assign ss_age = 'now' | date: '%s' | minus: ss_start
+      %}
+      <aside class="ss-first-gear" data-ss-progress="{{ private_handle | escape }}" data-count="{{ ss_count }}" data-age="{{ ss_age }}">
+        <strong>Welcome to {{ collection.title | escape }}</strong>
+        <p role="status">We’re still adding gear. Browse the first products now. Once the build finishes, open Admin Powers to edit designs and shirt colors, try Quick Build, or select Add Products.</p>
+        <nav><a href="{{ collection.url }}">Check for new gear</a></nav>
+      </aside>
+      <script>
+        (function(box){
+          const started=Date.now(), handle=box.dataset.ssProgress;
+          const refresh=async()=>{
+            if(!box.isConnected || Date.now()-started>1800000)return;
+            if(!document.hidden)try{
+              const r=await fetch('/collections/'+encodeURIComponent(handle)+'?view_check=gear',{cache:'no-store'});
+              if(r.ok){
+                const html=await r.text();
+                const next=html.match(/data-ss-progress="([a-z0-9-]+)" data-count="(\d+)"/);
+                if(html.includes('data-ss-gear-ready="'+handle+'"')){
+                  box.querySelector('p').textContent='Your build is complete. Open the full collection to edit or add gear.';
+                  box.querySelector('a').textContent='See all products';
+                  return;
+                }
+                if(next && next[1]===handle && +next[2]>+box.dataset.count){
+                  box.querySelector('a').textContent='Show new gear ('+(+next[2]-box.dataset.count)+')';
+                }
+              }
+            }catch(_){}
+            setTimeout(refresh,30000);
+          };
+          setTimeout(refresh,30000);
+        })(document.currentScript.previousElementSibling);
+      </script>
+    {% else %}
+      {% capture ss_ap %}/pages/admin-powers?shop={{ private_handle | url_encode }}{% if private_access == 'preview' %}&amp;prospect_demo=1{% endif %}{% endcapture %}
+      <aside hidden class="ss-first-gear" data-ss-gear-ready="{{ private_handle | escape }}" aria-label="Store setup">
+        <button type="button" aria-label="Dismiss welcome">Got it</button>
+        <strong>Welcome to {{ collection.title | escape }}</strong>
+        <p>{% if private_access == 'preview' %}Try Quick Build for a ready-made design or Add Products to start from scratch. Claim your store to edit existing products and shirt colors.{% else %}Every product is editable. Open Admin Powers and select a product to change its design or shirt colors. Try Quick Build for a ready-made design, or Add Products to start from scratch.{% endif %}</p>
+        <nav aria-label="Manage gear">
+          <a href="{{ ss_ap }}&amp;tab=products">Admin Powers</a>
+          <a href="{{ ss_ap }}&amp;tab=quick-build">Quick Build</a>
+          <a href="{{ ss_ap }}&amp;tab=add-products">Add Products</a>
+        </nav>
+      </aside>
+      <script>
+        (function(box){
+          const key='ss:gear-welcome:{{ customer.id | default: "demo" }}:{{ collection.id }}';
+          try{if(localStorage.getItem(key))return}catch(_){}
+          box.hidden=false;
+          const remember=()=>{try{localStorage.setItem(key,'1')}catch(_){}};
+          box.querySelector('button').onclick=()=>{remember();box.hidden=true};
+          box.querySelectorAll('a').forEach(a=>a.addEventListener('click',remember));
+          if('IntersectionObserver' in window){
+            const watch=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){remember();watch.disconnect()}},{threshold:.5});
+            watch.observe(box);
+          }
+        })(document.currentScript.previousElementSibling);
+      </script>
+    {% endif %}
+  {% endif %}
   <results-list
     id="ProductGridContainer"
     class="section product-grid-container ss-private-catalog"
@@ -60,7 +163,7 @@
     section-id="{{ section.id }}"
     infinite-scroll="{{ section.settings.enable_infinite_scroll }}"
     data-ss-private-catalog
-    {% render 'ss-player-welcome', profile: ss_store, level: private_access %}
+    {% unless ss_owner_guide or ss_building_now %}{% render 'ss-player-welcome', profile: ss_store, level: private_access %}{% endunless %}
   >
     {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
@@ -185,6 +288,10 @@
         %}
         {% capture ss_rest %}
           {% for product in collection.products %}
+            {% if ss_building_now %}
+              {% assign ss_piece = '|' | append: product.id | append: '|' %}
+              {% unless ss_good contains ss_piece %}{% continue %}{% endunless %}
+            {% endif %}
             {% if private_access == 'outreach' and product.tags contains 'demo-placement-replaced' %}
               {% if private_handle == 'iron-pines-hockey-club-1690' or private_handle == 'summit-city-fc-1690' %}{% continue %}{% endif %}
             {% endif %}

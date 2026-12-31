@@ -660,6 +660,19 @@
     });
   });
 
+  function openRequestedGearTab(){
+    const tab = new URL(location.href).searchParams.get('tab');
+    const target = {'products':'apTabBtnProducts','add-products':'apTabBtnAddProducts','quick-build':'apTabQuick'}[tab];
+    if (typeof target !== 'string') return;
+    const button = document.getElementById(target) || document.getElementById('apTabBtnAddProducts');
+    if (!button || button.disabled || button.hidden) return;
+    button.click();
+    const area = tab === "quick-build" && button.id !== "apTabQuick" ? document.querySelector("#apPanelAddProducts [data-ss-quick]") : null;
+    requestAnimationFrame(() => (area && !area.hidden ? area : button).scrollIntoView({block:"center"}));
+  }
+  if (document.readyState === 'complete') openRequestedGearTab();
+  else window.addEventListener('load', openRequestedGearTab, {once:true});
+
   // TAB SWITCHING (inner tabs — Copy Link / QR Code)
   document.querySelectorAll('.ap-tab-btn').forEach(function(btn){
     btn.addEventListener('click', function(){

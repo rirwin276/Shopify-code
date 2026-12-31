@@ -53,6 +53,8 @@
     if p.tags contains 'ss-sport-starter' or p.tags contains 'ss-demo-starter-1' or p.tags contains 'ss-demo-starter-2' or p.tags contains 'ss-demo-starter-3' or p.tags contains 'ss-demo-starter-4'
       assign starter_label = p.title
       case p.metafields.custom.pro_artwork_sources.value.sources.back.template
+        when 'soft-dad-v1'
+          assign starter_label = 'Softball Dad · Comfort Colors Tee'
         when 'soft-dip-v1'
           assign starter_label = 'Softball Liberty Drip · Comfort Colors Tee'
         when 'ice-camo-v1'
@@ -95,6 +97,32 @@
       endfor
     endif
   endif
+  assign ss_pair_front = nil
+  assign ss_pair_back = nil
+  assign ss_pair_model = nil
+  if p.tags contains 'ss-sport-starter' and p.media.size <= 3
+    for shot in p.media
+      assign shot_alt = shot.alt | downcase
+      if shot_alt contains 'front view:'
+        assign ss_pair_front = shot
+      elsif shot_alt contains 'back view:'
+        assign ss_pair_back = shot
+      elsif shot.preview_image.src contains '_lifestyle_'
+        if p.tags contains 'ss-sport-slot-1' or p.tags contains 'ss-sport-slot-5' or p.tags contains 'ss-sport-slot-6'
+          assign ss_pair_model = shot
+        endif
+      endif
+    endfor
+    assign front_tone = ss_pair_front.alt | split: ':' | last | strip | downcase
+    assign back_tone = ss_pair_back.alt | split: ':' | last | strip | downcase
+    if front_tone == blank or front_tone != back_tone
+      assign ss_pair_front = nil
+      assign ss_pair_back = nil
+    endif
+  endif
+  if ss_private and ss_pair_front and ss_pair_back
+    assign ss_cover = ss_pair_front
+  endif
   assign pixel_ratio = ss_cover.aspect_ratio | default: 1.0
   assign media_width = ss_cover.width | default: 600
   assign media_height = ss_cover.height | default: 600
@@ -122,6 +150,9 @@
     endunless
   endfor
 
+  if ss_private and ss_pair_front and ss_pair_back
+    assign second_media = ss_pair_back
+  endif
   # --- ZONE READER ---
   # --- WHAT THIS LISTING INCLUDES ---
   #

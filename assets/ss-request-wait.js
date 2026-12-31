@@ -93,6 +93,20 @@
     clearTimeout(timer);
     request?.abort();
   }
+  async function firstGear(handle,signal) {
+    const open=find('[data-open-built-store]');
+    if (!open.hidden || Date.now()-receipt.at < 300000 || !/^[a-z0-9-]+$/.test(handle)) return;
+    const path='/collections/'+encodeURIComponent(handle);
+    const res=await fetch(path+'?view_check=gear',{signal,cache:'no-store'});
+    if(!res.ok)return;
+    const match=(await res.text()).match(/data-ss-progress="([a-z0-9-]+)" data-count="(\d+)"/);
+    if(!match || match[1]!==handle || +match[2]<2 || receipt?.handle!==handle || !checking)return;
+    stage(1,'First products ready','Your store is open.','Browse your first products now. We’re still adding more gear.');
+    find('[data-usual-time]').hidden=true;
+    open.href=path;
+    open.hidden=false;
+    find('.ss-demo-button[data-build-exit]').classList.replace('ss-demo-button--dark','ss-demo-button--light');
+  }
   async function poll() {
     if (!checking || document.hidden || request) return;
     clearTimeout(timer);
@@ -104,7 +118,11 @@
         {cache:'no-store', signal:request.signal});
       if (!res.ok) return; // A store that hasn't been provisioned yet returns 404.
       const state = await res.json();
-      if (state.handle !== handle || state.ready !== true || state.status !== 'active') return;
+      if (state.handle !== handle) return;
+      if (state.ready !== true || state.status !== 'active') {
+        if (!state.status || state.status === 'building' || state.status === 'active') await firstGear(handle,request.signal);
+        return;
+      }
       checking = false;
       stage(3, 'Build complete', 'Your store is ready.', 'Check your gear, then invite your group.');
       try { window.ssJourneyEvent?.('create_ready'); window.ssJourneyEvent?.('account_ready'); } catch (_) {}
@@ -121,7 +139,7 @@
       request = null;
       if (checking && !document.hidden) {
         const age = Date.now() - receipt.at;
-        if (age >= 15 * 60000) {
+        if (age >= 15 * 60000 && find('[data-open-built-store]').hidden) {
           find('[data-receipt-copy]').textContent = 'We received your request. Check your dashboard for the latest status. There’s no need to submit again.';
           find('[data-usual-time]').hidden = true;
         }
@@ -131,7 +149,7 @@
   }
   function building() {
     stage(1, 'Request received', 'Your store is building.',
-      'You can leave this page and check your dashboard. No need to submit again.');
+      'Check back in about five minutes for your first products. We’ll keep building if you leave.');
     checking = true;
     poll();
   }

@@ -2023,10 +2023,29 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
       });
     }
 
+    // Entry while building is independent of the final ready event.
+    async function watchFirstGear(card,started){
+      const d=card.dataset;
+      if(!card.isConnected || d.ssBuilding!=='1' || d.ssSleepStatus!=='active' ||
+         d.ssOnboardingAdmin!=='1' || !/^[a-z0-9-]+$/.test(d.ssHandle) || Date.now()-started>1800000)return;
+      const path='/collections/'+d.ssHandle;
+      if(!document.hidden && !card.classList.contains('ss-card-paged-out'))try{
+        const res=await fetch(path+'?view_check=gear',{cache:'no-store'});
+        const match=res.ok && (await res.text()).match(/data-ss-progress="([a-z0-9-]+)" data-count="(\d+)" data-age="(\d+)"/);
+        if(match && match[1]===d.ssHandle && +match[2]>=2 && +match[3]>=300 && +match[3]<86400 && d.ssBuilding==='1'){
+          const badge=card.querySelector('.ss-status-text-building');
+          if(badge)badge.textContent='Open store → More gear coming';
+          card.classList.add('ss-clickrow');
+          return;
+        }
+      }catch(_){}
+      setTimeout(()=>watchFirstGear(card,started),30000);
+    }
     // --- Initialise each store card ---
     document.querySelectorAll('.ss-store-card[data-ss-building="1"]').forEach(function(card){
       startMsgCycle(card);
       startPollingReady(card);
+      watchFirstGear(card,Date.now());
     });
 
     // Ready cards: Liquid already rendered LIVE — call setLiveUI to ensure JS state is consistent
