@@ -10,6 +10,8 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 function fixture() {
   let html = fs.readFileSync(path.join(root,'templates/page.super-admin.liquid'),'utf8');
   html = html.replace(/{% unless is_super %}[\s\S]*?{% endunless %}/g,'');
+  html = html.replace(/<script src="{{ 'ss-build-feed.js' \| asset_url }}" defer><\/script>/,
+    () => '<script>window.scrollTo = () => {};\n' + fs.readFileSync(path.join(root,'assets/ss-build-feed.js'),'utf8') + '</script>');
   html = html.replace(/<script src="{{ 'ss-command-center.js' \| asset_url }}" defer><\/script>/,
     '<script>' + fs.readFileSync(path.join(root,'assets/ss-command-center.js'),'utf8') + '</script>');
   return html.replace(/{%[\s\S]*?%}/g,'').replace(/{{[\s\S]*?}}/g,'0');
@@ -20,7 +22,7 @@ const store = (handle, time) => ({handle,name:handle,collection_handle:handle,st
   sales:{order_count:1,gross_sales:'20.00'},customers:{total:1},products:{total:1},
   activity:{tracking_started_at:time,last_authenticated_customer_activity:{at:time}}});
 
-test('initial load requests only directory; detail/session/performance/outreach are on demand',async()=>{
+test('overview loads recent visits and builds; store cards, controls, details and reports wait',async()=>{
   const requests=[], errors=[];
   const a=store('older-team','2026-09-09T00:00:00Z'), b=store('recent-team','2026-09-10T00:00:00Z');
   const vc=new VirtualConsole(); vc.on('jsdomError',e=>errors.push(e.message));
@@ -41,9 +43,14 @@ test('initial load requests only directory; detail/session/performance/outreach 
     await pause(30);
     const d=dom.window.document;
     assert.deepEqual(errors,[]);
-    assert.equal(requests.filter(u=>u.includes('/command-center/')).length,1);
+    assert.equal(requests.filter(u=>u.includes('/command-center/')).length,2);
     assert(requests.some(u=>u.endsWith('/index')));
+    assert(!requests.some(u=>u.endsWith('/admin/service-status')));
+    assert.equal(d.querySelectorAll('.gm-store-card').length,0);
+    assert.equal(d.querySelector('#ccVisits').textContent,'1');
+    d.querySelector('[data-cc-view="operations"]').click();
     assert(requests.some(u=>u.endsWith('/admin/service-status')));
+    d.querySelector('[data-cc-view="stores"]').click();
     assert.equal(d.querySelectorAll('.gm-store-card').length,2);
     assert.equal(d.querySelector('#activeStoreGrid .gm-store-card').dataset.handle,'recent-team');
     d.querySelector('[data-handle="older-team"] [data-open-manage]').click();
@@ -54,10 +61,10 @@ test('initial load requests only directory; detail/session/performance/outreach 
     assert.equal(d.getElementById('manageLastCustomer').textContent,'Customer · ' + dom.window.formatDate(b.activity.last_authenticated_customer_activity.at));
     d.getElementById('closeManage').click();
     assert.equal(d.getElementById('manageSheet').getAttribute('aria-hidden'),'true');
-    assert(!requests.some(u=>u.includes('/sessions')));
+    assert(requests.some(u=>u.includes('/sessions?days=1')));
     d.querySelector('[data-cc-view="sessions"]').click();
     await pause(20);
-    assert.equal(requests.filter(u=>u.includes('/sessions')).length,1);
+    assert.equal(requests.filter(u=>u.includes('/sessions')).length,2);
     assert(!requests.some(u=>/\/sessions\//.test(u)));
     d.querySelector('[data-session-id]').click();
     await pause(20);
@@ -116,4 +123,20 @@ test('session report distinguishes preview, signed-in, and shopping activity and
     assert(requests.some(url=>url.includes('/sessions?days=30')));
     assert(!d.getElementById('ccFunnel').textContent.includes('Clicked Checkout'));
   } finally { dom.window.close(); }
+});
+
+test('only a recent, ready, active build is new and review survives a reload',async()=>{
+ const dom=new JSDOM('<header data-build-scope="operator"></header>',{url:'https://fixture.example/pages/portal',runScripts:'outside-only'});
+ try{
+  const w=dom.window;
+  w.eval(fs.readFileSync(path.join(root,'assets/ss-build-feed.js'),'utf8'));
+  const feed=w.SSBuildFeed;
+  const s={handle:'a',name:'Alpha',is_ready:true,status:'active',created_at:'2027-01-04T01:00:00Z',build_at:'2027-01-04T01:12:00Z'};
+  const data={server_time:'2027-01-04T02:00:00Z',stores:[s,{...s,created_at:'2026-08-20T01:00:00Z'},{...s,status:'deleted'},{...s,is_ready:false},{...s,expires_at:'2027-01-04T01:59:00Z'},{...s,build_at:null}]};
+  assert.equal(feed.unread(data).length,1);
+  feed.mark([s]);
+  w.eval(fs.readFileSync(path.join(root,'assets/ss-build-feed.js'),'utf8'));
+  assert.equal(w.SSBuildFeed.unread(data).length,0);
+  assert.equal(w.SSBuildFeed.recent(data).length,1);
+ } finally{dom.window.close()}
 });

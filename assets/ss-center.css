@@ -1,0 +1,66 @@
+:root{--bg:#f3f6f7;--card:#fff;--text:#142f39;--border:#dce5e8;--gray:#546974;--accent:#09675f;--radius:16px;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+[data-cc-starting]>:not(#ccSkeleton){display:none!important}
+#ccSkeleton{padding:36px 0}
+.gm-page,.gm-header-inner{max-width:1180px;margin:auto}
+.gm-header{background:#102e38;color:#fff;border:none;box-shadow:none}
+.gm-header-inner{padding:18px 22px;display:flex;align-items:center;justify-content:space-between}
+.gm-title{font-size:22px;color:white;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}
+.gm-count-badge{background:#ffffff1a;color:#c8ece6;padding:4px 9px;font-size:12px;letter-spacing:0}
+.gm-count-badge:empty{display:none}.gm-card .gm-count-badge{color:#124f4c;background:#e2eeef}
+.gm-header .gm-search-icon,.gm-fab{font:600 13px var(--font);width:auto;height:auto;padding:10px 16px;color:white;background:#ffffff14;border:1px solid #ffffff42;border-radius:12px}
+.gm-fab{background:#153944;right:15px;bottom:16px;box-shadow:0 4px 12px #10343b24}
+.gm-nav{gap:6px;border-bottom:1px solid var(--border);margin:0;padding:10px 0 0;scrollbar-width:none}
+.gm-nav button.gm-pill{border:0;border-radius:0;border-bottom:3px solid transparent;color:#4e6370;background:none;padding:13px 14px;box-shadow:none;font:600 14px var(--font)}
+.gm-nav button.gm-pill.is-active-filter{color:var(--accent);border-bottom-color:var(--accent)}
+.cc-sync,.cc-head,#ccTimeline button,#ccActionLog div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cc-sync{font-size:12px;color:var(--gray);margin:5px 0;min-height:34px}
+#ccOverview button,#ccRefresh{font:inherit;color:inherit;cursor:pointer;background:none;text-align:left;padding:0;border:none}
+#ccOverview .sf-store{border-top:1px solid var(--border);padding:14px 0}
+#ccRefresh,#ccOverview button.cc-link{font-size:13px;font-weight:650;color:var(--accent);padding:8px}
+.cc-head h2{font-size:29px;letter-spacing:-1px;margin:0}
+#ccPeriod{display:flex;background:#e2ebee;padding:4px;border-radius:11px;gap:3px}
+#ccPeriod button[data-days]{font-size:13px;padding:8px 13px;font-weight:600;border-radius:8px;color:#485f6b}
+#ccPeriod button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #11354415}
+.cc-stats{margin:16px 0 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#30535c;border-radius:17px;overflow:hidden}
+#ccOverview .cc-stats button{background:#163942;color:#fff;padding:19px 23px;display:grid;gap:3px}
+#ccOverview .cc-stats button:hover{background:#204b53}
+.cc-stats span{font-size:13px;font-weight:600;color:#d8e8eb}.cc-stats strong{font-size:34px;letter-spacing:-1px;line-height:1.2;font-variant-numeric:tabular-nums}.cc-stats small{font-size:12px;color:#acced0}
+#ccOverview .cc-stats button:nth-child(3){background:#0c655d}
+.cc-columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.cc-box,.gm-card,.gm-store-card,#ccIssues{background:white;padding:21px;border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 3px #1e414304;margin:0 0 16px}
+.cc-box h3,#ccIssues h3,#ccActionLog h3{font-size:18px;margin:0;letter-spacing:-.4px}
+.cc-box p,.cc-box small,#ccActionLog p,#ccActionLog small{font-size:13px;line-height:1.5;color:var(--gray);margin:5px 0 12px}
+.cc-box .sf-store:last-child{padding-bottom:0!important}
+#ccSteps button{display:grid;grid-template-columns:minmax(112px,1.3fr) 1fr 38px;gap:12px;align-items:center;font-size:14px;width:100%;padding:10px 0}
+#ccSteps strong{text-align:right}
+#ccSteps i,#ccSteps b{height:7px;background:#eaf0f2;border-radius:8px;display:block}
+#ccSteps b{background:#18877c}#ccSteps hr~button b{background:#6277a8}
+#ccSteps hr{border:0;border-top:1px solid var(--border);margin:10px 0}
+#ccTimeline button,#ccStops button,#ccIssues button,#ccActionLog div{width:100%;font-size:13px;line-height:1.5;padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+#ccTimeline button:last-child{border:0;padding-bottom:0}
+#ccTimeline small,#ccStops small{display:block;margin:5px 0 0}
+#ccTimeline time,#ccActionLog time{color:var(--gray);flex:none;font-size:12px}
+#ccStops b{font-size:17px;margin-right:4px}#ccStops small{margin-top:13px}
+#ccIssues{background:#fff8eb;border-color:#e9d8b5;color:#764514}
+#ccOverview .cc-box button:hover,#ccIssues button:hover{color:var(--accent);background:#f7fafa}
+.gm-store-top{align-items:center;gap:12px}.gm-store-name{flex:1}.cc-tag{display:block;color:var(--gray);font-size:12px;font-weight:500;margin-top:4px}
+.gm-card .gm-pill.is-active-filter,.gm-filter-tab.is-active-filter,.gm-btn-primary{background:var(--accent);color:white;border-color:var(--accent)}
+#ccActionLog{background:var(--bg);border-radius:12px;padding:15px;margin:12px 0}
+#ccActionLog div{padding:7px 0}
+.gm-sheet{max-height:92dvh;overflow-y:auto}
+.gm-sheet-head{z-index:3}.gm-card,.cc-box,.gm-sheet{overflow-wrap:anywhere}
+.gm-nav button:focus-visible,#ccOverview button:focus-visible{outline:3px solid #7abcf4;outline-offset:-3px}
+@media(max-width:760px){
+.gm-page{padding:0 13px 75px}.gm-header-inner{padding:12px 14px}.gm-title{font-size:18px;gap:6px}.gm-count-badge{font-size:10px;padding:3px 6px}
+.gm-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px 0}
+.gm-nav button.gm-pill{font-size:13px;border-radius:9px;border:none;padding:9px 0;background:#e6edef;justify-content:center}
+.gm-nav button.gm-pill.is-active-filter{background:var(--accent);color:white}
+.cc-columns{display:block}.cc-columns>div{display:contents}.cc-columns{display:flex;flex-direction:column;gap:0}
+.cc-box#ccBuildBox{order:0}.cc-columns>div:nth-child(2) .cc-box{order:1}.cc-columns>div:first-child .cc-box:last-child{order:2}
+.cc-head h2{font-size:22px}#ccPeriod button[data-days]{padding:7px 10px;font-size:12px}
+.cc-stats{grid-template-columns:1fr 1fr;margin:12px 0}#ccOverview .cc-stats button{padding:13px 15px}.cc-stats strong{font-size:26px}
+.cc-stats small,.cc-sync{font-size:11px}.cc-box,.gm-card,.gm-store-card{padding:15px;margin-bottom:12px}.cc-box h3{font-size:17px}
+#ccTimeline time{max-width:84px}.gm-header .gm-search-icon{padding:8px 10px}
+.gm-sheet-tabs{overflow:auto}.gm-sheet-tab{flex:none}.gm-store-card .gm-btn{padding:10px 7px}.gm-store-grid{gap:0}
+}
+#serviceSwitchCard #openToolsFab{position:static;display:inline-block;margin-top:14px;background:#143842;border:0;box-shadow:none;transform:none}

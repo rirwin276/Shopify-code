@@ -1,6 +1,6 @@
 /* Command Center: one small directory request; panels load only on demand. */
 'use strict';
-var ccView = 'stores', ccIndexBusy = false, ccIndexTimer, ccPolls = 0, ccSessionGeneration = 0;
+var ccView = 'overview', ccIndexBusy = false, ccIndexTimer, ccPolls = 0, ccSessionGeneration = 0;
 var ccCards = new Map(), ccDetailsPending = new Map(), ccDetailsTimes = {}, ccSessionRows = [];
 var ccSessionLimit = 50, ccSessionHandle = '', ccFocusReturn = null;
 GM_STATE.details = {};
@@ -49,14 +49,14 @@ function ensureStoreCard(store) {
   var product = products.newest_product, purchase = sales.last_purchase;
   var ready = !!store.observability;
   function dateOrPending(value) { return ready ? ccDate(value) : 'Awaiting activity snapshot'; }
-  card.innerHTML = '<div class="gm-store-top"><h3 class="gm-store-name"><button type="button" data-open-manage>' + escapeHtml(store.name || store.handle)
-    + '</button></h3><span class="gm-badge ' + status + '">' + escapeHtml(status) + '</span></div>'
+  card.innerHTML = '<div class="gm-store-top">' + feed.logo(store) + '<h3 class="gm-store-name"><button type="button" data-open-manage>' + escapeHtml(store.name || store.handle)
+    + '</button><small class="cc-tag">' + escapeHtml(store.ownership||'') + '</small></h3><span class="gm-badge ' + status + '">' + escapeHtml(store.status||status) + '</span></div>'
     + '<div class="gm-compact-activity"><div><span>' + (activity.last_authenticated_customer_activity ? 'Signed-in visit' : 'Last visitor') + '</span><strong>' + escapeHtml((store.observability || {}).sessions === false ? 'Unavailable / partial' : dateOrPending(visits && visits.at)) + '</strong></div>'
     + '<div><span>Product built</span><strong>' + escapeHtml((store.observability || {}).products === false ? 'Unavailable' : dateOrPending(product && product.created_at)) + '</strong></div>'
     + '<div><span>Purchase</span><strong>' + escapeHtml(sales.observable === false ? 'Unavailable' : dateOrPending(purchase && purchase.created_at)) + '</strong></div></div>'
     + '<div class="gm-card-actions"><button class="gm-btn gm-btn-primary" type="button" data-open-manage>Details</button>'
     + '<a class="gm-btn" href="/pages/admin-powers?shop=' + encodeURIComponent(store.handle) + '">Admin</a>'
-    + '<a class="gm-btn" href="/collections/' + encodeURIComponent(store.collection_handle || store.handle) + '">Visit</a></div>';
+    + '<a class="gm-btn" href="/collections/' + encodeURIComponent(store.collection_handle || store.handle) + (store.ownership==='Demo'?'?preview=1':'') + '">Visit</a></div>';
 }
 
 function loadCommandCenterSummary(force) {
@@ -75,7 +75,7 @@ function loadCommandCenterSummary(force) {
     data.stores.forEach(function(store) {
       live.add(store.handle);
       GM_STATE.summaryByHandle[store.handle] = store;
-      ensureStoreCard(store);
+      if(ccView==='stores'||ccCards.has(store.handle))ensureStoreCard(store);
       statuses[Object.hasOwn(statuses, store.status) ? store.status : 'active']++;
     });
     ccCards.forEach(function(card, handle) { if (!live.has(handle)) { card.remove(); ccCards.delete(handle); delete GM_STATE.summaryByHandle[handle]; } });
@@ -104,11 +104,18 @@ function loadCommandCenterSummary(force) {
     else if (data.refresh_failed) status += ' Activity refresh failed; use Refresh to retry.';
     else if (data.stale) status += ' Activity snapshot is stale.';
     if (Object.keys(data.data_quality || {}).length) status += ' Some metrics are incomplete; details show availability.';
-    document.getElementById('ccStatus').textContent = status;
-    renderNewStoreBanner();
-    applyStoreFilters();
-    if (data.refreshing && ccPolls++ < 12 && ccView === 'stores') ccIndexTimer = setTimeout(function() { if (!document.hidden) loadCommandCenterSummary(false); }, 5000);
+    document.getElementById('ccStatus').textContent = ccView==='overview'?'Updated '+feed.clock(data.server_time||Date.now())+(data.refresh_failed?' · Totals unavailable':data.stale?' · Totals updating':''):status;
+    ccLive=data;
+    ccBuildList();
+    if(ccView==='stores')applyStoreFilters();
+    if(ccTarget){
+      const handle=ccTarget;ccTarget=null;
+      if(live.has(handle))ccShowStore(handle);
+      else el('ccStatus').textContent='This store is no longer available.';
+    }
+    if (data.refreshing && ccPolls++ < 8 && (ccView==='stores'||ccView==='overview')) ccIndexTimer = setTimeout(function() { if (!document.hidden) loadCommandCenterSummary(false); }, 5000);
   }).catch(function(err) {
+    if(!ccLive)el('ccCount').textContent='Build history unavailable. Refresh to retry.';
     document.getElementById('ccStatus').textContent = 'Could not refresh stores. ' + err.message + '. Use Refresh to retry.';
   }).finally(function() { ccIndexBusy = false; refresh.disabled = false; });
 }
@@ -141,6 +148,7 @@ function loadPerformance() {
   button.disabled = true;
   document.getElementById('metricsCoverage').textContent = 'Loading performance…';
   ccRequest('report').then(function(data) {
+    if(data.storage)ccStoragePanel(data.storage);
     if (data.pending) { document.getElementById('metricsCoverage').textContent = 'First snapshot is building. Refresh this panel shortly.'; return; }
     var t = data.totals || {};
     var fields = {totalStoreCount:t.stores, totalGrossSales:t.sales_observable === false ? 'Unavailable' : formatMoney(t.gross_sales,t.currency),
@@ -250,6 +258,7 @@ function ccRenderSessions() {
 }
 
 function loadSessions() {
+  el('ccSessionFilter').textContent=ccSessionHandle?'Filtered to '+ccSessionHandle:'';
   var generation = ++ccSessionGeneration;
   document.getElementById('ccSessionStatus').textContent = 'Loading sessions…';
   ['ccFunnel', 'ccExits', 'ccSessionList'].forEach(function(id) { document.getElementById(id).textContent = ''; });
@@ -286,26 +295,135 @@ function ccOpenSession(id) {
   }).catch(function(err) { if (box.dataset.session === id) box.textContent = err.message; });
 }
 
-function ccSelectView(view) {
+const feed=window.SSBuildFeed;
+let ccLive,ccTraffic,ccDay=1,ccEpoch=0,ccShowAll=false,ccTarget=new URLSearchParams(location.search).get('store');
+const el=id=>document.getElementById(id);
+function ccShowStore(handle){
+ const store=GM_STATE.summaryByHandle[handle];
+ if(store&&!ccCards.has(handle))ensureStoreCard(store);
+ const card=ccCards.get(handle);
+ if(!card||!store)return;
+ feed.mark([store]);
+ openManageFromCard(card);
+ if(store.ownership==='Demo')el('infoVisitBtn').href+='?preview=1';
+ const log=el('ccActionLog'),actions=store.actions||[];
+ log.innerHTML='<h3>Recorded store activity</h3><p>'+escapeHtml(store.ownership||'Unknown')+' · '+escapeHtml(store.program||'Store')+'</p>'+
+ actions.map(a=>'<div><span>'+escapeHtml(feed.words[a.event]||'Update')+'</span><time>'+escapeHtml(feed.clock(a.at))+'</time></div>').join('')+
+ (store.build_at?'<div><span>'+(store.ready_time?'Store ready':'Store created')+'</span><time>'+escapeHtml(feed.clock(store.build_at))+'</time></div>':'')+
+ (!actions.length?'<p>'+escapeHtml(feed.activity(store))+'</p>':'')+
+ '<small>Latest occurrence of each action. Store activity may include multiple visitors.</small>';
+}
+function ccBuildList(){
+ if(!ccLive)return;
+ const rows=feed.recent(ccLive,ccDay);
+ el('ccReady').textContent=rows.length;
+ el('ccCount').textContent=rows.length+' ready · '+rows.filter(s=>s.ownership==='Demo').length+' unclaimed demos';
+ el('ccBuildRows').innerHTML=rows.slice(0,ccShowAll?rows.length:5).map(s=>feed.row(s,true)).join('')||'<p class="gm-muted">No newly created stores confirmed ready in this period.</p>';
+ el('ccMore').hidden=rows.length<=5;el('ccMore').textContent=ccShowAll?'Show fewer':'See all '+rows.length+' builds';
+ const since=Date.parse(ccLive.server_time)-ccDay*86400000;
+ const issues=ccLive.stores.filter(s=>{
+  if(['closed','deleted','sleeping'].includes(s.status))return false;
+  const last=(s.actions||[]).find(a=>['demo_product_successfully_created','demo_product_build_failed'].includes(a.event));
+  return (['building','failed'].includes(s.status)&&Date.parse(s.created_at)>since)||
+   (last?.event==='demo_product_build_failed'&&Date.parse(last.at)>since)
+ });
+ el('ccIssues').innerHTML=issues.length?'<h3>Builds to check</h3>'+issues.map(s=>'<button data-cc-store="'+escapeHtml(s.handle)+'">'+escapeHtml(s.name)+' · '+(s.status==='building'?'Building':s.status==='failed'?'Build failed':'Last product attempt failed')+' ›</button>').join(''):'';
+ el('ccIssues').hidden=!issues.length;
+}
+function ccTrafficView(data){
+ const rows=data.sessions,has=(r,e)=>(r.events||[]).includes(e);
+ const count=e=>rows.filter(r=>has(r,e)).length;
+ const active=rows.filter(r=>r.status==='recent').length;
+ el('ccVisits').textContent=rows.length;
+ el('ccActive').textContent=active+' in the last 30 min';
+ el('ccStarted').textContent=count('create_started');
+ el('ccCheckout').textContent=count('checkout_clicked');
+ el('ccSample').textContent=data.truncated?'Sample limited to the latest 1,000 sessions.':'Tracked visits only. Actions can overlap.';
+ const entries=[['Opened setup','create_opened'],['Started form','create_started'],['Submitted','create_submitted'],['Accepted','create_accepted'],['Viewed product','product_viewed'],['Added to cart','cart_added'],['Clicked checkout','checkout_clicked']];
+ const largest=Math.max(1,...entries.map(x=>count(x[1])));
+ el('ccSteps').innerHTML=entries.map(([label,event],i)=>'<button class="cc-step" data-metric="'+event+'"><span>'+label+'</span><i><b style="width:'+100*count(event)/largest+'%"></b></i><strong>'+count(event)+'</strong></button>'+ (i===3?'<hr>':'')).join('');
+ const stopped=rows.filter(r=>r.status==='ended'&&has(r,'create_started')&&!has(r,'create_accepted')).length;
+ const carts=rows.filter(r=>r.status==='ended'&&has(r,'cart_added')&&!has(r,'checkout_clicked')).length;
+ el('ccStops').innerHTML='<button data-metric="setup-stop"><b>'+stopped+'</b> started setup without a recorded acceptance ›</button><button data-metric="cart-stop"><b>'+carts+'</b> added to cart without a checkout click ›</button><small>Ended visits only. Tracking may have stopped early.</small>';
+ el('ccTimeline').innerHTML=rows.slice(0,6).map(r=>{
+  const event=ccMilestones(r.events)||'Viewed page';
+  return '<button data-journey="'+escapeHtml(r.id)+'"><span><strong>'+escapeHtml(event)+'</strong><small>'+escapeHtml(r.exit_page||'/')+' · '+Number(r.page_count||0)+' pages</small></span><time>'+escapeHtml(feed.clock(r.last_seen_at))+' ›</time></button>'
+ }).join('')||'<p>No visits recorded.</p>';
+}
+function ccLoadTraffic(){
+ const epoch=++ccEpoch;ccTraffic=null;
+ ['ccVisits','ccStarted','ccCheckout'].forEach(id=>el(id).textContent='…');
+ ['ccTimeline','ccSteps','ccStops','ccActive'].forEach(id=>el(id).textContent='');
+ el('ccSample').textContent='Loading tracked visits…';
+ ccRequest('sessions?days='+ccDay).then(data=>{
+  if(epoch!==ccEpoch)return;
+  ccTraffic=data;ccTrafficView(data);
+ }).catch(()=>{if(epoch===ccEpoch){el('ccSample').textContent='Visits unavailable. Refresh to retry.';['ccVisits','ccStarted','ccCheckout'].forEach(id=>el(id).textContent='—')}});
+}
+function ccDrill(metric){
+ if(!ccTraffic)return;
+ const has=(r,e)=>(r.events||[]).includes(e);
+ const filtered=ccTraffic.sessions.filter(r=>{
+  if(metric==='setup-stop')return r.status==='ended'&&has(r,'create_started')&&!has(r,'create_accepted');
+  if(metric==='cart-stop')return r.status==='ended'&&has(r,'cart_added')&&!has(r,'checkout_clicked');
+  return !metric||has(r,metric)
+ });
+ ccSessionGeneration++;ccSessionHandle='';el('ccDays').value=String(ccDay);
+ ccSelectView('sessions',true);
+ const title=metric==='setup-stop'?'Setup without acceptance':metric==='cart-stop'?'Cart without checkout click':metric?ccMilestones([metric]):'All tracked visits';
+ el('ccSessionFilter').textContent=title;
+ el('ccSessionStatus').textContent=filtered.length+' matching visits · '+(ccDay===1?'24 hours':'7 days');
+ el('ccFunnel').innerHTML='';el('ccExits').innerHTML='';
+ ccSessionRows=filtered;ccSessionLimit=50;ccRenderSessions();
+}
+function ccSetupOverview(panel){
+ panel.dataset.ccPanel='overview';
+ panel.innerHTML='<div class="cc-head"><h2>Site activity</h2><div id="ccPeriod"><button data-days="1" aria-pressed="true">24 hours</button><button data-days="7" aria-pressed="false">7 days</button></div></div>'+
+ '<div class="cc-stats"><button data-metric=""><span>Visits</span><strong id="ccVisits">…</strong><small id="ccActive"></small></button><button data-metric="create_started"><span>Setup starts</span><strong id="ccStarted">…</strong><small>Visits with form input</small></button><button data-scroll-builds><span>Stores ready</span><strong id="ccReady">…</strong><small>Includes demos</small></button><button data-metric="checkout_clicked"><span>Checkout clicks</span><strong id="ccCheckout">…</strong><small>View visits</small></button></div>'+
+ '<section id="ccIssues" hidden></section><div class="cc-columns"><div><section class="cc-box" id="ccBuildBox"><h3>Recent builds</h3><p id="ccCount">Checking store records…</p><div class="sf-list" id="ccBuildRows"></div><button class="cc-link" id="ccMore" hidden></button></section>'+
+ '<section class="cc-box"><h3>Latest visits</h3><div id="ccTimeline"></div></section></div><div><section class="cc-box"><h3>What visitors did</h3><p id="ccSample"></p><div id="ccSteps"></div></section><section class="cc-box"><h3>Where visits stopped</h3><div id="ccStops"></div></section></div></div>';
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.days){ccDay=Number(d.days);ccShowAll=false;panel.querySelectorAll('[data-days]').forEach(n=>n.setAttribute('aria-pressed',String(b===n)));ccBuildList();ccLoadTraffic()}
+  if(d.ccStore)ccShowStore(d.ccStore);
+  if(d.journey)ccOpenSession(d.journey);
+  if(d.metric!==undefined)ccDrill(d.metric);
+  if(d.scrollBuilds!==undefined)el('ccBuildBox').scrollIntoView({block:'center'});
+  if(b.id==='ccMore'){ccShowAll=!ccShowAll;ccBuildList()}
+ });
+}
+
+function ccSelectView(view, filtered) {
   ccView = view;
+  if(view!=='sessions')ccSessionGeneration++;
+  el('ccRefresh').hidden=!['overview','stores'].includes(view);
+  el('ccStatus').hidden=!['overview','stores'].includes(view);
+  if(view==='stores'&&ccLive){ccLive.stores.forEach(ensureStoreCard);applyStoreFilters()}
+  if(view==='operations')loadServiceSwitch();
+  if(view==='overview'&&ccLive&&Date.now()-Date.parse(ccLive.server_time)>60000){ccLoadTraffic();loadCommandCenterSummary(false)}
   clearTimeout(ccIndexTimer);
   document.querySelectorAll('[data-cc-panel]').forEach(function(el) { el.hidden = el.dataset.ccPanel !== view; });
   document.querySelectorAll('[data-cc-view]').forEach(function(el) { el.classList.toggle('is-active-filter', el.dataset.ccView === view); el.setAttribute('aria-pressed', String(el.dataset.ccView === view)); });
-  if (view === 'sessions') loadSessions();
+  if (view === 'sessions'&&!filtered) loadSessions();
   if (view === 'performance') loadPerformance();
   if (view === 'outreach') loadOutreachQueue();
-  if (view === 'stores' && !GM_STATE.metricsLoaded) loadCommandCenterSummary(false);
+  if (['overview','stores'].includes(view)&&ccLive&&(!GM_STATE.metricsLoaded||ccLive.refreshing)) loadCommandCenterSummary(false);
+  window.scrollTo(0,0);
 }
 
 (function initializeCommandCenter() {
   var page = document.querySelector('.gm-page');
   var highlights = document.getElementById('latestChangesCard');
-  page.prepend(highlights);
-  document.getElementById('activeStoreGrid').closest('section').after(document.getElementById('newStoreBanner'));
-  var toolbar = document.createElement('div');
-  toolbar.innerHTML = '<nav class="gm-nav" aria-label="Command Center views"><button class="gm-pill is-active-filter" data-cc-view="stores" aria-pressed="true">Stores</button><button class="gm-pill" data-cc-view="sessions" aria-pressed="false">Sessions</button><button class="gm-pill" data-cc-view="performance" aria-pressed="false">Performance</button><button class="gm-pill" data-cc-view="outreach" aria-pressed="false">Outreach</button><button class="gm-btn" id="ccRefresh">Refresh stores</button></nav><p class="gm-muted gm-main-status" id="ccStatus" role="status">Loading stores…</p>';
-  highlights.after(toolbar);
-  [document.getElementById('statsPills').closest('section'),document.getElementById('storeSearch').closest('section'),document.getElementById('activeStoreGrid').closest('section'),document.getElementById('toggleGraveyard').closest('section'),document.getElementById('newStoreBanner')].forEach(function(el) { el.dataset.ccPanel = 'stores'; });
+  const panel=document.createElement('div');panel.id='ccOverview';ccSetupOverview(panel);
+  const toolbar=document.createElement('div');
+  toolbar.innerHTML='<nav class="gm-nav" aria-label="Command Center views">'+
+    ['overview','stores','sessions','performance','outreach','operations'].map((v,i)=>'<button class="gm-pill" data-cc-view="'+v+'">'+['Overview','Stores','Visits','Performance','Outreach','Controls'][i]+'</button>').join('')+'</nav><div class="cc-sync"><span id="ccStatus" role="status">Checking records…</span><button id="ccRefresh" type="button">Refresh</button></div>';
+  page.prepend(toolbar,panel);
+  highlights.dataset.ccPanel='performance';
+  el('serviceSwitchCard').dataset.ccPanel='operations';
+  page.querySelector('.ss-msg-inbox-entry').dataset.ccPanel='overview';
+  [document.getElementById('statsPills').closest('section'),document.getElementById('storeSearch').closest('section'),document.getElementById('activeStoreGrid').closest('section'),document.getElementById('toggleGraveyard').closest('section')].forEach(function(el) { el.dataset.ccPanel = 'stores'; });
   document.getElementById('performanceCard').dataset.ccPanel = 'performance';
   document.getElementById('outreachReviewCard').dataset.ccPanel = 'outreach';
   var sessions = document.createElement('section');
@@ -319,8 +437,8 @@ function ccSelectView(view) {
   var sessionLink = document.createElement('button'); sessionLink.className = 'gm-btn'; sessionLink.textContent = 'View this store’s sessions';
   document.getElementById('manageCoverage').after(sessionLink);
   sessionLink.addEventListener('click',function() { ccSessionHandle = GM_STATE.currentStore.handle; closeSheets(); document.getElementById('ccSessionFilter').textContent = 'Store: ' + GM_STATE.currentStore.name; ccSelectView('sessions'); });
-  document.querySelectorAll('[data-cc-view]').forEach(function(el) { el.addEventListener('click', function() { ccSelectView(el.dataset.ccView); }); });
-  document.getElementById('ccRefresh').addEventListener('click', function() { loadCommandCenterSummary(true); });
+  document.querySelectorAll('[data-cc-view]').forEach(function(el) { el.addEventListener('click', function() { if(el.dataset.ccView==='sessions'){ccSessionHandle='';document.getElementById('ccSessionFilter').textContent=''}ccSelectView(el.dataset.ccView); }); });
+  document.getElementById('ccRefresh').addEventListener('click', function() { if(ccView==='overview')ccLoadTraffic(); loadCommandCenterSummary(true); });
   document.getElementById('ccSessionsRefresh').addEventListener('click', loadSessions);
   document.getElementById('ccDays').addEventListener('change', loadSessions);
   document.getElementById('ccAllSessions').addEventListener('click', function() { ccSessionHandle = ''; document.getElementById('ccSessionFilter').textContent = ''; loadSessions(); });
@@ -350,7 +468,16 @@ function ccSelectView(view) {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  ccSelectView('overview');
+  el('serviceSwitchCard').appendChild(el('openToolsFab'));el('openToolsFab').textContent='Pricing and build tools';
+  el('ccSkeleton').remove();page.removeAttribute('data-cc-starting');
   loadCommandCenterSummary(false);
+  ccLoadTraffic();
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&ccView==='overview'&&(!ccLive||Date.now()-Date.parse(ccLive.server_time)>60000)){
+      loadCommandCenterSummary(false);ccLoadTraffic();
+    }
+  });
 })();
 
 function ccStoragePanel(s) {
@@ -361,7 +488,7 @@ function ccStoragePanel(s) {
     panel = document.createElement('section');
     panel.id = 'ccStoragePanel';
     panel.style.cssText = 'margin:12px 0;padding:14px;border:1px solid #8885;border-radius:12px;flex-basis:100%;min-width:0';
-    anchor.parentNode.insertBefore(panel, anchor.nextSibling);
+    document.getElementById('performanceCard').appendChild(panel);
   }
   panel.textContent = '';
   var heading = document.createElement('strong');

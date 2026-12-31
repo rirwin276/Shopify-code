@@ -1,10 +1,10 @@
 # Command Center and visitor journeys
 
-The directory is the initial view. It makes one `/admin/command-center/index`
-request through the signed Shopify proxy. A cold activity snapshot builds in
-the background while all stores remain searchable. Latest visit, product build,
-and purchase timestamps determine the default engagement sort. The index lists
-every store through backend pagination instead of Liquid's limited iterations.
+Overview opens with store records and tracked visits in parallel. Switch between 24 hours and seven days. Select a visit count to inspect the matching journeys, or select a build to open its store details. Each demo milestone shows its most recent occurrence. Events can come from different visitors to the same store.
+
+The platform dashboard requests the signed, super-admin-only index with brief=1. This reads cached or fresh store information without starting a full report. The card checks every 90 seconds while visible. Eligibility requires a recent creation time, a ready active store and a current collection handle. Guest previews also require a ready timestamp. Store creation time is labeled separately when a completion time is unavailable. The unread badge begins with the December 31 rollout and covers the last 24 hours. Opening a store from the card or marking it reviewed saves that creation record locally for the current admin and browser. A later claim, product, visit or wakeup cannot change the creation time.
+
+Stores builds the directory on demand. Controls contains the site-wide building switch and pricing tools. Performance opens sales and file storage reports. The full index refreshes cached activity in the background.
 
 Store details, session lists, individual journeys, performance, and outreach
 load only when opened. Snapshot timestamps and partial/unavailable states are

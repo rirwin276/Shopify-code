@@ -936,6 +936,7 @@
   :focus-visible { outline:3px solid #0071e3; outline-offset:3px; }
   @media(max-width:600px) { .gm-compact-activity { grid-template-columns:1fr; gap:7px; } .gm-compact-activity span { display:inline; margin-right:6px; } .gm-highlight-grid {grid-template-columns:1fr 1fr;} .gm-count-badge {font-size:10px;} .gm-card-actions {grid-template-columns:1fr 1fr 1fr;} .gm-card-actions .gm-btn:first-child {grid-column:auto;} }
 </style>
+{{ 'ss-center.css' | asset_url | stylesheet_tag }}
 </head>
 <body>
 
@@ -956,23 +957,17 @@
 
 
 
-  <header class="gm-header">
+  <header class="gm-header" data-build-scope="{{ customer.id | append: '-builds' | sha256 }}">
     <div class="gm-header-inner">
-      <h1 class="gm-title">Command Center <span class="gm-count-badge" id="totalStoresHeader">{{ total_stores }} stores</span></h1>
-      <button class="gm-search-icon" type="button" id="focusSearch" aria-label="Focus search">⌕</button>
+      <h1 class="gm-title">Command Center <span class="gm-count-badge" id="totalStoresHeader"></span></h1>
+      <button class="gm-search-icon" type="button" id="focusSearch" aria-label="Focus search">Search</button>
     </div>
   </header>
 
   {{ 'ss-store-messages.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'ss-store-messages.js' | asset_url }}" defer></script>
-  <div class="gm-page">
+  <div class="gm-page" data-cc-starting><div id="ccSkeleton">Loading site activity…</div>
     <section class="ss-msg-inbox-entry"><div><h2>Store messages</h2><p>Questions, product feedback, and a personal reply from Stella &amp; Sage.</p></div><button type="button" data-ss-open-inbox>Open inbox</button></section>
-    <div class="gm-card" id="newStoreBanner" style="display:none;">
-      <h2 class="gm-banner-title" id="newStoreTitle"></h2>
-      <div class="gm-banner-list" id="newStoreList"></div>
-      <button type="button" class="gm-btn gm-btn-primary" id="markAllSeenBtn">Mark all seen ✓</button>
-    </div>
-
     {%- comment -%}
       The product-building switch. Above the overnight batch because this is
       the only control on the page that changes what customers can do RIGHT
@@ -1068,7 +1063,7 @@
     </section>
 
     <section class="gm-card" id="latestChangesCard" aria-busy="true">
-      <h2 class="gm-section-title">Recent engagement</h2>
+      <h2 class="gm-section-title">Latest across all stores</h2>
       <div class="gm-highlight-grid">
         <div class="gm-highlight"><span>Newest store</span><strong id="highlightNewestStore">Loading…</strong></div>
         <div class="gm-highlight"><span>Newest product built</span><strong id="highlightNewestProduct">Loading…</strong></div>
@@ -1082,7 +1077,7 @@
         <input class="gm-search-input" id="storeSearch" type="text" placeholder="Search stores...">
         <label class="gm-sort-label">Sort stores
           <select class="gm-select" id="storeSort">
-            <option value="engagement">Recent engagement</option>
+            <option value="engagement">Latest across all stores</option>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="sales">Highest sales</option>
@@ -1097,7 +1092,7 @@
       <div class="gm-filter-tabs" id="storeFilterTabs">
         <button type="button" class="gm-filter-tab is-active-filter" data-grid-filter="all">All</button>
         <button type="button" class="gm-filter-tab" data-grid-filter="attention">Needs attention</button>
-        <button type="button" class="gm-filter-tab" data-grid-filter="new">New stores</button>
+        <button type="button" class="gm-filter-tab" data-grid-filter="new">Created in 7 days</button>
         <button type="button" class="gm-filter-tab" data-grid-filter="review">No traction 7d+</button>
         <button type="button" class="gm-filter-tab" data-grid-filter="no-sales">No Sales</button>
         <button type="button" class="gm-filter-tab" data-grid-filter="no-members">No Members</button>
@@ -1146,7 +1141,7 @@
     </div>
   </aside>
 
-  <button class="gm-fab" id="openToolsFab" type="button" aria-label="Open tools">⚙️</button>
+  <button class="gm-fab" id="openToolsFab" type="button" aria-label="Open tools">Tools</button>
 
   <div class="gm-sheet-overlay" id="sheetOverlay"></div>
 
@@ -1185,6 +1180,7 @@
         <div class="gm-detail-row"><span>Products</span><strong id="manageProducts">—</strong></div>
         <div class="gm-detail-row"><span>Newest product built</span><strong id="manageNewestProduct">—</strong></div>
       </div>
+      <section id="ccActionLog"></section>
       <p class="gm-muted" id="manageCoverage" style="margin-top:10px;">Loading store statistics…</p>
     </div>
 
@@ -1843,60 +1839,6 @@
         });
     }
 
-    function getSeenStores() {
-      try { return (localStorage.getItem('gm-seen-stores') || '').split(',').map(function(v){ return v.trim(); }).filter(Boolean); }
-      catch (_error) { return []; }
-    }
-
-    function saveSeenStores(handles) {
-      try { localStorage.setItem('gm-seen-stores', handles.join(',')); } catch (_error) {}
-    }
-
-    function markStoreSeen(handle) {
-      var seen = getSeenStores();
-      if (seen.indexOf(handle) === -1) {
-        seen.push(handle);
-        saveSeenStores(seen);
-      }
-      renderNewStoreBanner();
-    }
-
-    function markAllStoresSeen() {
-      var allHandles = (window.GM_ALL_STORES || []).map(function(s){ return String(s.handle || '').trim(); }).filter(Boolean);
-      saveSeenStores(allHandles);
-      renderNewStoreBanner();
-    }
-
-    function renderNewStoreBanner() {
-      var banner = document.getElementById('newStoreBanner');
-      var list = document.getElementById('newStoreList');
-      var title = document.getElementById('newStoreTitle');
-      if (!banner || !list || !title) return;
-
-      var seen = getSeenStores();
-      var newStores = (window.GM_ALL_STORES || []).filter(function(store){
-        var h = String(store.handle || '').trim();
-        return h && seen.indexOf(h) === -1;
-      });
-
-      if (!newStores.length) {
-        banner.style.display = 'none';
-        list.innerHTML = '';
-        return;
-      }
-
-      title.textContent = newStores.length + ' stores you have not reviewed';
-      list.innerHTML = newStores.slice(0, 3).map(function(store){
-        var collectionHandle = store.collection_handle || store.handle;
-        return '<div class="gm-banner-row">'
-          + '<div class="gm-banner-name">' + escapeHtml(store.name || store.handle) + '</div>'
-          + '<button type="button" class="gm-btn gm-btn-primary" data-peek-store="' + escapeHtml(store.handle) + '" data-peek-collection="' + escapeHtml(collectionHandle) + '">Peek →</button>'
-          + '</div>';
-      }).join('');
-
-      banner.style.display = '';
-    }
-
     function applyStoreFilters() {
       var search = String((document.getElementById('storeSearch') || {}).value || '').toLowerCase().trim();
       var allCards = Array.prototype.slice.call(document.querySelectorAll('.gm-store-card'));
@@ -1932,7 +1874,7 @@
         } else if (GM_STATE.activeGridFilter === 'review') {
           decisionMatches = card.getAttribute('data-review-candidate') === 'true';
         } else if (GM_STATE.activeGridFilter === 'new') {
-          decisionMatches = ageDays !== null && ageDays < 7;
+          var age = Date.now()-Date.parse(card.dataset.createdAt); decisionMatches = age >= 0 && age < 604800000;
         }
 
         var handle = String(card.getAttribute('data-handle') || '').toLowerCase();
@@ -2047,7 +1989,7 @@
       document.getElementById('openProductAdminBtn').href = '/pages/admin-powers?shop=' + encodeURIComponent(handle);
       document.getElementById('infoHandle').textContent = handle;
       document.getElementById('infoJoinLink').textContent = 'https://stellasageco.com/pages/join-store?shop=' + handle;
-      document.getElementById('infoProductCount').textContent = String(products);
+      document.getElementById('infoProductCount').textContent = Number.isFinite(products)?String(products):'Pending';
       document.getElementById('infoVisitBtn').href = '/collections/' + encodeURIComponent(collection || handle);
       renderManageStats((GM_STATE.details || {})[handle]);
       loadStoreDetails(handle);
@@ -2308,6 +2250,7 @@
     }
 
     document.getElementById('focusSearch').addEventListener('click', function(){
+      ccSelectView('stores');
       var input = document.getElementById('storeSearch');
       if (input) input.focus();
     });
@@ -2356,7 +2299,7 @@
         var target = event.target.closest('[data-open-manage]');
         if (!target) return;
         var card = target.closest('.gm-store-card');
-        openManageFromCard(card);
+        ccShowStore(card.dataset.handle);
       });
     });
 
@@ -2389,16 +2332,6 @@
       copyText('https://stellasageco.com/pages/join-store?shop=' + GM_STATE.currentStore.handle, 'Join link copied');
     });
 
-    document.getElementById('newStoreBanner').addEventListener('click', function(event){
-      var peekBtn = event.target.closest('[data-peek-store]');
-      if (!peekBtn) return;
-      var storeHandle = peekBtn.getAttribute('data-peek-store') || '';
-      var collection = peekBtn.getAttribute('data-peek-collection') || storeHandle;
-      if (collection) window.open('/collections/' + encodeURIComponent(collection), '_blank', 'noopener');
-      if (storeHandle) markStoreSeen(storeHandle);
-    });
-
-    document.getElementById('markAllSeenBtn').addEventListener('click', markAllStoresSeen);
     document.getElementById('refreshMetricsBtn').addEventListener('click', function(){
       loadPerformance();
     });
@@ -2417,10 +2350,11 @@
     bindPriceOverride('btnUpdatePrice', 'targetTag', 'newPrice', 'priceStatus');
     bindPriceOverride('btnUpdatePrice_m', 'targetTag_m', 'newPrice_m', 'priceStatus_m');
 
-    loadServiceSwitch();
-    setInterval(function(){ if (!document.hidden) loadServiceSwitch(); }, 60000);
+    setInterval(function(){ if (!document.hidden && !document.getElementById('serviceSwitchCard').hidden) loadServiceSwitch(); }, 60000);
 
   </script>
+{{ 'ss-build-feed.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss-build-feed.js' | asset_url }}" defer></script>
   <script src="{{ 'ss-command-center.js' | asset_url }}" defer></script>
   {% render 'site-session-tracker' %}
 {% endif %}
