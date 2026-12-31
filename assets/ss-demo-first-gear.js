@@ -24,8 +24,23 @@
     const value=item.title.replace(/Bella\+Canvas Unisex /,'').replace('Bella Canvas Staple T-Shirt','Team Tee');
     return !item.age || /\b(adult|youth|kids?|toddler)\b/i.test(value)?value:item.age+' · '+value;
   }
+  const decoded=new Map(), loading=new Set();
+  function urlFor(url){return url+(url.includes('?')?'&':'?')+'width=600'}
+  function preload(url){
+    if(decoded.has(url)||loading.has(url)||!url.startsWith('https://cdn.shopify.com/'))return;
+    const image=new Image();
+    loading.add(url);
+    image.src=urlFor(url);
+    let timeout;
+    Promise.race([image.decode(),new Promise((_,reject)=>timeout=setTimeout(reject,20000))])
+      .then(()=>{
+        if(done||!image.naturalWidth||!image.naturalHeight)return;
+        decoded.set(url,image);
+        display();
+      }).catch(()=>{}).finally(()=>{clearTimeout(timeout);loading.delete(url)});
+  }
   function showPhoto(back){
-    photo.src=back?current.back:current.front;
+    photo.src=urlFor(back?current.back:current.front);
     photo.alt=label(current)+(back?' back':' front');
     modal.querySelector('[data-turn]').textContent=back?'View front ↻':'View back ↻';
   }
@@ -67,7 +82,7 @@
     modal.querySelector('small').textContent=['number','name'].includes(item.design)?'Lettering sample · Check final font and placement in the finished store.':'Personalized print preview';
     modal.showModal();modal.scrollTop=0;update();
   }
-  modal.querySelector('[data-turn]').onclick=()=>showPhoto(photo.src!==current.back);
+  modal.querySelector('[data-turn]').onclick=()=>showPhoto(photo.src!==urlFor(current.back));
   modal.querySelector('[data-close]').onclick=()=>modal.close();
   modal.onclose=()=>{++rev;clearTimeout(debounce);focus?.focus({preventScroll:true});if(ready)finish()};
   function render(items){
@@ -80,7 +95,7 @@
       card.dataset.front=item.front;card.dataset.view=JSON.stringify(item);
       const pick=document.createElement('button'), image=new Image(),title=document.createElement('strong');
       pick.type='button';pick.className='ss-gear-open';
-      image.src=item.front+ (item.front.includes('?')?'&':'?')+'width=600';image.alt='';image.loading='lazy';title.textContent=label(item);
+      image.src=urlFor(item.front);image.alt='';title.textContent=label(item);
       pick.append(image,title);
       const actions=document.createElement('div');
       let back=false;
@@ -88,7 +103,7 @@
       card.append(pick,actions);
       if(item.back){
         const flip=document.createElement('button');flip.type='button';flip.textContent='Back ↻';
-        flip.onclick=()=>{back=!back;image.src=back?item.back:item.front;flip.textContent=back?'Front ↻':'Back ↻'};
+        flip.onclick=()=>{back=!back;image.src=urlFor(back?item.back:item.front);flip.textContent=back?'Front ↻':'Back ↻'};
         actions.append(flip);
       }
       const view=document.createElement('button');view.type='button';view.textContent=item.design?'Personalize':'View';
@@ -110,14 +125,16 @@
   const quick=grid.querySelector('[data-quick]');
   function display(){
     const items=quick?.getAttribute('aria-pressed')==='true'?latest.filter(i=>i.design):latest;
-    render(items);
+    const loaded=items.filter(i=>decoded.has(i.front)&&(!i.back||decoded.has(i.back)));
+    render(loaded);
+    if(items.length&&!loaded.length)message.textContent='Checking your product photos…';
     if(!items.length)message.textContent='Personalized designs are still being added.';
   }
   if(quick)quick.onclick=()=>{quick.setAttribute('aria-pressed',String(quick.getAttribute('aria-pressed')!=='true'));display()};
   function stop(){clearTimeout(timer);controller?.abort();controller=null}
   function end(note){
     ready=false;done=true;stop();if(modal.open)modal.close();
-    cards.replaceChildren();latest=[];message.textContent=note;link.hidden=false;
+    cards.replaceChildren();decoded.clear();latest=[];message.textContent=note;link.hidden=false;
   }
   function finish(){
     done=true;ready=true;
@@ -155,7 +172,9 @@
       if(state.phase==='ready')return finish();
       if(state.phase!=='building')return end('Check your latest demo status in the waiting room.');
       if(state.first_gear?.length>=2){
-        latest=state.first_gear;display();
+        latest=state.first_gear;
+        for(const item of latest){preload(item.front);if(item.back)preload(item.back)}
+        display();
         if(!grid.dataset.initial){
           grid.dataset.initial='1';
           if(quick && new URLSearchParams(location.search).get('tab')==='quick-build')quick.click();

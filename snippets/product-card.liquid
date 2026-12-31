@@ -103,7 +103,14 @@
   if p.tags contains 'ss-sport-starter' and p.media.size <= 3
     for shot in p.media
       assign shot_alt = shot.alt | downcase
-      if shot_alt contains 'front view:'
+      assign shot_file = shot.preview_image.src | split: '/' | last | downcase
+      if shot_file contains '_front_'
+        assign ss_pair_front = shot
+        assign shot_front_tone = shot_file | split: '_front_' | last | split: '_' | first
+      elsif shot_file contains '_back_'
+        assign ss_pair_back = shot
+        assign shot_back_tone = shot_file | split: '_back_' | last | split: '_' | first
+      elsif shot_alt contains 'front view:'
         assign ss_pair_front = shot
       elsif shot_alt contains 'back view:'
         assign ss_pair_back = shot
@@ -115,6 +122,10 @@
     endfor
     assign front_tone = ss_pair_front.alt | split: ':' | last | strip | downcase
     assign back_tone = ss_pair_back.alt | split: ':' | last | strip | downcase
+    if shot_front_tone != blank and shot_back_tone != blank
+      assign front_tone = shot_front_tone
+      assign back_tone = shot_back_tone
+    endif
     if front_tone == blank or front_tone != back_tone
       assign ss_pair_front = nil
       assign ss_pair_back = nil

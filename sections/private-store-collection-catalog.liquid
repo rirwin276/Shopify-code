@@ -94,7 +94,10 @@
           if item.tags contains 'ss-sport-starter'
             assign ss_alts = item.media | map: 'alt' | join: '|' | downcase
             unless ss_alts contains 'front view:' and ss_alts contains 'back view:'
-              continue
+              assign files = item.images | map: 'src' | join: '|' | downcase
+              unless files contains '_front_' and files contains '_back_'
+                continue
+              endunless
             endunless
           endif
           assign ss_good = ss_good | append: item.id | append: '|'
@@ -121,15 +124,16 @@
                 if(html.includes('data-ss-gear-ready="'+handle+'"')){
                   if(!document.querySelector('dialog[open],input:focus,textarea:focus')){location.reload();return}
                 }
-                if(next && next[1]===handle && +next[2]>+box.dataset.count){
+                if(next && next[1]===handle && +next[2]>=+box.dataset.count){
                   const other=new DOMParser().parseFromString(html,'text/html');
                   const first=document.querySelector('[data-ss-private-catalog] li[data-product-id]');
+                  if(!first && +next[2]>0 && other.querySelector('[data-ss-private-catalog] li[data-product-id]') && !document.querySelector('dialog[open],input:focus,textarea:focus')){location.reload();return}
                   if(first){
                     for(const card of other.querySelectorAll('[data-ss-private-catalog] li[data-product-id]')){
                       if(!document.getElementById(card.id))first.parentElement.append(card);
                     }
                     box.dataset.count=next[2];
-                    box.querySelector('p').textContent=next[2]+' products ready. More gear appears here automatically.';
+
                   }
                 }
               }
@@ -166,6 +170,13 @@
         })(document.currentScript.previousElementSibling);
       </script>
     {% endif %}
+  {% endif %}
+  {% if ss_building_now or ss_owner_guide or private_handle contains '-demo-' %}
+    <style id="ss-photo-gate">
+      #ProductGridContainer[data-ss-private-catalog] li[data-product-id]:not([data-photos-ready]){display:none!important}
+    </style>
+    <noscript><style>#ProductGridContainer[data-ss-private-catalog] li[data-product-id]:not([data-photos-ready]){display:revert!important}</style></noscript>
+    <script src="{{ 'ss-ready-photos.js' | asset_url }}" defer onerror="document.getElementById('ss-photo-gate')?.remove()"></script>
   {% endif %}
   <results-list
     id="ProductGridContainer"
@@ -408,6 +419,7 @@
               class="product-grid__item product-grid__item--{{ forloop.index0 }}{% if ss_is_pinned %} ss-pinned{% endif %}"
               data-page="{{ paginate.current_page }}"
               data-product-id="{{ product.id }}"
+              {% if product.tags contains 'ss-sport-starter' %}data-pair-required{% endif %}
               data-ss-price="{{ product.price }}"
               {% if player_slot %}data-player-slot="{{ player_slot }}"{% endif %}
               {% if ss_player_print and product.available %}data-player-print{% endif %}
