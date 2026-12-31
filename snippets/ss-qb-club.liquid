@@ -89,14 +89,36 @@
 <script>
 (()=>{
 // Geometry in the calibrated print canvas, shared by the picker and the editor.
-function sizeArt(key,side,w,h,ratio,chest){
+function roundMark(logoImgEl,w,h) {
+  if(Math.min(w,h)<64||Math.abs(w-h)>.025*Math.max(w,h))return false;
+  try {
+    const c=document.createElement('canvas'); c.width=c.height=192;
+    const ctx=c.getContext('2d');ctx.drawImage(logoImgEl,0,0,192,192);
+    const pixels=ctx.getImageData(0,0,192,192).data;
+    let hits=0;
+    for(let i=0;i<48;i++){
+      const a=(i+.5)*Math.PI/24;
+      for(let r=108;r>90;r--){
+        const x=Math.floor(96+.96*r*Math.cos(a)),y=Math.floor(96+.96*r*Math.sin(a));
+        if(x>=0&&x<192&&y>=0&&y<192&&pixels[4*(y*192+x)+3]>32){
+          if(r<=103)hits++;
+          break;
+        }
+      }
+    }
+    return hits>=45;
+  }catch{return false}
+}
+
+function sizeArt(key,side,w,h,ratio,chest,mark){
  const sleeve=side.startsWith('sleeve'),back=side==='back',zip=key==='arm1661';
  const hood=['arm380','arm1543','arm317','as5161','arm1661'].includes(key);
  // A left chest origin only applies on the front, never on a back or sleeve.
  chest=chest && side==='front';
  const backInset={arm411:.008,arm380:.04,arm1661:.035,arm1543:.157,arm317:.225,as5161:.157,tee307:.095,tee586:.064,tee71:.12,arm356:.115,tri3413:.11};
- const capW=sleeve?.98:back?.966:chest?.32:ratio>1.42?.91:.84;
- const capH=sleeve?.98:back?Math.min(.95,.985-(backInset[key]??.12)):chest?.35:hood?.75:.69;
+ const circular=side==='front'&&!chest&&mark&&roundMark(mark,mark.naturalWidth,mark.naturalHeight);
+ const capW=sleeve?.98:back?.966:chest?.32:circular?.84:.95;
+ const capH=sleeve?.98:back?Math.min(.95,.985-(backInset[key]??.12)):chest?.35:hood?.90:.78;
  const width=Math.min(w*capW,h*capH*ratio),height=width/ratio;
  const x=(chest?(zip?.77:.75):.5)*w-width/2;
  const y=sleeve?(h-height)*(h>w*2?.14:.46):back?h*(backInset[key]??.12):chest?h*(zip?.17:.155):hood?(h-height)*.44:h*(ratio>1.42?.175:.126);
@@ -303,7 +325,7 @@ async function picture(el,j,front){
  }
  await art.decode();if(!await ready)throw Error();
  const fullSample=path==='number'&&!front&&art.src.startsWith('data:image/png');
- const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,(fullSample?0:.10)-p[i][7]),width:box.width,height:box.width*(fullSample?art.naturalHeight/art.naturalWidth:1.1)}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag'||mode==='flag-back'||(j===32&&ideas[j][1]==='Classic name tee'));
+ const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,(fullSample?0:.10)-p[i][7]),width:box.width,height:box.width*(fullSample?art.naturalHeight/art.naturalWidth:1.1)}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag'||mode==='flag-back'||(j===32&&ideas[j][1]==='Classic name tee'),art);
  if(!front&&path==='number'){
    const scale=Math.min(1,(box.height-pos.y)/pos.height);
    pos.width*=scale;pos.height*=scale;pos.x=(box.width-pos.width)/2
