@@ -80,6 +80,22 @@
       </div>
     </div>
     <div class="ssq-options" role="group" aria-label="Preview a design with your logo">
+      {%- if mode == 'demo' or mode == 'operator' -%}
+        {%- comment -%}Unclaimed demos can preview their finished starters without editor or order privileges.{%- endcomment -%}
+        {%- for slot in (1..2) -%}
+          {%- assign slot_tag = 'ss-demo-starter-' | append: slot -%}
+          {%- for starter in collections[handle].products -%}
+            {%- if starter.tags contains slot_tag and starter.tags contains handle and starter.tags contains 'ss-anonymous-demo' and starter.featured_image -%}
+              {%- if starter.tags contains 'ss-preview-hidden' -%}{%- continue -%}{%- endif -%}
+              <a class="ssq-choice ssq-player" href="{{ starter.url | escape }}?preview=1" style="text-decoration:none">
+                <img src="{{ starter.featured_image | image_url: width: 240 }}" alt="" width="72" height="72" style="object-fit:contain">
+                <span><b>{{ starter.title | remove: ' · Player Tee' | escape }}</b><small>Preview built tee</small></span>
+              </a>
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endif -%}
       {%- assign options = 'hoodie:duck:Duck Camo,polo:polo:Under Armour,hoodie:strawberry:Strawberry Drip,beanie:team:Team Colors,hoodie:team-drip:Team Drip,beanie:duck:Duck Camo' | split: ',' -%}
       {%- if mode != 'admin' or handle != 'stella-sage-3978' and handle != 'champ-snackz-demo-649e9f' and handle != 'j-combs-and-company-llc-2906' -%}
         {%- assign options = 'polo:polo:Under Armour' | split: ',' -%}
