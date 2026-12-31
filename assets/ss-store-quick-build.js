@@ -40,7 +40,7 @@
       });
     }
     arrows.forEach(a => a.onclick = () => {
-      const first = choices.find(b => !b.hidden);
+      const first = rail.querySelector('.ssq-player') || choices.find(b => !b.hidden);
       if (!first) return;
       rail.scrollBy({left:Number(a.dataset.scroll)*(first.offsetWidth+10)*Math.max(1,Math.floor(rail.clientWidth/(first.offsetWidth+10))),
         behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -185,12 +185,42 @@
       const price = data[product + '_price'];
       return (typeof price === 'string' || typeof price === 'number') && Number.isFinite(Number(price)) && Number(price) > 0;
     }
+    let loadingPicks;
+    async function addPlayers(){
+      if(preview||!root.dataset.pickSport||rail.querySelector('.ssq-player'))return;
+      const url='/apps/ss/pro-builder-assets/designs/';
+      const menu=await fetch(url+'sport-picks-v1.json').then(r=>r.json());
+      const picks=menu[root.dataset.pickSport];
+      if(!Array.isArray(picks))return;
+      const module=await import(url+'team-v1.js');
+      const cards=await Promise.all(picks.map(async pick=>{
+        const painter=await module.load(pick.template);
+        const button=document.createElement('button'),canvas=document.createElement('canvas');
+        canvas.width=canvas.height=256;
+        canvas.style.cssText='width:68px;height:68px;border-radius:8px';
+        const [r,g,b]=pick.colors.slice(0,6).match(/../g).map(n=>parseInt(n,16));
+        canvas.style.backgroundColor=r*.299+g*.587+b*.114>140?'#293446':'#f5ecdb';
+        painter.draw(canvas,pick.template,pick.sample,pick.digits,pick.colors);
+        button.type='button';button.className='ssq-choice ssq-player';
+        const title=document.createElement('b'),sub=document.createElement('small');
+        title.textContent=pick.name;sub.textContent='Personalizable tee';
+        button.append(canvas,title,sub);
+        button.onclick=()=>{
+          if(workspace&&window.apOpenSportPick)return window.apOpenSportPick(pick.template);
+          const params=new URLSearchParams({shop:handle});
+          location.assign('/pages/admin-powers?'+params+'#quick-build/'+pick.template)
+        };
+        return button
+      }));
+      if(root.isConnected){rail.prepend(...cards);position()}
+    }
     function reveal(data) {
       choices.forEach(button => { button.hidden = !permitted(data, button.dataset.choice); });
       if(workspace)document.dispatchEvent(new Event('ss:quick-options'));
       root.hidden = dismissed() || choices.every(button => button.hidden);
       if (!root.hidden) {
         position();
+        loadingPicks ||= addPlayers().catch(()=>{loadingPicks=null});
         if (!tinted) { tinted=true; tint(); }
       }
     }

@@ -59,14 +59,19 @@
 {%- if mode != blank -%}
   {%- assign scope = 'quick-v2:' | append: handle | append: ':' | append: customer.id | sha256 | slice: 0, 20 -%}
   {{ 'ss-store-quick-build.css' | asset_url | stylesheet_tag }}
-  <aside class="ss-quick" hidden aria-label="Quick Build" data-ss-quick data-handle="{{ handle | escape }}" data-scope="{{ scope }}" data-access="{{ mode }}"{% if collections[handle].metafields.stella_sage.hide_quick_build.value == true %} data-muted{% endif %}{% if workspace %} data-workspace{% endif %}>
+  {%- capture pick_sport -%}
+    {%- render 'ss-sport-default', club_collection: collections[handle], club: entry, club_handle: handle -%}
+  {%- endcapture -%}
+  {%- assign pick_sport = pick_sport | strip | default: entry.type_of_store.value | downcase | strip -%}
+  {%- if handle == 'stella-sage-3978' -%}{%- assign pick_sport = 'football' -%}{%- endif -%}
+  <aside data-pick-sport="{{ pick_sport | escape }}" class="ss-quick" hidden aria-label="Quick Build" data-ss-quick data-handle="{{ handle | escape }}" data-scope="{{ scope }}" data-access="{{ mode }}"{% if collections[handle].metafields.stella_sage.hide_quick_build.value == true %} data-muted{% endif %}{% if workspace %} data-workspace{% endif %}>
     <div class="ssq-heading">
       <div>
         <strong>Quick Build</strong>
         <small>{% if mode != 'admin' %}Admin preview · {% endif %}Only store admins see this.</small>
       </div>
       {% if mode == 'admin' %}
-      <a data-qb-all href="/pages/admin-powers?shop={{ handle | url_encode }}#quick-build">View all 45 →</a>
+      <a data-qb-all href="/pages/admin-powers?shop={{ handle | url_encode }}#quick-build">View all →</a>
       {% endif %}
       <div class="ssq-controls">
         <button type="button" data-scroll="-1" aria-label="Previous designs" hidden>‹</button>
