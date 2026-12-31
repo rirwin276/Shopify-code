@@ -1,11 +1,11 @@
 // Only style front and back studio photos in private catalogs.
 (() => {
-  const root = document.querySelector('[data-ss-private-catalog]');
-  if (!root || !document.querySelector('#ss-private-store-state[data-v3="true"]') || !CSS.supports('selector(:has(*))') ||
+  const root = document.querySelector('[data-ss-private-catalog], [data-demo-first-gear]');
+  if (!root || (!root.matches('[data-demo-first-gear]') && !document.querySelector('#ss-private-store-state[data-v3="true"]')) || !CSS.supports('selector(:has(*))') ||
       !CSS.supports('color','color-mix(in srgb, black, white)') || root.hasAttribute('data-ss-studio') ||
       !(CSS.supports('mask-size','contain') || CSS.supports('-webkit-mask-size','contain'))) return;
   root.setAttribute('data-ss-studio','');
-  const selector = '.ss-card-shell .ss-image-stage img:is(.ss-img-primary,.ss-img-secondary)';
+  const selector = '.ss-first-cards .ss-gear-open img, .ss-card-shell .ss-image-stage img:is(.ss-img-primary,.ss-img-secondary)';
   const jobs = new WeakMap();
   const cache = new Map();
 
@@ -300,7 +300,7 @@
           if (pale ? region[c]===3 : core[c]) coverage++;
         }
       }
-      pixels[k*4+3] = pale ? (coverage-5)*128 : (coverage-6)*85;
+      pixels[k*4+3] = pale ? (coverage-5)*128 : (coverage-7)*128;
     }
     ctx.putImageData(frame,0,0);
     trimPhoto(ctx,pose,size,original);
@@ -310,7 +310,7 @@
   function reset(img) {
     jobs.delete(img);
     img.style.removeProperty('--ss-silhouette');
-    img.closest('.ss-image-stage')?.removeAttribute(img.classList.contains('ss-img-secondary')?'data-ss-alt-tone':'data-ss-tone');
+    img.closest('.ss-image-stage,.ss-gear-open')?.removeAttribute(img.classList.contains('ss-img-secondary')?'data-ss-alt-tone':'data-ss-tone');
   }
   function prepare(img) {
     if (!img.matches(selector) || !root.contains(img)) return;
@@ -330,6 +330,7 @@
     if (/lifestyle|on.model/i.test(file) || /lifestyle|\bmodels?\b/i.test(label)) return reset(img);
     if (numbered ? !first : !back && !trucker && !chest && !/front/i.test(file) && !/^(?:front (?:view|mockup)\s*[:–-]|.+, front view$)/i.test(label)) return reset(img);
     if (jobs.get(img)===src) return;
+    if(img.closest('.ss-gear-open'))reset(img);
     // A swatch keeps the same product and pose. Leave the last mask in place
     // until the replacement is ready, even while the new photo is loading.
     if (!img.complete) {
@@ -343,7 +344,7 @@
       if (!valid()) return;
       if (!result) return reset(img);
       img.style.setProperty('--ss-silhouette',result);
-      img.closest('.ss-image-stage').setAttribute(img.classList.contains('ss-img-secondary')?'data-ss-alt-tone':'data-ss-tone','ready');
+      img.closest('.ss-image-stage,.ss-gear-open')?.setAttribute(img.classList.contains('ss-img-secondary')?'data-ss-alt-tone':'data-ss-tone','ready');
     }
     const pose=first&&/^aop458-/i.test(file)?'beanie':img.hasAttribute('data-ss-windbreaker')?'jacket':cut||'';
     const key=[pose,trucker,back,src].join('|');

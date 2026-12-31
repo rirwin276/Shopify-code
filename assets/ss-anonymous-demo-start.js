@@ -30,7 +30,18 @@
   function returnUrl(token) { return location.origin + '/pages/request-storefront-form?view=start-team-store#resume=' + encodeURIComponent(token || ''); }
   function updatePrivateLink() { var input = $('[data-demo-private-link]'); if (input && current && current.token) input.value = returnUrl(current.token); }
   function formatElapsed(ms) { var seconds = Math.max(0, Math.floor(ms / 1000)), minutes = Math.floor(seconds / 60); return String(minutes).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0'); }
+  function restoreSummary(){
+    if(!current)return;
+    if(current.storeName)text('[data-demo-team-name]',current.storeName);
+    const photo=$('[data-demo-team-logo]');
+    if(photo && current.logoThumb && safeLogo(current.logoThumb)){
+      if(!photo.getAttribute('src'))photo.src=safeLogo(current.logoThumb);
+      visible(photo,true);visible($('[data-demo-team-initials]'),false);
+    }
+    if(current.createdAt && Date.now()-current.createdAt>=300000)text('.ss-build-summary__clock small','Checking gear');
+  }
   function startClock() {
+    restoreSummary();
     clearInterval(clockTimer);
     function tick() { var started = Number(current && current.createdAt) || Date.now(); text('[data-demo-elapsed]', formatElapsed(Date.now() - started)); }
     tick(); clockTimer = setInterval(tick, 1000);
@@ -159,10 +170,11 @@
     const early = phase === 'building' && state.first_gear?.length >= 2 && storageWorks &&
       state.storefront_handle === current.handle && /^[a-z0-9-]+-demo-[a-f0-9]{6}$/.test(current.handle);
     if (early) {
+      text('.ss-build-summary__clock small','Adding more gear');
       text('[data-demo-status-title]', 'Your first products are ready.');
       text('[data-demo-status-copy]', 'Open your demo now. We’re still adding gear.');
-      text('[data-demo-timing]', 'Admin Powers and Quick Build will open when the full store is ready.');
-      visible($('[data-open-admin]'),false);
+      text('[data-demo-timing]', 'Try personalization or explore Admin Powers now. New products appear automatically.');
+      safeLink('[data-open-admin]', '/pages/admin-powers?shop='+encodeURIComponent(current.handle)+'&prospect_demo=1&tab=products','/');visible($('[data-open-admin]'),true);
       visible($('[data-claim-store]'),false);
       safeLink('[data-open-preview]', '/collections/'+encodeURIComponent(current.handle)+'?preview=1','/');
       visible($('[data-demo-ready-actions]'),true);
@@ -170,14 +182,16 @@
       text('[data-demo-timing]', 'Still working on your gear. You can leave this tab and return here in this browser.');
     }
     if (!clockTimer) startClock();
-    if (!document.hidden) timer = setTimeout(poll, early ? 20000 : 5000);
+    const untilFirst=Number(current.createdAt)+300100-Date.now();
+    if (!document.hidden) timer=setTimeout(poll,early ? 10000 : untilFirst>0 ? Math.max(250,Math.min(4500,untilFirst)) : 4500);
   }
   async function poll() {
     if (!current || !current.token || checking || document.hidden) return;
+    restoreSummary();
     clearTimeout(timer); checking = true;
     var mine = generation; var token = current.token;
     controller = new AbortController();
-    var timeout = setTimeout(function () { if (mine === generation && controller) controller.abort(); }, 15000);
+    var timeout = setTimeout(function () { if (mine === generation && controller) controller.abort(); }, 55000);
     try {
       var response = await fetch(api + '/api/demo/status?gear=1', {cache:'no-store', headers:{Authorization:'Bearer ' + token, Accept:'application/json'}, signal:controller.signal});
       var data = await response.json().catch(function () { return {}; });
@@ -321,7 +335,7 @@
       : {token:oldToken,createdAt:0,startUrl:location.pathname+location.search};
     history.replaceState(null, '', location.pathname + location.search);
   }
-  if (saved && saved.token) { if (!saved.createdAt) saved.createdAt = Date.now(); save(saved); panel(waitPanel); startClock(); poll(); }
+  if (saved && saved.token) { if(saved.apiBase && ['https://anonymous-demo-preview-production.up.railway.app','https://studio-uploader-production.up.railway.app'].includes(saved.apiBase))api=saved.apiBase; if (!saved.createdAt) saved.createdAt = Date.now(); save(saved); panel(waitPanel); startClock(); poll(); }
   else window.location.replace(root.getAttribute('data-permanent-url') || '/pages/request-storefront-form');
 })();
 

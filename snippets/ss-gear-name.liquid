@@ -77,5 +77,22 @@
   if product.tags contains 'clearwater-sharks-3978'
     assign ss_short = ss_short | remove_first: 'Clearwater Sharks '
   endif
+  assign ss_art = product.metafields.custom.pro_artwork_sources.value.sources.back.template
+  if ss_art == 'soft-dad-v1'
+    assign ss_short = 'Softball Dad · Adult Comfort Colors Tee'
+  endif
+  assign check_age = ss_short | downcase
+  unless check_age contains 'adult' or check_age contains 'youth' or check_age contains 'toddler' or check_age contains 'kids'
+    for tag in product.tags
+      case tag
+        when 'model--BC3001Y','model--BC3501Y','model--CC1467Y','model--G5000B'
+          assign ss_short = 'Youth · ' | append: ss_short
+          break
+        when 'model--BC3001','model--BC3501','model--BC3413','model--CC1717','model--G3719','model--M2480','model--M2580','model--AS5161','model--IND4000','model--NL6733','model--MC1790','model--UNDERARMOUR'
+          assign ss_short = 'Adult · ' | append: ss_short
+          break
+      endcase
+    endfor
+  endunless
   echo ss_short | escape
 -%}

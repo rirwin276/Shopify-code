@@ -122,6 +122,10 @@
 {%- assign collection_handle = shop_handle -%}
 {%- assign store_name = shop_handle -%}
 {%- assign ap_store_status = 'active' -%}
+{% assign ss_partial = false %}
+{% if is_prospect_demo_candidate and shop_handle contains '-demo-' and shop_meta.status.value == 'building' %}
+  {% assign ss_partial = true %}
+{% endif %}
 
 {%- if shop_meta -%}
   {%- assign raw_jm = shop_meta.join_mode.value | default: shop_meta.join_mode -%}
@@ -755,6 +759,15 @@
     <!-- PRODUCTS PANEL -->
     <div id="apPanelProducts" class="ap-main-panel active" role="tabpanel" aria-labelledby="apTabBtnProducts">
 
+      {% if ss_partial %}
+        {% render 'ss-first-products', handle: shop_handle, workspace: true %}
+        <style>
+          #apPanelProducts > :not([data-demo-first-gear]):not(script):not(style){display:none!important}
+          #apPanelAddProducts > :not(.ss-add-wait){display:none!important}
+          .ss-add-wait{border-radius:18px;padding:20px;background:#f2f5f8;color:#10253a}
+          .ss-add-wait button{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid #b7c4cc;background:white;color:#10253a;font-weight:650}
+        </style>
+      {% endif %}
       <div class="ap-panel-head ap-panel-head--products">
         <div>
           <h2>Products <span class="ap-product-count" id="apAllProductCount"></span></h2>
@@ -787,6 +800,17 @@
 
     <!-- ADD PRODUCTS PANEL -->
     <div id="apPanelAddProducts" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnAddProducts">
+      {% if ss_partial %}
+        <div class="ss-add-wait">
+          <h2>Plan your next product</h2>
+          <p>Choose a category now. The product catalog will open here when the build finishes.</p>
+          {% for choice in (1..4) %}{% assign kinds = 'Tee,Hoodie,Youth,Tank' | split: ',' %}
+            <button type="button" data-plan-gear="{{ kinds[forloop.index0] }}">{{ kinds[forloop.index0] }}</button>
+          {% endfor %}
+          <p role="status"></p>
+          <button type="button" data-ap-open-tab="apTabBtnProducts">Try personalization</button>
+        </div>
+      {% endif %}
       <h2 class="ap-visually-hidden">Add Products</h2>
       <div class="ap-catalog-tools">
         {% unless is_outreach_demo %}{% render 'admin-printing-guide' %}{% endunless %}

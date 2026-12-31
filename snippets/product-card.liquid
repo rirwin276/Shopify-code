@@ -261,7 +261,7 @@
       {%- endcapture -%}
       <h3 class="ss-title" title="{{ p.title | escape }}">
         {%- if starter_label != blank -%}
-          {{- starter_label | escape -}}
+          {%- render 'ss-gear-name', product: p, display_title: starter_label -%}
         {%- elsif ss_private -%}
           {%- render 'ss-gear-name', product: p, display_title: ss_card_title -%}
         {%- else -%}

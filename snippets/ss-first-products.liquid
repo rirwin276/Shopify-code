@@ -1,0 +1,64 @@
+<section {% if workspace %}data-early-admin{% else %}id="ProductGridContainer"{% endif %} data-demo-first-gear="{{ handle | escape }}" aria-label="First products">
+  <aside class="ss-gear-notice">
+    <strong>{% if workspace %}Try a design{% else %}Welcome to {{ team | escape }}{% endif %}</strong>
+    <p role="status">Loading your first products…</p>
+    {% capture base %}/pages/admin-powers?shop={{ handle | url_encode }}&amp;prospect_demo=1&amp;tab={% endcapture %}
+    <nav>
+      {% if workspace %}
+        <button type="button" data-quick aria-pressed="false">Personalized gear</button>
+        <a href="/collections/{{ handle | url_encode }}?preview=1">View store</a>
+      {% else %}
+        <a href="{{ base }}products">Admin Powers</a>
+        <a href="{{ base }}quick-build">Quick Build preview</a>
+        <a href="{{ base }}add-products">Add Products</a>
+      {% endif %}
+      <a data-room hidden href="/pages/request-storefront-form?view=start-team-store">Build progress</a>
+    </nav>
+    {% if workspace %}<p>Tap a product to try a name or number. You can build new products once the store finishes.</p>{% endif %}
+  </aside>
+  <div class="ss-first-cards"></div>
+  <dialog aria-label="Product preview">
+    <div><h2></h2><button data-close type="button">Done</button></div>
+    <img alt="">
+    <button type="button" data-turn>View back ↻</button>
+    <form autocomplete="off">
+      <small>Personalized print preview</small>
+      <div><label>Name<input name="player" maxlength="12" autocomplete="off"></label>
+        <label>Number<input name="digits" maxlength="3" inputmode="numeric" autocomplete="off"></label></div>
+      <output></output>
+    </form>
+  </dialog>
+</section>
+<style>
+  [data-demo-first-gear] [hidden]{display:none!important}
+  .ss-gear-notice{width:min(94%,920px);margin:14px auto;border-radius:18px;background:#10253a;color:white;padding:16px;line-height:1.35;font:15px/1.4 system-ui}
+  .ss-gear-notice strong{font-size:18px}
+  .ss-gear-notice p{color:#e4eff8;margin:6px 0}
+  .ss-gear-notice nav,.ss-first-cards article>div{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  [data-demo-first-gear] button,.ss-gear-notice nav a{display:inline-flex;justify-content:center;align-items:center;cursor:pointer;font:650 13px system-ui;border:1px solid #ced8df;border-radius:14px;padding:0 10px;min-height:42px;background:white;color:#10253a;text-decoration:none}
+  .ss-gear-notice nav a:first-child,.ss-gear-notice button[aria-pressed=true]{background:#f4d198;border-color:transparent}
+  .ss-first-cards{display:grid;width:min(94%,1120px);margin:14px auto 50px;grid-template-columns:repeat(auto-fill,minmax(min(43%,235px),1fr));gap:12px}
+  .ss-first-cards article{border-radius:18px;overflow:hidden;background:#fff;color:#10253a;display:flex;flex-direction:column;box-shadow:0 3px 14px #10253a18}
+  .ss-first-cards img{width:100%;aspect-ratio:1;object-fit:contain}
+  .ss-first-cards button.ss-gear-open{width:100%;flex:1;display:block;text-align:left;border:0;padding:0 0 10px;align-content:start}
+  .ss-first-cards .ss-gear-open[data-ss-tone] img{background:transparent;mask:var(--ss-silhouette) center/contain no-repeat;-webkit-mask:var(--ss-silhouette) center/contain no-repeat}
+  .ss-first-cards .ss-gear-open[data-ss-tone]{background:linear-gradient(#e2edee,#f4f7f6 64%,white 82%)}
+  .ss-first-cards strong{display:block;font:700 16px/1.23 system-ui;margin:8px 12px 0;overflow-wrap:anywhere}
+  .ss-first-cards article>div{margin:auto 8px 10px;gap:4px}
+  .ss-first-cards article>div button{padding:0 7px;font-size:12px;flex:auto}
+  .ss-first-cards article>div button:last-child{background:#10253a;color:white}
+  [data-demo-first-gear] dialog{width:min(94vw,480px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:0 16px 16px;border-radius:18px;border:0;background:white;color:#10253a;text-align:center}
+  [data-demo-first-gear] dialog::backdrop{background:#091928b8}
+  [data-demo-first-gear] dialog>div,[data-demo-first-gear] form>div{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left}
+  [data-demo-first-gear] dialog>div{position:sticky;top:0;background:white;padding:12px 0;z-index:1}
+  [data-demo-first-gear] dialog h2{font:bold 17px/1.25 system-ui;color:#10253a;margin:0}
+  [data-demo-first-gear] dialog img{width:100%;height:min(27dvh,300px);object-fit:contain;display:block}
+  [data-demo-first-gear] form{margin-top:10px;display:block;scroll-margin:75px}
+  [data-demo-first-gear] label{font:600 14px system-ui;min-width:0}
+  [data-demo-first-gear] input{font:16px system-ui;text-transform:uppercase;width:100%;color:#10253a;background:white;padding:10px;border:1px solid #b5bdc6;border-radius:9px}
+  [data-demo-first-gear] canvas{max-width:100%;max-height:31dvh;border-radius:12px;margin:10px auto 0}
+  @media(prefers-reduced-motion:no-preference){.ss-first-cards article{animation:ss-added .35s ease-out}@keyframes ss-added{from{opacity:.3;transform:translateY(6px)}}}
+</style>
+<script src="{{ 'ss-jersey-proof.js' | asset_url }}" defer></script>
+<script src="{{ 'ss-demo-first-gear.js' | asset_url }}" defer></script>
+<script src="{{ 'ss-studio-hero.js' | asset_url }}" defer></script>

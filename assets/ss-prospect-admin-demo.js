@@ -439,6 +439,15 @@
 
   installStyles();
   prepareShell();
+  if(document.querySelector('[data-early-admin]')){
+    root?.classList.remove('ap-prospect-demo--loading');
+    document.getElementById('apPanelAddProducts')?.classList.remove('ap-demo-products--waiting');
+    activateTab('apTabBtnProducts','apPanelProducts');
+    document.querySelectorAll('.ap-main-tab-btn').forEach(b=>{
+      if(!['apTabBtnProducts','apTabBtnAddProducts'].includes(b.id))b.hidden=true;
+    });
+    return;
+  }
   installClaimBar();
   bindClaimEvents();
   bootstrap();

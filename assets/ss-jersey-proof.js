@@ -7,9 +7,9 @@
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
     if(!cache[key]){
       const base='/apps/ss/pro-builder-assets/designs/';
-      const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key)+'.png';
+      const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key==='soft-freedom-v2'?'soft-freedom-v1':key)+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key;image.layout=glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
+      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key==='soft-freedom-v2'?'soft-freedom-v1':key;image.layout=glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
         .catch(e=>{cache[key]=null;throw e});
     }
     const art=await cache[key];
@@ -18,15 +18,26 @@
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
-      canvas.height=Math.round(canvas.width*source.height/source.width);
-      const ctx=canvas.getContext('2d');ctx.fillStyle=key==='soft-mom-v1'?'#eeeeeb':'#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(source,0,0,canvas.width,canvas.height);
+      const proof=key==='soft-freedom-v2'?wideFlag(source):source;
+      canvas.height=Math.round(canvas.width*proof.height/proof.width);
+      const ctx=canvas.getContext('2d');ctx.fillStyle=key==='soft-mom-v1'?'#eeeeeb':key==='soft-freedom-v2'?'#e4d5c2':'#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(proof,0,0,canvas.width,canvas.height);
     }else if(diamond)canvas.getContext('2d').drawImage(source,245,305,680,425,0,0,720,450);
     else
     canvas.getContext('2d').drawImage(source,362,1110,900,832,0,0,720,666);
     canvas.setAttribute('aria-label',name.toUpperCase()+' '+number+' print preview');
     source.width=source.height=1;
     return canvas;
+  function wideFlag(source){
+    const out=document.createElement('canvas');
+    out.width=1345;out.height=1897;
+    const pen=out.getContext('2d');pen.scale(.5,.5);
+    pen.drawImage(source,227*source.width/2048,153*source.height/4096,1711*source.width/2048,3794*source.height/4096,490,0,1711,3794);
+    for(const [ink,points] of [["#001841",[[0,702],[42,736],[109,536],[107,662],[145,601],[145,3312],[95,3275],[63,3460],[24,3175],[24,3295],[0,3212]]],["#ffffff",[[73,1048],[89,1087],[132,1091],[100,1119],[109,1160],[73,1138],[37,1160],[46,1119],[14,1091],[57,1087]]],["#ffffff",[[73,1468],[89,1507],[132,1511],[100,1539],[109,1580],[73,1558],[37,1580],[46,1539],[14,1511],[57,1507]]],["#ffffff",[[73,1888],[89,1927],[132,1931],[100,1959],[109,2000],[73,1978],[37,2000],[46,1959],[14,1931],[57,1927]]],["#ffffff",[[73,2308],[89,2347],[132,2351],[100,2379],[109,2420],[73,2398],[37,2420],[46,2379],[14,2351],[57,2347]]],["#ffffff",[[73,2728],[89,2767],[132,2771],[100,2799],[109,2840],[73,2818],[37,2840],[46,2799],[14,2771],[57,2767]]],["#ed001f",[[214,440],[256,474],[358,274],[356,400],[394,339],[394,3644],[344,3607],[312,3792],[238,3507],[238,3627],[214,3544]]],["#001841",[[2690,702],[2648,736],[2581,536],[2583,662],[2545,601],[2545,3312],[2595,3275],[2627,3460],[2666,3175],[2666,3295],[2690,3212]]],["#ffffff",[[2617,1048],[2633,1087],[2676,1091],[2644,1119],[2653,1160],[2617,1138],[2581,1160],[2590,1119],[2558,1091],[2601,1087]]],["#ffffff",[[2617,1468],[2633,1507],[2676,1511],[2644,1539],[2653,1580],[2617,1558],[2581,1580],[2590,1539],[2558,1511],[2601,1507]]],["#ffffff",[[2617,1888],[2633,1927],[2676,1931],[2644,1959],[2653,2000],[2617,1978],[2581,2000],[2590,1959],[2558,1931],[2601,1927]]],["#ffffff",[[2617,2308],[2633,2347],[2676,2351],[2644,2379],[2653,2420],[2617,2398],[2581,2420],[2590,2379],[2558,2351],[2601,2347]]],["#ffffff",[[2617,2728],[2633,2767],[2676,2771],[2644,2799],[2653,2840],[2617,2818],[2581,2840],[2590,2799],[2558,2771],[2601,2767]]],["#ed001f",[[2476,440],[2434,474],[2332,274],[2334,400],[2296,339],[2296,3644],[2346,3607],[2378,3792],[2452,3507],[2452,3627],[2476,3544]]]]){
+      pen.fillStyle=ink;pen.beginPath();for(const [x,y] of points)pen.lineTo(x,y);pen.closePath();pen.fill();
+    }
+    return out;
+  }
   function drawDiamond(canvas,art,name,number){
     const ctx=canvas.getContext('2d'), glyphs=art.diamond;
     ctx.setTransform(1,0,0,1,0,0);

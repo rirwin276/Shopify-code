@@ -664,9 +664,14 @@
     const tab = new URL(location.href).searchParams.get('tab');
     const target = {'products':'apTabBtnProducts','add-products':'apTabBtnAddProducts','quick-build':'apTabQuick'}[tab];
     if (typeof target !== 'string') return;
-    const button = document.getElementById(target) || document.getElementById('apTabBtnAddProducts');
+    const button = tab==='quick-build' && document.querySelector('[data-early-admin]') ? document.getElementById('apTabBtnProducts') : document.getElementById(target) || document.getElementById('apTabBtnAddProducts');
     if (!button || button.disabled || button.hidden) return;
     button.click();
+    const plan=new URL(location.href).searchParams.get('gear_filter');
+    if(tab==='add-products' && ['Tee','Hoodie','Youth','Tank'].includes(plan)){
+      const search=document.getElementById('apBuilderSearch');
+      if(search){search.value=plan;search.dispatchEvent(new Event('input',{bubbles:true}))}
+    }
     const area = tab === "quick-build" && button.id !== "apTabQuick" ? document.querySelector("#apPanelAddProducts [data-ss-quick]") : null;
     requestAnimationFrame(() => (area && !area.hidden ? area : button).scrollIntoView({block:"center"}));
   }
