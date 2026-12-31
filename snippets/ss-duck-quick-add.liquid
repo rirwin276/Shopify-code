@@ -77,7 +77,7 @@
     <div class="ssq-options" role="group" aria-label="Preview a design with your logo">
       {%- if owner == 'unclaimed' -%}
         {%- comment -%}Unclaimed demos can preview their finished starters without editor or order privileges.{%- endcomment -%}
-        {%- for slot in (1..4) -%}
+        {%- for slot in (1..6) -%}
           {%- assign slot_tag = 'ss-demo-starter-' | append: slot -%}
           {%- for starter in collections[handle].products -%}
             {%- if slot == 1 and collections[handle].all_tags contains 'ss-verified-drip' -%}
@@ -89,7 +89,7 @@
               {%- if starter.tags contains 'ss-preview-hidden' -%}{%- continue -%}{%- endif -%}
               <a class="ssq-choice ssq-player" href="{{ starter.url | escape }}?preview=1" style="text-decoration:none">
                 <img src="{{ starter.featured_image | image_url: width: 240 }}" alt="" width="72" height="72" style="object-fit:contain">
-                <span><b>{% case starter.metafields.custom.pro_artwork_sources.value.sources.back.template %}{% when 'soft-dip-v1' %}Softball Liberty Drip{% when 'ice-camo-v1' %}Ice Camo Drip{% when 'camo-diamond-v1' %}Camo Diamond Drip{% else %}{{ starter.title | escape }}{% endcase %}</b><small>{% if starter.metafields.custom.personalization.value.name_only %}Name only{% else %}Name &amp; number{% endif %}</small></span>
+                <span><b>{% case starter.metafields.custom.pro_artwork_sources.value.sources.back.template %}{% when 'soft-dip-v1' %}Softball Liberty Drip{% when 'ice-camo-v1' %}Ice Camo Drip{% when 'camo-diamond-v1' %}Camo Diamond Drip{% else %}{{ starter.title | escape }}{% endcase %}</b><small>{% if starter.metafields.custom.pro_artwork_sources.value.sources.back.template == 'soft-mom-v1' %}Player number{% elsif starter.metafields.custom.personalization.value.name_only %}Name only{% else %}Name &amp; number{% endif %}</small></span>
               </a>
               {%- break -%}
             {%- endif -%}

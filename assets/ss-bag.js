@@ -258,6 +258,7 @@
           if(f.hasAttribute(attr))input.setAttribute(attr,f.getAttribute(attr));
         }
         input.autocomplete='off';input.value=line.properties?.[keyOf(f)]||'';
+        if(f.matches('ss-flag-player[data-diamond=soft-mom-v1] input[data-ss-mom]')){input.value='MOM';input.type='hidden';label.style.display='none'}
         input.oninput=()=>{input.setCustomValidity('');schedule()};
         label.append(input);print.append(label);return input;
       });

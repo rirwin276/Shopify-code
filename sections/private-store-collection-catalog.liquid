@@ -274,7 +274,7 @@
 
             {% assign player_slot = nil %}
             {% if ss_player_demo %}
-              {% for slot in (1..4) %}
+              {% for slot in (1..6) %}
                 {% assign slot_tag = 'ss-demo-starter-' | append: slot %}
                 {% assign sport_tag = 'ss-sport-slot-' | append: slot %}
                 {% if product.tags contains slot_tag or product.tags contains sport_tag %}
@@ -315,6 +315,10 @@
                     assign ss_flag = ss_flag | append: ss_tile
                   when 3
                     assign ss_block = ss_block | append: ss_tile
+                  when 5
+                    assign ss_freedom = ss_freedom | append: ss_tile
+                  when 6
+                    assign ss_stitches = ss_stitches | append: ss_tile
                   when 4
                     assign ss_fleece = ss_fleece | append: ss_tile
                 endcase
@@ -350,7 +354,7 @@
           {% endfor %}
         {% endcapture %}
         {% if ss_player_demo and collection.sort_by == blank %}
-          {% capture children %}{{ ss_drip }}{{ ss_flag }}{{ ss_fleece }}{{ ss_block }}{{ ss_adult_card }}{{ ss_hoodie_card }}{{ ss_player_card }}{{ ss_youth_card }}{{ ss_rest }}{% endcapture %}
+          {% capture children %}{% if ss_freedom or ss_stitches %}{{ ss_drip }}{{ ss_fleece }}{{ ss_freedom }}{{ ss_stitches }}{{ ss_flag }}{{ ss_block }}{% else %}{{ ss_drip }}{{ ss_flag }}{{ ss_fleece }}{{ ss_block }}{% endif %}{{ ss_adult_card }}{{ ss_hoodie_card }}{{ ss_player_card }}{{ ss_youth_card }}{{ ss_rest }}{% endcapture %}
         {% elsif ss_hckc_featured %}
           {% capture children %}{{ ss_hckc_pins }}{{ ss_hckc_tee }}{{ ss_hckc_hoodie }}{{ ss_hckc_cap }}{{ ss_hckc_polo }}{{ ss_rest }}{% endcapture %}
         {% else %}

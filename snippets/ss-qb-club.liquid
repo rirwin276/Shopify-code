@@ -199,10 +199,15 @@ function catalog45(key,shooters){
  rows[32]=[0,'Classic name tee','number','name'];
  const drips={
    baseball:[14,'Camo Diamond Drip','file/camo-diamond-card.png','player-art'],
-   softball:[14,'Softball Liberty Drip','file/soft-dip-card.png','player-art'],
+   softball:[17,'Softball Mom','file/soft-mom-card.png','player-art'],
    hockey:[14,'Ice Camo Drip','file/ice-camo-card.png','player-art']
  };
  if(Object.hasOwn(drips,key))rows[13]=drips[key];
+ if(key==='softball'){
+   rows[14]=[14,'Softball Dad','file/soft-dad-card.png','player-art'];
+   rows[15]=[17,'Softball Freedom Flag','file/soft-freedom-card.png','player-art'];
+   rows[16]=[1,'Softball Stitches','file/stitch-soft-card.png','player-art'];
+ }
  return rows
 }
 const sport=document.getElementById('apQuick').dataset.sport.toLowerCase().replace(/[^a-z]+/g,' ').trim();
@@ -227,6 +232,7 @@ function showPrice(b,j){
 }
 function initial(j){
  const rows=p[ideas[j][0]][4];
+ if(program==='softball'&&ideas[j][3]==='player-art')return rows.find(r=>bright(r[1])===(j!==14))||rows[0];
  if(isPersonal(j)&&savedStyle?.style){
   const style=savedStyle.style;
   const edge=style.edge&&style.edge!=='none'?style.edge:style.color;
@@ -628,6 +634,7 @@ quickTab.addEventListener('click',()=>{
  choose(logo);
  const batch=document.createDocumentFragment();
  const order=[32,33,23,0,1,26,27,28,29,30,31,34,24,25,...Array.from({length:21},(_,k)=>k+2),35,36,37,38,39,40,41,42,43,44];
+ if(program==='softball'){for(const id of [16,15,14])order.unshift(...order.splice(order.indexOf(id),1))}
  if(ideas[13][3]==='player-art')order.unshift(...order.splice(order.indexOf(13),1));
  for(const j of other?ideas.keys():order){
  const [i,title]=ideas[j],b=document.createElement('button');b.type='button';b.dataset.i=j;
@@ -640,7 +647,7 @@ quickTab.addEventListener('click',()=>{
  showPrice(b,j);
  if(ideas[j][3]==='player-art'){
    b.children[3].textContent='Logo + personalized back';
-   b.lastChild.textContent='Choose name & number ›'
+   b.lastChild.textContent=ideas[j][2]==='file/soft-mom-card.png'?'Choose number ›':'Choose name & number ›'
  }
  let hover;
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=setTimeout(()=>prepareCard(j,true),200)});

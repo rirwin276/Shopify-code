@@ -14,12 +14,12 @@
     }
     const art=await cache[key];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=stitched?1697:/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
       canvas.height=Math.round(canvas.width*source.height/source.width);
-      const ctx=canvas.getContext('2d');ctx.fillStyle='#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
+      const ctx=canvas.getContext('2d');ctx.fillStyle=key==='soft-mom-v1'?'#eeeeeb':'#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.drawImage(source,0,0,canvas.width,canvas.height);
     }else if(diamond)canvas.getContext('2d').drawImage(source,245,305,680,425,0,0,720,450);
     else
@@ -33,6 +33,26 @@
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(art,0,0,canvas.width,canvas.height);
     ctx.scale(canvas.width/700,canvas.width/700);
+    if(/^soft-(mom|dad)-v1$/.test(art.template))return parentText(ctx,glyphs,art.template,name,number);
+    function parentText(ctx,g,key,name,number){
+ const mom=key==='soft-mom-v1',ink=mom?'#090a0c':'#ffffff';
+ ctx.fillStyle=ctx.strokeStyle=ink;ctx.lineJoin='round';
+ function glyph(paths,x,y,w,h,bold){
+  if(!paths.length)return;
+  const xs=paths.flat().map(p=>p[0]),l=Math.min(...xs),r=Math.max(...xs);
+  ctx.beginPath();for(const poly of paths){poly.forEach(([u,v],i)=>ctx[i?'lineTo':'moveTo'](x+(u-l)*w/(r-l),y+v*h/(bold?750:168)));ctx.closePath()}
+  ctx.fill('evenodd');if(bold){ctx.lineWidth=bold;ctx.stroke()}
+ }
+ if(!mom){
+  const label=Array.from(name.toUpperCase()),step=Math.min(132,762/label.length);
+  label.forEach((c,i)=>glyph(g.letters[c]?.[1]||[],546,410+(i-label.length/2+.1)*step,82,.8*step,5));
+ }
+ const k=mom?.56:1.07,x=(mom?350:265)-(number.length*121+90)*k/2,y=mom?3:610;
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+ ctx.fill(new Path2D('M26 30 H4 V54 H21 L15 84 H0 V108 H10 L6 130 H28 L32 108 H52 L48 130 H70 L74 108 H93 V84 H79 L85 54 H99 V30 H90 L96 2 H74 L68 30 H48 L54 2 H32 Z M43 54 H63 L57 84 H37 Z'),'evenodd');
+ Array.from(number).forEach((d,i)=>glyph(g.numbers[+d],111+i*121,0,100,168,0));ctx.restore()
+}
+
     ctx.lineJoin='round';
     if(art.template?.startsWith('stitch-')){
       const label=Array.from(name.toUpperCase()),step=Math.min(180,744/label.length);
