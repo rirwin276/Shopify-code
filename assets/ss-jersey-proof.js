@@ -9,18 +9,18 @@
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key==='soft-freedom-v2'?'soft-freedom-v1':key)+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key==='soft-freedom-v2'?'soft-freedom-v1':key;image.layout=['soft-freedom-v3','soft-freedom-v4'].includes(key)?[1060,542,615,244,59,0,225,203,2690,3794]:glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
+      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key==='soft-freedom-v2'?'soft-freedom-v1':key;image.layout=['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5'].includes(key)?[1060,542,615,244,59,0,225,203,2690,3794]:glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
         .catch(e=>{cache[key]=null;throw e});
     }
     const art=await cache[key];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:['soft-freedom-v3','soft-freedom-v4'].includes(key)?Math.round(1188*3794/2690):/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5'].includes(key)?Math.round(1188*3794/2690):/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
       const proof=key==='soft-freedom-v2'?wideFlag(source):source;
       canvas.height=Math.round(canvas.width*proof.height/proof.width);
-      const ctx=canvas.getContext('2d');ctx.fillStyle=key==='soft-mom-v1'?'#eeeeeb':['soft-freedom-v3','soft-freedom-v4'].includes(key)?'#bfc5c7':key==='soft-freedom-v2'?'#e4d5c2':'#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
+      const ctx=canvas.getContext('2d');ctx.fillStyle=key==='soft-mom-v1'?'#eeeeeb':['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5'].includes(key)?'#bfc5c7':key==='soft-freedom-v2'?'#e4d5c2':'#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.drawImage(proof,0,0,canvas.width,canvas.height);
     }else if(diamond)canvas.getContext('2d').drawImage(source,245,305,680,425,0,0,720,450);
     else
@@ -114,7 +114,7 @@
       const [original,cx,cy,w,h,slope,nw,nh]=art.layout;
       ctx.setTransform(canvas.width/original,0,0,canvas.width/original,0,0);
       const flag=art.template.startsWith('soft-');
-      const color=['soft-freedom-v1','soft-freedom-v3','soft-freedom-v4'].includes(art.template)?'#03163b':art.template==='ice-rush-v1'?'#001945':'#000000';
+      const color=['soft-freedom-v1','soft-freedom-v3','soft-freedom-v4','soft-freedom-v5'].includes(art.template)?'#03163b':art.template==='ice-rush-v1'?'#001945':'#000000';
       const point=(x,y)=>[cx+x+slope*y,cy+y-slope*x];
       const top=Math.min(...letters.flatMap(([,paths])=>paths.flat().map(p=>p[1])));
       const sx=Math.min(.064,w/total);
@@ -124,7 +124,7 @@
         x+=(width+gap)*sx;
       }
       const span=number.length*121-21,k=Math.min(nh/146,nw/span);
-      Array.from(number).forEach((digit,i)=>paint(glyphs.numbers[+digit].map(path=>path.map(([u,v])=>point((flag&&!['soft-freedom-v3','soft-freedom-v4'].includes(art.template)?20:0)+(121*i+u-span/2)*k,h+(flag?34:21)+v*nh/168))),[[color,0]]));
+      Array.from(number).forEach((digit,i)=>paint(glyphs.numbers[+digit].map(path=>path.map(([u,v])=>point((flag&&!['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5'].includes(art.template)?20:0)+(121*i+u-span/2)*k,h+(flag?34:21)+v*nh/168))),[[color,0]]));
       return;
     }
     if(art.layout){

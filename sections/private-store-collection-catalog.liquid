@@ -130,7 +130,17 @@
                   if(!first && +next[2]>0 && other.querySelector('[data-ss-private-catalog] li[data-product-id]') && !document.querySelector('dialog[open],input:focus,textarea:focus')){location.reload();return}
                   if(first){
                     for(const card of other.querySelectorAll('[data-ss-private-catalog] li[data-product-id]')){
-                      if(!document.getElementById(card.id))first.parentElement.append(card);
+                      if(!document.getElementById(card.id)){
+                        const list=first.parentElement;
+                        if(card.dataset.ssLead==='1')list.prepend(card);
+                        else if(card.dataset.ssLead==='2'){
+                          const lead=list.querySelector('[data-ss-lead="1"]');
+                          if(lead)lead.after(card);else list.append(card);
+                        }else list.append(card);
+                      }
+                      const lead=first.parentElement.querySelector('[data-ss-lead="1"]');
+                      const hoodie=first.parentElement.querySelector('[data-ss-lead="2"]');
+                      if(lead && hoodie && lead.nextElementSibling!==hoodie)lead.after(hoodie);
                     }
                     box.dataset.count=next[2];
 
@@ -264,6 +274,12 @@
           assign ss_adult_card = ''
           assign ss_hoodie_card = ''
           assign ss_player_card = ''
+          assign ss_lead = ''
+          assign ss_logo_hoodie = ''
+          assign ss_new_pair = false
+          if collection.all_tags contains 'ss-lead-3413' and collection.sort_by == blank
+            assign ss_new_pair = true
+          endif
           if paginate.current_page == 1 and collection.sort_by == blank and section.settings.layout_type == 'grid'
             unless collection.default_sort_by == 'manual' or collection.default_sort_by contains 'price' or collection.default_sort_by contains 'title' or ss_store.storefront_settings.value.featured_enabled == false or ss_kind contains 'business' or ss_kind contains 'company'
               assign ss_curate = true
@@ -419,6 +435,7 @@
               class="product-grid__item product-grid__item--{{ forloop.index0 }}{% if ss_is_pinned %} ss-pinned{% endif %}"
               data-page="{{ paginate.current_page }}"
               data-product-id="{{ product.id }}"
+              {% if product.tags contains 'ss-lead-3413' and ss_is_pinned %}data-ss-lead="1"{% elsif product.tags contains 'G3719_front' %}data-ss-lead="2"{% endif %}
               {% if product.tags contains 'ss-sport-starter' %}data-pair-required{% endif %}
               data-ss-price="{{ product.price }}"
               {% if player_slot %}data-player-slot="{{ player_slot }}"{% endif %}
@@ -433,7 +450,11 @@
             </li>
             {% endcapture %}
             {% liquid
-              if player_slot and collection.sort_by == blank
+              if ss_new_pair and product.tags contains 'ss-lead-3413' and ss_is_pinned
+                assign ss_lead = ss_lead | append: ss_tile
+              elsif ss_new_pair and product.tags contains 'G3719_front' and product.available and ss_logo_hoodie == blank
+                assign ss_logo_hoodie = ss_tile
+              elsif player_slot and collection.sort_by == blank
                 case player_slot
                   when 1
                     if product.tags contains 'ss-verified-drip'
@@ -484,7 +505,7 @@
           {% endfor %}
         {% endcapture %}
         {% if ss_player_demo and collection.sort_by == blank %}
-          {% capture children %}{% if ss_freedom or ss_stitches %}{{ ss_drip }}{{ ss_fleece }}{{ ss_freedom }}{{ ss_stitches }}{{ ss_flag }}{{ ss_block }}{% else %}{{ ss_drip }}{{ ss_flag }}{{ ss_fleece }}{{ ss_block }}{% endif %}{{ ss_adult_card }}{{ ss_hoodie_card }}{{ ss_player_card }}{{ ss_youth_card }}{{ ss_rest }}{% endcapture %}
+          {% capture children %}{{ ss_lead }}{{ ss_logo_hoodie }}{% if ss_freedom or ss_stitches %}{{ ss_drip }}{{ ss_fleece }}{{ ss_freedom }}{{ ss_stitches }}{{ ss_flag }}{{ ss_block }}{% else %}{{ ss_drip }}{{ ss_flag }}{{ ss_fleece }}{{ ss_block }}{% endif %}{{ ss_adult_card }}{{ ss_hoodie_card }}{{ ss_player_card }}{{ ss_youth_card }}{{ ss_rest }}{% endcapture %}
         {% elsif ss_hckc_featured %}
           {% capture children %}{{ ss_hckc_pins }}{{ ss_hckc_tee }}{{ ss_hckc_hoodie }}{{ ss_hckc_cap }}{{ ss_hckc_polo }}{{ ss_rest }}{% endcapture %}
         {% else %}

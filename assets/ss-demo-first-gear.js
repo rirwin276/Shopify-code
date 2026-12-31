@@ -112,6 +112,14 @@
       if(old)old.replaceWith(card);else cards.append(card);
     }
     prev.forEach(el=>el.remove());
+    // Restore the featured order even when a later mockup finishes first.
+    let index=0;
+    for(const item of items){
+      const node=Array.from(cards.children).find(c=>c.dataset.front===item.front);
+      if(!node)continue;
+      if(cards.children[index]!==node)cards.insertBefore(node,cards.children[index]||null);
+      index++;
+    }
     const note=cards.childElementCount+' products ready · More appear here automatically.';
     if(message.textContent!==note)message.textContent=note;
   }
