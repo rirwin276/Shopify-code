@@ -75,7 +75,7 @@
 
   async function refresh() {
     try {
-      var response = await fetch(api + '/api/demo/status', {cache:'no-store', headers:{Authorization:'Bearer ' + saved.token, Accept:'application/json'}});
+      var response = await fetch(api + '/api/demo/status?gear=1', {cache:'no-store', headers:{Authorization:'Bearer ' + saved.token, Accept:'application/json'}});
       if ([401, 404, 410].indexOf(response.status) !== -1) { forget(); return; }
       if (!response.ok) return;
       var state = await response.json();
@@ -90,7 +90,13 @@
         detail.textContent = 'Open your saved build for the next step.';
         action.textContent = 'Check your build →';
       }
-      else showBuilding();
+      else if(state.phase==='building' && state.first_gear?.length>=2 && saved.handle===state.storefront_handle) {
+        showBuilding();
+        title.textContent = 'Your first products are ready';
+        detail.textContent = 'We’re still adding more gear.';
+        action.textContent = 'Open my demo →';
+        link.href = '/collections/'+encodeURIComponent(saved.handle)+'?preview=1';
+      } else showBuilding();
     } catch (_) {}
   }
 

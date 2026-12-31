@@ -156,11 +156,21 @@
     }
     var entry = labels[state.build_stage] || labels.store;
     text('[data-demo-status-title]', entry[0]); text('[data-demo-status-copy]', entry[1]); stage(entry[2]);
-    if (current.createdAt && Date.now() - current.createdAt > 10 * 60 * 1000) {
+    const early = phase === 'building' && state.first_gear?.length >= 2 && storageWorks &&
+      state.storefront_handle === current.handle && /^[a-z0-9-]+-demo-[a-f0-9]{6}$/.test(current.handle);
+    if (early) {
+      text('[data-demo-status-title]', 'Your first products are ready.');
+      text('[data-demo-status-copy]', 'Open your demo now. We’re still adding gear.');
+      text('[data-demo-timing]', 'Admin Powers and Quick Build will open when the full store is ready.');
+      visible($('[data-open-admin]'),false);
+      visible($('[data-claim-store]'),false);
+      safeLink('[data-open-preview]', '/collections/'+encodeURIComponent(current.handle)+'?preview=1','/');
+      visible($('[data-demo-ready-actions]'),true);
+    } else if (current.createdAt && Date.now() - current.createdAt > 10 * 60 * 1000) {
       text('[data-demo-timing]', 'Still working on your gear. You can leave this tab and return here in this browser.');
     }
     if (!clockTimer) startClock();
-    if (!document.hidden) timer = setTimeout(poll, 5000);
+    if (!document.hidden) timer = setTimeout(poll, early ? 20000 : 5000);
   }
   async function poll() {
     if (!current || !current.token || checking || document.hidden) return;
@@ -169,14 +179,16 @@
     controller = new AbortController();
     var timeout = setTimeout(function () { if (mine === generation && controller) controller.abort(); }, 15000);
     try {
-      var response = await fetch(api + '/api/demo/status', {cache:'no-store', headers:{Authorization:'Bearer ' + token, Accept:'application/json'}, signal:controller.signal});
+      var response = await fetch(api + '/api/demo/status?gear=1', {cache:'no-store', headers:{Authorization:'Bearer ' + token, Accept:'application/json'}, signal:controller.signal});
       var data = await response.json().catch(function () { return {}; });
       if (mine !== generation) return;
       if (response.status === 401 || response.status === 404 || response.status === 410) { status({phase:'expired'}); return; }
       if (!response.ok) throw new Error('Status unavailable');
       var handle = data.storefront_handle || current.handle;
       var storeName = data.storefront_name || current.storeName;
-      if (current.handle !== handle || current.storeName !== storeName) {
+      if (current.handle && current.handle !== handle) { status({phase:'expired'}); return; }
+      if (current.handle !== handle || current.storeName !== storeName || !current.apiBase) {
+        current.apiBase = api;
         current.handle = handle; current.storeName = storeName; save(current);
       }
       status(data);

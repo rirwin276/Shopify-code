@@ -75,6 +75,27 @@
       .ss-first-gear button{float:right;margin:-7px -7px 0 4px;background:none;border:0;text-decoration:underline}
       .ss-first-gear[hidden]{display:none!important}
     </style>
+  {% endif %}
+  {% if ss_building_now and private_access == 'preview' and private_handle contains '-demo-' %}
+    <section id="ProductGridContainer" data-demo-first-gear="{{ private_handle | escape }}" aria-label="First products">
+      <aside class="ss-first-gear">
+        <strong>Welcome to {{ collection.title | escape }}</strong>
+        <p role="status">Loading your first products…</p>
+        <nav><a hidden href="/pages/request-storefront-form?view=start-team-store">Back to waiting room</a></nav>
+      </aside>
+      <div class="ss-first-cards"></div>
+    </section>
+    <style>
+      [data-demo-first-gear] .ss-first-gear a[hidden]{display:none!important}
+      .ss-first-cards{display:grid;width:min(94%,1120px);margin:14px auto 50px;grid-template-columns:repeat(auto-fit,minmax(min(43%,235px),1fr));gap:12px}
+      .ss-first-cards article{border-radius:18px;overflow:hidden;background:white;color:#10253a;display:flex;flex-direction:column;align-items:start;box-shadow:0 3px 14px #10253a18}
+      .ss-first-cards img{width:100%;aspect-ratio:1;object-fit:contain}
+      .ss-first-cards h3{font:inherit;font-size:16px;color:#10253a;font-weight:700;margin:12px 14px;line-height:1.22;overflow-wrap:anywhere}
+      .ss-first-cards button{min-height:44px;padding:0 14px;margin:auto 12px 12px;border:1px solid #ccd7de;border-radius:24px;background:white;color:#10253a;font-size:14px;font-weight:650;cursor:pointer}
+    </style>
+    <script src="{{ 'ss-demo-first-gear.js' | asset_url }}" defer></script>
+  {% else %}
+  {% if ss_building_now or ss_owner_guide %}
     {% if ss_building_now %}
       {% liquid
         assign ss_good = '|'
@@ -478,6 +499,7 @@
       {% endpaginate %}
     </div>
   </results-list>
+  {% endif %}
   {%- if private_access == 'admin' or private_access == 'preview' -%}
     {%- liquid
       assign qb_shop = shop.metaobjects.custom_shop[private_handle]

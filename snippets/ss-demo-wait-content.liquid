@@ -38,7 +38,7 @@
             </div>
             <div class="ss-build-summary__clock" role="group" aria-label="Store build timing">
               <span>Elapsed <strong data-demo-elapsed>{% if sample_build %}02:15{% else %}00:00{% endif %}</strong></span>
-              <small>Usually 15 min</small>
+              <small>{% if sample_build %}Usually 15 min{% else %}First gear ~5 min{% endif %}</small>
             </div>
           </div>
           <div class="ss-build-summary__status" role="status" aria-live="polite" aria-atomic="true">

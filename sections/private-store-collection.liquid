@@ -47,6 +47,10 @@
   {% assign prospect_owner = entry.owner_customer_id.value | default: entry.owner_customer_id | default: '' | strip | downcase %}
 {% endif %}
 
+{% assign guest_build = false %}
+{% if is_preview and prospect_owner == 'unclaimed' and handle contains '-demo-' and entry.status.value == 'building' %}
+  {% assign guest_build = true %}
+{% endif %}
 {% assign logo_url = store_logo | image_url: width: 400 %}
 {% assign join_link = shop.url | append: '/pages/join-store?shop=' | append: handle %}
 {% if template.suffix == 'outreach' %}
@@ -94,6 +98,8 @@
         <a href="/pages/request-storefront-form?view=booth&kiosk=1" style="color:#fff;text-decoration:underline;font-weight:700">← Booth dashboard</a>
       </div>
     </div>
+  {%- elsif guest_build -%}
+    {% comment %}The draft gallery has its own authenticated controls.{% endcomment %}
   {%- elsif is_preview -%}
     {%- comment -%}
       What a prospect sees first. They arrived from a cold email, so the page
@@ -321,9 +327,9 @@
             {% if is_preview and prospect_owner == 'unclaimed' and is_booth_preview == false %}
               {% if ps_appearance.welcome_message == blank or ps_appearance.welcome_message contains 'order any time, shipped straight to you.' %}{% assign preview_default = true %}{% endif %}
             {% endif %}
-            <p class="ps-sub"{% if ps_appearance.welcome_message == blank and preview_default == false %} data-md-default{% endif %}{% if ps_hckc and ps_appearance.welcome_message == blank %} data-hckc-default{% endif %}{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if preview_default %}Try a design in Admin Powers. Claim your store to share it and take orders.{% elsif ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
+            <p class="ps-sub"{% if ps_appearance.welcome_message == blank and preview_default == false %} data-md-default{% endif %}{% if ps_hckc and ps_appearance.welcome_message == blank %} data-hckc-default{% endif %}{% if ps_v3 and ps_appearance.show_welcome == false %} hidden{% endif %}>{% if guest_build %}Browse your first designs while we finish your store.{% elsif preview_default %}Try a design in Admin Powers. Claim your store to share it and take orders.{% elsif ps_v3 %}{{ ps_appearance.welcome_message | default: 'Your group’s custom gear, made to order.' | escape }}{% else %}Approved gear for your group. Choose your size, checkout directly, and come back anytime for reorders.{% endif %}</p>
 
-            <div class="ps-meta-row">
+            <div class="ps-meta-row"{% if guest_build %} style="display:none!important"{% endif %}>
               <span{% if ps_access == 'outreach' %} data-outreach-base-count="{{ collection.products_count }}"{% endif %}>{{ collection.products_count }} {% if collection.products_count == 1 %}item{% else %}items{% endif %}</span>
               {% if is_preview %}<span>Checkout disabled</span>{% else %}<span>Direct checkout</span><span>Reorder anytime</span>{% endif %}
             </div>
@@ -335,7 +341,7 @@
           <div class="ps-action-panel-title">Store actions</div>
 
           <a class="ps-btn ps-btn-solid ps-shop-anchor" href="#ProductGridContainer">
-            Shop products ↓
+            {% if guest_build %}Browse first products ↓{% else %}Shop products ↓{% endif %}
           </a>
 
           {%- comment -%}
@@ -344,7 +350,7 @@
             unclaimed store, so it is present immediately instead of appearing
             late after a relay request.
           {%- endcomment -%}
-          {% if is_preview and prospect_owner == 'unclaimed' %}
+          {% if is_preview and prospect_owner == 'unclaimed' and guest_build == false %}
             <div class="ps-demo-cta" data-ss-prospect-demo-wrap>
               <a class="ps-btn ps-btn-demo"
                  href="/pages/admin-powers?shop={{ handle | url_encode }}&prospect_demo=1"
@@ -371,6 +377,8 @@
           {%- endcomment -%}
           {% if is_preview and is_booth_preview %}
             <a class="ps-btn ps-btn-ghost" href="/pages/request-storefront-form?view=booth&kiosk=1">← Booth Dashboard</a>
+          {% elsif guest_build %}
+            <a class="ps-btn ps-btn-ghost" href="/pages/request-storefront-form?view=start-team-store">Build progress</a>
           {% elsif is_preview %}
             <a class="ps-btn ps-btn-ghost" href="{{ join_link }}">
               {% if prospect_owner == 'unclaimed' %}Claim this store{% else %}Join this store{% endif %}
