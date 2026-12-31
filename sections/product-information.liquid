@@ -291,7 +291,7 @@
   %}
   {% if ss_team and customer and template.suffix != 'outreach' and template.suffix != 'field-shop' %}
     {% if private_store_level == 'admin' or private_store_level == 'member' %}
-      <template id="ss-gear-data" data-id="{{ product.id }}" data-team="{{ ss_team.handle | escape }}"
+      <template id="ss-gear-data" {% if product.available %}{% render 'ss-player-welcome', profile: ss_profile, level: private_store_level %}{% endif %} data-id="{{ product.id }}" data-team="{{ ss_team.handle | escape }}"
         data-title="{{ product.title | escape }}" data-handle="{{ product.handle | escape }}"
         data-owner="{{ customer.id | append: shop.permanent_domain | sha256 }}">
         {% if product.available and product.selling_plan_groups.size == 0 and product.gift_card? == false and product.variants.size <= 120 %}

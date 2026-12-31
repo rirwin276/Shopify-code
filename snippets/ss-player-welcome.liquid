@@ -1,0 +1,16 @@
+{%- comment -%}
+  Called on the private catalog and product pages. Use the actual store type,
+  never the selected visual theme, logo filename, store title or URL params.
+{%- endcomment -%}
+{%- liquid
+  if customer and profile
+    assign owner = profile.owner_customer_id.value | strip | downcase
+    assign sport = profile.type_of_store.value | strip | downcase
+    assign sports = 'softball|baseball|hockey|soccer|volleyball|basketball|football|lacrosse|wrestling|swimming|track|cross-country|golf|tennis|cheer|sports team' | split: '|'
+    if owner != blank and owner != 'unclaimed' and sports contains sport
+      if level == 'admin'
+        echo 'data-player-welcome="1"'
+      endif
+    endif
+  endif
+-%}

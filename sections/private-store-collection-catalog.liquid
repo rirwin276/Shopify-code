@@ -58,6 +58,7 @@
     section-id="{{ section.id }}"
     infinite-scroll="{{ section.settings.enable_infinite_scroll }}"
     data-ss-private-catalog
+    {% render 'ss-player-welcome', profile: ss_store, level: private_access %}
   >
     {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
@@ -233,7 +234,11 @@
               personalized-back is the tag the publisher writes, so it is the
               authoritative signal rather than hoping the words appear.
             {%- endcomment -%}
-            {% if ss_includes contains 'Name' or ss_includes contains 'Personalized' or ss_includes contains 'Number' or ss_title contains 'name & number' or ss_title contains 'name and number' or ss_title contains 'personalized' %}
+            {% assign ss_player_print = false %}
+            {% if ss_includes contains 'Name' or ss_includes contains 'Personaliz' or ss_includes contains 'Number' %}
+              {% assign ss_player_print = true %}
+            {% endif %}
+            {% if ss_player_print or ss_title contains 'name & number' or ss_title contains 'name and number' or ss_title contains 'personalized' %}
               {% assign ss_categories = ss_categories | append: ' personalized' %}
             {% endif %}
 
@@ -284,6 +289,7 @@
               data-product-id="{{ product.id }}"
               data-ss-price="{{ product.price }}"
               {% if player_slot %}data-player-slot="{{ player_slot }}"{% endif %}
+              {% if ss_player_print and product.available %}data-player-print{% endif %}
               data-ss-categories="{{ ss_categories | strip | escape }}"
               {% if ss_is_pinned %}data-ss-pinned="true"{% endif %}
               ref="cards[]"

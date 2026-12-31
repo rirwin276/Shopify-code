@@ -86,16 +86,19 @@
   const familyKey=key+'family';
   const sizeKey=group=>key+'size:'+group;
   const profileAllowed=has('family')&&!demo;
+  async function showProfiles(fields,target){
+    try{
+      const {openProfiles}=await import(cfg.familySrc);
+      const seed=fields?{name:fields.name?.value.trim()||'',number:fields.number?.value.trim()||''}:null;
+      openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,localArea:!!target,
+        group:!fields&&profileAllowed&&pdp&&!$('ss-flag-player',pdp)&&has('family-order')?{printable,pairedSleeves}:null,
+        choose:i=>choose(i,target??(!fields&&pdp?all('input[name^="properties["]',pdp).filter(printable):null)),selected});
+    }catch{toast('Profiles could not load. Please try again.')}
+  }
   function familyButton(fields,target){
     return btn(fields?'Save personalization':target?'Saved names':'Personalization',fields?'gear-last':target?'gear-inline':'gear-family',async e=>{
       const b=e.currentTarget;b.disabled=true;
-      try{
-        const {openProfiles}=await import(cfg.familySrc);
-        const seed=fields?{name:fields.name?.value.trim()||'',number:fields.number?.value.trim()||''}:null;
-        openProfiles({el,btn,modal,toast,get,put,familyKey,pdp,seed,localArea:!!target,
-          group:!fields&&profileAllowed&&pdp&&has('family-order')?{printable,pairedSleeves}:null,
-          choose:i=>choose(i,target??(!fields&&pdp?all('input[name^="properties["]',pdp).filter(printable):null)),selected});
-      }catch{toast('Profiles could not load. Please try again.')}
+      try{await showProfiles(fields,target)}
       finally{b.disabled=false}
     });
   }
@@ -136,6 +139,7 @@
   }
   const printable=f=>f.type!=='hidden'&&(
     f.matches('[data-ss-pers-name],[data-ss-pers-number],[data-ss-area-name]')||
+    (f.closest('ss-flag-player')&&/^properties\[(Batter|Hockey) (name|number)\]$/.test(f.name))||
     (f.closest('ss-relax-review .relax-row')&&/sleeve text\]$/i.test(f.name))||
     (f.closest('.ss-aop-buyer')&&/(name|number)\]$/i.test(f.name)));
   function pairedSleeves(fields){
@@ -148,10 +152,54 @@
       !fields.some(f=>/sleeve number\]$/i.test(f.name)))return [left,right];
     return [];
   }
+  // The family list and its one-time introduction belong to the customer,
+  // independent of which team they visit. No saved player data goes to the store.
+  const introKey=key+'player-welcome-v1';
+  let introQueued=false;
+  function offerPlayerSetup(){
+    if(introQueued||!profileAllowed||!team||!cfg.familySrc||window.top!==window.self)return;
+    if(pdp ? data?.playerWelcome!=='1' :
+       (!grid?.closest('[data-player-welcome="1"]')||!$('[data-player-print]',grid)))return;
+    const eligible=()=>{
+      try{
+        const list=JSON.parse(localStorage.getItem(familyKey)||'[]');
+        return Array.isArray(list)&&!list.length&&!localStorage.getItem(introKey);
+      }catch{return false}
+    };
+    if(!eligible())return;
+    introQueued=true;
+    const start=()=>{
+      let attempts=0;
+      function show(){
+        if(!eligible()||document.hidden||!script.isConnected)return;
+        if(all('dialog[open],[aria-modal="true"],.ss-v3-playing').some(n=>n.getClientRects().length)){
+          if(++attempts<40)setTimeout(show,300);
+          return;
+        }
+        if(document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return;
+        // Do not keep prompting if the browser is blocking local storage.
+        try{localStorage.setItem(introKey,'1')}catch{return}
+        const {dialog,body}=modal('Shopping for a player?');
+        body.append(
+          el('p','gear-copy','Save a name and number once. We’ll fill them in on gear you can personalize. You can edit them before you order.'),
+          el('small','gear-note','Saved for your account in this browser. Use Personalization to switch players or turn autofill off.'),
+          btn('Set up a player','gear-primary',()=>{
+            dialog.close();
+            showProfiles({});
+          }),
+          btn('Maybe later','gear-link',()=>dialog.close())
+        );
+      }
+      setTimeout(show,900);
+    };
+    if(document.readyState==='complete')start();
+    else addEventListener('load',start,{once:true});
+  }
   function personalization(bar){
     if(!profileAllowed)return;
     const badge=familyButton();
     bar.append(badge);
+    if(grid||pdp)offerPlayerSetup();
     const tracked=new Map(),manual=new Map(),preserved=new Set();
     let busy=false;
     const fields=()=>pdp?all('input[name^="properties["]',pdp).filter(printable):[];
@@ -351,7 +399,7 @@
         wrap.append(save);
         const group=Object.values(fields);
         const last=group.at(-1);
-        const anchor=f=>f.closest('.ss-panel-fields,.relax-row')||f.closest('label')||f;
+        const anchor=f=>f.closest('ss-flag-player,.ss-panel-fields,.relax-row')||f.closest('label')||f;
         anchor(last).after(wrap);
         // Some older hoodies have no artwork renderer. Show the submitted text.
         if(last.closest('[data-ss-hoodie]:not([data-preview-base])')){
@@ -365,7 +413,7 @@
           wrap.after(proof);
           group.forEach(f=>f.addEventListener('input',review));review();
         }
-        if(!printHeading)for(const f of pair.includes(last)?group:[group[0]]){
+        if(!printHeading&&!last.closest('ss-flag-player'))for(const f of pair.includes(last)?group:[group[0]]){
           const row=el('div','gear-tools gear-field-actions'),pick=familyButton(null,group);
           pick.setAttribute('aria-haspopup','dialog');
           pick.setAttribute('aria-label','Saved names for '+f.name.slice(11,-1));
