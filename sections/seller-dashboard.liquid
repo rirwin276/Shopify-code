@@ -397,15 +397,19 @@
     {% endfor %}
   ];
   window.SS_ALL_PLATFORM_STORES = [
-    {% for store in shop.metaobjects.custom_shop.values %}
-      {% unless store.tags contains 'status:closed' %}
+    {% paginate shop.metaobjects.custom_shop.values by 250 %}
+    {% for store in shop.metaobjects.custom_shop.values reversed %}
+      {% assign platform_tags = store.tags.value | default: store.tags %}
+      {% unless platform_tags contains 'status:closed' or platform_tags contains 'status:deleted' %}
         {
           handle: {{ store.system.handle | json }},
-          name: {{ store.name | json }},
-          collection_handle: {{ store.collection_handle | json }}
+          name: {{ store.name.value | default: store.name | json }},
+          collection_handle: {{ store.collection_handle.value | default: store.collection_handle | json }},
+          preview: {% if store.owner_customer_id.value == 'unclaimed' %}true{% else %}false{% endif %}
         },
       {% endunless %}
     {% endfor %}
+    {% endpaginate %}
   ];
 </script>
 {% endif %}
@@ -2186,7 +2190,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
             var collectionHandle = s.collection_handle || s.handle;
             return '<div class="ss-nsp-row">' +
               '<div class="ss-nsp-info"><span class="ss-nsp-name">' + ssGodEscape(s.name) + '</span><span class="ss-nsp-handle">@' + ssGodEscape(s.handle) + '</span></div>' +
-              '<a href="/collections/' + encodeURIComponent(collectionHandle) + '" class="ss-nsp-visit" target="_blank">Visit Store →</a>' +
+              '<a href="/collections/' + encodeURIComponent(collectionHandle) + (s.preview ? '?preview=1' : '') + '" class="ss-nsp-visit" target="_blank">Visit Store →</a>' +
               '</div>';
           }).join('') +
           '<button class="ss-nsp-dismiss">Mark all seen ✓</button>';

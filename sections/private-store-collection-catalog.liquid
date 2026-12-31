@@ -32,6 +32,20 @@
       assign ss_hckc = true
     endif
   %}
+  {% assign ss_player_demo = false %}
+  {% if collection.all_tags contains 'ss-demo-starter-4' and collection.all_tags contains 'ss-anonymous-demo' %}
+    {% assign ss_player_demo = true %}
+    <style>
+      /* Keep the name, entrance and account actions. Remove repeated preview copy. */
+      #MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-copy :is(.ps-sub,.ps-meta-row,.ps-eyebrow),
+      #MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-action-panel-title,
+      #MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-v3-benefits:not([hidden]) {display:none!important}
+      #MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card:has(+.ps-v3-benefits) {border-radius:18px!important;padding-block:14px!important;row-gap:6px!important}
+      #MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-logo {height:clamp(135px,18vh,188px)!important}
+      #MainContent #ProductGridContainer.ss-private-catalog .product-grid [data-player-slot] .ss-image-stage .ss-shirt-img {mix-blend-mode:normal!important;filter:none!important}
+      #MainContent #ProductGridContainer.ss-private-catalog .product-grid [data-player-slot] .ss-image-stage .ss-includes-badge {letter-spacing:.02em!important;text-transform:none!important}
+    </style>
+  {% endif %}
   <results-list
     id="ProductGridContainer"
     class="section product-grid-container ss-private-catalog"
@@ -246,6 +260,17 @@
               {% endif %}
             {% endfor %}
 
+            {% assign player_slot = nil %}
+            {% if ss_player_demo %}
+              {% for slot in (1..4) %}
+                {% assign slot_tag = 'ss-demo-starter-' | append: slot %}
+                {% if product.tags contains slot_tag %}
+                  {% assign player_slot = slot %}
+                  {% unless ss_categories contains 'personalized' %}{% assign ss_categories = ss_categories | append: ' personalized' %}{% endunless %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
             {% capture ss_tile %}
             <li
               id="{{ section.id }}-{{ product.id }}"
@@ -253,6 +278,7 @@
               data-page="{{ paginate.current_page }}"
               data-product-id="{{ product.id }}"
               data-ss-price="{{ product.price }}"
+              {% if player_slot %}data-player-slot="{{ player_slot }}"{% endif %}
               data-ss-categories="{{ ss_categories | strip | escape }}"
               {% if ss_is_pinned %}data-ss-pinned="true"{% endif %}
               ref="cards[]"
@@ -263,7 +289,18 @@
             </li>
             {% endcapture %}
             {% liquid
-              if ss_hckc_featured and ss_is_pinned
+              if player_slot and collection.sort_by == blank
+                case player_slot
+                  when 1
+                    assign ss_drip = ss_tile
+                  when 2
+                    assign ss_flag = ss_tile
+                  when 3
+                    assign ss_block = ss_tile
+                  when 4
+                    assign ss_fleece = ss_tile
+                endcase
+              elsif ss_hckc_featured and ss_is_pinned
                 assign ss_hckc_pins = ss_hckc_pins | append: ss_tile
               elsif ss_hckc_featured and product.available
                 case product.id
@@ -294,7 +331,9 @@
             %}
           {% endfor %}
         {% endcapture %}
-        {% if ss_hckc_featured %}
+        {% if ss_player_demo and collection.sort_by == blank %}
+          {% capture children %}{{ ss_drip }}{{ ss_flag }}{{ ss_fleece }}{{ ss_block }}{{ ss_adult_card }}{{ ss_hoodie_card }}{{ ss_player_card }}{{ ss_youth_card }}{{ ss_rest }}{% endcapture %}
+        {% elsif ss_hckc_featured %}
           {% capture children %}{{ ss_hckc_pins }}{{ ss_hckc_tee }}{{ ss_hckc_hoodie }}{{ ss_hckc_cap }}{{ ss_hckc_polo }}{{ ss_rest }}{% endcapture %}
         {% else %}
           {% capture children %}{{ ss_youth_card }}{{ ss_hoodie_card }}{{ ss_adult_card }}{{ ss_player_card }}{{ ss_rest }}{% endcapture %}

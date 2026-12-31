@@ -48,6 +48,18 @@
 
   # --- MASTER BOX SETTINGS ---
   assign ss_cover = p.featured_media
+  assign starter_label = ''
+  if ss_private and p.tags contains 'ss-anonymous-demo'
+    if p.tags contains 'ss-demo-starter-1'
+      assign starter_label = 'Camo Drip · Comfort Colors Tee'
+    elsif p.tags contains 'ss-demo-starter-2'
+      assign starter_label = 'American Flag · Player Tee'
+    elsif p.tags contains 'ss-demo-starter-3'
+      assign starter_label = 'Team Block · Adult Tee'
+    elsif p.tags contains 'ss-demo-starter-4'
+      assign starter_label = 'Team Block · Adult Hoodie'
+    endif
+  endif
   assign ss_tote = false
   if ss_private and p.tags contains 'model--EC8000'
     assign ss_tote = true
@@ -148,6 +160,9 @@
     <div class="ss-image-stage">
       {%- capture pro_extra -%}{%- render 'pro-listing-includes', product: p -%}{%- endcapture -%}
       {%- assign pro_extra = pro_extra | strip -%}
+      {%- if starter_label != blank -%}
+        {%- assign pro_extra = 'Personalizable' -%}
+      {%- endif -%}
       {%- if pro_extra != blank -%}
         <span class="ss-includes-badge">{{ pro_extra }}</span>
       {%- endif -%}
@@ -212,7 +227,9 @@
         {%- render 'pro-listing-title', product: p, badge: pro_extra -%}
       {%- endcapture -%}
       <h3 class="ss-title" title="{{ p.title | escape }}">
-        {%- if ss_private -%}
+        {%- if starter_label != blank -%}
+          {{- starter_label | escape -}}
+        {%- elsif ss_private -%}
           {%- render 'ss-gear-name', product: p, display_title: ss_card_title -%}
         {%- else -%}
           {{- ss_card_title | strip | escape -}}

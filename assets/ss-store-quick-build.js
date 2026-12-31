@@ -40,7 +40,7 @@
       });
     }
     arrows.forEach(a => a.onclick = () => {
-      const first = choices.find(b => !b.hidden);
+      const first = rail.querySelector("a.ssq-player") || choices.find(b => !b.hidden);
       if (!first) return;
       rail.scrollBy({left:Number(a.dataset.scroll)*(first.offsetWidth+10)*Math.max(1,Math.floor(rail.clientWidth/(first.offsetWidth+10))),
         behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -188,7 +188,7 @@
     function reveal(data) {
       choices.forEach(button => { button.hidden = !permitted(data, button.dataset.choice); });
       if(workspace)document.dispatchEvent(new Event('ss:quick-options'));
-      root.hidden = dismissed() || choices.every(button => button.hidden);
+      root.hidden = dismissed() || (choices.every(button => button.hidden) && !rail.querySelector("a.ssq-player"));
       if (!root.hidden) {
         position();
         if (!tinted) { tinted=true; tint(); }
@@ -279,7 +279,7 @@
       try { data = await eligibility(); } catch (_) {}
       if (!root.isConnected || ticket !== generation) return;
       // Render the complete rail together. A temporary single card changes scroll snap.
-      if (!data) { if (!preview) reveal(null); else root.hidden=true; return; }
+      if (!data) { if (!preview || rail.querySelector("a.ssq-player")) reveal(null); else root.hidden=true; return; }
       session = {...data,at:Date.now()};
       reveal(session);
       if (preview && destination) launch('polo', destination);
