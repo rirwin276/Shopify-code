@@ -36,6 +36,11 @@
   {% if collection.all_tags contains 'ss-demo-starter-4' and collection.all_tags contains 'ss-anonymous-demo' %}
     {% assign ss_player_demo = true %}
     <style>
+      #MainContent #ProductGridContainer.ss-private-catalog {--venue-highlight:#ffe1a0}
+      #MainContent:has(#ss-private-store-state[data-v3]) #ProductGridContainer.ss-private-catalog .ss-catalog-controls .ss-category-tab.active {
+        color:#ffe1a0!important;
+        box-shadow:inset 0 -3px #ffe1a0!important;
+      }
       /* Keep the name, entrance and account actions. Remove repeated preview copy. */
       #MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-hero-card .ps-copy :is(.ps-sub,.ps-meta-row,.ps-eyebrow),
       #MainContent:has(#ss-private-store-state[data-v3]) section.ps-hero.ps-v3[data-club-sport] .ps-action-panel-title,
