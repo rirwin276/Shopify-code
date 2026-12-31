@@ -33,8 +33,10 @@
     endif
   %}
   {% assign ss_player_demo = false %}
-  {% if collection.all_tags contains 'ss-demo-starter-4' and collection.all_tags contains 'ss-anonymous-demo' %}
+  {% if collection.all_tags contains 'ss-demo-starter-1' or collection.all_tags contains 'ss-sport-starter' %}
     {% assign ss_player_demo = true %}
+  {% endif %}
+  {% if ss_player_demo and collection.all_tags contains 'ss-anonymous-demo' %}
     <style>
       #MainContent #ProductGridContainer.ss-private-catalog {--venue-highlight:#ffe1a0}
       #MainContent:has(#ss-private-store-state[data-v3]) #ProductGridContainer.ss-private-catalog .ss-catalog-controls .ss-category-tab.active {
@@ -274,7 +276,8 @@
             {% if ss_player_demo %}
               {% for slot in (1..4) %}
                 {% assign slot_tag = 'ss-demo-starter-' | append: slot %}
-                {% if product.tags contains slot_tag %}
+                {% assign sport_tag = 'ss-sport-slot-' | append: slot %}
+                {% if product.tags contains slot_tag or product.tags contains sport_tag %}
                   {% assign player_slot = slot %}
                   {% unless ss_categories contains 'personalized' %}{% assign ss_categories = ss_categories | append: ' personalized' %}{% endunless %}
                   {% break %}
@@ -303,13 +306,17 @@
               if player_slot and collection.sort_by == blank
                 case player_slot
                   when 1
-                    assign ss_drip = ss_tile
+                    if product.tags contains 'ss-verified-drip'
+                      assign ss_drip = ss_tile | append: ss_drip
+                    else
+                      assign ss_drip = ss_drip | append: ss_tile
+                    endif
                   when 2
-                    assign ss_flag = ss_tile
+                    assign ss_flag = ss_flag | append: ss_tile
                   when 3
-                    assign ss_block = ss_tile
+                    assign ss_block = ss_block | append: ss_tile
                   when 4
-                    assign ss_fleece = ss_tile
+                    assign ss_fleece = ss_fleece | append: ss_tile
                 endcase
               elsif ss_hckc_featured and ss_is_pinned
                 assign ss_hckc_pins = ss_hckc_pins | append: ss_tile

@@ -94,7 +94,8 @@
       if (label) label.textContent = 'Products';
     }
 
-    var products = Array.isArray(cfg.previewProducts) ? cfg.previewProducts : [];
+    var products = Array.isArray(cfg.previewProducts) ? cfg.previewProducts.slice() : [];
+    products.sort(function(a,b){return (a.drip ? -1 : a.starter || 9) - (b.drip ? -1 : b.starter || 9)});
     var intro = document.createElement('div');
     intro.className = 'ap-demo-product-intro';
     intro.innerHTML = '<strong>Your product manager</strong><span>See every product and the controls you get after activation. Claim the store to edit artwork and colors, pin, hide, or delete products.</span>';
@@ -251,7 +252,8 @@
     // twice in one viewport.
     banner.setAttribute('role','status');
     if (guest && !busy && status !== 'completed' && productsRemaining > 0) {
-      banner.innerHTML = '<div style="grid-column:1/-1"><h2>Make a name &amp; number tee</h2><p>Open the Tri-Blend tee. Keep your front logo, choose Name &amp; Number for the back, then check the lettering on each color. Families enter their own details when ordering.</p><button type="button" class="ap-demo-live" data-demo-player-tee>Design a player tee</button></div>';
+      var numbered = /^(baseball|softball|hockey|football|soccer|volleyball|basketball|lacrosse|rugby)$/i.test(String(cfg.storeProgram||'').trim());
+      banner.innerHTML = '<div style="grid-column:1/-1"><h2>'+(numbered?'Make a name &amp; number tee':'Make a personalized tee')+'</h2><p>Keep your front logo, choose '+(numbered?'Name &amp; Number':'Name Only')+' for the back, then review each color. Families enter their own details when ordering.</p><button type="button" class="ap-demo-live" data-demo-player-tee>Design a tee</button></div>';
       if (!existing) panel.prepend(banner);
       return;
     }
@@ -272,7 +274,7 @@
       banner.innerHTML = '<span class="ap-demo-complete__check">&#10003;</span>' +
         '<div><h2>' + completeTitle + '</h2><p>' + completeCopy + '</p></div>' +
         '<div class="ap-demo-complete__actions"><a class="ap-demo-live" href="' + escapeHtml(productUrl) + '">' + (state.product_handle ? 'View product' : 'View store') + '</a>' +
-        (guest && productsRemaining > 0 ? '<button type="button" class="ap-demo-live" data-demo-player-tee>Design a player tee</button>' : '') +
+        (guest && productsRemaining > 0 ? '<button type="button" class="ap-demo-live" data-demo-player-tee>Design a tee</button>' : '') +
         (productsRemaining === 0 && !guest ? claimLink('Claim to keep building', 'ap-demo-claim') : '') + '</div>';
     } else {
       banner.innerHTML = '<span class="ap-demo-complete__check ap-demo-complete__check--working">&#8230;</span>' +

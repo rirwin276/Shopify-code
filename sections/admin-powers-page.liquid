@@ -246,6 +246,7 @@
     SSAP.customerId = {% if ap_customer %}{{ ap_customer.id | json }}{% else %}null{% endif %};
     SSAP.customerEmail = {% if ap_customer %}{{ ap_customer.email | json }}{% else %}null{% endif %};
     SSAP.dashboardUrl = {{ dashboard_url | json }};
+    SSAP.storeProgram = {{ shop_meta.type_of_store.value | default: "" | json }};
     SSAP.storeName = {{ store_name | json }};
     SSAP.liveStoreUrl = {{ ap_live_store_url | json }};
     SSAP.previewToken = {{ join_code | default: '1' | json }};
@@ -260,6 +261,8 @@
             "title": {{ product.title | json }},
             "handle": {{ product.handle | json }},
             "featured_image": {% if product.featured_image %}{{ product.featured_image | image_url: width: 320 | json }}{% else %}null{% endif %},
+            "starter": {% if product.tags contains shop_handle and product.tags contains "ss-sport-slot-1" %}1{% elsif product.tags contains shop_handle and product.tags contains "ss-sport-slot-2" %}2{% elsif product.tags contains shop_handle and product.tags contains "ss-sport-slot-3" %}3{% else %}0{% endif %},
+            "drip": {% if product.tags contains "ss-verified-drip" %}true{% else %}false{% endif %},
             "hidden": {{ ap_preview_hidden | json }}
           }{% unless forloop.last %},{% endunless %}
         {%- endfor -%}
@@ -718,7 +721,7 @@
 {% if is_admin_for_shop or is_super_admin %}
   {% unless is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %}
     {% case shop_handle %}
-      {% when 'stella-sage-3978' %}{% assign qb_sport = 'Football' %}
+      {% when 'stella-sage-3978' %}{% assign qb_sport = shop_meta.type_of_store.value | default: 'Other' %}
       {% else %}
         {% capture qb_sport %}{% render 'ss-sport-default', club_collection: collections[shop_handle], club: shop_meta, club_handle: shop_handle %}{% endcapture %}
         {% assign qb_sport = qb_sport | strip | default: shop_meta.type_of_store.value | downcase | strip | capitalize | default: 'Store' %}

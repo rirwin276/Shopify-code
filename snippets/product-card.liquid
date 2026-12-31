@@ -49,15 +49,17 @@
   # --- MASTER BOX SETTINGS ---
   assign ss_cover = p.featured_media
   assign starter_label = ''
-  if ss_private and p.tags contains 'ss-anonymous-demo'
-    if p.tags contains 'ss-demo-starter-1'
-      assign starter_label = 'Camo Drip · Comfort Colors Tee'
-    elsif p.tags contains 'ss-demo-starter-2'
-      assign starter_label = 'American Flag · Player Tee'
-    elsif p.tags contains 'ss-demo-starter-3'
-      assign starter_label = 'Team Block · Adult Tee'
-    elsif p.tags contains 'ss-demo-starter-4'
-      assign starter_label = 'Team Block · Adult Hoodie'
+  if ss_private
+    if p.tags contains 'ss-sport-starter' or p.tags contains 'ss-demo-starter-1' or p.tags contains 'ss-demo-starter-2' or p.tags contains 'ss-demo-starter-3' or p.tags contains 'ss-demo-starter-4'
+      assign starter_label = p.title
+      case p.metafields.custom.pro_artwork_sources.value.sources.back.template
+        when 'soft-dip-v1'
+          assign starter_label = 'Softball Liberty Drip · Comfort Colors Tee'
+        when 'ice-camo-v1'
+          assign starter_label = 'Ice Camo Drip · Comfort Colors Tee'
+        when 'camo-diamond-v1'
+          assign starter_label = 'Camo Diamond Drip · Comfort Colors Tee'
+      endcase
     endif
   endif
   assign ss_tote = false

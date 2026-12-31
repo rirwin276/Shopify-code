@@ -15,7 +15,7 @@
   if template.name == 'product' and selected_product.tags contains 'ss-anonymous-demo'
     for slot in (1..4)
       assign slot_tag = 'ss-demo-starter-' | append: slot
-      if selected_product.tags contains slot_tag
+      if selected_product.tags contains slot_tag or selected_product.tags contains 'ss-sport-starter'
         assign selected_variant_media = nil
         break
       endif

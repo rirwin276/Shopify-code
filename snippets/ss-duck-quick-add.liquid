@@ -75,16 +75,21 @@
       </div>
     </div>
     <div class="ssq-options" role="group" aria-label="Preview a design with your logo">
-      {%- if owner == 'unclaimed' and collections[handle].all_tags contains 'ss-demo-starter-1' -%}
+      {%- if owner == 'unclaimed' -%}
         {%- comment -%}Unclaimed demos can preview their finished starters without editor or order privileges.{%- endcomment -%}
         {%- for slot in (1..4) -%}
           {%- assign slot_tag = 'ss-demo-starter-' | append: slot -%}
           {%- for starter in collections[handle].products -%}
-            {%- if starter.tags contains slot_tag and starter.tags contains handle and starter.tags contains 'ss-anonymous-demo' and starter.featured_image -%}
+            {%- if slot == 1 and collections[handle].all_tags contains 'ss-verified-drip' -%}
+              {%- unless starter.tags contains 'ss-verified-drip' -%}{%- continue -%}{%- endunless -%}
+            {%- endif -%}
+            {%- assign sport_tag = 'ss-sport-slot-' | append: slot -%}
+            {%- unless starter.tags contains slot_tag or starter.tags contains sport_tag -%}{%- continue -%}{%- endunless -%}
+            {%- if starter.tags contains handle and starter.tags contains 'ss-anonymous-demo' and starter.featured_image -%}
               {%- if starter.tags contains 'ss-preview-hidden' -%}{%- continue -%}{%- endif -%}
               <a class="ssq-choice ssq-player" href="{{ starter.url | escape }}?preview=1" style="text-decoration:none">
                 <img src="{{ starter.featured_image | image_url: width: 240 }}" alt="" width="72" height="72" style="object-fit:contain">
-                <span><b>{% case slot %}{% when 1 %}Camo Drip{% when 2 %}American Flag{% when 3 %}Team Block Tee{% when 4 %}Team Block Hoodie{% endcase %}</b><small>Name &amp; number</small></span>
+                <span><b>{% case starter.metafields.custom.pro_artwork_sources.value.sources.back.template %}{% when 'soft-dip-v1' %}Softball Liberty Drip{% when 'ice-camo-v1' %}Ice Camo Drip{% when 'camo-diamond-v1' %}Camo Diamond Drip{% else %}{{ starter.title | escape }}{% endcase %}</b><small>{% if starter.metafields.custom.personalization.value.name_only %}Name only{% else %}Name &amp; number{% endif %}</small></span>
               </a>
               {%- break -%}
             {%- endif -%}

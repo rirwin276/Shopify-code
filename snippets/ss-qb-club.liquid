@@ -82,7 +82,7 @@
 </style>
 <div class="qbtop"><img alt="Current logo"><div><small>{{ qb_sport | escape }} · Admin only</small><h2>Quick Build</h2><button type="button" class="change">Preview logo</button> <button type="button" class="letters">Edit lettering style</button></div></div>
 <p class="letterStatus" role="status"></p><p>Choose a design to preview colors and pricing.</p>
-<div class="qfilter"><button aria-pressed="true">All</button><button>Premium</button><button>Sleeve prints</button><button>Family</button><button>Personalized</button><button>USA</button><button>Bags &amp; extras</button><button hidden>All-over print</button></div>
+<div class="qfilter"><button aria-pressed="true">View all</button><button>Premium</button><button>Sleeve prints</button><button>Family</button><button>Personalized</button><button>USA</button><button>Bags &amp; extras</button><button hidden>All-over print</button></div>
 <div class="qtiles"></div>
 <dialog id="ssPick" aria-labelledby="qTitle"><button class="qclose" aria-label="Return to Quick Build">×</button><h2 id="qTitle">Choose a preview logo</h2><p>This changes the front of every Quick Build preview. Your store logo and existing products stay the same.</p>
 <div hidden class="sources">{% for mark in qb_logos %}<span data-label="{{ mark.filename | escape }}" data-src="{{ mark.url | escape }}"></span>{% endfor %}</div><div class="marks"></div></dialog>
@@ -149,7 +149,7 @@ function catalog45(key,shooters){
    const usa=i=>[i,'U.S. flag back',flag,'flag-back'];
    const center=i=>[i,'Centered logo','logo'];
    const pocket=i=>[i,'Left chest logo','logo','chest'];
-   const personal=i=>[i,'Name & number','number'];
+   const personal=i=>[i,'Personalized name','number','name'];
    return [
      sleeve(0),back(2),usa(14),center(3),back(0),sleeve(4),pocket(9),usa(2),
      sleeve(14),back(3),center(0),sleeve(2),back(9),usa(0),center(18),back(4),
@@ -174,12 +174,35 @@ function catalog45(key,shooters){
    [3,0,2,17,4,14,8,3,0,1].forEach((i,n)=>put(13+n,i,(n+3)%10,'chest'));
    put(25,2,0,'chest');
  }
- if(work)rows[2][1]='Youth name & number';
+
  const who=work?'Personalized':'Player';
  rows[23][1]=who+' hoodie';rows[32][1]=who+' tee';rows[34][1]=who+' crewneck';
  rows.push([14,who+' heavyweight tee','number'],[17,who+' triblend','number'],[4,who+' long sleeve','number']);
  put(38,18,0);put(39,18,work?1:3);
  put(40,18,6);put(41,18,7);put(42,1,5);put(43,11,6,'chest');put(44,16,8,'chest');
+ // The youth tee must use a design suited to the wearer.
+ const family=/mom|mama|dad|grand|mother|father|parent|wife|husband|coffee|beer|wine|carpool|sideline social/i;
+ const youth=group.findIndex(([title],n)=>!family.test(title)&&n>=5);
+ for(let j=0;j<rows.length;j++){
+   if(rows[j][0]===1&&family.test(rows[j][1])){
+     if(youth>=0)put(j,1,youth);
+     else rows[j]=[1,'Youth name','number','name'];
+   }
+ }
+ const numbered=['baseball','softball','football','hockey','basketball','soccer','volleyball','lacrosse','rugby'].includes(key);
+ if(!numbered)for(const row of rows)if(row[2]==='number'){
+   row[3]='name';
+   row[1]=row[1].replace(/name & number/i,'name').replace(/^Player /,'Personalized ');
+ }
+ // This legacy "sideline" illustration contains football gear.
+ if(key!=='football'&&!work)put(25,2,7,'chest');
+ rows[32]=[0,'Classic name tee','number','name'];
+ const drips={
+   baseball:[14,'Camo Diamond Drip','file/camo-diamond-card.png','player-art'],
+   softball:[14,'Softball Liberty Drip','file/soft-dip-card.png','player-art'],
+   hockey:[14,'Ice Camo Drip','file/ice-camo-card.png','player-art']
+ };
+ if(Object.hasOwn(drips,key))rows[13]=drips[key];
  return rows
 }
 const sport=document.getElementById('apQuick').dataset.sport.toLowerCase().replace(/[^a-z]+/g,' ').trim();
@@ -208,9 +231,9 @@ function initial(j){
   const style=savedStyle.style;
   const edge=style.edge&&style.edge!=='none'?style.edge:style.color;
   const match=rows.find(r=>sample.rev===savedStyle.rev&&r[0]===sample.color)||rows.find(r=>/^#[0-9a-f]{6}$/i.test(edge)&&bright(edge)!==bright(r[1]));
-  if(match&&(!other||bright(match[1])!==lightLogo))return match
+  if(match&&bright(match[1])!==lightLogo)return match
  }
- if(other){
+ if(other||lightLogo){
    const pool=rows.filter(r=>bright(r[1])!==lightLogo);
    const safe=pool.length?pool:rows;
    return safe[j%safe.length]
@@ -231,7 +254,7 @@ async function crop(src){
  let x=w,y=h,r=0,b=0;
  for(let i=0;i<w*h;i++)if(a[4*i+3]>12){const u=i%w,v=Math.floor(i/w);x=Math.min(x,u);r=Math.max(r,u);y=Math.min(y,v);b=Math.max(b,v)}
  if(r<=x||b<=y)return src;
- if(other&&src===logo){
+ if(src===logo){
    let light=0,total=0;
    for(let i=0;i<a.length;i+=4)if(a[i+3]>150){
      total++;if(a[i]*.299+a[i+1]*.587+a[i+2]*.114>160)light++;
@@ -253,6 +276,7 @@ async function picture(el,j,front){
    return img.decode().then(()=>true,()=>!!img.naturalWidth)
  });
  if(front||path==='logo-back')art.src=await mark;
+ else if(mode==='player-art')art.src=base+'/pro-builder-assets/designs/'+path;
  else if(path==='number'){
  // Align the sample cap line and number with the editor's name and gap bands.
  const nameOnly=mode==='name';
@@ -273,7 +297,11 @@ async function picture(el,j,front){
  }
  await art.decode();if(!await ready)throw Error();
  const fullSample=path==='number'&&!front&&art.src.startsWith('data:image/png');
- const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,(fullSample?0:.10)-p[i][7]),width:box.width,height:box.width*(fullSample?art.naturalHeight/art.naturalWidth:1.1)}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag'||mode==='flag-back');
+ const pos=(!front&&path==='number')?{x:0,y:box.height*Math.max(0,(fullSample?0:.10)-p[i][7]),width:box.width,height:box.width*(fullSample?art.naturalHeight/art.naturalWidth:1.1)}:sizeArt(p[i][0],['front','back','sleeve_left'][side],box.width,box.height,art.naturalWidth/art.naturalHeight,mode==='chest'||mode==='flag'||mode==='flag-back'||(j===32&&ideas[j][1]==='Classic name tee'));
+ if(!front&&path==='number'){
+   const scale=Math.min(1,(box.height-pos.y)/pos.height);
+   pos.width*=scale;pos.height*=scale;pos.x=(box.width-pos.width)/2
+ }
  Object.assign(art.style,{left:box.left+pos.x+'%',top:box.top+pos.y+'%',width:pos.width+'%',height:pos.height+'%'});el.append(art)
 }
 // This sample uses the picker art only. No availability or print decisions
@@ -319,7 +347,7 @@ function cardURL(j,only=false){
      // Only the store's current lettering example, never a shopper's profile.
      if(!only&&sample.rev===savedStyle.rev){
        if(sample.name)hint.set('qbName',String(sample.name).slice(0,14));
-       if(sample.number)hint.set('qbNumber',String(sample.number).slice(0,3));
+       if(ideas[j][3]!=='name'&&sample.number)hint.set('qbNumber',String(sample.number).slice(0,3));
      }
      url.hash=hint.toString();
    }
@@ -405,13 +433,13 @@ const watch=new IntersectionObserver(entries=>{for(const e of entries)if(e.isInt
 function choose(src){
  if(list.children.length)queueMicrotask(primeList);
  clearCards();
- if(other&&src!==logo)lightLogo=false;
+ if(src!==logo)lightLogo=false;
  logo=src;mark=src===primedSrc&&primedMark?primedMark:crop(src);primedMark=null;$('.qbtop img').src=src;
  for(const b of root.querySelectorAll('.marks button'))b.setAttribute('aria-pressed',b.dataset.url===src);
  redrawLogos()
 }
 function redrawLogos(){
- for(const old of list.querySelectorAll(other?'.qstage':'.mini')){
+ for(const old of list.querySelectorAll('.qstage')){
  watch.unobserve(old);const next=old.cloneNode(false);old.replaceWith(next);watch.observe(next)
  }
 }
@@ -430,7 +458,7 @@ filters.forEach((b,k)=>b.onclick=()=>{
  filters.forEach(x=>x.setAttribute('aria-pressed',x===b));
  for(const item of list.children){
  const j=+item.dataset.i,extra=item.dataset.extra;
- item.hidden=![true,!extra&&[8,9,11,14,16,17].includes(ideas[j][0]),!extra&&hasSleeve(j),other?ideas[j][2]==='logo':!extra&&/mom|dad|mama|grand|sister|family|carpool|snack/i.test(ideas[j][1]),!extra&&isPersonal(j),other?usa(j):!extra&&(usa(j)||hasSleeve(j)),other?ideas[j][2]==='logo-back':extra==='beanie'||!extra&&ideas[j][0]===18,!!extra][k]
+ item.hidden=![true,!extra&&[8,9,11,14,16,17].includes(ideas[j][0]),!extra&&hasSleeve(j),other?ideas[j][2]==='logo':!extra&&/mom|dad|mama|grand|sister|family|carpool|snack/i.test(ideas[j][1]),!extra&&(isPersonal(j)||ideas[j][3]==='player-art'),other?usa(j):!extra&&(usa(j)||hasSleeve(j)),other?ideas[j][2]==='logo-back':extra==='beanie'||!extra&&ideas[j][0]===18,!!extra][k]
  }
  for(const j of staged.keys())if(!list.querySelector(`button[data-i="${j}"]:not([hidden])`))discardCard(j);
  primeList();
@@ -506,7 +534,7 @@ function showStyle(value,justSaved=false){
  const status=$('.letterStatus');
  const ink=value?.pro?.color||'';
  const label=ink.includes('camo_')?'Camo · ':'';
- status.textContent=value?.style?(justSaved?'Saved · ':'Store style · ')+label+(sample.name||'EMMA')+' '+(sample.number||'24'):'';
+ status.textContent=value?.style?(justSaved?'Saved · ':'Store style · ')+label+(sample.name||'EMMA')+(ideas.some(r=>r[2]==='number'&&r[3]!=='name')?' '+(sample.number||'24'):''):'';
  
  repaintNames()
 }
@@ -599,7 +627,9 @@ quickTab.addEventListener('click',()=>{
  });
  choose(logo);
  const batch=document.createDocumentFragment();
- for(const j of other?ideas.keys():[26,27,28,29,30,31,32,33,34,24,25,...Array.from({length:24},(_,k)=>k),35,36,37,38,39,40,41,42,43,44]){
+ const order=[32,33,23,0,1,26,27,28,29,30,31,34,24,25,...Array.from({length:21},(_,k)=>k+2),35,36,37,38,39,40,41,42,43,44];
+ if(ideas[13][3]==='player-art')order.unshift(...order.splice(order.indexOf(13),1));
+ for(const j of other?ideas.keys():order){
  const [i,title]=ideas[j],b=document.createElement('button');b.type='button';b.dataset.i=j;
  b.innerHTML='<div class="pair"><div class="qstage"></div><div class="qstage mini"></div></div><b></b><span></span><span></span><strong></strong>';
  b.children[1].textContent=title;b.children[2].textContent=p[i][1];b.children[3].textContent=ideas[j][2]==='number'?(ideas[j][3]==='name'?'Logo + last name':'Logo + name & number'):flagOnly(j)?'Front + sleeve':hasSleeve(j)?'Front + back + sleeve':'Front + back';
@@ -608,6 +638,10 @@ quickTab.addEventListener('click',()=>{
    if(logoOnly(j))b.querySelector('.mini').remove()
  }
  showPrice(b,j);
+ if(ideas[j][3]==='player-art'){
+   b.children[3].textContent='Logo + personalized back';
+   b.lastChild.textContent='Choose name & number ›'
+ }
  let hover;
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=setTimeout(()=>prepareCard(j,true),200)});
  b.addEventListener('pointerleave',()=>clearTimeout(hover));
@@ -624,7 +658,7 @@ quickTab.addEventListener('click',()=>{
  list.classList.add('qb-first');
  requestAnimationFrame(()=>requestAnimationFrame(()=>list.classList.remove('qb-first')));
  list.append(batch);
- filters[0].textContent='All '+list.children.length;
+ filters[0].textContent='View all · '+list.children.length;
  filters[3].hidden=!other&&!ideas.some(r=>/mom|dad|mama|grand|sister|family|carpool|snack/i.test(r[1]));
  syncExtras();
  fetch(base+'/api/pricing',{headers:{'X-Editor-Secret':ctx.editorSecret},cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>{prices=d.prices||d;for(const b of list.children)if(!b.dataset.extra)showPrice(b,+b.dataset.i)}).catch(()=>{})
