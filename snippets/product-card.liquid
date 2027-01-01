@@ -60,7 +60,11 @@
         when 'ice-camo-v1'
           assign starter_label = 'Ice Camo Drip · Comfort Colors Tee'
         when 'camo-diamond-v1'
-          assign starter_label = 'Camo Diamond Drip · Comfort Colors Tee'
+          if p.tags contains 'model--BC3413' or p.metafields.custom.pro_artwork_sources.value.model == 'tri3413'
+            assign starter_label = 'Baseball Camo Diamond · Adult Tri-Blend Tee'
+          elsif p.tags contains 'model--CC1717'
+            assign starter_label = 'Camo Diamond Drip · Comfort Colors Tee'
+          endif
       endcase
     endif
   endif

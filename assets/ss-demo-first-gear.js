@@ -60,7 +60,7 @@
         ctx.textAlign='center';ctx.fillStyle=item.color_hex||'#142648';ctx.strokeStyle=item.outline_color_hex||'#263444';
         function draw(t,size,y){ctx.font='900 '+size+'px sans-serif';ctx.lineWidth=size*.045;ctx.strokeText(t,370,y,680);ctx.fillText(t,370,y,680)}
         draw(n,118,134);if(item.design==='number')draw(num,520,562);
-      }else canvas=await window.ssJerseyProof(n,num,item.design,item.ink);
+      }else canvas=await window.ssJerseyProof(n,num,item.design,item.ink,item.camo);
       if(generation===rev && modal.open)proof.replaceChildren(canvas);
     }catch{if(generation===rev)proof.textContent='Preview unavailable. Check your spelling or try again.'}
   }

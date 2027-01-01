@@ -1,18 +1,23 @@
 (()=>{
   if(window.ssJerseyProof)return;
   const cache={};
-  window.ssJerseyProof=async function(name,number,diamond=false,lettering){
+  window.ssJerseyProof=async function(name,number,diamond=false,lettering,palette){
     const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),stitched=key.startsWith('stitch-'),usa=stitched||key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
-    if(!cache[key]){
+    const selectedCamo=key==='camo-diamond-v1' && /^[0-9a-f]{12}$/.test(palette)?palette:'';
+    const cacheId=key+selectedCamo;
+    if(!cache[cacheId]){
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key==='soft-freedom-v2'?'soft-freedom-v1':key)+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[key]=Promise.all([image.decode(),face.load()]).then(async()=>{if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key==='soft-freedom-v2'?'soft-freedom-v1':key;image.layout=['soft-freedom-v7','soft-freedom-v8'].includes(key)?[1076,612,589,196,57,-.048,210,198,2690,3794]:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?[1060,542,615,244,59,0,225,203,2690,3794]:glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
-        .catch(e=>{cache[key]=null;throw e});
+      cache[cacheId]=Promise.all([image.decode(),face.load()]).then(async()=>{if(selectedCamo){const masks=await fetch(base+'file/diamond-layers-v1.svg');
+          if(!masks.ok)throw Error('Camo layers unavailable');
+          const svg=new DOMParser().parseFromString(await masks.text(),'image/svg+xml');
+          image.camoPaths=['team-1','team-2'].map(id=>new Path2D(svg.getElementById(id).getAttribute('d')));}if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key==='soft-freedom-v2'?'soft-freedom-v1':key;image.layout=['soft-freedom-v7','soft-freedom-v8'].includes(key)?[1076,612,589,196,57,-.048,210,198,2690,3794]:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?[1060,542,615,244,59,0,225,203,2690,3794]:glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
+        .catch(e=>{cache[cacheId]=null;throw e});
     }
-    const art=await cache[key];
+    const art=await cache[cacheId];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
     source.width=diamond?1188:1536;source.height=key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?Math.round(1188*3794/2690):/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
@@ -43,6 +48,15 @@
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(art,0,0,canvas.width,canvas.height);
+    if(selectedCamo && art.camoPaths){
+      ctx.save();ctx.scale(canvas.width/1188,canvas.height/1324);
+      ctx.lineJoin='round';ctx.lineWidth=1.3;
+      art.camoPaths.forEach((path,i)=>{
+        ctx.fillStyle=ctx.strokeStyle='#'+selectedCamo.slice(i*6,i*6+6);
+        ctx.fill(path,'evenodd');ctx.stroke(path);
+      });
+      ctx.restore();
+    }
     ctx.scale(canvas.width/700,canvas.width/700);
     if(/^soft-(mom|dad)-v1$/.test(art.template))return parentText(ctx,glyphs,art.template,name,number);
     function parentText(ctx,g,key,name,number){
@@ -225,7 +239,7 @@
     box.dataset.busy='yes';
     const holder=box.querySelector('div');
     try{
-      const canvas=await window.ssJerseyProof(box.dataset.jerseyName,box.dataset.jerseyNumber,box.dataset.diamond,box.dataset.fill);
+      const canvas=await window.ssJerseyProof(box.dataset.jerseyName,box.dataset.jerseyNumber,box.dataset.diamond,box.dataset.fill,box.dataset.camo);
       canvas.style.cssText='width:100%;max-width:260px;height:auto;border-radius:10px;margin:8px 0';
       holder.replaceChildren(canvas);
     }catch{delete box.dataset.busy;holder.textContent='Preview unavailable. Check the spelling and number above.'}
