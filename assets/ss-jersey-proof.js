@@ -2,16 +2,16 @@
   if(window.ssJerseyProof)return;
   const cache={};
   window.ssJerseyProof=async function(name,number,diamond=false,lettering,palette){
-    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),stitched=key.startsWith('stitch-'),usa=stitched||key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
+    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),stitched=key.startsWith('stitch-'),usa=key.startsWith('fb-')||stitched||key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
-    const selectedCamo=['camo-diamond-v1','ice-camo-v1'].includes(key) && /^[0-9a-f]{12}$/.test(palette)?palette:'';
+    const selectedCamo=['fb-1-v1','fb-4-v1','camo-diamond-v1','ice-camo-v1'].includes(key) && /^[0-9a-f]{12}$/.test(palette)?palette:'';
     const cacheId=key+selectedCamo;
     if(!cache[cacheId]){
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key==='soft-freedom-v2'?'soft-freedom-v1':key)+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[cacheId]=Promise.all([image.decode(),face.load()]).then(async()=>{if(selectedCamo){const masks=await fetch(base+'file/'+(key==='ice-camo-v1'?'ice':'diamond')+'-layers-v1.svg');
+      cache[cacheId]=Promise.all([image.decode(),face.load()]).then(async()=>{if(selectedCamo&&!key.startsWith('fb-')){const masks=await fetch(base+'file/'+(key==='ice-camo-v1'?'ice':'diamond')+'-layers-v1.svg');
           if(!masks.ok)throw Error('Camo layers unavailable');
           const svg=new DOMParser().parseFromString(await masks.text(),'image/svg+xml');
           image.camoPaths=['team-1','team-2'].map(id=>new Path2D(svg.getElementById(id).getAttribute('d')));}if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key==='soft-freedom-v2'?'soft-freedom-v1':key;image.layout=['soft-freedom-v7','soft-freedom-v8'].includes(key)?[1076,612,589,196,57,-.048,210,198,2690,3794]:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?[1060,542,615,244,59,0,225,203,2690,3794]:glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
@@ -19,13 +19,13 @@
     }
     const art=await cache[cacheId];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?Math.round(1188*3794/2690):/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=key.startsWith('fb-')?1188:key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?Math.round(1188*3794/2690):/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
       const proof=key==='soft-freedom-v2'?wideFlag(source):source;
       canvas.height=Math.round(canvas.width*proof.height/proof.width);
-      const ctx=canvas.getContext('2d');ctx.fillStyle=key==='soft-mom-v1'?'#eeeeeb':['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?'#bfc5c7':key==='soft-freedom-v2'?'#e4d5c2':'#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
+      const ctx=canvas.getContext('2d');ctx.fillStyle=(key.startsWith('fb-')||key==='soft-mom-v1')?'#eeeeeb':['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?'#bfc5c7':key==='soft-freedom-v2'?'#e4d5c2':'#151518';ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.drawImage(proof,0,0,canvas.width,canvas.height);
     }else if(diamond)canvas.getContext('2d').drawImage(source,245,305,680,425,0,0,720,450);
     else
@@ -48,6 +48,77 @@
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(art,0,0,canvas.width,canvas.height);
+    if(art.template?.startsWith('fb-')){
+      const ix=art.template[3],s=canvas.width/1254;
+      const [cx,cy,w,h,tilt,bend,nx,ny,nw,nh,slant,ink,edge,stroke]={
+ "1":[445,227,477,100,0.31,0.00057,402,376,398,276,0.31,"#fff4de","#130c1c",17],
+ "2":[625,332,306,64,0,0.00045,626,425,253,197,0,"#101015","#ffffff",2],
+ "3":[627,45,1090,197,0,0.00027,627,354,904,550,0,"#061931","#fff8e7",20],
+ "4":[637,973,753,94,0.097,0.00013,678,419,229,152,-0.32,"#fffcee","#210c32",7],
+ "5":[623,656,620,89,0,0.00055,623,790,334,195,0,"#ffefcb","#351502",10],
+ "6":[627,49,795,144,0,0,627,289,1100,820,0,"#121216","#faf8ec",15]
+}[ix];
+      ctx.save();
+      ctx.lineJoin='round';
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(ix!=='3'){
+        if(selectedCamo && (ix==='1'||ix==='4')){
+          if(art.fbInk!==selectedCamo){
+            const src=document.createElement('canvas');
+            src.width=src.height=1254;
+            const pen=src.getContext('2d');pen.drawImage(art,0,0);
+            const img=pen.getImageData(0,0,1254,1254),d=img.data;
+            const colors=selectedCamo.match(/../g).map(v=>parseInt(v,16));
+            for(let i=0;i<d.length;i+=4){
+              const r=d[i],g=d[i+1],b=d[i+2];
+              if(!d[i+3])continue;
+              const purple=b-g>22&&r-g>6&&b>r*.94;
+              if(!purple&&!(r-g>45&&g-b>30&&r>175&&b<65&&(ix==='1'||(r>230&&b<34))))continue;
+              for(let k=0;k<3;k++)d[i+k]=colors[(purple?0:3)+k]*(purple?Math.min(1.45,b/128):r/255);
+            }
+            pen.putImageData(img,0,0);art.fbInk=selectedCamo;art.fbImage=src;
+          }
+          ctx.drawImage(art.fbImage,0,0,canvas.width,canvas.height);
+        }else ctx.drawImage(art,0,0,canvas.width,canvas.height);
+      }
+      ctx.scale(s,s);
+      const chars=Array.from(name.toUpperCase(),c=>glyphs.letters[c]||[230,[]]),gap=160;
+      const top=Math.min(...chars.flatMap(([,ps])=>ps.flat().map(p=>p[1])));
+      const total=chars.reduce((a,[v])=>a+v+gap,-gap),sx=Math.min(h/600,w/total);
+      let x=-total*sx/2;
+      const point=(x,y,a,b,t)=>[a+x+t*y,b+y-t*x];
+      function print(groups,weight,bold){
+        const outline=new Path2D();
+        for(const paths of groups)for(const path of paths){
+          path.forEach(([x,y],i)=>i?outline.lineTo(x,y):outline.moveTo(x,y));outline.closePath();
+        }
+        if(ix==='3'&&!bold){ctx.lineWidth=weight+25;ctx.strokeStyle='#ee7224';ctx.stroke(outline)}
+        ctx.lineWidth=weight+bold;ctx.strokeStyle=edge;ctx.stroke(outline);
+        ctx.fillStyle=ink;ctx.fill(outline,'evenodd');
+        if(bold){ctx.lineWidth=bold;ctx.strokeStyle=ink;ctx.stroke(outline)}
+        if(ix==='6'&&!bold){
+          ctx.save();ctx.clip(outline,'evenodd');ctx.fillStyle=edge;
+          for(const y of [402,700,998]){
+            ctx.fillRect(0,y-2.5,1254,5);
+            for(let i=0;i<25;i++){const l=i%5?12:23;ctx.fillRect(73+i*46,y-l,4,l*2)}
+          }
+          ctx.restore();
+        }
+      }
+      print(chars.map(([wd,ps])=>{
+        const paths=ps.map(path=>path.map(([u,v])=>point(x+u*sx,(v-top)*h/(750-top)+bend*(x+u*sx)**2,cx,cy,tilt)));
+        x+=(wd+gap)*sx;return paths;
+      }),stroke,Math.min(58*sx,h*.065));
+      const span=number.length*121-21,k=Math.min(nw/span,nh/120);
+      print(Array.from(number,(c,i)=>glyphs.numbers[+c].map(path=>path.map(([u,v])=>point((121*i+u-span/2)*k,v*nh/168,nx,ny,slant)))),stroke*1.4,0);
+      if(ix==='3')ctx.drawImage(art,0,380,1254,1254);
+      if(ix==='6'&&number.length===2){
+        ctx.beginPath();ctx.ellipse(627,699,31,410,0,0,Math.PI*2);ctx.fillStyle=ink;ctx.fill();
+        ctx.fillStyle=edge;ctx.fillRect(624,320,6,758);ctx.strokeStyle=ink;ctx.lineWidth=2.5;
+        for(let i=0;i<9;i++){ctx.beginPath();ctx.roundRect(573,390+i*77,108,21,8);ctx.fill();ctx.stroke()}
+      }
+      ctx.restore();return;
+    }
     if(selectedCamo && art.camoPaths){
       ctx.save();ctx.scale(canvas.width/1188,canvas.height/(art.template==='ice-camo-v1'?1188:1324));
       ctx.lineJoin='round';ctx.lineWidth=1.3;
