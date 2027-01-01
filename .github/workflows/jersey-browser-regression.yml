@@ -1,0 +1,35 @@
+name: Jersey personalization browser regression
+on:
+  push:
+    paths:
+      - 'assets/ss-jersey-proof.js'
+      - 'blocks/buy-buttons.liquid'
+      - 'tests/js_harness/jersey_glyph_fixture.json'
+      - 'tests/js_harness/jersey_browser_regression.cjs'
+      - 'tests/js_harness/jersey_canvas_regression.cjs'
+      - '.github/workflows/jersey-browser-regression.yml'
+  pull_request:
+    paths:
+      - 'assets/ss-jersey-proof.js'
+      - 'blocks/buy-buttons.liquid'
+      - 'tests/js_harness/jersey_glyph_fixture.json'
+      - 'tests/js_harness/jersey_browser_regression.cjs'
+      - 'tests/js_harness/jersey_canvas_regression.cjs'
+      - '.github/workflows/jersey-browser-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save playwright@1.62.1 @napi-rs/canvas@0.1.100
+      - run: npx playwright install --with-deps chromium
+      - run: node --check assets/ss-jersey-proof.js
+      - run: node --test --test-isolation=none tests/js_harness/jersey_canvas_regression.cjs
+      - run: node tests/js_harness/jersey_browser_regression.cjs
