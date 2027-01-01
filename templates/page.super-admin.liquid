@@ -932,6 +932,10 @@
   .gm-journey li { padding:8px 0; overflow-wrap:anywhere; }
   .gm-journey small { display:block; color:var(--gray); margin-top:4px; }
   .gm-sheet-head { position:sticky; top:-14px; background:white; z-index:1; padding:10px 0; }
+  #manageSheet .gm-sheet-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; overflow-wrap:anywhere; }
+  .gm-store-links { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .gm-store-links .gm-btn { padding:0 4px; text-align:center; }
+  @media(max-height:480px) { #manageSheet .gm-sheet-head { position:static; } }
   .gm-sheet[aria-hidden="true"] { visibility:hidden; }
   :focus-visible { outline:3px solid #0071e3; outline-offset:3px; }
   @media(max-width:600px) { .gm-compact-activity { grid-template-columns:1fr; gap:7px; } .gm-compact-activity span { display:inline; margin-right:6px; } .gm-highlight-grid {grid-template-columns:1fr 1fr;} .gm-count-badge {font-size:10px;} .gm-card-actions {grid-template-columns:1fr 1fr 1fr;} .gm-card-actions .gm-btn:first-child {grid-column:auto;} }
@@ -1151,7 +1155,12 @@
         <h3 class="gm-sheet-title" id="manageTitle">Manage Store</h3>
         <p class="gm-sheet-sub" id="manageHandle"></p>
       </div>
-      <button class="gm-close" type="button" id="closeManage">×</button>
+      <button class="gm-close" type="button" id="closeManage" aria-label="Close store details">×</button>
+
+      <nav class="gm-store-links" aria-label="Open selected store">
+        <a class="gm-btn gm-btn-primary" id="infoVisitBtn" target="_blank" rel="noopener">View store ↗</a>
+        <a class="gm-btn" id="openFullAdminBtn" target="_blank" rel="noopener">Admin Powers ↗</a>
+      </nav>
     </div>
 
     <div class="gm-sheet-tabs">
@@ -1236,7 +1245,6 @@
         <button type="button" class="gm-btn" id="makePrivateBtn">Make Private</button>
         <button type="button" class="gm-btn gm-btn-warning" id="sleepStoreBtn">Put to Sleep 💤</button>
         <button type="button" class="gm-btn gm-btn-primary" id="wakeStoreBtn">Wake Up ☀️</button>
-        <a class="gm-btn gm-btn-primary" id="openFullAdminBtn" target="_blank" rel="noopener">Open Full Admin →</a>
         <button type="button" class="gm-btn gm-btn-danger" id="nukeStoreBtn">NUKE</button>
       </div>
       <div class="gm-status-text" id="settingsStatus"></div>
@@ -1254,7 +1262,6 @@
         <div class="gm-copy-label">Product Count</div>
         <div class="gm-copy-value" id="infoProductCount"></div>
       </div>
-      <a class="gm-btn" id="infoVisitBtn" target="_blank" rel="noopener">Visit storefront ↗</a>
     </div>
   </section>
 
@@ -1994,6 +2001,7 @@
       renderManageStats((GM_STATE.details || {})[handle]);
       loadStoreDetails(handle);
       switchManageTab('overview');
+      document.getElementById('manageSheet').scrollTop = 0;
       openSheet('manageSheet');
     }
 

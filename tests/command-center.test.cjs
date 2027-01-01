@@ -25,6 +25,7 @@ const store = (handle, time) => ({handle,name:handle,collection_handle:handle,st
 test('overview loads recent visits and builds; store cards, controls, details and reports wait',async()=>{
   const requests=[], errors=[];
   const a=store('older-team','2026-09-09T00:00:00Z'), b=store('recent-team','2026-09-10T00:00:00Z');
+  a.ownership="Demo"; a.collection_handle="sample-collection";
   const vc=new VirtualConsole(); vc.on('jsdomError',e=>errors.push(e.message));
   const dom=new JSDOM(fixture(),{url:'https://fixture.example/pages/super-admin',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
     w.fetch=async url=>{
@@ -54,9 +55,17 @@ test('overview loads recent visits and builds; store cards, controls, details an
     assert.equal(d.querySelectorAll('.gm-store-card').length,2);
     assert.equal(d.querySelector('#activeStoreGrid .gm-store-card').dataset.handle,'recent-team');
     d.querySelector('[data-handle="older-team"] [data-open-manage]').click();
+    const visit=d.querySelector('#manageSheet .gm-sheet-head #infoVisitBtn');
+    const admin=d.querySelector('#manageSheet .gm-sheet-head #openFullAdminBtn');
+    assert.equal(visit.href,'https://fixture.example/collections/sample-collection?preview=1');
+    assert.equal(admin.getAttribute('href'),'/pages/admin-powers?shop=older-team');
+    d.querySelector('[data-manage-tab="products"]').click();
+    assert(!visit.closest('.gm-tab-pane') && !admin.closest('.gm-tab-pane'));
     d.querySelector('[data-handle="recent-team"] [data-open-manage]').click();
     await pause(100);
     assert.equal(d.getElementById('manageTitle').textContent,'recent-team');
+    assert.equal(visit.getAttribute('href'),'/collections/recent-team');
+    assert.equal(admin.getAttribute('href'),'/pages/admin-powers?shop=recent-team');
     assert.equal(d.getElementById('manageSheet').getAttribute('aria-hidden'),'false');
     assert.equal(d.getElementById('manageLastCustomer').textContent,'Customer · ' + dom.window.formatDate(b.activity.last_authenticated_customer_activity.at));
     d.getElementById('closeManage').click();
