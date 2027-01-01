@@ -91,66 +91,78 @@
   }
   function pause() {
     clearTimeout(timer);
+    clearInterval(clock);
     request?.abort();
   }
-  async function firstGear(handle,signal) {
-    const open=find('[data-open-built-store]');
-    if (!open.hidden || Date.now()-receipt.at < 300000 || !/^[a-z0-9-]+$/.test(handle)) return;
-    const path='/collections/'+encodeURIComponent(handle);
-    const res=await fetch(path+'?view_check=gear',{signal,cache:'no-store'});
-    if(!res.ok)return;
-    const match=(await res.text()).match(/data-ss-progress="([a-z0-9-]+)" data-count="(\d+)"/);
-    if(!match || match[1]!==handle || +match[2]<2 || receipt?.handle!==handle || !checking)return;
-    stage(1,'First products ready','Your store is open.','Browse your first products now. We’re still adding more gear.');
-    find('[data-usual-time]').hidden=true;
-    open.href=path;
-    open.hidden=false;
-    find('.ss-demo-button[data-build-exit]').classList.replace('ss-demo-button--dark','ss-demo-button--light');
+  let clock, start, lastMode;
+  function tick() {
+    if (!checking || document.hidden || !find('[data-open-built-store]').hidden) return;
+    const seconds = Math.max(0,Math.ceil((start+300000-Date.now())/1000));
+    const delayed = seconds === 0;
+    const mode = delayed ? 'delayed' : 'countdown';
+    if (mode !== lastMode) {
+      lastMode = mode;
+      stage(1, 'Request received', 'Your store is building.', delayed ?
+        'It’s taking a little longer. We’re still building your store. You can open it here as soon as two products are ready.' :
+        'Your first products should be ready in about five minutes. We’ll keep building if you leave.');
+      find('[data-usual-time] small').textContent = delayed ? 'Checking gear' : 'First gear';
+    }
+    find('[data-usual-time] strong').textContent = delayed ? '5 min+' :
+      Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
   }
   async function poll() {
     if (!checking || document.hidden || request) return;
     clearTimeout(timer);
+    clearInterval(clock);
+    tick();
+    clock=setInterval(tick,1000);
     request = new AbortController();
     const timeout = setTimeout(() => request.abort(), 15000);
     const handle = receipt.handle;
+    const path='/collections/'+encodeURIComponent(handle);
     try {
-      const res = await fetch(SF_UPLOADER_BASE + '/store/' + encodeURIComponent(handle) + '/ready-status',
-        {cache:'no-store', signal:request.signal});
-      if (!res.ok) return; // A store that hasn't been provisioned yet returns 404.
-      const state = await res.json();
-      if (state.handle !== handle) return;
-      if (state.ready !== true || state.status !== 'active') {
-        if (!state.status || state.status === 'building' || state.status === 'active') await firstGear(handle,request.signal);
+      const res=await fetch(path+'?view_check=gear',{signal:request.signal,cache:'no-store'});
+      if (!res.ok) return;
+      const match=(await res.text()).match(/data-ss-(progress|complete)="([a-z0-9-]+)" data-count="(\d+)" data-age="(\d+)"/);
+      if (!match || match[2]!==handle || request.signal.aborted) return;
+      // Card receipt timestamps identify navigation, not when the build started.
+      const age=Number(match[4]);
+      start=Date.now()-age*1000;
+      const open=find('[data-open-built-store]');
+      const done=match[1]==='complete';
+      if (age<300 || Number(match[3])<2 || (!done && age>=86400)) {
+        open.hidden=true;
+        open.removeAttribute('href');
+        tick();
         return;
       }
-      checking = false;
-      stage(3, 'Build complete', 'Your store is ready.', 'Check your gear, then invite your group.');
+      if (!done && !open.hidden) return;
+      lastMode='open';
+      stage(done?3:1,done?'Build complete':'First products ready',done?'Your store is ready.':'Your store is open.',
+        done?'Check your gear, then invite your group.':'Browse your first products now. We’re still adding more gear.');
+      find('[data-usual-time]').hidden=true;
+      open.href=path;
+      open.hidden=false;
+      find('.ss-demo-button[data-build-exit]').classList.replace('ss-demo-button--dark','ss-demo-button--light');
+      if (!done) return;
+      checking=false;
+      clearInterval(clock);
       try { window.ssJourneyEvent?.('create_ready'); window.ssJourneyEvent?.('account_ready'); } catch (_) {}
-      const open = find('[data-open-built-store]');
-      open.href = '/collections/' + encodeURIComponent(handle);
-      open.hidden = false;
-      const dashboard = find('.ss-demo-button[data-build-exit]');
-      dashboard.classList.replace('ss-demo-button--dark','ss-demo-button--light');
       window.ssReadyGear?.(room,handle,open.href,true);
     } catch (_) {
-      // A status check never changes the outcome of the submission.
+      // A transient connection failure never grants entry.
     } finally {
       clearTimeout(timeout);
-      request = null;
+      request=null;
       if (checking && !document.hidden) {
-        const age = Date.now() - receipt.at;
-        if (age >= 15 * 60000 && find('[data-open-built-store]').hidden) {
-          find('[data-receipt-copy]').textContent = 'We received your request. Check your dashboard for the latest status. There’s no need to submit again.';
-          find('[data-usual-time]').hidden = true;
-        }
-        if (age < 30 * 60000) timer = setTimeout(poll, age < 10 * 60000 ? 12000 : 30000);
+        const remaining=start+300000-Date.now();
+        timer=setTimeout(poll,remaining>0 ? Math.min(12000,remaining+120) : 9000);
       }
     }
   }
   function building() {
-    stage(1, 'Request received', 'Your store is building.',
-      'Check back in about five minutes for your first products. We’ll keep building if you leave.');
-    checking = true;
+    start=receipt.at;
+    checking=true;
     poll();
   }
   function accepted() {

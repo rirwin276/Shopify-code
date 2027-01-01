@@ -80,7 +80,6 @@
     {% render 'ss-first-products', handle: private_handle, team: collection.title %}
   {% else %}
   {% if ss_building_now or ss_owner_guide %}
-    {% if ss_building_now %}
       {% liquid
         assign ss_good = '|'
         assign ss_count = 0
@@ -106,6 +105,10 @@
         assign ss_start = collection.published_at | date: '%s' | plus: 0
         assign ss_age = 'now' | date: '%s' | minus: ss_start
       %}
+    {% if ss_owner_guide %}
+      <span hidden data-ss-complete="{{ private_handle | escape }}" data-count="{{ ss_count }}" data-age="{{ ss_age }}"></span>
+    {% endif %}
+    {% if ss_building_now %}
       <aside class="ss-first-gear" data-ss-progress="{{ private_handle | escape }}" data-count="{{ ss_count }}" data-age="{{ ss_age }}">
         <strong>Welcome to {{ collection.title | escape }}</strong>
         <p role="status">We’re still adding gear. Browse the first products now. Open a product to try personalization. New gear appears here automatically.</p>

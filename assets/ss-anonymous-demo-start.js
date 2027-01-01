@@ -43,7 +43,7 @@
   function startClock() {
     restoreSummary();
     clearInterval(clockTimer);
-    function tick() { var started = Number(current && current.createdAt) || Date.now(); text('[data-demo-elapsed]', formatElapsed(Date.now() - started)); }
+    function tick() { var started = Number(current && current.createdAt) || Date.now(); text('[data-demo-elapsed]', Date.now()-started>=300000 ? '5 min+' : formatElapsed(300999+started-Date.now())); }
     tick(); clockTimer = setInterval(tick, 1000);
   }
   function panel(node) {
@@ -92,7 +92,7 @@
     if (Number.isFinite(serverStarted) && serverStarted > 0 && current.createdAt !== serverStarted) {
       current.createdAt = serverStarted;
       save(current);
-      text('[data-demo-elapsed]', formatElapsed(Date.now() - serverStarted));
+      startClock();
     }
     text('[data-demo-team-name]', name);
     text('[data-demo-team-initials]', name.split(/\s+/).slice(0,2).map(function (part) { return part.charAt(0); }).join('').toUpperCase());
@@ -169,6 +169,7 @@
     text('[data-demo-status-title]', entry[0]); text('[data-demo-status-copy]', entry[1]); stage(entry[2]);
     const early = phase === 'building' && state.first_gear?.length >= 2 && storageWorks &&
       state.storefront_handle === current.handle && /^[a-z0-9-]+-demo-[a-f0-9]{6}$/.test(current.handle);
+    visible($('.ss-build-summary__clock'), !early);
     if (early) {
       text('.ss-build-summary__clock small','Adding more gear');
       text('[data-demo-status-title]', 'Your first products are ready.');
@@ -178,8 +179,8 @@
       visible($('[data-claim-store]'),false);
       safeLink('[data-open-preview]', '/collections/'+encodeURIComponent(current.handle)+'?preview=1','/');
       visible($('[data-demo-ready-actions]'),true);
-    } else if (current.createdAt && Date.now() - current.createdAt > 10 * 60 * 1000) {
-      text('[data-demo-timing]', 'Still working on your gear. You can leave this tab and return here in this browser.');
+    } else if (current.createdAt && Date.now() - current.createdAt >= 5 * 60 * 1000) {
+      text('[data-demo-timing]', 'It’s taking a little longer. We’re still building your store. You can open it here as soon as two products are ready.');
     }
     if (!clockTimer) startClock();
     const untilFirst=Number(current.createdAt)+300100-Date.now();
