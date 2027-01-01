@@ -58,7 +58,19 @@
         when 'soft-dip-v1'
           assign starter_label = 'Softball Liberty Drip · Comfort Colors Tee'
         when 'ice-camo-v1'
-          assign starter_label = 'Ice Camo Drip · Comfort Colors Tee'
+          if p.tags contains 'model--BC3001Y' or p.metafields.custom.pro_artwork_sources.value.model == 'bc3001y'
+            assign starter_label = 'Ice Camo Drip · Youth Bella+Canvas Tee'
+          else
+            assign starter_label = 'Ice Camo Drip · Adult Comfort Colors Tee'
+          endif
+        when 'ice-glory-v1'
+          if p.tags contains 'model--CC1717'
+            assign starter_label = 'Ice Glory Drip · Adult Comfort Colors Tee'
+          endif
+        when 'ice-salute-v1'
+          if p.tags contains 'model--BC3413'
+            assign starter_label = 'Ice Salute · Adult Tri-Blend Tee'
+          endif
         when 'camo-diamond-v1'
           if p.tags contains 'model--BC3413' or p.metafields.custom.pro_artwork_sources.value.model == 'tri3413'
             assign starter_label = 'Baseball Camo Diamond · Adult Tri-Blend Tee'

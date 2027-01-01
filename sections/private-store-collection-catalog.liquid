@@ -279,6 +279,10 @@
           assign ss_player_card = ''
           assign ss_lead = ''
           assign ss_logo_hoodie = ''
+          assign ss_hoodie_tag = 'G3719_front'
+          if collection.all_tags contains 'ss-lead-hockey-hoodie'
+            assign ss_hoodie_tag = 'ss-lead-hockey-hoodie'
+          endif
           assign ss_new_pair = false
           if collection.all_tags contains 'ss-lead-3413' and collection.sort_by == blank
             assign ss_new_pair = true
@@ -438,7 +442,7 @@
               class="product-grid__item product-grid__item--{{ forloop.index0 }}{% if ss_is_pinned %} ss-pinned{% endif %}"
               data-page="{{ paginate.current_page }}"
               data-product-id="{{ product.id }}"
-              {% if product.tags contains 'ss-lead-3413' and ss_is_pinned %}data-ss-lead="1"{% elsif product.tags contains 'G3719_front' %}data-ss-lead="2"{% endif %}
+              {% if product.tags contains 'ss-lead-3413' and ss_is_pinned %}data-ss-lead="1"{% elsif product.tags contains ss_hoodie_tag %}data-ss-lead="2"{% endif %}
               {% if product.tags contains 'ss-sport-starter' %}data-pair-required{% endif %}
               data-ss-price="{{ product.price }}"
               {% if player_slot %}data-player-slot="{{ player_slot }}"{% endif %}
@@ -455,7 +459,7 @@
             {% liquid
               if ss_new_pair and product.tags contains 'ss-lead-3413' and ss_is_pinned
                 assign ss_lead = ss_lead | append: ss_tile
-              elsif ss_new_pair and product.tags contains 'G3719_front' and product.available and ss_logo_hoodie == blank
+              elsif ss_new_pair and product.tags contains ss_hoodie_tag and product.available and ss_logo_hoodie == blank
                 assign ss_logo_hoodie = ss_tile
               elsif player_slot and collection.sort_by == blank
                 case player_slot

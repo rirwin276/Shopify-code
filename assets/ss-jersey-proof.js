@@ -5,13 +5,13 @@
     const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),stitched=key.startsWith('stitch-'),usa=stitched||key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
-    const selectedCamo=key==='camo-diamond-v1' && /^[0-9a-f]{12}$/.test(palette)?palette:'';
+    const selectedCamo=['camo-diamond-v1','ice-camo-v1'].includes(key) && /^[0-9a-f]{12}$/.test(palette)?palette:'';
     const cacheId=key+selectedCamo;
     if(!cache[cacheId]){
       const base='/apps/ss/pro-builder-assets/designs/';
       const image=new Image();image.src=base+'file/'+(stitched?'stitch-seams-v1':key==='soft-freedom-v2'?'soft-freedom-v1':key)+'.png';
       const face=new FontFace('SSPlayerBlock','url("'+base+'player-block.ttf")');
-      cache[cacheId]=Promise.all([image.decode(),face.load()]).then(async()=>{if(selectedCamo){const masks=await fetch(base+'file/diamond-layers-v1.svg');
+      cache[cacheId]=Promise.all([image.decode(),face.load()]).then(async()=>{if(selectedCamo){const masks=await fetch(base+'file/'+(key==='ice-camo-v1'?'ice':'diamond')+'-layers-v1.svg');
           if(!masks.ok)throw Error('Camo layers unavailable');
           const svg=new DOMParser().parseFromString(await masks.text(),'image/svg+xml');
           image.camoPaths=['team-1','team-2'].map(id=>new Path2D(svg.getElementById(id).getAttribute('d')));}if(diamond){const glyphs=await fetch(base+'diamond-v7.json').then(r=>r.json());image.diamond=glyphs;image.template=key==='soft-freedom-v2'?'soft-freedom-v1':key;image.layout=['soft-freedom-v7','soft-freedom-v8'].includes(key)?[1076,612,589,196,57,-.048,210,198,2690,3794]:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?[1060,542,615,244,59,0,225,203,2690,3794]:glyphs.layouts[image.template];if(stitched){image.wood=new Image();image.wood.src=base+'file/stitch-wood-v1.png';await image.wood.decode()}}document.fonts.add(face);return image})
@@ -49,7 +49,7 @@
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(art,0,0,canvas.width,canvas.height);
     if(selectedCamo && art.camoPaths){
-      ctx.save();ctx.scale(canvas.width/1188,canvas.height/1324);
+      ctx.save();ctx.scale(canvas.width/1188,canvas.height/(art.template==='ice-camo-v1'?1188:1324));
       ctx.lineJoin='round';ctx.lineWidth=1.3;
       art.camoPaths.forEach((path,i)=>{
         ctx.fillStyle=ctx.strokeStyle='#'+selectedCamo.slice(i*6,i*6+6);
