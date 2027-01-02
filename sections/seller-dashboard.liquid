@@ -580,9 +580,7 @@ body #MainContent .ss-portal .ss-paged-card .ss-col-controls .ss-admin-btn:not(.
               {% endif %}
 
               {% unless ss_outreach_demo or template.suffix == 'booth' %}
-                {% if is_god %}
-                  {% render 'ss-sport-publisher' %}
-                {% elsif ss_dashboard_customer.id == 9044359741690 and ss_dashboard_customer.tags contains 'storefront-admin--stella-sage-3978' %}
+                {% if customer.id == 8971504713978 and ss_dashboard_customer.id == customer.id and is_god %}
                   {% render 'ss-sport-publisher' %}
                 {% endif %}
               {% endunless %}
