@@ -64,9 +64,12 @@
         ctx.fill('evenodd');
         if(bold){ctx.lineWidth=36*s;ctx.stroke()}
       }
-      const step=Math.min(mom?89:119,(mom?278:550)/letters.length);
-      letters.forEach((c,i)=>stamp(glyphs.letters[c]?.[1],mom?284:313,
-        (mom?212:358)+(i-(letters.length-1)/2)*step,step/940,true));
+      // Keep the name clear of the diagonal seam, using the same leather above it.
+      if(mom){ctx.drawImage(art,208,158,119,174,208,352,119,174);ctx.drawImage(art,327,158,24,114,327,352,24,114)}
+      const step=mom?Math.min(168,530/letters.length):Math.min(119,550/letters.length);
+      const letterScale=mom?Math.min(100,step)/970:step/940;
+      letters.forEach((c,i)=>stamp(glyphs.letters[c]?.[1],mom?275:313,
+        (mom?340:358)+(i-(letters.length-1)/2)*step,letterScale,true));
       const scale=Math.min(mom?.58:.83,(mom?110:150)/(121*number.length-21));
       Array.from(number).forEach((c,i)=>stamp(glyphs.numbers[+c],
         (mom?1888:1529)+(i-(number.length-1)/2)*121*scale,mom?135:164,scale,false));
