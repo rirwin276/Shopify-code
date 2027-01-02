@@ -222,7 +222,19 @@
           {% assign ss_pair = ss_facet | split: ':' %}
           <button type="button" class="ss-category-tab" data-ss-category="{{ ss_pair.first }}" aria-pressed="false" hidden>{{ ss_pair.last }}</button>
         {% endfor %}
+        {% capture fan_cards %}{% render 'ss-shared-gear', club: ss_store %}{% endcapture %}
+        {% assign fan_cards = fan_cards | strip %}
+        {% if fan_cards != blank %}
+          <button type="button" class="ss-category-tab" data-ss-category="shared" aria-pressed="false" hidden>More {{ ss_store.type_of_store.value | strip | downcase | capitalize }} Gear</button>
+        {% endif %}
       </div>
+      {% if fan_cards != blank %}
+        <style>
+          [data-ss-private-catalog] [data-shared-gear][hidden],[data-ss-private-catalog] [data-team-grid-hidden]{display:none!important}
+          [data-shared-gear]{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,240px),1fr));gap:12px}
+        </style>
+        <div data-shared-gear hidden>{{ fan_cards }}</div>
+      {% endif %}
       <div class="ss-filter-empty" hidden>
         <p>No gear matches these filters.</p>
         <button type="button" data-ss-reset>Show all gear</button>

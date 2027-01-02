@@ -16,7 +16,7 @@
   var theme=THEME.includes(s.theme_v3)?s.theme_v3:legacy[s.layout]||(s.style==="dark"?"night":s.pattern==="stripes"?"heritage":s.pattern==="dots"?"stadium":s.pattern==="diagonal"||s.style==="bold"?"coastal":"minimal");
   if(s.enabled===false&&!THEME.includes(s.theme_v3))theme="minimal";
   var primary=color(s.primary_color,"#1f2937"),secondary=color(s.secondary_color,"#d4af37");
-  return {version:3,enabled:true,sport_theme:sportChoice(s.sport_theme),sport_intro:sportChoice(s.sport_intro),theme_v3:theme,banner_style:backgrounds.includes(s.banner_style)?s.banner_style:"auto",banner_layout:positions.includes(s.banner_layout)?s.banner_layout:"auto",primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"clean",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
+  return {version:3,enabled:true,sport_theme:sportChoice(s.sport_theme),sport_intro:sportChoice(s.sport_intro),theme_v3:theme,banner_style:backgrounds.includes(s.banner_style)?s.banner_style:"auto",banner_layout:positions.includes(s.banner_layout)?s.banner_layout:"auto",primary_color:primary,secondary_color:secondary,logo_primary_color:color(s.logo_primary_color,primary),logo_secondary_color:color(s.logo_secondary_color,secondary),logo_animation:ANIM.includes(s.logo_animation)?s.logo_animation:"clean",heading_style:HEAD.includes(s.heading_style)?s.heading_style:"theme",grid_columns:[2,3,4].includes(Number(s.grid_columns))?Number(s.grid_columns):4,welcome_message:String(s.welcome_message||"").slice(0,180),show_welcome:s.show_welcome!==false,announcement:String(s.announcement||"").slice(0,120),show_announcement:!!s.show_announcement,shared_gear_enabled:s.shared_gear_enabled!==false,catalog_enabled:s.catalog_enabled!==false,featured_enabled:s.featured_enabled!==false,show_benefits:s.show_benefits!==false};
  }
  function decorate(doc,state){
   var hero=doc.querySelector(".ps-v3"),card=hero&&hero.querySelector(".ps-hero-card");
@@ -1544,11 +1544,18 @@
   }
   function apply(){
    const available=new Set(['all']);
+   const shared=root.querySelector('[data-shared-gear]');
+   const showing=!!shared && category==='shared';
+   if(shared){
+    available.add('shared');
+    shared.hidden=!showing;
+    grid.toggleAttribute('data-team-grid-hidden',showing);
+   }
    let total=0;
    featured.forEach(card=>{
     const cats=(card.dataset.ssCategories||'other').split(/\s+/);
     cats.forEach(c=>available.add(c));
-    card.hidden=category!=='all' && !cats.includes(category);
+    card.hidden=showing || category!=='all' && !cats.includes(category);
     if(!card.hidden)total++;
    });
    buttons.forEach(b=>{
@@ -1558,7 +1565,13 @@
     b.classList.toggle('active',selected);
     b.setAttribute('aria-pressed',String(selected));
    });
-   controls.hidden=!featured.length;
+   controls.hidden=!featured.length && !shared;
+   if(showing){
+    const n=shared.querySelectorAll('a').length;
+    count.textContent=n+' '+(n===1?'item':'items');
+    sort.hidden=empty.hidden=true;
+    return;
+   }
    count.textContent=total+' '+(total===1?'item':'items');
    sort.hidden=!canSort||featured.length<2;
    empty.hidden=!featured.length||total>0;
