@@ -746,9 +746,10 @@
     {% if qb_sport != blank %}{% render 'ss-qb-club', qb_sport: qb_sport, ap_shop_logo_src: ap_shop_logo_src, qb_logos: shop_meta.logo_library.value %}{% endif %}
     <div id="apPanelMessages" class="ap-main-panel" role="tabpanel" aria-labelledby="apTabBtnMessages">
       <div class="ap-panel-head"><div><h2>Messages</h2></div></div>
-      {% unless is_outreach_demo %}
-        {% render 'ss-store-welcome', is_demo: is_prospect_demo_candidate %}
-      {% endunless %}
+      {% if is_admin_for_shop and customer and is_outreach_demo == false %}
+        {% capture ss_note_eligible %}{% render 'ss-new-store-admin', team: collections[collection_handle], profile: shop_meta, handle: shop_handle %}{% endcapture %}
+        {% if ss_note_eligible == 'yes' %}{% render 'ss-store-welcome', is_demo: false %}{% endif %}
+      {% endif %}
       {%- if is_prospect_demo_candidate -%}
         <p class="ss-welcome-claim-note">You can explore your demo at your own pace. Claim your store when you’re ready to keep it and send us a message.</p>
       {%- else -%}

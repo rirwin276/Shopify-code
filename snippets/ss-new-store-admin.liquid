@@ -1,0 +1,24 @@
+{%- comment -%}
+  Welcome eligibility only. Platform access alone must never trigger store setup.
+  The rollout boundary is January 1, 2027 at 5:28 pm Pacific.
+{%- endcomment -%}
+{%- liquid
+  assign published = team.published_at | date: '%s' | plus: 0
+  if customer and team.id and published >= 1798853280 and handle != blank
+    assign current = 'storefront-admin--' | append: handle | downcase
+    assign legacy = 'b2b-admin-' | append: handle | downcase
+    assign owner = profile.owner_customer_id.value | strip | split: '/' | last
+    assign viewer = customer.id | append: ''
+    if owner == viewer
+      echo 'yes'
+    else
+      for tag in customer.tags
+        assign normalized = tag | strip | downcase
+        if normalized == current or normalized == legacy
+          echo 'yes'
+          break
+        endif
+      endfor
+    endif
+  endif
+-%}

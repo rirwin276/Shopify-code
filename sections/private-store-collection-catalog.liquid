@@ -64,7 +64,15 @@
       endif
     endif
   %}
-  {% if ss_building_now or ss_owner_guide %}
+  {% assign ss_show_setup = false %}
+  {% assign ss_shopper_intro = false %}
+  {% if private_access == 'admin' and ss_owner_guide %}
+    {% capture ss_eligible %}{% render 'ss-new-store-admin', team: collection, profile: ss_store, handle: private_handle %}{% endcapture %}
+    {% if ss_eligible == 'yes' %}{% assign ss_show_setup = true %}{% endif %}
+  {% elsif private_access == 'member' and customer and ss_store.status.value == 'active' %}
+    {% assign ss_shopper_intro = true %}
+  {% endif %}
+  {% if ss_building_now or ss_show_setup or ss_shopper_intro %}
     <style>
       .ss-first-gear{box-sizing:border-box;width:min(94%,850px);margin:14px auto;border-radius:18px;background:#10253a;color:#fff;padding:16px 18px;line-height:1.45;font-size:14px;text-align:left;position:relative;z-index:1}
       .ss-first-gear strong{display:block;font-size:18px;letter-spacing:-.02em;line-height:1.25}
@@ -110,7 +118,7 @@
     {% endif %}
     {% if ss_building_now %}
       <aside class="ss-first-gear" data-ss-progress="{{ private_handle | escape }}" data-count="{{ ss_count }}" data-age="{{ ss_age }}">
-        <strong>Welcome to {{ collection.title | escape }}</strong>
+        <strong>Building {{ collection.title | escape }}</strong>
         <p role="status">We’re still adding gear. Browse the first products now. Open a product to try personalization. New gear appears here automatically.</p>
         <nav><a href="/pages/admin-powers?shop={{ private_handle | url_encode }}&amp;tab=products">Admin Powers</a><a href="/pages/admin-powers?shop={{ private_handle | url_encode }}&amp;tab=quick-build">Quick Build</a><a href="/pages/admin-powers?shop={{ private_handle | url_encode }}&amp;tab=add-products">Add Products</a></nav>
       </aside>
@@ -157,32 +165,37 @@
         })(document.currentScript.previousElementSibling);
       </script>
     {% else %}
-      {% capture ss_ap %}/pages/admin-powers?shop={{ private_handle | url_encode }}{% if private_access == 'preview' %}&amp;prospect_demo=1{% endif %}{% endcapture %}
-      <aside hidden class="ss-first-gear" data-ss-gear-ready="{{ private_handle | escape }}" aria-label="Store setup">
-        <button type="button" aria-label="Dismiss welcome">Got it</button>
-        <strong>Welcome to {{ collection.title | escape }}</strong>
-        <p>{% if private_access == 'preview' %}Try Quick Build for a ready-made design or Add Products to start from scratch. Claim your store to edit existing products and shirt colors.{% else %}Every product is editable. Open Admin Powers and select a product to change its design or shirt colors. Try Quick Build for a ready-made design, or Add Products to start from scratch.{% endif %}</p>
+      <span hidden data-ss-gear-ready="{{ private_handle | escape }}"></span>
+    {% endif %}
+  {% endif %}
+  {% if ss_show_setup or ss_shopper_intro %}
+    <aside hidden class="ss-first-gear" aria-label="{% if ss_show_setup %}Store setup{% else %}Shopping tips{% endif %}">
+      <button type="button" aria-label="Dismiss welcome">Got it</button>
+      <strong>Welcome to {{ collection.title | escape }}</strong>
+      {% if ss_show_setup %}
+        {% capture ss_ap %}/pages/admin-powers?shop={{ private_handle | url_encode }}{% endcapture %}
+        <p>Open Admin Powers to edit designs and shirt colors. Try Quick Build for a ready-made design or Add Products to start from scratch.</p>
         <nav aria-label="Manage gear">
           <a href="{{ ss_ap }}&amp;tab=products">Admin Powers</a>
           <a href="{{ ss_ap }}&amp;tab=quick-build">Quick Build</a>
           <a href="{{ ss_ap }}&amp;tab=add-products">Add Products</a>
         </nav>
-      </aside>
-      <script>
-        (function(box){
-          const key='ss:gear-welcome:{{ customer.id | default: "demo" }}:{{ collection.id }}';
-          try{if(localStorage.getItem(key))return}catch(_){}
-          box.hidden=false;
-          const remember=()=>{try{localStorage.setItem(key,'1')}catch(_){}};
-          box.querySelector('button').onclick=()=>{remember();box.hidden=true};
-          box.querySelectorAll('a').forEach(a=>a.addEventListener('click',remember));
-          if('IntersectionObserver' in window){
-            const watch=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){remember();watch.disconnect()}},{threshold:.5});
-            watch.observe(box);
-          }
-        })(document.currentScript.previousElementSibling);
-      </script>
-    {% endif %}
+      {% else %}
+        <p>Open a product to see colors and sizes. Look for the Personalizable badge to add your own details.</p>
+      {% endif %}
+    </aside>
+    <script>
+      (function(box){
+        const key='{% if ss_show_setup %}ss:gear-welcome:{{ customer.id }}:{{ collection.id }}{% else %}ss:shopper-welcome:{{ customer.id }}{% endif %}';
+        try {
+          if (localStorage.getItem(key)) return;
+          localStorage.setItem(key, '1');
+        } catch (_) { return; }
+        box.querySelector('button').onclick=()=>{box.hidden=true};
+        window.addEventListener('pagehide',()=>{box.hidden=true},{once:true});
+        box.hidden=false;
+      })(document.currentScript.previousElementSibling);
+    </script>
   {% endif %}
   {% if ss_building_now or ss_owner_guide or private_handle contains '-demo-' %}
     <style id="ss-photo-gate">
