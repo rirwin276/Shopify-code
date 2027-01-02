@@ -2,7 +2,7 @@
   if(window.ssJerseyProof)return;
   const cache={};
   window.ssJerseyProof=async function(name,number,diamond=false,lettering,palette){
-    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),stitched=key.startsWith('stitch-'),usa=key.startsWith('fb-')||stitched||key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
+    const key=diamond?(diamond===true?'camo-diamond-v1':diamond):'flag-batter-v2',ice=key.startsWith('ice-'),stitched=key.startsWith('stitch-'),usa=key.startsWith('base-')||key.startsWith('fb-')||stitched||key.startsWith('soft-')||ice||key==='liberty-dip-v1'||key==='stars-plate-v1';
     if(key==='fb-b-v1')number='0';
     name=(name||'').trim().replaceAll('’',"'");
     if(!/^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ '.-]{1,12}$/.test(name)||!/^\d{1,3}$/.test(number||''))throw Error('Enter a name and number.');
@@ -20,7 +20,7 @@
     }
     const art=await cache[cacheId];
     const source=document.createElement('canvas'),canvas=document.createElement('canvas');
-    source.width=diamond?1188:1536;source.height=key.startsWith('fb-')?1188:key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?Math.round(1188*3794/2690):/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
+    source.width=diamond?1188:1536;source.height=key.startsWith('base-')?396:key.startsWith('fb-')?1188:key==='soft-mom-v1'?1120:key==='soft-dad-v1'?1392:stitched?1697:['soft-freedom-v3','soft-freedom-v4','soft-freedom-v5','soft-freedom-v6','soft-freedom-v7','soft-freedom-v8'].includes(key)?Math.round(1188*3794/2690):/^soft-(freedom|white)-/.test(key)?2376:key==='soft-diamond-v1'?1320:key.startsWith('soft-')?1300:['ice-camo-v1','ice-glory-v1'].includes(key)?1188:ice?(key==='ice-salute-v1'?1663:792):key==='liberty-dip-v1'?1188:key==='stars-plate-v1'?1300:diamond?1324:3072;
     drawPlayer(source,name,String(number));
     canvas.width=720;canvas.height=diamond?450:666;
     if(usa){
@@ -49,6 +49,29 @@
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(art,0,0,canvas.width,canvas.height);
+    if(/^base-(mom|dad)-v1$/.test(art.template)){
+      const mom=art.template==='base-mom-v1',letters=Array.from(name.toUpperCase());
+      ctx.scale(canvas.width/2172,canvas.height/724);
+      ctx.fillStyle=ctx.strokeStyle='#ab1320';ctx.lineJoin='round';
+      function stamp(paths,cx,cy,s,bold){
+        if(!paths?.length)return;
+        const xs=paths.flat().map(p=>p[0]),mid=(Math.min(...xs)+Math.max(...xs))/2;
+        ctx.beginPath();
+        for(const path of paths){
+          path.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](cx+(x-mid)*s,cy+(y-(bold?375:84))*s));
+          ctx.closePath();
+        }
+        ctx.fill('evenodd');
+        if(bold){ctx.lineWidth=36*s;ctx.stroke()}
+      }
+      const step=Math.min(mom?89:119,(mom?278:550)/letters.length);
+      letters.forEach((c,i)=>stamp(glyphs.letters[c]?.[1],mom?284:313,
+        (mom?212:358)+(i-(letters.length-1)/2)*step,step/940,true));
+      const scale=Math.min(mom?.58:.83,(mom?110:150)/(121*number.length-21));
+      Array.from(number).forEach((c,i)=>stamp(glyphs.numbers[+c],
+        (mom?1888:1529)+(i-(number.length-1)/2)*121*scale,mom?135:164,scale,false));
+      return;
+    }
     if(art.template?.startsWith('fb-')){
       const ix=art.template[3],s=canvas.width/1254;
       let [cx,cy,w,h,tilt,bend,nx,ny,nw,nh,slant,ink,edge,stroke]={"1": [445, 227, 477, 100, 0.31, 0.00057, 402, 376, 398, 276, 0.31, "#fff4de", "#130c1c", 17], "2": [625, 332, 306, 64, 0, 0.00045, 626, 425, 253, 197, 0, "#101015", "#ffffff", 2], "3": [627, 45, 1090, 197, 0, 0.00027, 627, 354, 904, 550, 0, "#061931", "#fff8e7", 20], "4": [637, 973, 753, 94, 0.097, 0.00013, 678, 419, 229, 152, -0.32, "#fffcee", "#210c32", 7], "5": [623, 656, 620, 89, 0, 0.00055, 623, 790, 334, 195, 0, "#ffefcb", "#351502", 10], "6": [627, 49, 795, 144, 0, 0, 627, 289, 1100, 820, 0, "#121216", "#faf8ec", 15], "b": [627, 337, 700, 104, 0, 0, 0, 0, 0, 0, 0, "#ffffff", "#090c15", 30], "s": [627, 339, 198, 40, 0, 0, 627, 395, 160, 125, 0, "#000000", "#ffffff", 2], "f": [627, 294, 203, 40, 0, 0, 627, 348, 155, 128, 0, "#111115", "#ffffff", 2], "9": [627, 127, 1100, 245, 0.115, 0, 627, 505, 580, 462, 0, "#741830", "#d7a43a", 18]}[ix];
