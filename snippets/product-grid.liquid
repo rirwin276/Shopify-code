@@ -5,6 +5,7 @@
   @param {object} paginate - Pagination object
   @param {object} products - Array of product objects
   @param {string} [title] - Header of the collection or search results
+  @param {string} [shared_cards] - Separate sport products outside team sorting and pagination
   @param {string} children - List or grid of product cards
   @param {boolean} [enable_infinite_scroll] - Whether to enable infinite scroll (default: true)
 {%- enddoc -%}
@@ -129,6 +130,18 @@
       >
         {{ children }}
       </ul>
+      {% if shared_cards != blank %}
+      <ul
+        class="product-grid product-grid--{{ section.id }} product-grid--{{ section.settings.layout_type }} {% if section.settings.mobile_product_card_size == 'large' %} product-grid-mobile--large{% endif %}"
+        product-grid-view="default"
+        data-shared-gear="shared" hidden
+        role="list"
+        data-product-card-size="{{ section.settings.product_card_size }}"
+        style="--mobile-columns: {% if section.settings.mobile_product_card_size == 'large' %}1{% else %}2{% endif %};"
+      >
+        {{ shared_cards }}
+      </ul>
+      {% endif %}
       {% if enable_infinite_scroll != false %}
         <span ref="viewMoreNext"></span>
       {% else %}

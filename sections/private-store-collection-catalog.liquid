@@ -230,10 +230,8 @@
       </div>
       {% if fan_cards != blank %}
         <style>
-          [data-ss-private-catalog] [data-shared-gear][hidden],[data-ss-private-catalog] [data-team-grid-hidden]{display:none!important}
-          [data-shared-gear]{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,240px),1fr));gap:12px}
+          #MainContent #ProductGridContainer.ss-private-catalog .product-grid[data-shared-gear][hidden],#MainContent #ProductGridContainer.ss-private-catalog .product-grid[data-team-grid-hidden]{display:none!important}
         </style>
-        <div data-shared-gear="shared" hidden>{{ fan_cards }}</div>
       {% endif %}
       <div class="ss-filter-empty" hidden>
         <p>No gear matches these filters.</p>
@@ -534,6 +532,7 @@
         {% render 'product-grid',
           section: section,
           children: children,
+          shared_cards: fan_cards,
           products: collection.products,
           paginate: paginate,
           enable_infinite_scroll: section.settings.enable_infinite_scroll

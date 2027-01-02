@@ -8,6 +8,9 @@
 {%- liquid
   assign p = product_card_product | default: product
   assign lock_code = p.metafields.custom.logo_position | default: ''
+  if shared_team != blank
+    assign lock_code = ''
+  endif
 
   # --- LOGO SOURCE (DYNAMIC + PIXELCUT CLEAN URL) ---
   assign store_handle = ''
@@ -213,13 +216,18 @@
     {%- capture ss_guest_href -%}{{ p.url }}{% if p.url contains '?' %}&amp;{% else %}?{% endif %}view=outreach&amp;sh={{ collection.handle | url_encode }}{%- endcapture -%}
     <a href="{{ ss_guest_href }}" class="ss-first-photo" aria-hidden="true" tabindex="-1" style="display:contents">
   {%- else -%}
-    <a href="{{ p.url }}" class="ss-link-wrapper">
+    <a href="{{ p.url }}{% if shared_team != blank %}{% if p.url contains '?' %}&amp;{% else %}?{% endif %}team={{ shared_team | url_encode }}{% endif %}" class="ss-link-wrapper">
   {%- endif -%}
     
     {%- comment -%} IMAGE AREA {%- endcomment -%}
     <div class="ss-image-stage">
       {%- capture pro_extra -%}{%- render 'pro-listing-includes', product: p -%}{%- endcapture -%}
       {%- assign pro_extra = pro_extra | strip -%}
+      {%- if shared_team != blank and pro_extra == blank -%}
+        {%- if p.template_suffix == 'fan-bow' or p.metafields.custom.pro_artwork_sources.value.sources.front.template != blank or p.metafields.custom.pro_artwork_sources.value.sources.back.template != blank -%}
+          {%- assign pro_extra = 'Personalizable' -%}
+        {%- endif -%}
+      {%- endif -%}
       {%- if starter_label != blank -%}
         {%- assign pro_extra = 'Personalizable' -%}
       {%- endif -%}

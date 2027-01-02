@@ -14,11 +14,17 @@
           {% if prefix == 'ss-shared-' %}{% assign matches = matches | plus: 1 %}{% endif %}
         {% endfor %}
         {% if matches == 1 %}
+          {% if preview %}
           <a href="{{ item.url | escape }}?team={{ club.system.handle | url_encode }}" style="display:grid;gap:.4rem;text-decoration:none;color:inherit">
             {% if item.featured_image %}{{ item.featured_image | image_url: width: 640 | image_tag: loading: 'lazy', style: 'width:100%;height:auto' }}{% endif %}
             <strong>{{ item.title | escape }}</strong>
             <span>{% if item.template_suffix == 'fan-bow' or item.metafields.custom.pro_artwork_sources.value.sources.front.template != blank or item.metafields.custom.pro_artwork_sources.value.sources.back.template != blank %}Personalizable · {% endif %}From {{ item.price_min | money }}</span>
           </a>
+          {% else %}
+            <li class="product-grid__item product-grid__item--{{ forloop.index0 }}" data-product-id="{{ item.id }}">
+              {% render 'product-card', product: item, shared_team: club.system.handle %}
+            </li>
+          {% endif %}
         {% endif %}
       {% endif %}
     {% endfor %}
