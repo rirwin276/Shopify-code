@@ -222,18 +222,32 @@
           {% assign ss_pair = ss_facet | split: ':' %}
           <button type="button" class="ss-category-tab" data-ss-category="{{ ss_pair.first }}" aria-pressed="false" hidden>{{ ss_pair.last }}</button>
         {% endfor %}
+        {% assign fan_demo = false %}
+        {% if private_access == 'admin' and private_handle == 'stella-sage-3978' and collection.id == 471069950202 %}
+          {% assign fan_demo = true %}
+        {% endif %}
         {% capture fan_cards %}{% render 'ss-shared-gear', club: ss_store %}{% endcapture %}
         {% assign fan_cards = fan_cards | strip %}
-        {% if fan_cards != blank %}
+        {% if fan_demo %}
+          <button type="button" class="ss-category-tab" data-ss-category="shared-baseball" aria-pressed="false" hidden>More Baseball Gear</button>
+          <button type="button" class="ss-category-tab" data-ss-category="shared-softball" aria-pressed="false" hidden>More Softball Gear</button>
+        {% elsif fan_cards != blank %}
           <button type="button" class="ss-category-tab" data-ss-category="shared" aria-pressed="false" hidden>More {{ ss_store.type_of_store.value | strip | downcase | capitalize }} Gear</button>
         {% endif %}
       </div>
-      {% if fan_cards != blank %}
+      {% if fan_demo or fan_cards != blank %}
         <style>
           [data-ss-private-catalog] [data-shared-gear][hidden],[data-ss-private-catalog] [data-team-grid-hidden]{display:none!important}
           [data-shared-gear]{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,240px),1fr));gap:12px}
+          [data-shared-gear] figure{grid-column:1/-1;width:min(100%,880px);margin:0 auto}
+          [data-shared-gear] figure img{width:100%;height:auto;border-radius:14px}
+          [data-shared-gear] figcaption{padding:.8rem 0}
         </style>
-        <div data-shared-gear hidden>{{ fan_cards }}</div>
+        {% if fan_demo %}
+          {% render 'ss-fan-preview' %}
+        {% else %}
+          <div data-shared-gear="shared" hidden>{{ fan_cards }}</div>
+        {% endif %}
       {% endif %}
       <div class="ss-filter-empty" hidden>
         <p>No gear matches these filters.</p>

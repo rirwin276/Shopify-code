@@ -86,7 +86,15 @@
 <div class="qtiles"></div>
 {% capture fan_preview %}{% render 'ss-shared-gear', club: fan_club, preview: true %}{% endcapture %}
 {% assign fan_preview = fan_preview | strip %}
-{% if fan_preview != blank %}
+{% if fan_club.system.handle == 'stella-sage-3978' and collections['stella-sage-3978'].id == 471069950202 %}
+{% assign fan_sports = 'baseball,softball' | split: ',' %}
+{% for fan_sport in fan_sports %}
+<details><summary>More {{ fan_sport | capitalize }} Gear</summary>
+<p>Admin preview only · Unavailable for purchase</p>
+<img loading="lazy" style="width:100%;height:auto" src="{{ 'ss-mom-' | append: fan_sport | append: '.webp' | asset_url }}" alt="{{ fan_sport | capitalize }} Mom bow design">
+</details>
+{% endfor %}
+{% elsif fan_preview != blank %}
 <details><summary>More {{ fan_club.type_of_store.value | strip | downcase | capitalize }} Gear</summary>
 <p>Shared across stores. Use Appearance → Store layout to show or hide this category.</p>
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">{{ fan_preview }}</div></details>

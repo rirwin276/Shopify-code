@@ -1544,13 +1544,14 @@
   }
   function apply(){
    const available=new Set(['all']);
-   const shared=root.querySelector('[data-shared-gear]');
-   const showing=!!shared && category==='shared';
-   if(shared){
-    available.add('shared');
-    shared.hidden=!showing;
-    grid.toggleAttribute('data-team-grid-hidden',showing);
-   }
+   const panels=Array.from(root.querySelectorAll('[data-shared-gear]'));
+   const shared=panels.find(panel=>panel.dataset.sharedGear===category);
+   const showing=!!shared;
+   panels.forEach(panel=>{
+    available.add(panel.dataset.sharedGear);
+    panel.hidden=panel!==shared;
+   });
+   grid.toggleAttribute('data-team-grid-hidden',showing);
    let total=0;
    featured.forEach(card=>{
     const cats=(card.dataset.ssCategories||'other').split(/\s+/);
@@ -1565,10 +1566,10 @@
     b.classList.toggle('active',selected);
     b.setAttribute('aria-pressed',String(selected));
    });
-   controls.hidden=!featured.length && !shared;
+   controls.hidden=!featured.length && !panels.length;
    if(showing){
     const n=shared.querySelectorAll('a').length;
-    count.textContent=n+' '+(n===1?'item':'items');
+    count.textContent=n ? n+' '+(n===1?'item':'items') : 'Admin preview';
     sort.hidden=empty.hidden=true;
     return;
    }
