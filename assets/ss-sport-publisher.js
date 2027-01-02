@@ -8,7 +8,7 @@
  const label=()=>sport.selectedOptions[0].text;
  async function request(url,opts={}){
   const res=await fetch(url,{cache:'no-store',credentials:'same-origin',...opts});
-  const body=await res.json().catch(()=>({error:'Could not load Sport Gear. Sign in and refresh.'}));
+  const body=await res.json().catch(()=>({error:'Sport Gear did not load. Refresh to try again.'}));
   if(!res.ok||body.error)throw Error(body.error||'Refresh and try again.');
   return body;
  }
@@ -46,7 +46,7 @@
   try{
    let after='';
    do{
-    const data=await request(endpoint+'?'+new URLSearchParams({sport:sport.value,after}));
+    const data=await request(endpoint+'?'+new URLSearchParams(after?{sport:sport.value,after}:{sport:sport.value}));
     if(generation!==id)return;
     rows.push(...data.items);after=data.next;
    }while(after);
