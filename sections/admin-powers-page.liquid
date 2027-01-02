@@ -215,6 +215,13 @@
     window.SSAP = window.SSAP || {};
     SSAP.collectionHandle = {{ collection_handle | json }};
     SSAP.shopHandle = {{ shop_handle | json }};
+    {% if shop_handle == 'stella-sage-3978' and customer.id == ap_customer.id and template.suffix != 'outreach' %}
+      {% if customer.id == 8971504713978 and is_super_admin %}
+        SSAP.sportPublisher = true;
+      {% elsif customer.id == 9044359741690 and customer.tags contains 'storefront-admin--stella-sage-3978' %}
+        SSAP.sportPublisher = true;
+      {% endif %}
+    {% endif %}
     SSAP.isSuperAdmin = {{ is_super_admin | json }};
     document.body.classList.add('ap-workspace-page');
     SSAP.isProspectDemo = {% if is_prospect_demo_candidate or is_booth_guest or is_outreach_demo %}true{% else %}false{% endif %};
