@@ -53,8 +53,21 @@
    draw();status.textContent='Only stores with this category enabled will show shared designs.';
   }catch(e){if(generation===id)status.textContent=e.message}
  }
+ const products=get('[data-products]');
+ function setDestination(){
+  const url=new URL(products.href);
+  url.searchParams.set('sport_gear',sport.value);
+  products.href=url.href;
+  try{sessionStorage.setItem('ss-sport-gear',sport.value)}catch{}
+ }
+ let selected=new URL(location.href).searchParams.get('sport_gear');
+ try{selected=selected||sessionStorage.getItem('ss-sport-gear')}catch{}
+ if([...sport.options].some(o=>o.value===selected))sport.value=selected;
+ setDestination();
+ document.querySelector('[data-choose-sport]')?.addEventListener('click',()=>setTimeout(()=>sport.focus(),100));
+ addEventListener('pageshow',e=>{if(e.persisted&&dialog.open)refresh()});
  function open(){if(location.hash==='#sport-gear'&&!dialog.open){dialog.showModal();refresh()}}
- sport.onchange=()=>{search.value='';refresh()};
+ sport.onchange=()=>{search.value='';setDestination();refresh()};
  search.oninput=draw;get('[data-refresh]').onclick=refresh;get('[data-close]').onclick=()=>dialog.close();
  dialog.onclose=()=>{if(location.hash==='#sport-gear')history.replaceState(null,'',location.pathname+location.search)};
  addEventListener('hashchange',open);open();

@@ -841,10 +841,18 @@
       .catch(function () { /* a newly installed builder just stays invisible until this succeeds */ });
   }
 
+  var sportLabels = {"baseball":"Baseball","softball":"Softball","football":"Football","basketball":"Basketball","hockey":"Hockey","soccer":"Soccer","volleyball":"Volleyball","swimming":"Swimming","track":"Track & Field","cross-country":"Cross Country","lacrosse":"Lacrosse","tennis":"Tennis","golf":"Golf","cheer":"Cheer","wrestling":"Wrestling","rowing":"Rowing","cycling":"Cycling","sports-team":"Other Sports"};
+  function publisherSport() {
+    var page=ssap(), sport=new URLSearchParams(location.search).get('sport_gear');
+    return page.sportPublisher && !page.isProspectDemo && page.shopHandle==='stella-sage-3978' &&
+      Object.prototype.hasOwnProperty.call(sportLabels,sport) ? sport : '';
+  }
+
   function editorUrl(b) {
     var s = ssap();
     var url = RAILWAY + b.route + '?shop_handle=' + encodeURIComponent(s.shopHandle||'') + '&' + 'sec'+'ret' + '=' + encodeURIComponent(s['editor'+'Secret']||'') + '&mode=embedded';
-    if (s.shopLogoSrc) url += '&logo_url=' + encodeURIComponent(s.shopLogoSrc);
+    if (publisherSport()) url += '&sport_gear=' + encodeURIComponent(publisherSport());
+    else if (s.shopLogoSrc) url += '&logo_url=' + encodeURIComponent(s.shopLogoSrc);
     // Always give the editor a way back to this admin page — without it, the
     // post-publish auto-close has no exit target and strands the admin in the
     // editor (worst on the new-tab fallback, where noreferrer kills history).
@@ -1716,6 +1724,7 @@
 
     function activate() {
       card.focus({preventScroll:true});
+      if (publisherSport()) return launch(b);
       openModal(b);
     }
     card.addEventListener('click', activate);
@@ -2012,6 +2021,18 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
     var section = $('#apCustomBuildersSection');
     var empty = $('#apCustomBuildersEmpty');
     if (!container) return false;
+    var sport=publisherSport();
+    if (sport && !$('#ssSportCatalog') && section) {
+      var bar=document.createElement('div'),heading=document.createElement('strong'),back=document.createElement('a');
+      bar.id='ssSportCatalog';
+      bar.style.cssText='display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;background:#122338;color:white;border-radius:16px;padding:16px;margin:0 0 14px';
+      heading.textContent=sportLabels[sport]+' · Choose a product to browse designs';
+      back.href='/pages/portal?sport_gear='+encodeURIComponent(sport)+'#sport-gear';
+      back.textContent='Return to Sport Gear';
+      back.style.cssText='color:#f6dc9f;text-decoration:underline;padding:5px 0';
+      bar.append(heading,back);
+      section.prepend(bar);
+    }
     if (!force && container.getAttribute('data-ss-v') === VERSION && container.children.length === BUILDERS.length) return true;
 
     injectStyles();
@@ -2049,7 +2070,7 @@ body .ss-overlay .ss-with-looks .ss-modal__foot{padding:9px 15px max(10px,env(sa
     if (window.SSAP && document.querySelector('[data-ss-quick][data-workspace]')) window.SSAP.openQuickPolo = openQuickPolo;
     if (shouldRun()) renderCards(false);
     window.addEventListener('ss:organizer-ready',function(){renderCategoryNav();applyCategoryFilter()},{once:true});
-    loadBagPilot();
+    if (!publisherSport()) loadBagPilot();
 
     // Only process mount/replacement of the catalog or its direct cards.
     var requested = false, scheduled = false;
