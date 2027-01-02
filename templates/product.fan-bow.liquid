@@ -1,0 +1,75 @@
+{% assign softball = false %}
+{% if product.tags contains 'ss-shared-softball' %}{% assign softball = true %}{% endif %}
+<style>
+#fan-bow{max-width:1120px;margin:32px auto;padding:0 20px;display:grid;grid-template-columns:1.2fr 1fr;gap:36px;color:#172130;background:#fff}
+#fan-bow img{width:100%;height:auto;border-radius:16px}
+#fan-bow h1{font-size:clamp(26px,4vw,40px);line-height:1.12;letter-spacing:-.02em}
+#fan-bow form,#fan-bow label{display:grid;gap:10px}
+#fan-bow label{font-size:15px;font-weight:600}
+#fan-bow :is(input,select,button){font:inherit;font-size:16px;padding:12px;border:1px solid #a8b0b9;border-radius:10px;color:#172130;background:white;width:100%;min-width:0}
+#fan-bow button{background:#172130;color:white;min-height:52px;cursor:pointer}
+#fan-bow canvas{display:block;width:100%;max-height:300px;object-fit:contain;background:#e6dac8;border-radius:12px}
+#fan-bow small{font-size:14px}
+@media(max-width:720px){#fan-bow{grid-template-columns:1fr;gap:12px;margin:16px auto}#fan-bow img{max-height:34vh;object-fit:contain}}
+</style>
+<section id="fan-bow">
+<div>{% if product.featured_image %}{{ product.featured_image | image_url: width: 1400 | image_tag: loading: 'eager' }}{% endif %}
+<small>Example shown. Your lettering appears below.</small></div>
+<div>
+<h1>{{ product.title | escape }}</h1>
+{{ product.description }}
+{% form 'product', product, id: 'fan-bow-form' %}
+{{ form.errors | default_errors }}
+<label>Color, size and price
+<select name="id" required><option value="">Select a size</option>
+{% for variant in product.variants %}{% if variant.available and variant.price > 0 %}
+<option value="{{ variant.id }}">{{ variant.title | escape }} · {{ variant.price | money }}</option>
+{% endif %}{% endfor %}
+</select></label>
+<label>Player name
+<input id="fan-name" name="properties[Batter name]" required maxlength="10" pattern="[A-Za-z][A-Za-z'\-]{0,9}" title="Start with a letter. Use up to 10 letters, hyphens or apostrophes." placeholder="Up to 10 letters" autocomplete="off" style="text-transform:uppercase"></label>
+{% unless softball %}
+<label>Player number
+<input id="fan-number" name="properties[Batter number]" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required placeholder="00–99" autocomplete="off"></label>
+{% endunless %}
+<canvas hidden aria-label="Lettering preview" style="display:none"></canvas>
+<button type="submit" name="add">Add to cart</button>
+<small>Free US shipping · Printed to order</small>
+{% endform %}
+</div>
+</section>
+<script>
+(()=>{
+const root=document.getElementById('fan-bow'), form=root.querySelector('form'), input=root.querySelector('#fan-name'), number=root.querySelector('#fan-number');
+const team=new URLSearchParams(location.search).get('team');
+if(team && /^[a-z0-9-]{1,150}$/.test(team)){
+ const source=document.createElement('input');source.type='hidden';source.name='properties[_team_store]';source.value=team;form.append(source);
+}
+const canvas=root.querySelector('canvas'), ctx=canvas.getContext('2d'), art=new Image();
+const face=new FontFace('FanOswald','url({{ "ss-fan-oswald.ttf" | asset_url }})');
+document.fonts.add(face);
+function paint(){
+ const name=input.value.toUpperCase();
+ canvas.hidden=!name; canvas.style.display=name?'block':'none';
+ if(!name)return;
+ canvas.width=number?2172:1200;canvas.height=number?724:4400;
+ function label(value,x,y,w,h){
+  let size=2*h,box;
+  do{ctx.font=size+'px FanOswald';box=ctx.measureText(value);size-=2}while(size>10&&(box.width>w||box.actualBoundingBoxAscent+box.actualBoundingBoxDescent>h));
+  ctx.fillText(value,x-box.width/2,y+(h+box.actualBoundingBoxAscent-box.actualBoundingBoxDescent)/2);
+ }
+ if(number){
+  ctx.drawImage(art,0,0);ctx.fillStyle='#ad1521';
+  if(name.length>6){ctx.save();ctx.translate(331,80);ctx.rotate(Math.PI/2);label(name,140,0,278,92);ctx.restore()}
+  else{const step=Math.min(87,Math.floor(280/name.length));Array.from(name).forEach((c,i)=>label(c,284,80+i*step,91,step-3))}
+  label(number.value,1888,85,110,100);
+ }else{
+  ctx.drawImage(art,0,0,1200,800);ctx.fillStyle='#090909';
+  const step=Math.min(620,Math.floor(3100/name.length));
+  Array.from(name).forEach((c,i)=>label(c,600,990+i*step,670,step-60))
+ }
+}
+art.src=number?'{{ "ss-fan-baseball.webp" | asset_url }}':'{{ "ss-fan-bow.webp" | asset_url }}';
+Promise.all([face.load(),art.decode()]).then(()=>{form.addEventListener('input',paint);paint()}).catch(()=>canvas.style.display='none');
+})();
+</script>
