@@ -1,0 +1,32 @@
+{%- liquid
+  assign kind = club.type_of_store.value | strip | downcase | replace: ' ', '-'
+  case kind
+    when 'youth-soccer-club'
+      assign kind = 'soccer'
+    when 'track-&-field'
+      assign kind = 'track'
+    when 'cycling-club'
+      assign kind = 'cycling'
+    when 'masters-rowing-club'
+      assign kind = 'rowing'
+    when 'cheerleading'
+      assign kind = 'cheer'
+  endcase
+  assign options = 'baseball,softball,football,basketball,hockey,soccer,volleyball,swimming,track,cross-country,lacrosse,tennis,golf,cheer,wrestling,rowing,cycling,sports-team' | split: ','
+  if options contains kind
+    if label
+      case kind
+        when 'sports-team'
+          echo 'Other Sports'
+        when 'cross-country'
+          echo 'Cross Country'
+        when 'track'
+          echo 'Track &amp; Field'
+        else
+          echo kind | capitalize
+      endcase
+    else
+      echo kind
+    endif
+  endif
+-%}

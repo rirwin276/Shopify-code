@@ -1,0 +1,33 @@
+<div id="ss-sport-entry" style="grid-column:1/-1">
+<a class="ss-open-btn" href="#sport-gear" style="width:100%;background:#12493e;color:white">Sport Gear · Manage shared products →</a>
+<dialog id="ss-sport-gear" aria-labelledby="sg-title">
+  <div class="sg-tools"><h2 id="sg-title">Sport Gear</h2><button type="button" data-close>Close</button></div>
+  <p>Build generic gear in Stella &amp; Sage. Return here, refresh, then move a finished design into one sport’s category. Its link, sizes and personalization stay the same.</p>
+  <div class="sg-tools">
+    <select aria-label="Sport"><option value="baseball">Baseball</option><option value="softball">Softball</option><option value="football">Football</option><option value="basketball">Basketball</option><option value="hockey">Hockey</option><option value="soccer">Soccer</option><option value="volleyball">Volleyball</option><option value="swimming">Swimming</option><option value="track">Track &amp; Field</option><option value="cross-country">Cross Country</option><option value="lacrosse">Lacrosse</option><option value="tennis">Tennis</option><option value="golf">Golf</option><option value="cheer">Cheer</option><option value="wrestling">Wrestling</option><option value="rowing">Rowing</option><option value="cycling">Cycling</option><option value="sports-team">Other Sports</option></select>
+    <a href="/pages/admin-powers?shop=stella-sage-3978&amp;tab=add-products" target="_blank" rel="noopener">Open Pro Builder ↗</a>
+    <button type="button" data-refresh>Refresh</button>
+  </div>
+  <p role="status" aria-live="polite"></p>
+  <h3 data-live-title></h3><div class="sg-list" data-live></div>
+  <h3>Ready to share</h3>
+  <input type="search" placeholder="Search finished designs" aria-label="Search finished designs">
+  <div class="sg-list" data-ready></div>
+</dialog>
+</div>
+<style>
+#ss-sport-gear{position:fixed;inset:0;color:#172c33;background:white;margin:auto;width:min(960px,96vw);height:90dvh;max-height:94dvh;overflow:auto;padding:clamp(16px,3vw,32px);border:none;border-radius:20px}
+#ss-sport-gear::backdrop{background:#081d29aa}
+#ss-sport-gear .sg-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#ss-sport-gear :is(button,select,input,.sg-tools a){font:inherit;font-size:16px;min-height:44px;padding:10px 14px;background:#eef3f2;color:#163c34;border-radius:10px;border:1px solid #d0ddda;cursor:pointer}
+#ss-sport-gear .sg-tools a,#ss-sport-gear [data-ready] button{background:#12493e;color:white;text-decoration:none}
+#ss-sport-gear .sg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:16px;margin:15px auto 28px}
+#ss-sport-gear article{display:grid;gap:8px;grid-template-rows:auto 1fr auto;overflow-wrap:anywhere}
+#ss-sport-gear img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#f5f6f6}
+#ss-sport-gear article a{color:inherit;font-size:15px;font-weight:600}
+#ss-sport-gear input{width:100%}
+#ss-sport-gear h3{margin:18px 0 8px}
+#ss-sport-gear p{line-height:1.5;margin:14px 0}
+@media(max-width:550px){#ss-sport-gear .sg-list{grid-template-columns:1fr 1fr;gap:12px}#ss-sport-gear select{width:100%}#ss-sport-gear article button{font-size:14px;padding:8px}}
+</style>
+<script src="{{ 'ss-sport-publisher.js' | asset_url }}" defer></script>
