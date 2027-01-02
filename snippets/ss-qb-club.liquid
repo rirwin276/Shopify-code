@@ -84,6 +84,21 @@
 <p class="letterStatus" role="status"></p><p>Choose a design to preview colors and pricing.</p>
 <div class="qfilter"><button aria-pressed="true">View all</button><button>Premium</button><button>Sleeve prints</button><button>Family</button><button>Personalized</button><button>USA</button><button>Bags &amp; extras</button><button hidden>All-over print</button></div>
 <div class="qtiles"></div>
+{% capture fan_preview %}{% render 'ss-shared-gear', club: fan_club, preview: true %}{% endcapture %}
+{% assign fan_preview = fan_preview | strip %}
+{% if fan_club.system.handle == 'stella-sage-3978' and collections['stella-sage-3978'].id == 471069950202 %}
+{% assign fan_sports = 'baseball,softball' | split: ',' %}
+{% for fan_sport in fan_sports %}
+<details><summary>More {{ fan_sport | capitalize }} Gear</summary>
+<p>Admin preview only · Unavailable for purchase</p>
+<img loading="lazy" style="width:100%;height:auto" src="{{ 'ss-mom-' | append: fan_sport | append: '.webp' | asset_url }}" alt="{{ fan_sport | capitalize }} Mom bow design">
+</details>
+{% endfor %}
+{% elsif fan_preview != blank %}
+<details><summary>More {{ fan_club.type_of_store.value | strip | downcase | capitalize }} Gear</summary>
+<p>Shared across stores. Use Appearance → Store layout to show or hide this category.</p>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">{{ fan_preview }}</div></details>
+{% endif %}
 <dialog id="ssPick" aria-labelledby="qTitle"><button class="qclose" aria-label="Return to Quick Build">×</button><h2 id="qTitle">Choose a preview logo</h2><p>This changes the front of every Quick Build preview. Your store logo and existing products stay the same.</p>
 <div hidden class="sources">{% for mark in qb_logos %}<span data-label="{{ mark.filename | escape }}" data-src="{{ mark.url | escape }}"></span>{% endfor %}</div><div class="marks"></div></dialog>
 <script>

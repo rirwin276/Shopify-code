@@ -67,7 +67,7 @@
   if(autoSport&&savedRaw.sport_theme!=='none')savedRaw.show_benefits=false;
   saved=UI.normalize(savedRaw);draft=Object.assign({},saved);
   var palette=savedRaw.logo_primary_color&&savedRaw.logo_secondary_color?{primary:saved.logo_primary_color,secondary:saved.logo_secondary_color}:null;
-  var stateFields=["sport_theme","sport_intro","theme_v3","banner_style","banner_layout","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","catalog_enabled","featured_enabled"];
+  var stateFields=["sport_theme","sport_intro","theme_v3","banner_style","banner_layout","primary_color","secondary_color","logo_primary_color","logo_secondary_color","logo_animation","heading_style","grid_columns","welcome_message","show_welcome","announcement","show_announcement","show_benefits","shared_gear_enabled","catalog_enabled","featured_enabled"];
   function status(msg,error){var e=$("[data-a3-status]");e.textContent=msg;e.dataset.error=String(!!error)}
   var syncDraft=function(){},syncMotion=function(){};
   function render(replay){
@@ -197,7 +197,7 @@
   }
   async function logoColors(reset){
    var button=$("[data-a3-logo-colors]");button.disabled=true;
-   try{var p;try{p=await readPalette(true)}catch(error){if(!palette)throw error;p=palette}if(reset)draft=UI.normalize({sport_intro:defaultSport,sport_theme:defaultSport,theme_v3:"stadium",logo_animation:pilot?draft.logo_animation:hasGeneratedEntrance?"custom":"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
+   try{var p;try{p=await readPalette(true)}catch(error){if(!palette)throw error;p=palette}if(reset)draft=UI.normalize({sport_intro:defaultSport,sport_theme:defaultSport,theme_v3:"stadium",logo_animation:pilot?draft.logo_animation:hasGeneratedEntrance?"custom":"stadium",primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary,shared_gear_enabled:draft.shared_gear_enabled,catalog_enabled:draft.catalog_enabled,featured_enabled:draft.featured_enabled});else Object.assign(draft,{primary_color:p.primary,secondary_color:p.secondary,logo_primary_color:p.primary,logo_secondary_color:p.secondary});$("[data-a3-palette]").textContent="Logo palette applied. Either color can be overridden.";changed(false)}
    catch(e){status("Could not read the logo colors. Your chosen colors are unchanged.",true)}
    finally{button.disabled=false}
   }

@@ -1,0 +1,10 @@
+{% assign sports = 'baseball,softball' | split: ',' %}
+{% for sport in sports %}
+  <div data-shared-gear="shared-{{ sport }}" hidden>
+    {% assign picture = 'ss-mom-' | append: sport | append: '.webp' %}
+    <figure>
+      <img loading="lazy" src="{{ picture | asset_url }}" alt="{{ sport | capitalize }} Mom bow design">
+      <figcaption><strong>{{ sport | capitalize }} Mom Bow · {% if sport == 'baseball' %}Crewneck and hoodie{% else %}Crewneck{% endif %}</strong><br>Admin preview only · Unavailable for purchase</figcaption>
+    </figure>
+  </div>
+{% endfor %}
