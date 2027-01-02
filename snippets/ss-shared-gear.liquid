@@ -1,19 +1,25 @@
+{% capture sport %}{% render 'ss-fan-sport', club: club %}{% endcapture %}
 {% liquid
-  assign sport = club.type_of_store.value | strip | downcase
+  assign catalog = 'ss-fan-' | append: sport
   assign prefs = club.storefront_settings.value | default: club.storefront_settings
   assign key = 'ss-shared-' | append: sport
 %}
-{% if sport == 'baseball' or sport == 'softball' %}
+{% if sport != blank %}
   {% if prefs.shared_gear_enabled != false or preview %}
-    {% for item in collections[key].products %}
+    {% for item in collections[catalog].products %}
       {% if item.available and item.price_min > 0 and item.tags contains key %}
-        {% unless item.tags contains 'ss-shared-baseball' and item.tags contains 'ss-shared-softball' %}
+        {% assign matches = 0 %}
+        {% for tag in item.tags %}
+          {% assign prefix = tag | slice: 0, 10 %}
+          {% if prefix == 'ss-shared-' %}{% assign matches = matches | plus: 1 %}{% endif %}
+        {% endfor %}
+        {% if matches == 1 %}
           <a href="{{ item.url | escape }}?team={{ club.system.handle | url_encode }}" style="display:grid;gap:.4rem;text-decoration:none;color:inherit">
             {% if item.featured_image %}{{ item.featured_image | image_url: width: 640 | image_tag: loading: 'lazy', style: 'width:100%;height:auto' }}{% endif %}
             <strong>{{ item.title | escape }}</strong>
-            <span>Personalizable · From {{ item.price_min | money }}</span>
+            <span>{% if item.template_suffix == 'fan-bow' or item.metafields.custom.pro_artwork_sources.value.sources.front.template != blank or item.metafields.custom.pro_artwork_sources.value.sources.back.template != blank %}Personalizable · {% endif %}From {{ item.price_min | money }}</span>
           </a>
-        {% endunless %}
+        {% endif %}
       {% endif %}
     {% endfor %}
   {% endif %}

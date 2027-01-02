@@ -87,7 +87,7 @@
 {% capture fan_preview %}{% render 'ss-shared-gear', club: fan_club, preview: true %}{% endcapture %}
 {% assign fan_preview = fan_preview | strip %}
 {% if fan_preview != blank %}
-<details><summary>More {{ fan_club.type_of_store.value | strip | downcase | capitalize }} Gear</summary>
+<details><summary>More {% render 'ss-fan-sport', club: fan_club, label: true %} Gear</summary>
 <p>Shared across stores. Use Appearance → Store layout to show or hide this category.</p>
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">{{ fan_preview }}</div></details>
 {% endif %}

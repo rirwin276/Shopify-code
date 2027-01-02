@@ -98,9 +98,9 @@
       </div>
     </fieldset>
     <fieldset><legend>Store layout</legend>
-    {% assign fan_sport = shop_meta.type_of_store.value | strip | downcase %}
-    {% if fan_sport == 'baseball' or fan_sport == 'softball' %}
-      <label class="ss-a3-line"><span>Show More {{ fan_sport | capitalize }} Gear</span><input type="checkbox" data-a3-field="shared_gear_enabled"></label>
+    {% capture fan_sport %}{% render 'ss-fan-sport', club: shop_meta, label: true %}{% endcapture %}
+    {% if fan_sport != blank %}
+      <label class="ss-a3-line"><span>Show More {{ fan_sport }} Gear</span><input type="checkbox" data-a3-field="shared_gear_enabled"></label>
       <small>Shared fan gear appears in its own category only. Turn it off to hide it for this store.</small>
     {% endif %}<label class="ss-a3-line"><span>Heading style</span><select data-a3-field="heading_style"><option value="theme">Theme default</option><option value="athletic">Athletic</option><option value="modern">Modern</option><option value="varsity">Varsity</option></select></label><label class="ss-a3-line"><span>Desktop grid</span><select data-a3-field="grid_columns"><option value="4">4 columns</option><option value="3">3 columns</option><option value="2">2 columns</option></select></label><label class="ss-a3-line"><span>Welcome message</span><input type="checkbox" data-a3-field="show_welcome"></label><input type="text" data-a3-field="welcome_message" maxlength="180" aria-label="Welcome message" placeholder="Your group’s custom gear, made to order."><label class="ss-a3-line"><span>Show benefits</span><input type="checkbox" data-a3-field="show_benefits"></label><label class="ss-a3-line"><span>Show announcement</span><input type="checkbox" data-a3-field="show_announcement"></label><input type="text" data-a3-field="announcement" maxlength="120" aria-label="Announcement" placeholder="New products are available now."></fieldset>
   </div>

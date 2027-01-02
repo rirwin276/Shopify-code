@@ -225,7 +225,7 @@
         {% capture fan_cards %}{% render 'ss-shared-gear', club: ss_store %}{% endcapture %}
         {% assign fan_cards = fan_cards | strip %}
         {% if fan_cards != blank %}
-          <button type="button" class="ss-category-tab" data-ss-category="shared" aria-pressed="false" hidden>More {{ ss_store.type_of_store.value | strip | downcase | capitalize }} Gear</button>
+          <button type="button" class="ss-category-tab" data-ss-category="shared" aria-pressed="false" hidden>More {% render 'ss-fan-sport', club: ss_store, label: true %} Gear</button>
         {% endif %}
       </div>
       {% if fan_cards != blank %}
